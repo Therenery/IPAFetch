@@ -1,0 +1,345 @@
+import { useEffect, useState } from 'react';
+import {
+  Check,
+  Clock,
+  Copy,
+  Download,
+  ExternalLink,
+  Package,
+  Star,
+  Tag,
+  X,
+} from 'lucide-react';
+import type { AppEntry, ReleaseAsset, TrackedRepo } from '../types/app';
+import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
+import { resolveDownloadAction } from '../lib/idroidScheme';
+import { AppIcon } from './AppIcon';
+import { CompatBadge } from './CompatBadge';
+
+export type SheetItem =
+  | { kind: 'catalog'; app: AppEntry }
+  | { kind: 'tracked'; item: TrackedRepo };
+
+interface AppDetailSheetProps {
+  item: SheetItem | null;
+  onClose: () => void;
+  onToast: (msg: string) => void;
+}
+
+function fallbackCopyText(text: string): boolean {
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.left = '-9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [copied, setCopied] = useState(false);
+
+  const itemKey = item
+    ? `${item.kind}:${item.kind === 'catalog' ? item.app.id : item.item.id}`
+    : '';
+
+  useEffect(() => {
+    setSelectedIndex(0);
+    setCopied(false);
+  }, [itemKey]);
+
+  useEffect(() => {
+    if (!item) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [item, onClose]);
+
+  if (!item) return null;
+
+  const data = item.kind === 'catalog' ? item.app : item.item;
+  const assets: ReleaseAsset[] = data.assets ?? [];
+  const safeIndex = selectedIndex < assets.length ? selectedIndex : 0;
+  const selectedAsset: ReleaseAsset | null = assets.length > 0 ? assets[safeIndex] : null;
+  const downloadAction = selectedAsset ? resolveDownloadAction(selectedAsset) : null;
+  const releaseHref = data.releaseUrl || data.repoUrl;
+
+  const handleCopyLink = async () => {
+    if (!selectedAsset) return;
+    const url = selectedAsset.downloadUrl;
+    let success = false;
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(url);
+        success = true;
+      } catch {
+        success = fallbackCopyText(url);
+      }
+    } else {
+      success = fallbackCopyText(url);
+    }
+
+    if (success) {
+      setCopied(true);
+      onToast('已复制下载直链');
+      window.setTimeout(() => setCopied(false), 1800);
+    } else {
+      onToast('复制失败，请长按链接手动复制');
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${data.name} 详情`}
+    >
+      <div
+        className="fixed inset-0 bg-slate-950/45 backdrop-blur-[2px] transition-opacity"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+
+      <div
+        className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl ring-1 ring-slate-900/5 dark:bg-zinc-900 dark:ring-white/10"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex shrink-0 flex-col items-center pt-2.5 pb-1">
+          <span className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-zinc-700" />
+        </div>
+
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="关闭详情"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700 active:scale-95 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="flex-1 overflow-y-auto px-5 pb-4 pt-2">
+          <div className="flex items-start gap-4 pr-10">
+            <AppIcon src={data.iconUrl} name={data.name} size="lg" />
+            <div className="min-w-0 flex-1 pt-0.5">
+              <h2 className="truncate text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+                {data.name}
+              </h2>
+              <p className="mt-0.5 truncate text-xs font-medium text-slate-500 dark:text-zinc-400">
+                {data.repo}
+              </p>
+
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                {item.kind === 'catalog' && <CompatBadge status={item.app.compatibility} />}
+                {item.kind === 'tracked' && item.item.hasUpdate && (
+                  <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                    有新版本 {item.item.latestVersion ? `· ${item.item.latestVersion}` : ''}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-3 dark:bg-zinc-800/60">
+            <div className="flex flex-col items-center justify-center rounded-xl px-1 py-1 text-center">
+              <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                <Tag className="h-3 w-3" />
+                版本
+              </span>
+              <span className="mt-1 w-full truncate text-xs font-semibold text-slate-800 dark:text-zinc-100">
+                {data.version || '未知'}
+              </span>
+            </div>
+            <div className="flex flex-col items-center justify-center border-x border-slate-200/80 px-1 py-1 text-center dark:border-zinc-700/80">
+              <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                <Clock className="h-3 w-3" />
+                发布时间
+              </span>
+              <span className="mt-1 w-full truncate text-xs font-semibold text-slate-800 dark:text-zinc-100">
+                {formatRelativeTime(data.publishedAt)}
+              </span>
+            </div>
+            <div className="flex flex-col items-center justify-center rounded-xl px-1 py-1 text-center">
+              <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                <Star className="h-3 w-3" />
+                Star
+              </span>
+              <span className="mt-1 w-full truncate text-xs font-semibold text-slate-800 dark:text-zinc-100">
+                {formatStars(data.stars)}
+              </span>
+            </div>
+          </div>
+
+          {item.kind === 'catalog' && item.app.compatNotes && (
+            <div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50/70 px-3.5 py-3 dark:border-blue-500/20 dark:bg-blue-500/10">
+              <div className="text-xs font-semibold text-blue-700 dark:text-blue-300">
+                适配备注
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-blue-900/80 dark:text-blue-100/85">
+                {item.app.compatNotes}
+              </p>
+            </div>
+          )}
+
+          {data.description && (
+            <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-zinc-300">
+              {data.description}
+            </p>
+          )}
+
+          <div className="mt-5">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                <Package className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
+                安装包资产
+              </h3>
+              {assets.length > 1 && (
+                <span className="text-[11px] text-slate-400 dark:text-zinc-500">
+                  共 {assets.length} 个文件，点击切换
+                </span>
+              )}
+            </div>
+
+            {assets.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-center text-xs text-slate-500 dark:border-zinc-700 dark:bg-zinc-800/40 dark:text-zinc-400">
+                当前 Release 暂未附带 IPA 或 TIPA 安装包，可前往 GitHub Release 查看。
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {assets.map((asset, index) => {
+                  const active = index === safeIndex;
+                  return (
+                    <button
+                      key={`${asset.downloadUrl}-${index}`}
+                      type="button"
+                      onClick={() => setSelectedIndex(index)}
+                      className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition active:scale-[0.99] ${
+                        active
+                          ? 'border-blue-500 bg-blue-50/70 ring-1 ring-blue-500/20 dark:border-blue-400 dark:bg-blue-500/15 dark:ring-blue-400/20'
+                          : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-800/50 dark:hover:bg-zinc-800'
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-xs font-semibold text-slate-900 dark:text-zinc-100">
+                          {asset.name}
+                        </div>
+                        <div className="mt-1 flex items-center gap-2 text-[11px] text-slate-500 dark:text-zinc-400">
+                          <span className="rounded-md bg-slate-200/70 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-slate-700 dark:bg-zinc-700 dark:text-zinc-200">
+                            {asset.format}
+                          </span>
+                          <span>{formatBytes(asset.size)}</span>
+                        </div>
+                      </div>
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                          active
+                            ? 'border-blue-500 bg-blue-500 text-white dark:border-blue-400 dark:bg-blue-400 dark:text-zinc-950'
+                            : 'border-slate-300 dark:border-zinc-600'
+                        }`}
+                      >
+                        {active && <Check className="h-3 w-3 stroke-[3]" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-5">
+            <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-zinc-200">
+              Release 更新日志摘要
+            </h3>
+            <div className="max-h-48 overflow-y-auto rounded-2xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600 whitespace-pre-wrap break-words dark:bg-zinc-800/60 dark:text-zinc-300">
+              {data.releaseNotes?.trim() ? data.releaseNotes.trim() : '暂无更新说明'}
+            </div>
+          </div>
+        </div>
+
+        <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          {downloadAction ? (
+            <a
+              href={downloadAction.url}
+              target={downloadAction.mode === 'direct' ? '_blank' : undefined}
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
+            >
+              <Download className="h-4 w-4" />
+              <span>{downloadAction.label}</span>
+              {selectedAsset && (
+                <span className="text-xs font-normal text-blue-100">
+                  {formatBytes(selectedAsset.size)}
+                </span>
+              )}
+            </a>
+          ) : (
+            <a
+              href={releaseHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 active:scale-[0.99] dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+            >
+              <ExternalLink className="h-4 w-4" />
+              <span>前往 GitHub Release 查看</span>
+            </a>
+          )}
+
+          <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              disabled={!selectedAsset}
+              className="flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  <span>已复制直链</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>复制直链</span>
+                </>
+              )}
+            </button>
+
+            <a
+              href={releaseHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-[0.98] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              <span>GitHub Release</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
