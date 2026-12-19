@@ -1,0 +1,142 @@
+[
+  {
+    "id": "ppsspp",
+    "name": "PPSSPP",
+    "repo": "hrydgard/ppsspp",
+    "category": "模拟器",
+    "compatibility": "verified",
+    "compatNotes": "针对 iDroid v0.11 适配良好，建议在设置中开启 OpenGL 或 Vulkan 回退渲染以稳定帧率。",
+    "tags": ["PSP", "模拟器", "开源", "游戏"],
+    "assetRegex": "(?i)\\.ipa$"
+  },
+  {
+    "id": "delta",
+    "name": "Delta",
+    "repo": "rileytestut/Delta",
+    "category": "模拟器",
+    "compatibility": "verified",
+    "compatNotes": "iDroid v0.11 下可正常加载 NES、GBA、NDS 等复古主机 ROM，触控手柄布局完整。",
+    "tags": ["GBA", "NDS", "复古游戏", "模拟器"],
+    "assetRegex": "(?i)\\.ipa$"
+  },
+  {
+    "id": "provenance",
+    "name": "Provenance",
+    "repo": "Provenance-Emu/Provenance",
+    "category": "模拟器",
+    "compatibility": "playable",
+    "compatNotes": "推荐选择无扩展包版本 Provenance-iOS-NoExtensions.ipa 以减少 iDroid v0.11 安装异常。",
+    "tags": ["多平台", "PS1", "复古游戏", "模拟器"],
+    "assetRegex": "(?i)Provenance-iOS.*\\.ipa$"
+  },
+  {
+    "id": "livecontainer",
+    "name": "LiveContainer",
+    "repo": "LiveContainer/LiveContainer",
+    "category": "实用工具",
+    "compatibility": "issues",
+    "compatNotes": "依赖签名与动态代码加载能力，在 iDroid v0.11 沙盒下可能出现启动失败或 JIT 受限。",
+    "tags": ["容器", "侧载", "工具", "多开"],
+    "assetRegex": "(?i)^LiveContainer.*\\.ipa$"
+  },
+  {
+    "id": "feather",
+    "name": "Feather",
+    "repo": "khcrysalis/Feather",
+    "category": "实用工具",
+    "compatibility": "playable",
+    "compatNotes": "界面在 iDroid v0.11 竖屏显示正常，本地签名功能取决于环境证书配置。",
+    "tags": ["签名", "管理", "侧载", "工具"],
+    "assetRegex": "(?i)\\.ipa$"
+  },
+  {
+    "id": "itorrent",
+    "name": "iTorrent",
+    "repo": "XITRIX/iTorrent",
+    "category": "实用工具",
+    "compatibility": "verified",
+    "compatNotes": "iDroid v0.11 下磁力链接与种子任务管理基本正常，后台常驻需留意安卓省电策略。",
+    "tags": ["BT", "下载器", "磁力", "工具"],
+    "assetRegex": "(?i)\\.ipa$"
+  },
+  {
+    "id": "trollspeed",
+    "name": "TrollSpeed",
+    "repo": "Lessica/TrollSpeed",
+    "category": "实用工具",
+    "compatibility": "issues",
+    "compatNotes": "发行版为 TrollStore 专用 tipa 格式，悬浮网速栏依赖系统权限，iDroid v0.11 可能无法常驻。",
+    "tags": ["网速", "状态栏", "TIPA", "工具"],
+    "assetRegex": "(?i)\\.tipa$"
+  },
+  {
+    "id": "kazumi",
+    "name": "Kazumi",
+    "repo": "Predidit/Kazumi",
+    "category": "影音阅读",
+    "compatibility": "verified",
+    "compatNotes": "Flutter 构建的无签名 IPA，在 iDroid v0.11 上追番列表、弹幕与视频播放均表现流畅。",
+    "tags": ["追番", "弹幕", "视频", "Flutter"],
+    "assetRegex": "(?i)\\.ipa$"
+  },
+  {
+    "id": "animeko",
+    "name": "Animeko",
+    "repo": "open-ani/animeko",
+    "category": "影音阅读",
+    "compatibility": "verified",
+    "compatNotes": "iDroid v0.11 竖屏适配清晰，支持多数据源检索与进度同步，适合移动端日常使用。",
+    "tags": ["番剧", "弹幕", "影音", "开源"],
+    "assetRegex": "(?i)\\.ipa$"
+  },
+  {
+    "id": "piliplus",
+    "name": "PiliPlus",
+    "repo": "bggRGjQaUbCoE/PiliPlus",
+    "category": "影音阅读",
+    "compatibility": "playable",
+    "compatNotes": "第三方开源 B 站客户端，iDroid v0.11 下浏览与常规清晰度播放正常，高码率硬解视机型而定。",
+    "tags": ["视频", "弹幕", "客户端", "Flutter"],
+    "assetRegex": "(?i)\\.ipa$"
+  },
+  {
+    "id": "aidoku",
+    "name": "Aidoku",
+    "repo": "Aidoku/Aidoku",
+    "category": "影音阅读",
+    "compatibility": "verified",
+    "compatNotes": "原生 Swift 编写的轻量漫画阅读器，在 iDroid v0.11 下翻页流畅、内存占用较低。",
+    "tags": ["漫画", "阅读器", "Swift", "开源"],
+    "assetRegex": "(?i)\\.ipa$"
+  },
+  {
+    "id": "devilutionx",
+    "name": "DevilutionX",
+    "repo": "diasurgical/devilutionX",
+    "category": "游戏移植",
+    "compatibility": "verified",
+    "compatNotes": "经典暗黑破坏神 1 开源重制版，iDroid v0.11 可正常运行，需自行导入正版数据文件。",
+    "tags": ["ARPG", "移植", "经典游戏", "开源"],
+    "assetRegex": "(?i)iOS\\.ipa$"
+  },
+  {
+    "id": "pojavlauncher",
+    "name": "PojavLauncher",
+    "repo": "PojavLauncherTeam/PojavLauncher_iOS",
+    "category": "游戏移植",
+    "compatibility": "playable",
+    "compatNotes": "Minecraft Java 版启动器，iDroid v0.11 下可进主界面，高版本渲染受限于 JIT 与显卡驱动。",
+    "tags": ["Minecraft", "Java", "启动器", "移植"],
+    "assetRegex": "(?i)\\.ipa$"
+  },
+  {
+    "id": "moonlight",
+    "name": "Moonlight",
+    "repo": "moonlight-stream/moonlight-ios",
+    "category": "游戏移植",
+    "compatibility": "untested",
+    "compatNotes": "局域网低延迟串流客户端，尚未在 iDroid v0.11 上完成系统性视频解码与手柄测试。",
+    "tags": ["串流", "远程桌面", "手柄", "游戏"],
+    "assetRegex": "(?i)\\.ipa$"
+  }
+]
