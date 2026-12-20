@@ -1,13 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { AppEntry, AppsIndex, TrackedRepo } from './types/app';
+import type {
+  AltStoreApp,
+  AltStoreRepoEntry,
+  AppEntry,
+  AppsIndex,
+  ExternalSearchTemplate,
+  RepoAppsIndex,
+  TrackedRepo,
+} from './types/app';
+import { fetchAltStoreSource } from './lib/altstore';
 import { sniffGitHubRepo } from './lib/github';
 import {
+  exportBackupJson,
+  loadCustomRepos,
+  loadSearchTemplates,
   loadTrackedRepos,
-  parseAndMergeImportedJson,
+  parseAndMergeBackupJson,
+  saveCustomRepos,
+  saveSearchTemplates,
   saveTrackedRepos,
 } from './lib/storage';
 import { DiscoverTab } from './components/DiscoverTab';
 import { SearchTab } from './components/SearchTab';
+import { ReposTab } from './components/ReposTab';
 import { TrackerTab } from './components/TrackerTab';
 import { TabBar } from './components/TabBar';
 import type { TabId } from './components/TabBar';
@@ -20,6 +35,18 @@ export function App() {
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [presetRepos, setPresetRepos] = useState<AltStoreRepoEntry[]>([]);
+  const [reposLoading, setReposLoading] = useState(true);
+  const [reposError, setReposError] = useState<string | null>(null);
+
+  const [customRepos, setCustomRepos] = useState<AltStoreRepoEntry[]>(() => loadCustomRepos());
+  const [refreshingRepos, setRefreshingRepos] = useState(false);
+
+  const [searchTemplates, setSearchTemplates] = useState<ExternalSearchTemplate[]>(() =>
+    loadSearchTemplates()
+  );
+
   const [tracked, setTracked] = useState<TrackedRepo[]>(() => loadTrackedRepos());
   const [checking, setChecking] = useState(false);
   const [sheetItem, setSheetItem] = useState<SheetItem | null>(null);
@@ -49,7 +76,15 @@ export function App() {
     saveTrackedRepos(tracked);
   }, [tracked]);
 
-  const fetchIndex = useCallback(async () => {
+  useEffect(() => {
+    saveCustomRepos(customRepos);
+  }, [customRepos]);
+
+  useEffect(() => {
+    saveSearchTemplates(searchTemplates);
+  }, [searchTemplates]);
+
+  const fetchCatalog = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -68,9 +103,31 @@ export function App() {
     }
   }, []);
 
+  const fetchPresetRepos = useCallback(async () => {
+    setReposLoading(true);
+    setReposError(null);
+    try {
+      const response = await fetch('./data/repo_apps.json', { cache: 'no-cache' });
+      if (!response.ok) {
+        throw new Error(`软件源响应异常，状态码 ${response.status}`);
+      }
+      const data = (await response.json()) as RepoAppsIndex;
+      setPresetRepos(Array.isArray(data.repos) ? data.repos : []);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '无法读取预置软件源索引';
+      setReposError(message);
+    } finally {
+      setReposLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    void fetchIndex();
-  }, [fetchIndex]);
+    void Promise.allSettled([fetchCatalog(), fetchPresetRepos()]);
+  }, [fetchCatalog, fetchPresetRepos]);
+
+  const allRepos = useMemo(() => {
+    return [...presetRepos, ...customRepos];
+  }, [presetRepos, customRepos]);
 
   const trackedRepoNames = useMemo(() => {
     return new Set(tracked.map((item) => item.repo.toLowerCase()));
@@ -79,6 +136,143 @@ export function App() {
   const hasUpdates = useMemo(() => {
     return tracked.some((item) => Boolean(item.hasUpdate));
   }, [tracked]);
+
+  const handleSelectRepoApp = useCallback((app: AltStoreApp, repoName: string) => {
+    setSheetItem({ kind: 'repoApp', app, repoName });
+  }, []);
+
+  const handleAddCustomRepo = useCallback(
+    (repo: AltStoreRepoEntry) => {
+      let updated = false;
+      setCustomRepos((prev) => {
+        const key = repo.sourceUrl.trim().toLowerCase();
+        const index = prev.findIndex((item) => item.sourceUrl.trim().toLowerCase() === key);
+        if (index === -1) {
+          return [repo, ...prev];
+        }
+        updated = true;
+        const next = [...prev];
+        next[index] = {
+          ...prev[index],
+          ...repo,
+          id: prev[index].id,
+          isPreset: false,
+          errorMessage: undefined,
+        };
+        return next;
+      });
+      showToast(updated ? `已更新软件源 ${repo.name}` : `已添加软件源 ${repo.name}`);
+    },
+    [showToast]
+  );
+
+  const handleRefreshCustomRepo = useCallback(
+    async (url: string) => {
+      const key = url.trim().toLowerCase();
+      try {
+        const refreshed = await fetchAltStoreSource(url);
+        setCustomRepos((prev) =>
+          prev.map((item) =>
+            item.sourceUrl.trim().toLowerCase() === key
+              ? {
+                  ...item,
+                  ...refreshed,
+                  id: item.id,
+                  isPreset: false,
+                  errorMessage: undefined,
+                }
+              : item
+          )
+        );
+        showToast(`已刷新 ${refreshed.name}`);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : '刷新失败';
+        setCustomRepos((prev) =>
+          prev.map((item) =>
+            item.sourceUrl.trim().toLowerCase() === key
+              ? { ...item, errorMessage: message }
+              : item
+          )
+        );
+        showToast(`刷新失败：${message}`);
+      }
+    },
+    [showToast]
+  );
+
+  const handleRefreshAllCustom = useCallback(async () => {
+    if (refreshingRepos || customRepos.length === 0) return;
+    setRefreshingRepos(true);
+    let okCount = 0;
+    let failedCount = 0;
+    const snapshot = [...customRepos];
+    const results = new Map<string, AltStoreRepoEntry>();
+
+    try {
+      const batchSize = 3;
+      for (let i = 0; i < snapshot.length; i += batchSize) {
+        const batch = snapshot.slice(i, i + batchSize);
+        await Promise.all(
+          batch.map(async (existing) => {
+            try {
+              const refreshed = await fetchAltStoreSource(existing.sourceUrl);
+              okCount += 1;
+              results.set(existing.id, {
+                ...existing,
+                ...refreshed,
+                id: existing.id,
+                isPreset: false,
+                errorMessage: undefined,
+              });
+            } catch (err) {
+              failedCount += 1;
+              const message = err instanceof Error ? err.message : '网络异常';
+              results.set(existing.id, {
+                ...existing,
+                errorMessage: message,
+              });
+            }
+          })
+        );
+      }
+
+      setCustomRepos((prev) => prev.map((item) => results.get(item.id) ?? item));
+
+      if (failedCount === 0) {
+        showToast(`已刷新全部 ${okCount} 个自定义源`);
+      } else if (okCount > 0) {
+        showToast(`已刷新 ${okCount} 个源，${failedCount} 个失败`);
+      } else {
+        showToast(`${failedCount} 个自定义源刷新失败`);
+      }
+    } finally {
+      setRefreshingRepos(false);
+    }
+  }, [refreshingRepos, customRepos, showToast]);
+
+  const handleRemoveCustomRepo = useCallback(
+    (id: string) => {
+      setCustomRepos((prev) => prev.filter((item) => item.id !== id));
+      showToast('已移除自定义软件源');
+    },
+    [showToast]
+  );
+
+  const handleAddTemplate = useCallback(
+    (tpl: ExternalSearchTemplate) => {
+      setSearchTemplates((prev) => [tpl, ...prev]);
+      showToast(`已添加模板 ${tpl.name}`);
+    },
+    [showToast]
+  );
+
+  const handleRemoveTemplate = useCallback(
+    (id: string) => {
+      setSearchTemplates((prev) => prev.filter((item) => item.id !== id));
+      showToast('已删除搜索模板');
+    },
+    [showToast]
+  );
 
   const handleAddTracked = useCallback((repo: TrackedRepo) => {
     setTracked((prev) => {
@@ -177,26 +371,55 @@ export function App() {
     }
   }, [checking, tracked, showToast]);
 
-  const handleImport = useCallback(
+  const handleExportBackup = useCallback(() => {
+    const json = exportBackupJson(tracked, customRepos, searchTemplates);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ipafetch-backup.json';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast('已导出完整备份');
+  }, [tracked, customRepos, searchTemplates, showToast]);
+
+  const handleImportBackup = useCallback(
     (rawJson: string) => {
       try {
-        const { merged, addedCount, updatedCount } = parseAndMergeImportedJson(rawJson, tracked);
-        setTracked(merged);
-        if (addedCount > 0 && updatedCount > 0) {
-          showToast(`已新增 ${addedCount} 条，更新 ${updatedCount} 条订阅`);
-        } else if (addedCount > 0) {
-          showToast(`已导入 ${addedCount} 条订阅`);
-        } else if (updatedCount > 0) {
-          showToast(`已更新 ${updatedCount} 条现有订阅`);
+        const result = parseAndMergeBackupJson(
+          rawJson,
+          tracked,
+          customRepos,
+          searchTemplates
+        );
+        setTracked(result.tracked);
+        setCustomRepos(result.customRepos);
+        setSearchTemplates(result.searchTemplates);
+
+        const parts: string[] = [];
+        if (result.addedTracked > 0) {
+          parts.push(`新增 ${result.addedTracked} 条追踪`);
+        }
+        if (result.addedRepos > 0) {
+          parts.push(`新增 ${result.addedRepos} 个软件源`);
+        }
+        if (result.addedTemplates > 0) {
+          parts.push(`新增 ${result.addedTemplates} 个模板`);
+        }
+
+        if (parts.length > 0) {
+          showToast(`导入成功：${parts.join('、')}`);
         } else {
-          showToast('订阅文件为空，未发生变更');
+          showToast('备份已合并，未发现新增条目');
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : '导入失败，请检查 JSON 格式';
         showToast(message);
       }
     },
-    [tracked, showToast]
+    [tracked, customRepos, searchTemplates, showToast]
   );
 
   const handleSelectTracked = useCallback((item: TrackedRepo) => {
@@ -229,7 +452,7 @@ export function App() {
             generatedAt={generatedAt}
             loading={loading}
             error={error}
-            onRetry={() => void fetchIndex()}
+            onRetry={() => void fetchCatalog()}
             onSelectApp={(app) => setSheetItem({ kind: 'catalog', app })}
           />
         )}
@@ -237,9 +460,33 @@ export function App() {
         {activeTab === 'search' && (
           <SearchTab
             apps={apps}
+            allRepos={allRepos}
+            tracked={tracked}
             onSelectApp={(app) => setSheetItem({ kind: 'catalog', app })}
+            onSelectRepoApp={handleSelectRepoApp}
+            onSelectTracked={handleSelectTracked}
             onTrackRepo={handleAddTracked}
             trackedRepoNames={trackedRepoNames}
+            searchTemplates={searchTemplates}
+            onAddTemplate={handleAddTemplate}
+            onRemoveTemplate={handleRemoveTemplate}
+            onToast={showToast}
+          />
+        )}
+
+        {activeTab === 'repos' && (
+          <ReposTab
+            presetRepos={presetRepos}
+            customRepos={customRepos}
+            loading={reposLoading}
+            error={reposError}
+            onRetryPreset={() => void fetchPresetRepos()}
+            onAddCustomRepo={handleAddCustomRepo}
+            onRefreshCustomRepo={handleRefreshCustomRepo}
+            onRefreshAllCustom={handleRefreshAllCustom}
+            refreshing={refreshingRepos}
+            onRemoveCustomRepo={handleRemoveCustomRepo}
+            onSelectRepoApp={handleSelectRepoApp}
             onToast={showToast}
           />
         )}
@@ -252,7 +499,8 @@ export function App() {
             onCheckUpdates={handleCheckUpdates}
             checking={checking}
             onSelectTracked={handleSelectTracked}
-            onImport={handleImport}
+            onExportBackup={handleExportBackup}
+            onImportBackup={handleImportBackup}
             onToast={showToast}
           />
         )}

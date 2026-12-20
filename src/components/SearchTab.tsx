@@ -1,34 +1,66 @@
 import { useMemo, useState } from 'react';
+import type { FormEvent, MouseEvent } from 'react';
 import {
   Check,
+  ChevronUp,
   Code2,
+  ExternalLink,
   Globe,
   Loader2,
   Plus,
   Search,
   Star,
+  Trash2,
   X,
 } from 'lucide-react';
-import type { AppEntry, GitHubSearchRepo, TrackedRepo } from '../types/app';
-import { formatStars } from '../lib/format';
+import type {
+  AltStoreApp,
+  AltStoreRepoEntry,
+  AppEntry,
+  ExternalSearchTemplate,
+  GitHubSearchRepo,
+  TrackedRepo,
+} from '../types/app';
+import { formatBytes, formatStars } from '../lib/format';
 import { searchGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
-import { AppCard } from './AppCard';
+import { AppIcon } from './AppIcon';
+import { CompatBadge } from './CompatBadge';
 
 interface SearchTabProps {
   apps: AppEntry[];
+  allRepos: AltStoreRepoEntry[];
+  tracked: TrackedRepo[];
   onSelectApp: (app: AppEntry) => void;
+  onSelectRepoApp: (app: AltStoreApp, repoName: string) => void;
+  onSelectTracked: (item: TrackedRepo) => void;
   onTrackRepo: (repo: TrackedRepo) => void;
   trackedRepoNames: Set<string>;
+  searchTemplates: ExternalSearchTemplate[];
+  onAddTemplate: (tpl: ExternalSearchTemplate) => void;
+  onRemoveTemplate: (id: string) => void;
   onToast: (msg: string) => void;
 }
 
 const SUGGESTIONS = ['模拟器', '影音阅读', '实用工具', '游戏移植'];
 
+interface RepoAppMatch {
+  key: string;
+  repoName: string;
+  app: AltStoreApp;
+}
+
 export function SearchTab({
   apps,
+  allRepos,
+  tracked,
   onSelectApp,
+  onSelectRepoApp,
+  onSelectTracked,
   onTrackRepo,
   trackedRepoNames,
+  searchTemplates,
+  onAddTemplate,
+  onRemoveTemplate,
   onToast,
 }: SearchTabProps) {
   const [query, setQuery] = useState('');
@@ -38,12 +70,30 @@ export function SearchTab({
   const [searchedQuery, setSearchedQuery] = useState<string | null>(null);
   const [sniffingRepo, setSniffingRepo] = useState<string | null>(null);
 
+  const [showAddTemplate, setShowAddTemplate] = useState(false);
+  const [tplName, setTplName] = useState('');
+  const [tplUrl, setTplUrl] = useState('');
+  const [tplError, setTplError] = useState<string | null>(null);
+
   const trimmedQuery = query.trim();
 
-  const localResults = useMemo(() => {
-    if (!trimmedQuery) return [];
+  const totalRepoAppsCount = useMemo(
+    () => allRepos.reduce((sum, repo) => sum + repo.apps.length, 0),
+    [allRepos]
+  );
+
+  const { catalogMatches, repoMatches, trackedMatches } = useMemo(() => {
+    if (!trimmedQuery) {
+      return {
+        catalogMatches: [] as AppEntry[],
+        repoMatches: [] as RepoAppMatch[],
+        trackedMatches: [] as TrackedRepo[],
+      };
+    }
+
     const tokens = trimmedQuery.toLowerCase().split(/\s+/).filter(Boolean);
-    return apps.filter((app) => {
+
+    const matchedCatalog = apps.filter((app) => {
       const haystack = [
         app.name,
         app.description,
@@ -55,7 +105,43 @@ export function SearchTab({
         .toLowerCase();
       return tokens.every((token) => haystack.includes(token));
     });
-  }, [apps, trimmedQuery]);
+
+    const matchedRepoApps: RepoAppMatch[] = [];
+    for (const repo of allRepos) {
+      for (const app of repo.apps) {
+        const haystack = [
+          app.name,
+          app.developerName,
+          app.localizedDescription,
+          app.bundleIdentifier,
+          repo.name,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (tokens.every((token) => haystack.includes(token))) {
+          matchedRepoApps.push({
+            key: `${repo.id}:${app.bundleIdentifier}:${app.name}`,
+            repoName: repo.name,
+            app,
+          });
+        }
+      }
+    }
+
+    const matchedTracked = tracked.filter((item) => {
+      const haystack = [item.name, item.repo, item.description].join(' ').toLowerCase();
+      return tokens.every((token) => haystack.includes(token));
+    });
+
+    return {
+      catalogMatches: matchedCatalog,
+      repoMatches: matchedRepoApps,
+      trackedMatches: matchedTracked,
+    };
+  }, [apps, allRepos, tracked, trimmedQuery]);
+
+  const totalLocalCount =
+    catalogMatches.length + repoMatches.length + trackedMatches.length;
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
@@ -86,9 +172,9 @@ export function SearchTab({
   const handleSniffAndTrack = async (fullName: string) => {
     setSniffingRepo(fullName);
     try {
-      const tracked = await sniffGitHubRepo(fullName);
-      onTrackRepo(tracked);
-      onToast(`已追踪 ${tracked.name}`);
+      const nextTracked = await sniffGitHubRepo(fullName);
+      onTrackRepo(nextTracked);
+      onToast(`已追踪 ${nextTracked.name}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : '嗅探仓库失败';
       onToast(message);
@@ -101,6 +187,46 @@ export function SearchTab({
     return trackedRepoNames.has(fullName.toLowerCase()) || trackedRepoNames.has(fullName);
   };
 
+  const buildTemplateHref = (urlTemplate: string): string => {
+    if (!urlTemplate.includes('{query}')) {
+      return urlTemplate;
+    }
+    return urlTemplate.replace(/\{query\}/g, encodeURIComponent(trimmedQuery));
+  };
+
+  const handleTemplateClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    tpl: ExternalSearchTemplate
+  ) => {
+    if (tpl.urlTemplate.includes('{query}') && !trimmedQuery) {
+      event.preventDefault();
+      onToast('请先在上方输入搜索关键词');
+    }
+  };
+
+  const handleSubmitTemplate = (event: FormEvent) => {
+    event.preventDefault();
+    const name = tplName.trim();
+    const urlTemplate = tplUrl.trim();
+    if (!name) {
+      setTplError('请输入模板名称');
+      return;
+    }
+    if (!/^https?:\/\//i.test(urlTemplate)) {
+      setTplError('URL 模板需以 http:// 或 https:// 开头');
+      return;
+    }
+    setTplError(null);
+    onAddTemplate({
+      id: `tpl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name,
+      urlTemplate,
+    });
+    setTplName('');
+    setTplUrl('');
+    setShowAddTemplate(false);
+  };
+
   return (
     <div className="flex flex-col">
       <header className="px-4 pt-3 pb-2">
@@ -108,7 +234,7 @@ export function SearchTab({
           搜索
         </h1>
         <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
-          检索本地精选索引，亦可直连 GitHub 搜寻开源 IPA
+          同时检索精选索引、软件源聚合与我的追踪，亦可直连 GitHub
         </p>
 
         <div className="relative mt-3">
@@ -118,11 +244,11 @@ export function SearchTab({
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && trimmedQuery && localResults.length === 0) {
+              if (e.key === 'Enter' && trimmedQuery && totalLocalCount === 0) {
                 void handleRemoteSearch();
               }
             }}
-            placeholder="搜索应用名称、仓库名、分类或标签"
+            placeholder="搜索应用名称、开发者、仓库名、分类或标签"
             className="w-full rounded-2xl border-0 bg-white py-3 pl-10 pr-10 text-sm text-slate-900 shadow-sm ring-1 ring-slate-200/80 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-zinc-800 dark:placeholder:text-zinc-500 dark:focus:ring-blue-400"
           />
           {query && (
@@ -157,20 +283,127 @@ export function SearchTab({
               ))}
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-400 dark:text-zinc-500">
-              当前索引已收录 {apps.length} 款开源应用，输入任意关键词即时筛选。
+              当前覆盖 {apps.length} 款 GitHub 精选、{totalRepoAppsCount} 款软件源应用与{' '}
+              {tracked.length} 个追踪仓库，输入关键词即时筛选。
             </p>
           </div>
         ) : (
           <>
-            {localResults.length > 0 ? (
+            {totalLocalCount > 0 ? (
               <section className="space-y-2.5">
                 <div className="flex items-center justify-between px-0.5">
                   <h2 className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
-                    本地精选结果 · {localResults.length} 项
+                    本地与软件源结果 · {totalLocalCount} 项
                   </h2>
                 </div>
-                {localResults.map((app) => (
-                  <AppCard key={app.id} app={app} onClick={() => onSelectApp(app)} />
+
+                {catalogMatches.map((app) => (
+                  <button
+                    key={`catalog:${app.id}`}
+                    type="button"
+                    onClick={() => onSelectApp(app)}
+                    className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-3.5 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
+                  >
+                    <div className="flex items-start gap-3">
+                      <AppIcon src={app.iconUrl} name={app.name} size="md" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-zinc-50">
+                            {app.name}
+                          </h3>
+                          <CompatBadge status={app.compatibility} compact />
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
+                          {app.description || '暂无应用简介'}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-medium">
+                          <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                            GitHub 精选
+                          </span>
+                          <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            {app.version || '未知版本'}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-slate-500 dark:text-zinc-400">
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                            {formatStars(app.stars)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+
+                {repoMatches.map(({ key, repoName, app }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => onSelectRepoApp(app, repoName)}
+                    className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-3.5 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
+                  >
+                    <div className="flex items-start gap-3">
+                      <AppIcon src={app.iconURL} name={app.name} size="md" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-zinc-50">
+                            {app.name}
+                          </h3>
+                          <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            {app.version || '未知版本'}
+                          </span>
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
+                          {app.localizedDescription || '暂无应用简介'}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-medium">
+                          <span className="max-w-[180px] truncate rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
+                            {repoName}
+                          </span>
+                          {app.developerName && (
+                            <span className="truncate text-slate-400 dark:text-zinc-500">
+                              {app.developerName}
+                            </span>
+                          )}
+                          <span className="text-slate-400 dark:text-zinc-500">
+                            {formatBytes(app.size)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+
+                {trackedMatches.map((item) => (
+                  <button
+                    key={`tracked:${item.id}`}
+                    type="button"
+                    onClick={() => onSelectTracked(item)}
+                    className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-3.5 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
+                  >
+                    <div className="flex items-start gap-3">
+                      <AppIcon src={item.iconUrl} name={item.name} size="md" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-zinc-50">
+                            {item.name}
+                          </h3>
+                          <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            {item.version || '未知版本'}
+                          </span>
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
+                          {item.description || '暂无项目简介'}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-medium">
+                          <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                            我的追踪
+                          </span>
+                          <span className="truncate text-slate-400 dark:text-zinc-500">
+                            {item.repo}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
                 ))}
 
                 <button
@@ -193,7 +426,7 @@ export function SearchTab({
                   <Globe className="h-6 w-6" />
                 </div>
                 <h2 className="mt-3 text-sm font-semibold text-slate-900 dark:text-zinc-100">
-                  本地索引未找到「{trimmedQuery}」
+                  本地索引与软件源未找到「{trimmedQuery}」
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
                   可以直接调用 GitHub API 实时查找包含 IPA 或侧载安装包的开源仓库。
@@ -250,7 +483,7 @@ export function SearchTab({
                   </div>
                 ) : (
                   remoteResults.map((repo) => {
-                    const tracked = isRepoTracked(repo.fullName);
+                    const isTracked = isRepoTracked(repo.fullName);
                     const sniffing = sniffingRepo === repo.fullName;
                     return (
                       <div
@@ -300,15 +533,15 @@ export function SearchTab({
 
                               <button
                                 type="button"
-                                disabled={tracked || sniffing}
+                                disabled={isTracked || sniffing}
                                 onClick={() => void handleSniffAndTrack(repo.fullName)}
                                 className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
-                                  tracked
+                                  isTracked
                                     ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
                                     : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 dark:bg-blue-500 dark:hover:bg-blue-400'
                                 }`}
                               >
-                                {tracked ? (
+                                {isTracked ? (
                                   <>
                                     <Check className="h-3.5 w-3.5" />
                                     <span>已追踪</span>
@@ -336,6 +569,117 @@ export function SearchTab({
             )}
           </>
         )}
+
+        <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                外部扩展搜索模板
+              </h2>
+              <p className="mt-0.5 text-[11px] text-slate-400 dark:text-zinc-500">
+                仅做纯前端跳转，不托管任何外部内容
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setShowAddTemplate((prev) => !prev);
+                setTplError(null);
+              }}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            >
+              {showAddTemplate ? (
+                <>
+                  <ChevronUp className="h-3.5 w-3.5" />
+                  <span>收起</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>新增模板</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {showAddTemplate && (
+            <form
+              onSubmit={handleSubmitTemplate}
+              className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3 dark:bg-zinc-800/60"
+            >
+              <input
+                type="text"
+                value={tplName}
+                onChange={(e) => {
+                  setTplName(e.target.value);
+                  if (tplError) setTplError(null);
+                }}
+                placeholder="模板名称，例如 GitHub Code"
+                className="w-full rounded-xl border-0 bg-white px-3 py-2 text-xs text-slate-900 ring-1 ring-slate-200/80 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-zinc-700 dark:placeholder:text-zinc-500"
+              />
+              <input
+                type="url"
+                value={tplUrl}
+                onChange={(e) => {
+                  setTplUrl(e.target.value);
+                  if (tplError) setTplError(null);
+                }}
+                placeholder="URL 模板，用 {query} 代表关键词"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                className="w-full rounded-xl border-0 bg-white px-3 py-2 text-xs text-slate-900 ring-1 ring-slate-200/80 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-zinc-700 dark:placeholder:text-zinc-500"
+              />
+              {tplError && (
+                <p className="text-[11px] text-red-600 dark:text-red-400">{tplError}</p>
+              )}
+              <button
+                type="submit"
+                className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>保存搜索模板</span>
+              </button>
+            </form>
+          )}
+
+          {searchTemplates.length === 0 ? (
+            <p className="mt-3 text-xs text-slate-400 dark:text-zinc-500">
+              暂无自定义模板，可点击右上角新增外部检索入口。
+            </p>
+          ) : (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {searchTemplates.map((tpl) => {
+                const href = buildTemplateHref(tpl.urlTemplate);
+                return (
+                  <div
+                    key={tpl.id}
+                    className="inline-flex max-w-full items-center overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/70 dark:bg-zinc-800 dark:ring-zinc-700/70"
+                  >
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => handleTemplateClick(e, tpl)}
+                      className="inline-flex min-w-0 items-center gap-1.5 py-1.5 pl-3 pr-2 text-xs font-medium text-slate-700 transition hover:text-blue-600 dark:text-zinc-200 dark:hover:text-blue-400"
+                    >
+                      <span className="truncate">{tpl.name}</span>
+                      <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveTemplate(tpl.id)}
+                      aria-label={`删除模板 ${tpl.name}`}
+                      className="flex h-7 w-7 shrink-0 items-center justify-center border-l border-slate-200/80 text-slate-400 transition hover:bg-red-50 hover:text-red-500 dark:border-zinc-700 dark:text-zinc-500 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

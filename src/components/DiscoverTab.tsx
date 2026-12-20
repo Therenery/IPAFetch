@@ -1,6 +1,13 @@
-import { useMemo, useState } from 'react';
-import { AlertCircle, Clock, RotateCcw, ShieldCheck } from 'lucide-react';
-import type { AppEntry } from '../types/app';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  RotateCcw,
+  ShieldCheck,
+} from 'lucide-react';
+import type { AppEntry, CompatibilityStatus } from '../types/app';
 import { formatRelativeTime } from '../lib/format';
 import { AppCard } from './AppCard';
 
@@ -16,6 +23,22 @@ const FILTER_OPTIONS = [
 ] as const;
 
 type FilterOption = (typeof FILTER_OPTIONS)[number];
+
+const COMPAT_WEIGHT: Record<CompatibilityStatus, number> = {
+  verified: 0,
+  playable: 1,
+  untested: 2,
+  issues: 3,
+};
+
+function compareByCompatThenStars(a: AppEntry, b: AppEntry): number {
+  const wa = COMPAT_WEIGHT[a.compatibility] ?? 2;
+  const wb = COMPAT_WEIGHT[b.compatibility] ?? 2;
+  if (wa !== wb) {
+    return wa - wb;
+  }
+  return b.stars - a.stars;
+}
 
 interface DiscoverTabProps {
   apps: AppEntry[];
@@ -51,14 +74,60 @@ export function DiscoverTab({
   onSelectApp,
 }: DiscoverTabProps) {
   const [activeFilter, setActiveFilter] = useState<FilterOption>('全部');
+  const filterScrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollIndicators = useCallback(() => {
+    const el = filterScrollRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 2);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  }, []);
+
+  useEffect(() => {
+    updateScrollIndicators();
+    const el = filterScrollRef.current;
+    if (!el) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth) return;
+      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+        event.preventDefault();
+        el.scrollLeft += event.deltaY;
+      }
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('resize', updateScrollIndicators);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateScrollIndicators);
+      observer.observe(el);
+    }
+
+    return () => {
+      el.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('resize', updateScrollIndicators);
+      observer?.disconnect();
+    };
+  }, [updateScrollIndicators]);
+
+  const scrollFiltersBy = (delta: number) => {
+    filterScrollRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
+  };
 
   const filteredApps = useMemo(() => {
     const list = [...apps];
     switch (activeFilter) {
       case '全部':
-        return list;
+      case '热门高星':
+        return list.sort(compareByCompatThenStars);
       case '实测可用':
-        return list.filter((app) => app.compatibility === 'verified');
+        return list
+          .filter((app) => app.compatibility === 'verified')
+          .sort(compareByCompatThenStars);
       case '近期更新':
         return list
           .filter((app) => Boolean(app.publishedAt))
@@ -67,10 +136,10 @@ export function DiscoverTab({
             const tb = b.publishedAt ? Date.parse(b.publishedAt) : 0;
             return tb - ta;
           });
-      case '热门高星':
-        return list.sort((a, b) => b.stars - a.stars);
       default:
-        return list.filter((app) => app.category === activeFilter);
+        return list
+          .filter((app) => app.category === activeFilter)
+          .sort(compareByCompatThenStars);
     }
   }, [apps, activeFilter]);
 
@@ -94,24 +163,64 @@ export function DiscoverTab({
         </div>
       </header>
 
-      <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-2.5">
-        {FILTER_OPTIONS.map((option) => {
-          const active = option === activeFilter;
-          return (
+      <div className="relative">
+        <div
+          ref={filterScrollRef}
+          onScroll={updateScrollIndicators}
+          className="no-scrollbar flex gap-2 overflow-x-auto scroll-smooth px-4 py-2.5"
+        >
+          {FILTER_OPTIONS.map((option) => {
+            const active = option === activeFilter;
+            return (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setActiveFilter(option)}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+                  active
+                    ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20 dark:bg-blue-500 dark:text-white'
+                    : 'bg-white text-slate-600 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800'
+                }`}
+              >
+                {option}
+              </button>
+            );
+          })}
+        </div>
+
+        {canScrollLeft && (
+          <>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-50 via-slate-50/85 to-transparent dark:from-zinc-950 dark:via-zinc-950/85"
+            />
             <button
-              key={option}
               type="button"
-              onClick={() => setActiveFilter(option)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
-                active
-                  ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20 dark:bg-blue-500 dark:text-white'
-                  : 'bg-white text-slate-600 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800'
-              }`}
+              onClick={() => scrollFiltersBy(-180)}
+              aria-label="向左滚动筛选栏"
+              className="hidden sm:flex absolute left-1.5 top-1/2 h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-sm ring-1 ring-slate-200/80 backdrop-blur transition hover:bg-white hover:text-slate-900 active:scale-95 dark:bg-zinc-900/95 dark:text-zinc-300 dark:ring-zinc-700 dark:hover:text-zinc-50"
             >
-              {option}
+              <ChevronLeft className="h-4 w-4" />
             </button>
-          );
-        })}
+          </>
+        )}
+
+        {canScrollRight && (
+          <>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-50 via-slate-50/85 to-transparent dark:from-zinc-950 dark:via-zinc-950/85"
+            />
+            <button
+              type="button"
+              onClick={() => scrollFiltersBy(180)}
+              aria-label="向右滚动筛选栏"
+              className="hidden sm:flex absolute right-1.5 top-1/2 h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-sm ring-1 ring-slate-200/80 backdrop-blur transition hover:bg-white hover:text-slate-900 active:scale-95 dark:bg-zinc-900/95 dark:text-zinc-300 dark:ring-zinc-700 dark:hover:text-zinc-50"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </>
+        )}
       </div>
 
       <section className="space-y-2.5 px-4 pt-1 pb-4">
@@ -168,7 +277,9 @@ export function DiscoverTab({
       <footer className="px-5 pt-2 pb-6">
         <div className="flex items-start gap-2 rounded-2xl bg-slate-100/80 px-3.5 py-3 text-[11px] leading-relaxed text-slate-500 dark:bg-zinc-900/70 dark:text-zinc-400">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-zinc-500" />
-          <p>仅索引开源项目 GitHub Releases 元数据，不托管商业砸壳 IPA。</p>
+          <p>
+            仅索引开源项目元数据、公开 AltStore 源与 GitHub Releases 直链，不托管任何商业砸壳 IPA。
+          </p>
         </div>
       </footer>
     </div>

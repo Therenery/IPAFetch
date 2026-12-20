@@ -5,12 +5,21 @@ import {
   Copy,
   Download,
   ExternalLink,
+  History,
+  Layers,
   Package,
   Star,
   Tag,
   X,
 } from 'lucide-react';
-import type { AppEntry, ReleaseAsset, TrackedRepo } from '../types/app';
+import type {
+  AltStoreApp,
+  AltStoreVersion,
+  AppEntry,
+  AssetFormat,
+  ReleaseAsset,
+  TrackedRepo,
+} from '../types/app';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { resolveDownloadAction } from '../lib/idroidScheme';
 import { AppIcon } from './AppIcon';
@@ -18,7 +27,8 @@ import { CompatBadge } from './CompatBadge';
 
 export type SheetItem =
   | { kind: 'catalog'; app: AppEntry }
-  | { kind: 'tracked'; item: TrackedRepo };
+  | { kind: 'tracked'; item: TrackedRepo }
+  | { kind: 'repoApp'; app: AltStoreApp; repoName: string };
 
 interface AppDetailSheetProps {
   item: SheetItem | null;
@@ -46,12 +56,38 @@ function fallbackCopyText(text: string): boolean {
   }
 }
 
+function inferFormatFromUrl(url: string): AssetFormat {
+  const cleanUrl = url.split('?')[0].split('#')[0].toLowerCase();
+  return cleanUrl.endsWith('.tipa') ? 'tipa' : 'ipa';
+}
+
+function buildRepoAppAsset(app: AltStoreApp, activeVersion: AltStoreVersion | null): ReleaseAsset | null {
+  const downloadUrl = (activeVersion?.downloadURL || app.downloadURL || '').trim();
+  if (!downloadUrl) {
+    return null;
+  }
+  const format = inferFormatFromUrl(downloadUrl);
+  const versionLabel = activeVersion?.version || app.version || 'latest';
+  const size = activeVersion ? activeVersion.size : app.size;
+  return {
+    name: `${app.name}-${versionLabel}.${format}`,
+    downloadUrl,
+    size: Number.isFinite(size) && size > 0 ? size : 0,
+    contentType: 'application/octet-stream',
+    format,
+  };
+}
+
 export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copied, setCopied] = useState(false);
 
   const itemKey = item
-    ? `${item.kind}:${item.kind === 'catalog' ? item.app.id : item.item.id}`
+    ? item.kind === 'catalog'
+      ? `catalog:${item.app.id}`
+      : item.kind === 'tracked'
+        ? `tracked:${item.item.id}`
+        : `repoApp:${item.repoName}:${item.app.bundleIdentifier}:${item.app.name}`
     : '';
 
   useEffect(() => {
@@ -80,16 +116,10 @@ export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) 
 
   if (!item) return null;
 
-  const data = item.kind === 'catalog' ? item.app : item.item;
-  const assets: ReleaseAsset[] = data.assets ?? [];
-  const safeIndex = selectedIndex < assets.length ? selectedIndex : 0;
-  const selectedAsset: ReleaseAsset | null = assets.length > 0 ? assets[safeIndex] : null;
-  const downloadAction = selectedAsset ? resolveDownloadAction(selectedAsset) : null;
-  const releaseHref = data.releaseUrl || data.repoUrl;
+  const title = item.kind === 'repoApp' ? item.app.name : item.kind === 'catalog' ? item.app.name : item.item.name;
 
-  const handleCopyLink = async () => {
-    if (!selectedAsset) return;
-    const url = selectedAsset.downloadUrl;
+  const handleCopyUrl = async (url: string) => {
+    if (!url) return;
     let success = false;
 
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -111,6 +141,234 @@ export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) 
       onToast('复制失败，请长按链接手动复制');
     }
   };
+
+  if (item.kind === 'repoApp') {
+    const { app, repoName } = item;
+    const versions = Array.isArray(app.versions) ? app.versions : [];
+    const safeVersionIndex = selectedIndex < versions.length ? selectedIndex : 0;
+    const activeVersion = versions.length > 0 ? versions[safeVersionIndex] : null;
+    const displayVersion = activeVersion?.version || app.version || '未知';
+    const displayDate = activeVersion?.date ?? app.versionDate ?? null;
+    const displaySize = activeVersion ? activeVersion.size : app.size;
+    const displayNotes = activeVersion?.localizedDescription || app.versionDescription || '';
+    const selectedAsset = buildRepoAppAsset(app, activeVersion);
+    const downloadAction = selectedAsset ? resolveDownloadAction(selectedAsset) : null;
+
+    return (
+      <div
+        className="fixed inset-0 z-50 flex items-end justify-center"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${title} 详情`}
+      >
+        <div
+          className="fixed inset-0 bg-slate-950/45 backdrop-blur-[2px] transition-opacity"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+
+        <div
+          className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl ring-1 ring-slate-900/5 dark:bg-zinc-900 dark:ring-white/10"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex shrink-0 flex-col items-center pt-2.5 pb-1">
+            <span className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-zinc-700" />
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="关闭详情"
+            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700 active:scale-95 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+          >
+            <X className="h-4 w-4" />
+          </button>
+
+          <div className="flex-1 overflow-y-auto px-5 pb-4 pt-2">
+            <div className="flex items-start gap-4 pr-10">
+              <AppIcon src={app.iconURL} name={app.name} size="lg" />
+              <div className="min-w-0 flex-1 pt-0.5">
+                <h2 className="break-words text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+                  {app.name}
+                </h2>
+                <p className="mt-0.5 break-words text-xs font-medium text-slate-500 dark:text-zinc-400">
+                  {app.developerName || '未知开发者'}
+                </p>
+                <p className="mt-0.5 break-all font-mono text-[11px] text-slate-400 dark:text-zinc-500">
+                  {app.bundleIdentifier}
+                </p>
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-500/20 dark:bg-indigo-400/15 dark:text-indigo-300 dark:ring-indigo-400/25">
+                    <Layers className="h-3 w-3" />
+                    {repoName}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-3 dark:bg-zinc-800/60">
+              <div className="flex flex-col items-center justify-center rounded-xl px-1 py-1 text-center">
+                <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                  <Tag className="h-3 w-3" />
+                  当前版本
+                </span>
+                <span className="mt-1 w-full truncate text-xs font-semibold text-slate-800 dark:text-zinc-100">
+                  {displayVersion}
+                </span>
+              </div>
+              <div className="flex flex-col items-center justify-center border-x border-slate-200/80 px-1 py-1 text-center dark:border-zinc-700/80">
+                <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                  <Clock className="h-3 w-3" />
+                  发布时间
+                </span>
+                <span className="mt-1 w-full truncate text-xs font-semibold text-slate-800 dark:text-zinc-100">
+                  {formatRelativeTime(displayDate)}
+                </span>
+              </div>
+              <div className="flex flex-col items-center justify-center rounded-xl px-1 py-1 text-center">
+                <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                  <Package className="h-3 w-3" />
+                  体积
+                </span>
+                <span className="mt-1 w-full truncate text-xs font-semibold text-slate-800 dark:text-zinc-100">
+                  {formatBytes(displaySize)}
+                </span>
+              </div>
+            </div>
+
+            {app.localizedDescription && (
+              <p className="mt-4 break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-300">
+                {app.localizedDescription}
+              </p>
+            )}
+
+            {versions.length > 0 && (
+              <div className="mt-5">
+                <div className="mb-2 flex items-center justify-between">
+                  <h3 className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                    <History className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
+                    版本历史
+                  </h3>
+                  {versions.length > 1 && (
+                    <span className="text-[11px] text-slate-400 dark:text-zinc-500">
+                      共 {versions.length} 个版本，点击切换
+                    </span>
+                  )}
+                </div>
+
+                <div className="max-h-60 space-y-2 overflow-y-auto pr-0.5">
+                  {versions.map((ver, index) => {
+                    const active = index === safeVersionIndex;
+                    return (
+                      <button
+                        key={`${ver.version}-${ver.downloadURL}-${index}`}
+                        type="button"
+                        onClick={() => setSelectedIndex(index)}
+                        className={`flex w-full items-start justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition active:scale-[0.99] ${
+                          active
+                            ? 'border-blue-500 bg-blue-50/70 ring-1 ring-blue-500/20 dark:border-blue-400 dark:bg-blue-500/15 dark:ring-blue-400/20'
+                            : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-800/50 dark:hover:bg-zinc-800'
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100">
+                              v{ver.version}
+                            </span>
+                            <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                              {formatRelativeTime(ver.date)}
+                            </span>
+                            <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                              {formatBytes(ver.size)}
+                            </span>
+                          </div>
+                          {ver.localizedDescription && (
+                            <p className="mt-1 line-clamp-2 break-words text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
+                              {ver.localizedDescription}
+                            </p>
+                          )}
+                        </div>
+                        <span
+                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                            active
+                              ? 'border-blue-500 bg-blue-500 text-white dark:border-blue-400 dark:bg-blue-400 dark:text-zinc-950'
+                              : 'border-slate-300 dark:border-zinc-600'
+                          }`}
+                        >
+                          {active && <Check className="h-3 w-3 stroke-[3]" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-5">
+              <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                更新说明
+              </h3>
+              <div className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600 dark:bg-zinc-800/60 dark:text-zinc-300">
+                {displayNotes.trim() ? displayNotes.trim() : '暂无更新说明'}
+              </div>
+            </div>
+          </div>
+
+          <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            {downloadAction ? (
+              <a
+                href={downloadAction.url}
+                target={downloadAction.mode === 'direct' ? '_blank' : undefined}
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
+              >
+                <Download className="h-4 w-4" />
+                <span>{downloadAction.label}</span>
+                {selectedAsset && (
+                  <span className="text-xs font-normal text-blue-100">
+                    {formatBytes(selectedAsset.size)}
+                  </span>
+                )}
+              </a>
+            ) : (
+              <div className="flex w-full items-center justify-center rounded-2xl bg-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 dark:bg-zinc-800 dark:text-zinc-400">
+                当前版本暂无可用下载链接
+              </div>
+            )}
+
+            <div className="mt-2.5">
+              <button
+                type="button"
+                onClick={() => selectedAsset && handleCopyUrl(selectedAsset.downloadUrl)}
+                disabled={!selectedAsset}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <span>已复制直链</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>复制直链</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const data = item.kind === 'catalog' ? item.app : item.item;
+  const assets: ReleaseAsset[] = data.assets ?? [];
+  const safeIndex = selectedIndex < assets.length ? selectedIndex : 0;
+  const selectedAsset: ReleaseAsset | null = assets.length > 0 ? assets[safeIndex] : null;
+  const downloadAction = selectedAsset ? resolveDownloadAction(selectedAsset) : null;
+  const releaseHref = data.releaseUrl || data.repoUrl;
 
   return (
     <div
@@ -146,7 +404,7 @@ export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) 
           <div className="flex items-start gap-4 pr-10">
             <AppIcon src={data.iconUrl} name={data.name} size="lg" />
             <div className="min-w-0 flex-1 pt-0.5">
-              <h2 className="truncate text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+              <h2 className="break-words text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
                 {data.name}
               </h2>
               <p className="mt-0.5 truncate text-xs font-medium text-slate-500 dark:text-zinc-400">
@@ -199,14 +457,14 @@ export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) 
               <div className="text-xs font-semibold text-blue-700 dark:text-blue-300">
                 适配备注
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-blue-900/80 dark:text-blue-100/85">
+              <p className="mt-1 break-words text-xs leading-relaxed text-blue-900/80 dark:text-blue-100/85">
                 {item.app.compatNotes}
               </p>
             </div>
           )}
 
           {data.description && (
-            <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-zinc-300">
+            <p className="mt-4 break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-300">
               {data.description}
             </p>
           )}
@@ -274,7 +532,7 @@ export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) 
             <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-zinc-200">
               Release 更新日志摘要
             </h3>
-            <div className="max-h-48 overflow-y-auto rounded-2xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600 whitespace-pre-wrap break-words dark:bg-zinc-800/60 dark:text-zinc-300">
+            <div className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600 dark:bg-zinc-800/60 dark:text-zinc-300">
               {data.releaseNotes?.trim() ? data.releaseNotes.trim() : '暂无更新说明'}
             </div>
           </div>
@@ -311,7 +569,7 @@ export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) 
           <div className="mt-2.5 grid grid-cols-2 gap-2.5">
             <button
               type="button"
-              onClick={handleCopyLink}
+              onClick={() => selectedAsset && handleCopyUrl(selectedAsset.downloadUrl)}
               disabled={!selectedAsset}
               className="flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
             >

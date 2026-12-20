@@ -13,7 +13,6 @@ import {
 import type { TrackedRepo } from '../types/app';
 import { formatRelativeTime } from '../lib/format';
 import { parseGitHubRepo, sniffGitHubRepo } from '../lib/github';
-import { exportTrackedJson } from '../lib/storage';
 import { AppIcon } from './AppIcon';
 
 interface TrackerTabProps {
@@ -23,7 +22,8 @@ interface TrackerTabProps {
   onCheckUpdates: () => Promise<void>;
   checking: boolean;
   onSelectTracked: (item: TrackedRepo) => void;
-  onImport: (rawJson: string) => void;
+  onExportBackup: () => void;
+  onImportBackup: (rawJson: string) => void;
   onToast: (msg: string) => void;
 }
 
@@ -36,7 +36,8 @@ export function TrackerTab({
   onCheckUpdates,
   checking,
   onSelectTracked,
-  onImport,
+  onExportBackup,
+  onImportBackup,
   onToast,
 }: TrackerTabProps) {
   const [repoInput, setRepoInput] = useState('');
@@ -75,31 +76,13 @@ export function TrackerTab({
     }
   };
 
-  const handleExport = () => {
-    if (tracked.length === 0) {
-      onToast('当前没有可导出的订阅');
-      return;
-    }
-    const json = exportTrackedJson(tracked);
-    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'ipafetch-backup.json';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    onToast('已导出订阅配置');
-  };
-
   const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
     try {
       const text = await file.text();
-      onImport(text);
+      onImportBackup(text);
     } catch {
       onToast('读取导入文件失败');
     }
@@ -185,9 +168,8 @@ export function TrackerTab({
 
           <button
             type="button"
-            onClick={handleExport}
-            disabled={tracked.length === 0}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 dark:hover:bg-zinc-800"
+            onClick={onExportBackup}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-50 active:scale-[0.98] dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 dark:hover:bg-zinc-800"
           >
             <Download className="h-3.5 w-3.5" />
             <span>导出</span>
