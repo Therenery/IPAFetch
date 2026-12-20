@@ -7,8 +7,17 @@
     "compatibility": "verified",
     "compatNotes": "针对 iDroid v0.11 适配良好，建议在设置中开启 OpenGL 或 Vulkan 回退渲染以稳定帧率。",
     "customDescription": "开源 PSP 掌机模拟器，支持高分辨率渲染、金手指与即时存档。",
-    "platforms": ["iDroid", "PlayCover", "侧载"],
-    "tags": ["PSP", "模拟器", "开源", "游戏"],
+    "platforms": [
+      "iDroid",
+      "PlayCover",
+      "侧载"
+    ],
+    "tags": [
+      "PSP",
+      "模拟器",
+      "开源",
+      "游戏"
+    ],
     "assetRegex": "(?i)\\.ipa$"
   },
   {
@@ -19,8 +28,16 @@
     "compatibility": "verified",
     "compatNotes": "iDroid v0.11 下可正常加载 NES、GBA、NDS 等复古主机 ROM，触控手柄布局完整。",
     "customDescription": "一体化复古游戏机模拟器，支持 NES、SNES、GBA、NDS 与 N64。",
-    "platforms": ["iDroid", "侧载"],
-    "tags": ["GBA", "NDS", "复古游戏", "模拟器"],
+    "platforms": [
+      "iDroid",
+      "侧载"
+    ],
+    "tags": [
+      "GBA",
+      "NDS",
+      "复古游戏",
+      "模拟器"
+    ],
     "assetRegex": "(?i)\\.ipa$"
   },
   {
@@ -31,8 +48,16 @@
     "compatibility": "playable",
     "compatNotes": "推荐选择无扩展包版本 Provenance-iOS-NoExtensions.ipa 以减少 iDroid v0.11 安装异常。",
     "customDescription": "多平台复古主机模拟器前端，覆盖 PS1、PSP、Sega 与任天堂经典主机。",
-    "platforms": ["iDroid", "侧载"],
-    "tags": ["多平台", "PS1", "复古游戏", "模拟器"],
+    "platforms": [
+      "iDroid",
+      "侧载"
+    ],
+    "tags": [
+      "多平台",
+      "PS1",
+      "复古游戏",
+      "模拟器"
+    ],
     "assetRegex": "(?i)Provenance-iOS.*\\.ipa$"
   },
   {
@@ -43,21 +68,18 @@
     "compatibility": "playable",
     "compatNotes": "完整虚拟机运行依赖虚拟化或 JIT 能力，Remote 远程控制版在 iDroid v0.11 可直接使用。",
     "customDescription": "基于 QEMU 的 iOS 与 macOS 开源虚拟机及远程控制客户端。",
-    "platforms": ["iDroid", "PlayCover", "侧载"],
-    "tags": ["虚拟机", "QEMU", "Linux", "工具"],
+    "platforms": [
+      "iDroid",
+      "PlayCover",
+      "侧载"
+    ],
+    "tags": [
+      "虚拟机",
+      "QEMU",
+      "Linux",
+      "工具"
+    ],
     "assetRegex": "(?i)^UTM-(HV|Remote)\\.ipa$"
-  },
-  {
-    "id": "hiddify",
-    "name": "Hiddify",
-    "repo": "hiddify/hiddify-app",
-    "category": "实用工具",
-    "compatibility": "playable",
-    "compatNotes": "多协议网络工具客户端，界面适配良好，系统 VPN 扩展权限视运行环境而定。",
-    "customDescription": "基于 sing-box 的开源跨平台网络工具客户端，界面简洁易配置。",
-    "platforms": ["iDroid", "侧载"],
-    "tags": ["网络", "客户端", "开源", "工具"],
-    "assetRegex": "(?i)Hiddify-iOS\\.ipa$"
   },
   {
     "id": "feather",
@@ -67,8 +89,16 @@
     "compatibility": "playable",
     "compatNotes": "界面在 iDroid v0.11 竖屏显示正常，本地签名功能取决于环境证书配置。",
     "customDescription": "免费开源的设备端 iOS 应用签名与 AltStore 源管理工具。",
-    "platforms": ["侧载", "TrollStore"],
-    "tags": ["签名", "管理", "侧载", "工具"],
+    "platforms": [
+      "侧载",
+      "TrollStore"
+    ],
+    "tags": [
+      "签名",
+      "管理",
+      "侧载",
+      "工具"
+    ],
     "assetRegex": "(?i)\\.ipa$"
   },
   {
@@ -79,8 +109,17 @@
     "compatibility": "verified",
     "compatNotes": "iDroid v0.11 下磁力链接与种子任务管理基本正常，后台常驻需留意安卓省电策略。",
     "customDescription": "开源 iOS BitTorrent 下载器，支持磁力链接、种子管理与边下边看。",
-    "platforms": ["iDroid", "侧载", "TrollStore"],
-    "tags": ["BT", "下载器", "磁力", "工具"],
+    "platforms": [
+      "iDroid",
+      "侧载",
+      "TrollStore"
+    ],
+    "tags": [
+      "BT",
+      "下载器",
+      "磁力",
+      "工具"
+    ],
     "assetRegex": "(?i)\\.ipa$"
   },
   {
@@ -91,8 +130,15 @@
     "compatibility": "issues",
     "compatNotes": "依赖签名与动态代码加载能力，在 iDroid v0.11 沙盒下可能出现启动失败或 JIT 受限。",
     "customDescription": "在单一容器内免安装运行多个 iOS 应用，突破免费签名数量限制。",
-    "platforms": ["侧载"],
-    "tags": ["容器", "侧载", "工具", "多开"],
+    "platforms": [
+      "侧载"
+    ],
+    "tags": [
+      "容器",
+      "侧载",
+      "工具",
+      "多开"
+    ],
     "assetRegex": "(?i)^LiveContainer.*\\.ipa$"
   },
   {
@@ -103,8 +149,15 @@
     "compatibility": "issues",
     "compatNotes": "发行版为 TrollStore 专用 tipa 格式，悬浮网速栏依赖系统权限，iDroid v0.11 可能无法常驻。",
     "customDescription": "轻量级悬浮实时网速监测工具，适合 TrollStore 巨魔环境使用。",
-    "platforms": ["TrollStore"],
-    "tags": ["网速", "状态栏", "TIPA", "工具"],
+    "platforms": [
+      "TrollStore"
+    ],
+    "tags": [
+      "网速",
+      "状态栏",
+      "TIPA",
+      "工具"
+    ],
     "assetRegex": "(?i)\\.tipa$"
   },
   {
@@ -115,8 +168,17 @@
     "compatibility": "verified",
     "compatNotes": "Flutter 构建的无签名 IPA，在 iDroid v0.11 上追番列表、弹幕与视频播放均表现流畅。",
     "customDescription": "基于自定义规则的开源番剧采集与观看应用，支持弹幕与超分辨率。",
-    "platforms": ["iDroid", "PlayCover", "侧载"],
-    "tags": ["追番", "弹幕", "视频", "Flutter"],
+    "platforms": [
+      "iDroid",
+      "PlayCover",
+      "侧载"
+    ],
+    "tags": [
+      "追番",
+      "弹幕",
+      "视频",
+      "Flutter"
+    ],
     "assetRegex": "(?i)\\.ipa$"
   },
   {
@@ -127,8 +189,17 @@
     "compatibility": "verified",
     "compatNotes": "iDroid v0.11 竖屏适配清晰，支持多数据源检索与进度同步，适合移动端日常使用。",
     "customDescription": "一站式开源弹幕追番平台，支持 Bangumi 进度同步与离线缓存。",
-    "platforms": ["iDroid", "PlayCover", "侧载"],
-    "tags": ["番剧", "弹幕", "影音", "开源"],
+    "platforms": [
+      "iDroid",
+      "PlayCover",
+      "侧载"
+    ],
+    "tags": [
+      "番剧",
+      "弹幕",
+      "影音",
+      "开源"
+    ],
     "assetRegex": "(?i)\\.ipa$"
   },
   {
@@ -139,8 +210,17 @@
     "compatibility": "playable",
     "compatNotes": "第三方开源 B 站客户端，iDroid v0.11 下浏览与常规清晰度播放正常，高码率硬解视机型而定。",
     "customDescription": "使用 Flutter 编写的开源第三方 B 站客户端，支持弹幕、动态与离线缓存。",
-    "platforms": ["iDroid", "PlayCover", "侧载"],
-    "tags": ["视频", "弹幕", "客户端", "Flutter"],
+    "platforms": [
+      "iDroid",
+      "PlayCover",
+      "侧载"
+    ],
+    "tags": [
+      "视频",
+      "弹幕",
+      "客户端",
+      "Flutter"
+    ],
     "assetRegex": "(?i)\\.ipa$"
   },
   {
@@ -151,8 +231,17 @@
     "compatibility": "verified",
     "compatNotes": "原生 Swift 编写的轻量漫画阅读器，在 iDroid v0.11 下翻页流畅、内存占用较低。",
     "customDescription": "原生 Swift 开发的开源漫画阅读器，支持扩展图源与本地缓存。",
-    "platforms": ["iDroid", "PlayCover", "侧载"],
-    "tags": ["漫画", "阅读器", "Swift", "开源"],
+    "platforms": [
+      "iDroid",
+      "PlayCover",
+      "侧载"
+    ],
+    "tags": [
+      "漫画",
+      "阅读器",
+      "Swift",
+      "开源"
+    ],
     "assetRegex": "(?i)\\.ipa$"
   },
   {
@@ -163,8 +252,17 @@
     "compatibility": "verified",
     "compatNotes": "原生轻量播放器，iDroid v0.11 下支持接入 Invidious 与 Piped 开源实例观看视频。",
     "customDescription": "注重隐私的开源视频播放器，支持接入 Invidious 与 Piped 实例。",
-    "platforms": ["iDroid", "PlayCover", "侧载"],
-    "tags": ["视频", "隐私", "播放器", "开源"],
+    "platforms": [
+      "iDroid",
+      "PlayCover",
+      "侧载"
+    ],
+    "tags": [
+      "视频",
+      "隐私",
+      "播放器",
+      "开源"
+    ],
     "assetRegex": "(?i)Yattee-.*-iOS\\.ipa$"
   },
   {
@@ -175,8 +273,17 @@
     "compatibility": "verified",
     "compatNotes": "经典暗黑破坏神 1 开源重制版，iDroid v0.11 可正常运行，需自行导入正版数据文件。",
     "customDescription": "经典暗黑破坏神 1 开源重制引擎，适配触屏操控与现代高分屏。",
-    "platforms": ["iDroid", "PlayCover", "侧载"],
-    "tags": ["ARPG", "移植", "经典游戏", "开源"],
+    "platforms": [
+      "iDroid",
+      "PlayCover",
+      "侧载"
+    ],
+    "tags": [
+      "ARPG",
+      "移植",
+      "经典游戏",
+      "开源"
+    ],
     "assetRegex": "(?i)iOS\\.ipa$"
   },
   {
@@ -187,8 +294,17 @@
     "compatibility": "playable",
     "compatNotes": "Minecraft Java 版启动器，iDroid v0.11 下可进主界面，高版本渲染受限于 JIT 与显卡驱动。",
     "customDescription": "移动端开源 Minecraft Java 版启动器，支持多版本与模组加载。",
-    "platforms": ["iDroid", "侧载", "TrollStore"],
-    "tags": ["Minecraft", "Java", "启动器", "移植"],
+    "platforms": [
+      "iDroid",
+      "侧载",
+      "TrollStore"
+    ],
+    "tags": [
+      "Minecraft",
+      "Java",
+      "启动器",
+      "移植"
+    ],
     "assetRegex": "(?i)\\.ipa$"
   }
 ]

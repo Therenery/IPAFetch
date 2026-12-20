@@ -133,3 +133,52 @@ test('拒绝 octet-stream 类型并识别 ZIP/IPA 二进制魔数', () => {
   assert.equal(isAllowedContentType('application/octet-stream'), false);
   assert.equal(hasBinaryMagicBytes(new Uint8Array([0x50, 0x4b, 0x03, 0x04])), true);
 });
+
+test('iTunes 路由校验地区白名单、ID 格式与 Origin', async (t) => {
+  const { baseUrl } = await startTestServer(t);
+
+  const badCountry = await fetch(`${baseUrl}/api/itunes/top?country=xx&limit=5`, {
+    headers: { Origin: VALID_ORIGIN },
+  });
+  assert.equal(badCountry.status, 400);
+  await badCountry.text();
+
+  const badId = await fetch(`${baseUrl}/api/itunes/lookup?id=abc&country=cn`, {
+    headers: { Origin: VALID_ORIGIN },
+  });
+  assert.equal(badId.status, 400);
+  await badId.text();
+
+  const evilOrigin = await fetch(`${baseUrl}/api/itunes/top?country=cn&limit=5`, {
+    headers: { Origin: 'https://evil.example.com' },
+  });
+  assert.equal(evilOrigin.status, 403);
+  await evilOrigin.text();
+});
+
+test('iTunes 国区榜单与美区搜索返回清洗数据并命中缓存', async (t) => {
+  const { baseUrl } = await startTestServer(t);
+
+  const topUrl = `${baseUrl}/api/itunes/top?country=cn&limit=5`;
+  const firstTop = await fetch(topUrl, { headers: { Origin: VALID_ORIGIN } });
+  assert.equal(firstTop.status, 200);
+  assert.equal(firstTop.headers.get('x-cache'), 'MISS');
+  const topJson = (await firstTop.json()) as { country: string; apps: Array<{ id: string; name: string }> };
+  assert.equal(topJson.country, 'cn');
+  assert.equal(topJson.apps.length, 5);
+  assert.ok(topJson.apps[0].id && topJson.apps[0].name);
+
+  const secondTop = await fetch(topUrl, { headers: { Origin: VALID_ORIGIN } });
+  assert.equal(secondTop.status, 200);
+  assert.equal(secondTop.headers.get('x-cache'), 'HIT');
+  await secondTop.text();
+
+  const searchRes = await fetch(`${baseUrl}/api/itunes/search?term=Gemini&country=us&limit=3`, {
+    headers: { Origin: VALID_ORIGIN },
+  });
+  assert.equal(searchRes.status, 200);
+  const searchJson = (await searchRes.json()) as { country: string; apps: Array<{ id: string; bundleId: string }> };
+  assert.equal(searchJson.country, 'us');
+  assert.ok(searchJson.apps.length >= 1);
+  assert.ok(searchJson.apps[0].bundleId.length > 0);
+});

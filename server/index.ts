@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, type ServerConfig } from './config.js';
 import { handleGitHubRequest, type GitHubCacheEntry } from './github.js';
+import { handleITunesRequest, type ITunesCacheEntry } from './itunes.js';
 import { handleProxyRequest, type ProxyCacheEntry } from './proxy.js';
 import { MemoryCache, RateLimiter } from './security.js';
 import { handleStaticRequest } from './static.js';
@@ -28,8 +29,10 @@ export function createAppServer(overrides?: Partial<ServerConfig>): Server {
   const config = loadConfig(overrides);
   const proxyLimiter = new RateLimiter(config.rateLimitMax, config.rateLimitWindowMs);
   const githubLimiter = new RateLimiter(config.rateLimitMax, config.rateLimitWindowMs);
+  const itunesLimiter = new RateLimiter(config.rateLimitMax, config.rateLimitWindowMs);
   const proxyCache = new MemoryCache<ProxyCacheEntry>(config.proxyCacheTtlMs, 200);
   const githubCache = new MemoryCache<GitHubCacheEntry>(config.githubCacheTtlMs, 200);
+  const itunesCache = new MemoryCache<ITunesCacheEntry>(config.githubCacheTtlMs, 200);
 
   const server = createServer(async (req, res) => {
     applySecurityHeaders(res);
@@ -70,6 +73,11 @@ export function createAppServer(overrides?: Partial<ServerConfig>): Server {
         return;
       }
 
+      if (url.pathname.startsWith('/api/itunes/')) {
+        await handleITunesRequest(req, res, url, config, itunesLimiter, itunesCache);
+        return;
+      }
+
       handleStaticRequest(req, res, url, config);
     } catch {
       if (!res.headersSent && !res.writableEnded) {
@@ -81,6 +89,7 @@ export function createAppServer(overrides?: Partial<ServerConfig>): Server {
   server.on('close', () => {
     proxyLimiter.dispose();
     githubLimiter.dispose();
+    itunesLimiter.dispose();
   });
 
   return server;
