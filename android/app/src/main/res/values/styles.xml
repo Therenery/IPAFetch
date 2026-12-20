@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#2563EB</color>
+    <color name="ipafetch_surface_dark">#09090B</color>
 
-    <style name="Theme.IPAFetch" parent="Theme.AppCompat.DayNight.NoActionBar" />
+    <style name="Theme.IPAFetch" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/ipafetch_surface_dark</item>
+        <item name="android:statusBarColor">@color/ipafetch_surface_dark</item>
+        <item name="android:navigationBarColor">@color/ipafetch_surface_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
 </resources>

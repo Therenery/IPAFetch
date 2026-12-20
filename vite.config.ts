@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   base: './',
   define: {
-    __APP_VERSION__: JSON.stringify('0.5.1'),
+    __APP_VERSION__: JSON.stringify('0.5.2'),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     __REPO_URL__: JSON.stringify('https://github.com/Therenery/IPAFetch'),
   },
@@ -48,7 +48,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,json}'],
         runtimeCaching: [
           {
-            urlPattern: /\/data\/(apps|repo_apps)\.json$/,
+            urlPattern: /\/data\/(apps|repo_apps|discovered_apps)\.json$/,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'ipafetch-data-index',

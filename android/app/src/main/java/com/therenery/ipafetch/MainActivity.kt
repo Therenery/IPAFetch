@@ -6,20 +6,12 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Configuration
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.ColorFilter
-import android.graphics.Paint
-import android.graphics.PixelFormat
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
@@ -32,17 +24,17 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.File
@@ -52,8 +44,6 @@ import java.net.URL
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.cos
-import kotlin.math.sin
 
 class MainActivity : AppCompatActivity() {
 
@@ -89,26 +79,33 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
+        val surfaceColor = Color.parseColor("#09090B")
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = surfaceColor
+        window.navigationBarColor = surfaceColor
+        window.decorView.setBackgroundColor(surfaceColor)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+        val insetsController = WindowInsetsControllerCompat(window, window.decorView)
+        insetsController.isAppearanceLightStatusBars = false
+        insetsController.isAppearanceLightNavigationBars = false
+
         val rootContainer = FrameLayout(this)
-        val isDark =
-            (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES
-        rootContainer.setBackgroundColor(if (isDark) Color.parseColor("#0F172A") else Color.WHITE)
+        rootContainer.setBackgroundColor(surfaceColor)
 
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, windowInsets ->
-            val bars = windowInsets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
+            val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
             val bottomInset = maxOf(bars.bottom, ime.bottom)
             view.setPadding(bars.left, bars.top, bars.right, bottomInset)
-            windowInsets
+            WindowInsetsCompat.CONSUMED
         }
 
         webView = WebView(this)
+        webView.setBackgroundColor(surfaceColor)
         configureWebView(webView)
         rootContainer.addView(
             webView,
@@ -117,15 +114,6 @@ class MainActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         )
-
-        val settingsButton = createSettingsButton()
-        val buttonSize = dp(42)
-        val buttonParams = FrameLayout.LayoutParams(buttonSize, buttonSize).apply {
-            gravity = Gravity.BOTTOM or Gravity.END
-            marginEnd = dp(14)
-            bottomMargin = dp(78)
-        }
-        rootContainer.addView(settingsButton, buttonParams)
 
         setContentView(rootContainer)
         ViewCompat.requestApplyInsets(rootContainer)
@@ -309,22 +297,6 @@ class MainActivity : AppCompatActivity() {
             showToast("未找到可打开此链接的应用")
         } catch (_: Exception) {
             showToast("打开外部链接失败")
-        }
-    }
-
-    private fun createSettingsButton(): ImageButton {
-        return ImageButton(this).apply {
-            contentDescription = "应用设置"
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.argb(148, 30, 41, 59))
-                setStroke(dp(1), Color.argb(90, 255, 255, 255))
-            }
-            setImageDrawable(GearDrawable(Color.WHITE))
-            val pad = dp(10)
-            setPadding(pad, pad, pad, pad)
-            elevation = dp(4).toFloat()
-            setOnClickListener { showSettingsDialog() }
         }
     }
 
@@ -729,50 +701,14 @@ class MainActivity : AppCompatActivity() {
         fun getAppVersion(): String {
             return readAppVersionName()
         }
-    }
 
-    private class GearDrawable(color: Int) : Drawable() {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = color
-            style = Paint.Style.STROKE
-            strokeCap = Paint.Cap.ROUND
-            strokeJoin = Paint.Join.ROUND
-        }
-
-        override fun draw(canvas: Canvas) {
-            val b = bounds
-            val cx = b.exactCenterX()
-            val cy = b.exactCenterY()
-            val size = minOf(b.width(), b.height()).toFloat()
-            if (size <= 0f) return
-
-            paint.strokeWidth = size * 0.11f
-            val ringRadius = size * 0.25f
-            val innerTick = size * 0.31f
-            val outerTick = size * 0.43f
-
-            canvas.drawCircle(cx, cy, ringRadius, paint)
-            for (i in 0 until 8) {
-                val angle = Math.toRadians(i * 45.0)
-                val sx = cx + (cos(angle) * innerTick).toFloat()
-                val sy = cy + (sin(angle) * innerTick).toFloat()
-                val ex = cx + (cos(angle) * outerTick).toFloat()
-                val ey = cy + (sin(angle) * outerTick).toFloat()
-                canvas.drawLine(sx, sy, ex, ey, paint)
+        @JavascriptInterface
+        fun openSettings() {
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    showSettingsDialog()
+                }
             }
         }
-
-        override fun setAlpha(alpha: Int) {
-            paint.alpha = alpha
-            invalidateSelf()
-        }
-
-        override fun setColorFilter(colorFilter: ColorFilter?) {
-            paint.colorFilter = colorFilter
-            invalidateSelf()
-        }
-
-        @Deprecated("Deprecated in Java")
-        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
     }
 }

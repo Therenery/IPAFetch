@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct IPAFetchApp: App {
     static let defaultServerURL = "https://therenery.github.io/IPAFetch/"
+    static let surfaceDark = Color(red: 9.0 / 255.0, green: 9.0 / 255.0, blue: 11.0 / 255.0)
 
     @AppStorage("ipafetch_server_url") private var serverURL: String = IPAFetchApp.defaultServerURL
     @State private var showSettings = false
@@ -11,35 +12,20 @@ struct IPAFetchApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ZStack(alignment: .topTrailing) {
-                Color(uiColor: .systemBackground)
+            ZStack {
+                Self.surfaceDark
                     .ignoresSafeArea()
 
                 WebViewContainer(
                     urlString: serverURL,
-                    reloadTrigger: reloadTrigger
+                    reloadTrigger: reloadTrigger,
+                    onOpenSettings: {
+                        draftURL = serverURL
+                        showSettings = true
+                    }
                 )
-                .ignoresSafeArea()
-
-                Button {
-                    draftURL = serverURL
-                    showSettings = true
-                } label: {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.primary.opacity(0.75))
-                        .frame(width: 30, height: 30)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .overlay(
-                            Circle()
-                                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
-                        )
-                        .shadow(color: Color.black.opacity(0.12), radius: 4, x: 0, y: 1)
-                }
-                .accessibilityLabel("设置")
-                .padding(.top, 2)
-                .padding(.trailing, 8)
             }
+            .preferredColorScheme(.dark)
             .sheet(isPresented: $showSettings) {
                 SettingsSheet(
                     draftURL: $draftURL,
@@ -71,8 +57,8 @@ private struct SettingsSheet: View {
 
     private var versionLabel: String {
         let info = Bundle.main.infoDictionary
-        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "0.5.1"
-        let buildVersion = info?["CFBundleVersion"] as? String ?? "6"
+        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "0.5.2"
+        let buildVersion = info?["CFBundleVersion"] as? String ?? "7"
         return "\(shortVersion) 构建 \(buildVersion)"
     }
 

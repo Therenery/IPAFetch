@@ -13,6 +13,7 @@ import {
   Loader2,
   RefreshCw,
   RotateCcw,
+  Settings,
   ShieldCheck,
   Shuffle,
   Sparkles,
@@ -35,6 +36,7 @@ import type { FeedItem } from '../lib/feed';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { exploreGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
 import { APP_STORE_COUNTRIES, fetchAppStoreTop } from '../lib/itunes';
+import { hasNativeSettingsBridge, openNativeSettings } from '../lib/nativeBridge';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 
@@ -833,6 +835,18 @@ export function DiscoverTab({
               <HelpCircle className="h-3 w-3 text-blue-500 dark:text-blue-400" />
               <span>使用指南</span>
             </button>
+
+            {hasNativeSettingsBridge() && (
+              <button
+                type="button"
+                onClick={() => openNativeSettings()}
+                aria-label="外壳设置"
+                title="外壳设置"
+                className="inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+              >
+                <Settings className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
+              </button>
+            )}
           </div>
         </div>
       </header>

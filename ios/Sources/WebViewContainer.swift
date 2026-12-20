@@ -7,9 +7,10 @@ struct WebViewContainer: UIViewRepresentable {
 
     let urlString: String
     let reloadTrigger: Int
+    var onOpenSettings: (() -> Void)? = nil
 
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(onOpenSettings: onOpenSettings)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -21,6 +22,9 @@ struct WebViewContainer: UIViewRepresentable {
         configuration.userContentController.add(weakHandler, name: Self.messageHandlerName)
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.isOpaque = false
+        webView.backgroundColor = UIColor(red: 9.0 / 255.0, green: 9.0 / 255.0, blue: 11.0 / 255.0, alpha: 1.0)
+        webView.scrollView.backgroundColor = webView.backgroundColor
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
@@ -34,6 +38,7 @@ struct WebViewContainer: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
+        context.coordinator.onOpenSettings = onOpenSettings
         if context.coordinator.lastLoadedURLString != urlString {
             context.coordinator.lastLoadedURLString = urlString
             context.coordinator.lastReloadTrigger = reloadTrigger
@@ -75,7 +80,13 @@ struct WebViewContainer: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
         var lastLoadedURLString: String?
         var lastReloadTrigger: Int = 0
+        var onOpenSettings: (() -> Void)?
         private var downloadDestinations: [ObjectIdentifier: URL] = [:]
+
+        init(onOpenSettings: (() -> Void)? = nil) {
+            self.onOpenSettings = onOpenSettings
+            super.init()
+        }
 
         func userContentController(
             _ userContentController: WKUserContentController,
@@ -85,12 +96,26 @@ struct WebViewContainer: UIViewRepresentable {
                 return
             }
 
+            if let textAction = message.body as? String, textAction == "openSettings" {
+                DispatchQueue.main.async { [weak self] in
+                    self?.onOpenSettings?()
+                }
+                return
+            }
+
             if let payload = message.body as? [String: Any],
-               let action = payload["action"] as? String,
-               action == "openURL",
-               let rawURL = payload["url"] as? String,
-               let url = URL(string: rawURL) {
-                openExternalURL(url)
+               let action = payload["action"] as? String {
+                if action == "openSettings" {
+                    DispatchQueue.main.async { [weak self] in
+                        self?.onOpenSettings?()
+                    }
+                    return
+                }
+                if action == "openURL",
+                   let rawURL = payload["url"] as? String,
+                   let url = URL(string: rawURL) {
+                    openExternalURL(url)
+                }
             }
         }
 

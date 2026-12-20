@@ -9,6 +9,7 @@ export interface NativeDownloadEvent {
 interface IPAFetchAndroidBridge {
   downloadAndOpen: (url: string, filename: string) => void;
   getAppVersion?: () => string;
+  openSettings?: () => void;
 }
 
 interface IPAFetchIOSMessageHandler {
@@ -39,6 +40,31 @@ export function isIOSNativeShell(): boolean {
     typeof window !== 'undefined' &&
     typeof window.webkit?.messageHandlers?.ipafetch?.postMessage === 'function'
   );
+}
+
+export function hasNativeSettingsBridge(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  return (
+    typeof window.IPAFetchAndroid?.openSettings === 'function' ||
+    typeof window.webkit?.messageHandlers?.ipafetch?.postMessage === 'function'
+  );
+}
+
+export function openNativeSettings(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  if (typeof window.IPAFetchAndroid?.openSettings === 'function') {
+    window.IPAFetchAndroid.openSettings();
+    return true;
+  }
+  if (typeof window.webkit?.messageHandlers?.ipafetch?.postMessage === 'function') {
+    window.webkit.messageHandlers.ipafetch.postMessage({ action: 'openSettings' });
+    return true;
+  }
+  return false;
 }
 
 export function getNativeShellVersion(): string | null {
