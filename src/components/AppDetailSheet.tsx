@@ -65,6 +65,7 @@ interface AppDetailSheetProps {
   onAddAppTemplate?: (tpl: ExternalAppTemplate) => void;
   onRemoveAppTemplate?: (id: string) => void;
   catalogApps?: AppEntry[];
+  discoveredApps?: AppEntry[];
   presetRepos?: AltStoreRepoEntry[];
   customRepos?: AltStoreRepoEntry[];
   onOpenConfigPack?: () => void;
@@ -154,6 +155,7 @@ export function AppDetailSheet({
   onAddAppTemplate,
   onRemoveAppTemplate,
   catalogApps = EMPTY_CATALOG_APPS,
+  discoveredApps = EMPTY_CATALOG_APPS,
   presetRepos = EMPTY_REPOS,
   customRepos = EMPTY_REPOS,
   onOpenConfigPack,
@@ -239,8 +241,14 @@ export function AppDetailSheet({
       return [];
     }
     const targetApp = appStoreDetail ?? item.app;
-    return findCollisionMatches(targetApp, catalogApps, presetRepos, customRepos);
-  }, [item, appStoreDetail, catalogApps, presetRepos, customRepos]);
+    return findCollisionMatches(
+      targetApp,
+      catalogApps,
+      presetRepos,
+      customRepos,
+      discoveredApps
+    );
+  }, [item, appStoreDetail, catalogApps, presetRepos, customRepos, discoveredApps]);
 
   useEffect(() => {
     if (!item || item.kind !== 'appStore') {

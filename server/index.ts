@@ -9,7 +9,7 @@ import { handleProxyRequest, type ProxyCacheEntry } from './proxy.js';
 import { MemoryCache, RateLimiter } from './security.js';
 import { handleStaticRequest } from './static.js';
 
-const SYNC_FILES = ['apps.json', 'repo_apps.json'];
+const SYNC_FILES = ['apps.json', 'repo_apps.json', 'discovered_apps.json'];
 const SYNC_TIMEOUT_MS = 20000;
 
 function sendJson(res: ServerResponse, status: number, payload: unknown): void {

@@ -143,6 +143,12 @@ test('iTunes 路由校验地区白名单、ID 格式与 Origin', async (t) => {
   assert.equal(badCountry.status, 400);
   await badCountry.text();
 
+  const badGenre = await fetch(`${baseUrl}/api/itunes/top?country=cn&limit=10&genre=9999`, {
+    headers: { Origin: VALID_ORIGIN },
+  });
+  assert.equal(badGenre.status, 400);
+  await badGenre.text();
+
   const badId = await fetch(`${baseUrl}/api/itunes/lookup?id=abc&country=cn`, {
     headers: { Origin: VALID_ORIGIN },
   });
@@ -181,4 +187,12 @@ test('iTunes 国区榜单与美区搜索返回清洗数据并命中缓存', asyn
   assert.equal(searchJson.country, 'us');
   assert.ok(searchJson.apps.length >= 1);
   assert.ok(searchJson.apps[0].bundleId.length > 0);
+
+  const genreRes = await fetch(`${baseUrl}/api/itunes/top?country=cn&limit=10&genre=6014`, {
+    headers: { Origin: VALID_ORIGIN },
+  });
+  assert.equal(genreRes.status, 200);
+  const genreJson = (await genreRes.json()) as { genre: string; apps: Array<{ id: string }> };
+  assert.equal(genreJson.genre, '6014');
+  assert.equal(genreJson.apps.length, 10);
 });

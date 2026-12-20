@@ -16,7 +16,7 @@ const SOURCE_BASE = (
   'https://raw.githubusercontent.com/Therenery/IPAFetch/main/public/data'
 ).replace(/\/+$/, '');
 
-const FILES = ['apps.json', 'repo_apps.json'];
+const FILES = ['apps.json', 'repo_apps.json', 'discovered_apps.json'];
 
 async function syncFile(filename) {
   const url = `${SOURCE_BASE}/${filename}`;

@@ -31,14 +31,19 @@ jobs:
       - name: Fetch preset AltStore JSON sources
         run: python scripts/fetch_alt_sources.py
 
+      - name: Discover open-source GitHub IPA projects
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/discover_github_ipas.py
+
       - name: Commit updated indexes if changed
         run: |
-          if git diff --quiet -- public/data/apps.json public/data/repo_apps.json; then
+          if git diff --quiet -- public/data/apps.json public/data/repo_apps.json public/data/discovered_apps.json; then
             echo "No changes to indexes"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/apps.json public/data/repo_apps.json
-          git commit -m "chore(data): update GitHub and AltStore indexes"
+          git add public/data/apps.json public/data/repo_apps.json public/data/discovered_apps.json
+          git commit -m "chore(data): update GitHub, AltStore, and discovered IPA indexes"
           git push

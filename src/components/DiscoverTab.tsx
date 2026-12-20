@@ -35,7 +35,8 @@ import { buildUnifiedFeed, shuffleWithSeed } from '../lib/feed';
 import type { FeedItem } from '../lib/feed';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { exploreGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
-import { APP_STORE_COUNTRIES, fetchAppStoreTop } from '../lib/itunes';
+import { APP_STORE_COUNTRIES, APP_STORE_GENRES, fetchAppStoreTop } from '../lib/itunes';
+import type { AppStoreGenre } from '../lib/itunes';
 import { hasNativeSettingsBridge, openNativeSettings } from '../lib/nativeBridge';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
@@ -70,7 +71,12 @@ const PULL_MAX_PX = 72;
 const PULL_TRIGGER_PX = 54;
 const EXPLORE_MAX_PAGE = 10;
 
+const EMPTY_DISCOVERED_APPS: AppEntry[] = [];
+
 function getCompatWeight(item: FeedItem): number {
+  if (item.isDiscovered) {
+    return 2;
+  }
   if (item.compatibility) {
     return COMPAT_WEIGHT[item.compatibility] ?? 2;
   }
@@ -107,6 +113,7 @@ function compareByUpdated(a: FeedItem, b: FeedItem): number {
 
 interface DiscoverTabProps {
   apps: AppEntry[];
+  discoveredApps?: AppEntry[];
   presetRepos: AltStoreRepoEntry[];
   customRepos: AltStoreRepoEntry[];
   generatedAt: string | null;
@@ -173,7 +180,12 @@ function UnifiedFeedCard({
             <h3 className="truncate text-[16px] font-semibold tracking-tight text-slate-900 dark:text-zinc-50">
               {item.name}
             </h3>
-            {isGithub && item.compatibility ? (
+            {item.isDiscovered ? (
+              <span className="inline-flex max-w-[44%] shrink-0 items-center gap-1 truncate rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-500/20 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/25">
+                <Compass className="h-2.5 w-2.5 shrink-0" />
+                <span className="truncate">{item.sourceLabel}</span>
+              </span>
+            ) : isGithub && item.compatibility ? (
               <CompatBadge status={item.compatibility} compact />
             ) : (
               <span
@@ -194,7 +206,7 @@ function UnifiedFeedCard({
           </p>
 
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {isGithub && (
+            {isGithub && !item.isDiscovered && (
               <span className="inline-flex items-center gap-1 rounded-md bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-500/15 dark:bg-blue-400/15 dark:text-blue-300 dark:ring-blue-400/20">
                 <Sparkles className="h-2.5 w-2.5" />
                 {item.sourceLabel}
@@ -326,6 +338,7 @@ function AppStoreChartCard({
 
 export function DiscoverTab({
   apps,
+  discoveredApps = EMPTY_DISCOVERED_APPS,
   presetRepos,
   customRepos,
   generatedAt,
@@ -347,6 +360,7 @@ export function DiscoverTab({
 
   // App Store 热门榜状态
   const [chartCountry, setChartCountry] = useState<AppStoreCountry>('cn');
+  const [chartGenre, setChartGenre] = useState<AppStoreGenre>('all');
   const [chartItems, setChartItems] = useState<AppStoreApp[]>([]);
   const [chartLoading, setChartLoading] = useState(false);
   const [chartRefreshing, setChartRefreshing] = useState(false);
@@ -436,7 +450,7 @@ export function DiscoverTab({
   );
 
   const loadChart = useCallback(
-    async (country: AppStoreCountry, force = false) => {
+    async (country: AppStoreCountry, genre: AppStoreGenre, force = false) => {
       const reqId = ++chartReqIdRef.current;
       if (force) {
         setChartRefreshing(true);
@@ -446,14 +460,15 @@ export function DiscoverTab({
       setChartError(null);
 
       try {
-        const list = await fetchAppStoreTop(country, 50, force);
+        const list = await fetchAppStoreTop(country, 100, force, genre);
         if (reqId !== chartReqIdRef.current) return;
         setChartItems(list);
         setChartVisibleCount(BATCH_SIZE);
         if (force) {
           const countryName =
             APP_STORE_COUNTRIES.find((c) => c.code === country)?.label ?? country.toUpperCase();
-          onToast(`已刷新 ${countryName} 热门榜`);
+          const genreName = APP_STORE_GENRES.find((g) => g.id === genre)?.label ?? '总榜';
+          onToast(`已刷新 ${countryName} · ${genreName}热门榜`);
         }
       } catch (err) {
         if (reqId !== chartReqIdRef.current) return;
@@ -474,13 +489,13 @@ export function DiscoverTab({
 
   useEffect(() => {
     if (!isChartMode) return;
-    void loadChart(chartCountry, false);
-  }, [isChartMode, chartCountry, loadChart]);
+    void loadChart(chartCountry, chartGenre, false);
+  }, [isChartMode, chartCountry, chartGenre, loadChart]);
 
   const handleTriggerRefresh = useCallback(() => {
     if (isChartMode) {
       if (chartRefreshing || chartLoading) return;
-      void loadChart(chartCountry, true);
+      void loadChart(chartCountry, chartGenre, true);
       return;
     }
     if (refreshing) return;
@@ -494,6 +509,7 @@ export function DiscoverTab({
     chartLoading,
     loadChart,
     chartCountry,
+    chartGenre,
     refreshing,
     activeFilter,
     bumpShuffleSeed,
@@ -545,13 +561,19 @@ export function DiscoverTab({
   };
 
   const unifiedFeed = useMemo(
-    () => buildUnifiedFeed(apps, presetRepos, customRepos),
-    [apps, presetRepos, customRepos]
+    () => buildUnifiedFeed(apps, presetRepos, customRepos, discoveredApps),
+    [apps, presetRepos, customRepos, discoveredApps]
   );
 
   const existingRepoSet = useMemo(() => {
-    return new Set(apps.map((app) => app.repo.toLowerCase()));
-  }, [apps]);
+    const set = new Set(apps.map((app) => app.repo.toLowerCase()));
+    for (const app of discoveredApps) {
+      if (app.repo) {
+        set.add(app.repo.toLowerCase());
+      }
+    }
+    return set;
+  }, [apps, discoveredApps]);
 
   const filteredItems = useMemo(() => {
     switch (activeFilter) {
@@ -562,7 +584,7 @@ export function DiscoverTab({
         return shuffleWithSeed(unifiedFeed, shuffleSeed);
       case 'GitHub 精选':
         return unifiedFeed
-          .filter((item) => item.kind === 'github')
+          .filter((item) => item.kind === 'github' && !item.isDiscovered)
           .sort(compareByWeightStarsUpdated);
       case '软件源应用':
         return unifiedFeed
@@ -753,6 +775,12 @@ export function DiscoverTab({
     [onSelectApp, onSelectRepoApp]
   );
 
+  const activeChartCountryLabel =
+    APP_STORE_COUNTRIES.find((c) => c.code === chartCountry)?.label ??
+    chartCountry.toUpperCase();
+  const activeChartGenreLabel =
+    APP_STORE_GENRES.find((g) => g.id === chartGenre)?.label ?? '总榜';
+
   const indicatorHeight = isAnyRefreshing ? 44 : pullDistance;
   const pullStatusText = isAnyRefreshing
     ? '正在刷新...'
@@ -933,9 +961,28 @@ export function DiscoverTab({
                 );
               })}
             </div>
+            <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {APP_STORE_GENRES.map((genre) => {
+                const active = genre.id === chartGenre;
+                return (
+                  <button
+                    key={genre.id}
+                    type="button"
+                    onClick={() => setChartGenre(genre.id)}
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
+                      active
+                        ? 'bg-sky-500/15 text-sky-700 ring-1 ring-inset ring-sky-500/35 dark:bg-sky-400/20 dark:text-sky-200 dark:ring-sky-400/35'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-1 dark:ring-zinc-800 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    {genre.label}
+                  </button>
+                );
+              })}
+            </div>
             {!chartLoading && !chartError && chartItems.length > 0 && (
               <p className="mt-2 px-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
-                App Store 官方免费榜 · 共 {chartItems.length} 款元数据，点击查看详情与外部获取模板
+                {activeChartCountryLabel} · {activeChartGenreLabel} · 共 {chartItems.length} 款
               </p>
             )}
           </div>
@@ -962,7 +1009,7 @@ export function DiscoverTab({
                 </p>
                 <button
                   type="button"
-                  onClick={() => void loadChart(chartCountry, true)}
+                  onClick={() => void loadChart(chartCountry, chartGenre, true)}
                   className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-sky-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-700 active:scale-95 dark:bg-sky-500 dark:hover:bg-sky-400"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
@@ -977,7 +1024,7 @@ export function DiscoverTab({
               <>
                 {displayedChartItems.map((app, index) => (
                   <AppStoreChartCard
-                    key={`${app.country}:${app.id}`}
+                    key={`${app.country}:${chartGenre}:${app.id}`}
                     app={app}
                     rank={app.rank ?? index + 1}
                     onClick={() => onSelectAppStoreApp(app)}
@@ -1021,7 +1068,7 @@ export function DiscoverTab({
                 </div>
               ) : (
                 <p className="px-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
-                  已聚合 {unifiedFeed.length} 款应用，来源涵盖 GitHub 精选与 AltStore 软件源
+                  已聚合 {unifiedFeed.length} 款应用，来源涵盖 GitHub 精选、自动收录与 AltStore 软件源
                 </p>
               )}
             </div>

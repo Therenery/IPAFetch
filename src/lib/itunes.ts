@@ -1,6 +1,21 @@
 import type { AppStoreApp, AppStoreCountry } from '../types/app';
 import { detectGatewayBase } from './gateway';
 
+export type AppStoreGenre = 'all' | '6014' | '6002' | '6005' | '6016' | '6007' | '6008';
+
+export const APP_STORE_GENRES: Array<{
+  id: AppStoreGenre;
+  label: string;
+}> = [
+  { id: 'all', label: '总榜' },
+  { id: '6014', label: '游戏' },
+  { id: '6002', label: '工具' },
+  { id: '6005', label: '社交' },
+  { id: '6016', label: '影音' },
+  { id: '6007', label: '效率' },
+  { id: '6008', label: '摄影' },
+];
+
 export const APP_STORE_COUNTRIES: Array<{
   code: AppStoreCountry;
   label: string;
@@ -347,11 +362,12 @@ async function tryGatewayJson(pathWithQuery: string): Promise<unknown | null> {
 
 export async function fetchAppStoreTop(
   country: AppStoreCountry,
-  limit = 50,
-  forceRefresh = false
+  limit = 100,
+  forceRefresh = false,
+  genre: AppStoreGenre = 'all'
 ): Promise<AppStoreApp[]> {
-  const safeLimit = clampLimit(limit, 50, 100);
-  const cacheKey = `${country}:${safeLimit}`;
+  const safeLimit = clampLimit(limit, 100, 100);
+  const cacheKey = `${country}:${safeLimit}:${genre}`;
 
   if (!forceRefresh) {
     const cached = getCache(topCache, cacheKey);
@@ -360,7 +376,10 @@ export async function fetchAppStoreTop(
     }
   }
 
-  const gatewayPayload = await tryGatewayJson(`/top?country=${country}&limit=${safeLimit}`);
+  const genreQuery = genre === 'all' ? '' : `&genre=${encodeURIComponent(genre)}`;
+  const gatewayPayload = await tryGatewayJson(
+    `/top?country=${country}&limit=${safeLimit}${genreQuery}`
+  );
   if (gatewayPayload && typeof gatewayPayload === 'object') {
     const rawApps = (gatewayPayload as Record<string, unknown>).apps;
     if (Array.isArray(rawApps)) {
@@ -372,7 +391,8 @@ export async function fetchAppStoreTop(
     }
   }
 
-  const directUrl = `${ITUNES_BASE}/${country}/rss/topfreeapplications/limit=${safeLimit}/json`;
+  const genreSegment = genre === 'all' ? '' : `/genre=${genre}`;
+  const directUrl = `${ITUNES_BASE}/${country}/rss/topfreeapplications/limit=${safeLimit}${genreSegment}/json`;
   try {
     const directPayload = await fetchJsonWithTimeout(directUrl);
     const apps = parseRssPayload(directPayload, country);

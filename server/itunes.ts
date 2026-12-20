@@ -32,6 +32,7 @@ export interface ITunesCacheEntry {
 }
 
 const ALLOWED_COUNTRIES = new Set<string>(['cn', 'us', 'hk', 'jp']);
+const ALLOWED_GENRES = new Set<string>(['all', '6014', '6002', '6005', '6016', '6007', '6008']);
 const ITUNES_BASE = 'https://itunes.apple.com';
 const UPSTREAM_TIMEOUT_MS = 15000;
 const APP_ID_PATTERN = /^\d{4,15}$/;
@@ -54,6 +55,14 @@ function sendJson(
   }
   res.writeHead(status, headers);
   res.end(JSON.stringify(payload));
+}
+
+function parseGenre(raw: string | null): string | null {
+  const normalized = (raw || 'all').trim().toLowerCase();
+  if (!ALLOWED_GENRES.has(normalized)) {
+    return null;
+  }
+  return normalized;
 }
 
 function parseCountry(raw: string | null): AppStoreCountry | null {
@@ -218,8 +227,14 @@ export async function handleITunesRequest(
   let payload: unknown;
   try {
     if (subPath === '/top') {
-      const limit = clampLimit(url.searchParams.get('limit'), 50, 100);
-      const upstream = `${ITUNES_BASE}/${country}/rss/topfreeapplications/limit=${limit}/json`;
+      const limit = clampLimit(url.searchParams.get('limit'), 100, 100);
+      const genre = parseGenre(url.searchParams.get('genre'));
+      if (!genre) {
+        sendJson(res, 400, { error: '不支持的榜单分类代码 genre' }, origin);
+        return;
+      }
+      const genreSegment = genre === 'all' ? '' : `/genre=${genre}`;
+      const upstream = `${ITUNES_BASE}/${country}/rss/topfreeapplications/limit=${limit}${genreSegment}/json`;
       const data = await fetchAppleJson(upstream);
       const feed = (data.feed ?? {}) as Record<string, unknown>;
       const rawEntries = Array.isArray(feed.entry) ? feed.entry : [];
@@ -230,7 +245,7 @@ export async function handleITunesRequest(
           if (parsed) apps.push(parsed);
         }
       });
-      payload = { country, total: apps.length, apps };
+      payload = { country, genre, total: apps.length, apps };
     } else if (subPath === '/search') {
       const term = (url.searchParams.get('term') || '').trim();
       if (!term) {

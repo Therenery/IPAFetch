@@ -27,6 +27,7 @@ const MIME_TYPES: Record<string, string> = {
 const SPECIAL_DATA_FILES = new Map<string, string>([
   ['/data/apps.json', 'apps.json'],
   ['/data/repo_apps.json', 'repo_apps.json'],
+  ['/data/discovered_apps.json', 'discovered_apps.json'],
 ]);
 
 function isRegularFile(filePath: string): boolean {

@@ -19,6 +19,7 @@ export interface FeedItem {
   sourceLabel: string;
   extraSources: string[];
   isCustomRepo: boolean;
+  isDiscovered?: boolean;
   compatibility?: CompatibilityStatus;
   category?: AppCategory;
   platforms?: string[];
@@ -64,11 +65,13 @@ function parseTimeMs(iso: string | null | undefined): number {
 export function buildUnifiedFeed(
   apps: AppEntry[],
   presetRepos: AltStoreRepoEntry[],
-  customRepos: AltStoreRepoEntry[]
+  customRepos: AltStoreRepoEntry[],
+  discoveredApps: AppEntry[] = []
 ): FeedItem[] {
   const result: FeedItem[] = [];
   const byNameKey = new Map<string, FeedItem>();
   const byBundleId = new Map<string, FeedItem>();
+  const byRepoName = new Set<string>();
 
   // 第一步：优先收录全部 GitHub 精选，保留 iDroid 兼容徽章与 Star 数据
   for (const app of apps) {
@@ -96,6 +99,10 @@ export function buildUnifiedFeed(
     const nameKey = normalizeAppKey(app.name);
     if (nameKey) {
       byNameKey.set(nameKey, item);
+    }
+    const repoKey = (app.repo || '').trim().toLowerCase();
+    if (repoKey) {
+      byRepoName.add(repoKey);
     }
   }
 
@@ -161,6 +168,43 @@ export function buildUnifiedFeed(
       if (bundleKey) {
         byBundleId.set(bundleKey, item);
       }
+    }
+  }
+
+  // 第三步：合并自动发现索引，按仓库名与归一化名称去重，保留人工精选与软件源结果优先
+  for (const app of discoveredApps) {
+    const repoKey = (app.repo || '').trim().toLowerCase();
+    const nameKey = normalizeAppKey(app.name);
+    if ((repoKey && byRepoName.has(repoKey)) || (nameKey && byNameKey.has(nameKey))) {
+      continue;
+    }
+
+    const item: FeedItem = {
+      id: `ghd:${app.id}`,
+      kind: 'github',
+      name: app.name,
+      description: app.description,
+      iconUrl: app.iconUrl,
+      version: app.version,
+      updatedAt: app.publishedAt,
+      stars: app.stars,
+      size: getLatestAssetSize(app),
+      sourceLabel: 'GitHub 自动收录',
+      extraSources: [],
+      isCustomRepo: false,
+      isDiscovered: true,
+      category: app.category,
+      platforms: app.platforms,
+      format: getLatestAssetFormat(app),
+      repoName: app.repo,
+      catalogApp: app,
+    };
+    result.push(item);
+    if (repoKey) {
+      byRepoName.add(repoKey);
+    }
+    if (nameKey) {
+      byNameKey.set(nameKey, item);
     }
   }
 

@@ -44,6 +44,7 @@ import { GuideModal } from './components/GuideModal';
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('discover');
   const [apps, setApps] = useState<AppEntry[]>([]);
+  const [discoveredApps, setDiscoveredApps] = useState<AppEntry[]>([]);
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,6 +58,7 @@ export function App() {
   const [refreshingDiscover, setRefreshingDiscover] = useState(false);
   const refreshingDiscoverRef = useRef(false);
   const appsRef = useRef<AppEntry[]>([]);
+  const discoveredAppsRef = useRef<AppEntry[]>([]);
   const presetReposRef = useRef<AltStoreRepoEntry[]>([]);
   const customReposRef = useRef<AltStoreRepoEntry[]>(customRepos);
 
@@ -110,6 +112,10 @@ export function App() {
   useEffect(() => {
     appsRef.current = apps;
   }, [apps]);
+
+  useEffect(() => {
+    discoveredAppsRef.current = discoveredApps;
+  }, [discoveredApps]);
 
   useEffect(() => {
     presetReposRef.current = presetRepos;
@@ -194,10 +200,37 @@ export function App() {
     []
   );
 
+  const fetchDiscoveredApps = useCallback(async (bustCache = false): Promise<AppEntry[]> => {
+    try {
+      const url = bustCache
+        ? `./data/discovered_apps.json?t=${Date.now()}`
+        : './data/discovered_apps.json';
+      const response = await fetch(url, { cache: bustCache ? 'no-store' : 'no-cache' });
+      if (!response.ok) {
+        return bustCache ? discoveredAppsRef.current : [];
+      }
+      const data = (await response.json()) as {
+        generatedAt?: string;
+        totalCount?: number;
+        apps?: AppEntry[];
+      };
+      const nextApps = Array.isArray(data.apps) ? data.apps : [];
+      setDiscoveredApps(nextApps);
+      discoveredAppsRef.current = nextApps;
+      return nextApps;
+    } catch {
+      return bustCache ? discoveredAppsRef.current : [];
+    }
+  }, []);
+
   const handleRefreshDiscover = useCallback(async (): Promise<number> => {
     if (refreshingDiscoverRef.current) {
-      return buildUnifiedFeed(appsRef.current, presetReposRef.current, customReposRef.current)
-        .length;
+      return buildUnifiedFeed(
+        appsRef.current,
+        presetReposRef.current,
+        customReposRef.current,
+        discoveredAppsRef.current
+      ).length;
     }
     refreshingDiscoverRef.current = true;
     setRefreshingDiscover(true);
@@ -231,24 +264,30 @@ export function App() {
         return merged;
       };
 
-      const [nextApps, nextPresetRepos, nextCustomRepos] = await Promise.all([
+      const [nextApps, nextPresetRepos, nextCustomRepos, nextDiscoveredApps] = await Promise.all([
         fetchCatalog(true),
         fetchPresetRepos(true),
         refreshCustomSilent(),
+        fetchDiscoveredApps(true),
       ]);
 
-      const count = buildUnifiedFeed(nextApps, nextPresetRepos, nextCustomRepos).length;
+      const count = buildUnifiedFeed(
+        nextApps,
+        nextPresetRepos,
+        nextCustomRepos,
+        nextDiscoveredApps
+      ).length;
       showToast(`已刷新，共聚合 ${count} 款应用`);
       return count;
     } finally {
       refreshingDiscoverRef.current = false;
       setRefreshingDiscover(false);
     }
-  }, [fetchCatalog, fetchPresetRepos, showToast]);
+  }, [fetchCatalog, fetchPresetRepos, fetchDiscoveredApps, showToast]);
 
   useEffect(() => {
-    void Promise.allSettled([fetchCatalog(), fetchPresetRepos()]);
-  }, [fetchCatalog, fetchPresetRepos]);
+    void Promise.allSettled([fetchCatalog(), fetchPresetRepos(), fetchDiscoveredApps()]);
+  }, [fetchCatalog, fetchPresetRepos, fetchDiscoveredApps]);
 
   useEffect(() => {
     if (isBootstrapSeeded() || tracked.length > 0) {
@@ -815,6 +854,7 @@ export function App() {
         {activeTab === 'discover' && (
           <DiscoverTab
             apps={apps}
+            discoveredApps={discoveredApps}
             presetRepos={presetRepos}
             customRepos={customRepos}
             generatedAt={generatedAt}
@@ -835,6 +875,7 @@ export function App() {
         {activeTab === 'search' && (
           <SearchTab
             apps={apps}
+            discoveredApps={discoveredApps}
             allRepos={allRepos}
             tracked={tracked}
             onSelectApp={(app) => setSheetItem({ kind: 'catalog', app })}
@@ -934,6 +975,7 @@ export function App() {
         onAddAppTemplate={handleAddAppTemplate}
         onRemoveAppTemplate={handleRemoveAppTemplate}
         catalogApps={apps}
+        discoveredApps={discoveredApps}
         presetRepos={presetRepos}
         customRepos={customRepos}
         onOpenConfigPack={handleOpenConfigPack}

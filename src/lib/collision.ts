@@ -95,7 +95,8 @@ export function findCollisionMatches(
   app: AppStoreApp,
   catalogApps: AppEntry[],
   presetRepos: AltStoreRepoEntry[],
-  customRepos: AltStoreRepoEntry[]
+  customRepos: AltStoreRepoEntry[],
+  discoveredApps: AppEntry[] = []
 ): CollisionMatch[] {
   const targetBundleId = (app.bundleId || '').trim().toLowerCase();
   const appNameKeys = extractNameCandidates(app.name || '');
@@ -124,6 +125,31 @@ export function findCollisionMatches(
       assetName: asset.name,
       matchType: 'name',
       compatibility: entry.compatibility,
+    });
+  }
+
+  for (const entry of discoveredApps) {
+    if (!entry.assets || entry.assets.length === 0) {
+      continue;
+    }
+    if (!hasNameOverlap(appNameKeys, entry.name)) {
+      continue;
+    }
+    const asset = entry.assets[0];
+    if (!asset.downloadUrl) {
+      continue;
+    }
+    rawMatches.push({
+      id: `ghd:${entry.id}`,
+      sourceName: 'GitHub 自动收录',
+      sourceKind: 'github',
+      version: entry.version,
+      size: asset.size || 0,
+      downloadUrl: asset.downloadUrl,
+      format: asset.format,
+      assetName: asset.name,
+      matchType: 'name',
+      compatibility: undefined,
     });
   }
 

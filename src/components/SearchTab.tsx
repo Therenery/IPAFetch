@@ -4,6 +4,7 @@ import {
   Check,
   ChevronUp,
   Code2,
+  Compass,
   ExternalLink,
   Globe,
   Loader2,
@@ -24,6 +25,7 @@ import type {
   GitHubSearchRepo,
   TrackedRepo,
 } from '../types/app';
+import { normalizeAppKey } from '../lib/feed';
 import { formatBytes, formatStars } from '../lib/format';
 import { searchGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
 import { APP_STORE_COUNTRIES, searchAppStore } from '../lib/itunes';
@@ -34,6 +36,7 @@ type SearchMode = 'local' | 'appStore';
 
 interface SearchTabProps {
   apps: AppEntry[];
+  discoveredApps?: AppEntry[];
   allRepos: AltStoreRepoEntry[];
   tracked: TrackedRepo[];
   onSelectApp: (app: AppEntry) => void;
@@ -50,6 +53,8 @@ interface SearchTabProps {
 
 const SUGGESTIONS = ['模拟器', '影音阅读', '实用工具', '游戏移植'];
 
+const EMPTY_DISCOVERED_APPS: AppEntry[] = [];
+
 interface RepoAppMatch {
   key: string;
   repoName: string;
@@ -58,6 +63,7 @@ interface RepoAppMatch {
 
 export function SearchTab({
   apps,
+  discoveredApps = EMPTY_DISCOVERED_APPS,
   allRepos,
   tracked,
   onSelectApp,
@@ -177,10 +183,11 @@ export function SearchTab({
     [allRepos]
   );
 
-  const { catalogMatches, repoMatches, trackedMatches } = useMemo(() => {
+  const { catalogMatches, discoveredMatches, repoMatches, trackedMatches } = useMemo(() => {
     if (!trimmedQuery) {
       return {
         catalogMatches: [] as AppEntry[],
+        discoveredMatches: [] as AppEntry[],
         repoMatches: [] as RepoAppMatch[],
         trackedMatches: [] as TrackedRepo[],
       };
@@ -189,6 +196,31 @@ export function SearchTab({
     const tokens = trimmedQuery.toLowerCase().split(/\s+/).filter(Boolean);
 
     const matchedCatalog = apps.filter((app) => {
+      const haystack = [
+        app.name,
+        app.description,
+        app.repo,
+        app.category,
+        ...app.tags,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return tokens.every((token) => haystack.includes(token));
+    });
+
+    const catalogRepos = new Set(
+      apps.map((app) => (app.repo || '').trim().toLowerCase()).filter(Boolean)
+    );
+    const catalogNames = new Set(
+      apps.map((app) => normalizeAppKey(app.name)).filter(Boolean)
+    );
+
+    const matchedDiscovered = discoveredApps.filter((app) => {
+      const repoKey = (app.repo || '').trim().toLowerCase();
+      const nameKey = normalizeAppKey(app.name);
+      if ((repoKey && catalogRepos.has(repoKey)) || (nameKey && catalogNames.has(nameKey))) {
+        return false;
+      }
       const haystack = [
         app.name,
         app.description,
@@ -230,13 +262,17 @@ export function SearchTab({
 
     return {
       catalogMatches: matchedCatalog,
+      discoveredMatches: matchedDiscovered,
       repoMatches: matchedRepoApps,
       trackedMatches: matchedTracked,
     };
-  }, [apps, allRepos, tracked, trimmedQuery]);
+  }, [apps, discoveredApps, allRepos, tracked, trimmedQuery]);
 
   const totalLocalCount =
-    catalogMatches.length + repoMatches.length + trackedMatches.length;
+    catalogMatches.length +
+    discoveredMatches.length +
+    repoMatches.length +
+    trackedMatches.length;
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
@@ -562,8 +598,9 @@ export function SearchTab({
               ))}
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-400 dark:text-zinc-500">
-              当前覆盖 {apps.length} 款 GitHub 精选、{totalRepoAppsCount} 款软件源应用与{' '}
-              {tracked.length} 个追踪仓库，输入关键词即时筛选。
+              当前覆盖 {apps.length} 款 GitHub 精选
+              {discoveredApps.length > 0 ? `、${discoveredApps.length} 款自动收录` : ''}
+              、{totalRepoAppsCount} 款软件源应用与 {tracked.length} 个追踪仓库，输入关键词即时筛选。
             </p>
           </div>
         ) : (
@@ -606,6 +643,47 @@ export function SearchTab({
                             <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                             {formatStars(app.stars)}
                           </span>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+
+                {discoveredMatches.map((app) => (
+                  <button
+                    key={`discovered:${app.id}`}
+                    type="button"
+                    onClick={() => onSelectApp(app)}
+                    className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-3.5 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
+                  >
+                    <div className="flex items-start gap-3">
+                      <AppIcon src={app.iconUrl} name={app.name} size="md" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-zinc-50">
+                            {app.name}
+                          </h3>
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-500/20 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/25">
+                            <Compass className="h-2.5 w-2.5 shrink-0" />
+                            <span>GitHub 自动收录</span>
+                          </span>
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
+                          {app.description || '暂无应用简介'}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-medium">
+                          <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            {app.version || '未知版本'}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-slate-500 dark:text-zinc-400">
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                            {formatStars(app.stars)}
+                          </span>
+                          {app.repo && (
+                            <span className="truncate text-slate-400 dark:text-zinc-500">
+                              {app.repo}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
