@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T06:45:18.261144Z",
+  "generatedAt": "2026-12-20T06:50:09.433949Z",
   "totalCount": 34,
   "failedRepos": [],
   "apps": [
@@ -62,7 +62,7 @@
         "侧载"
       ],
       "description": "基于自定义规则的开源番剧采集与观看应用，支持弹幕与超分辨率。",
-      "stars": 46549,
+      "stars": 46550,
       "iconUrl": "https://avatars.githubusercontent.com/u/34627277?v=4",
       "version": "2.5.0",
       "releaseName": "2.5.0",
@@ -262,7 +262,7 @@
         "侧载"
       ],
       "description": "在单一容器内免安装运行多个 iOS 应用，突破免费签名数量限制。",
-      "stars": 15674,
+      "stars": 15676,
       "iconUrl": "https://avatars.githubusercontent.com/u/206676373?v=4",
       "version": "nightly",
       "releaseName": "Nightly Release @ 20261218",
@@ -786,7 +786,7 @@
         "TrollStore"
       ],
       "description": "开源的设备端 iOS 调试器与 JIT 开启工具，适配模拟器与虚拟机场景。",
-      "stars": 3600,
+      "stars": 3601,
       "iconUrl": "https://avatars.githubusercontent.com/u/311607461?v=4",
       "version": "3.4.0",
       "releaseName": "3.4.0",
@@ -1363,16 +1363,16 @@
       "description": "去中心化 IPA 追踪与软件源聚合器自身无签名客户端，支持下载接管与自定义域名。",
       "stars": 1,
       "iconUrl": "https://avatars.githubusercontent.com/u/242518403?v=4",
-      "version": "v0.5.0",
-      "releaseName": "IPAFetch v0.5.0",
-      "publishedAt": "2026-12-20T04:03:00Z",
-      "releaseUrl": "https://github.com/Therenery/IPAFetch/releases/tag/v0.5.0",
+      "version": "v0.5.1",
+      "releaseName": "IPAFetch v0.5.1",
+      "publishedAt": "2026-12-20T06:49:13Z",
+      "releaseUrl": "https://github.com/Therenery/IPAFetch/releases/tag/v0.5.1",
       "releaseNotes": "## IPAFetch 多端安装包\n\n本版本自动构建了三个平台的安装包，请按设备选择下载：\n\n- **安卓伴侣壳**：下载 `IPAFetch-android-*.apk`，安装后内置浏览器支持下载 IPA 并通过系统打开方式直接移交给 iDroid 导入，右上角齿轮图标可随时切换自定义服务器地址。\n- **iOS 无签名壳**：下载 `IPAFetch-unsigned-*.ipa`，适合 iDroid、TrollStore 或自签名侧载工具安装，内置下载接管与分享面板。\n- **Web 纯静态包**：下载 `IPAFetch-web-*.zip`，解压即可托管到任意静态服务器。\n\n在线网页版：https://therenery.github.io/IPAFetch/",
       "assets": [
         {
-          "name": "IPAFetch-unsigned-v0.5.0.ipa",
-          "downloadUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.5.0/IPAFetch-unsigned-v0.5.0.ipa",
-          "size": 75448,
+          "name": "IPAFetch-unsigned-v0.5.1.ipa",
+          "downloadUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.5.1/IPAFetch-unsigned-v0.5.1.ipa",
+          "size": 101743,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
