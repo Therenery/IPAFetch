@@ -10,6 +10,7 @@ import type {
   TrackedRepo,
 } from './types/app';
 import { fetchAltStoreSource } from './lib/altstore';
+import { buildUnifiedFeed } from './lib/feed';
 import { sniffGitHubRepo } from './lib/github';
 import { applyPwaUpdate, checkPwaUpdate, initPwaUpdater } from './lib/pwaUpdate';
 import {
@@ -45,6 +46,11 @@ export function App() {
 
   const [customRepos, setCustomRepos] = useState<AltStoreRepoEntry[]>(() => loadCustomRepos());
   const [refreshingRepos, setRefreshingRepos] = useState(false);
+  const [refreshingDiscover, setRefreshingDiscover] = useState(false);
+  const refreshingDiscoverRef = useRef(false);
+  const appsRef = useRef<AppEntry[]>([]);
+  const presetReposRef = useRef<AltStoreRepoEntry[]>([]);
+  const customReposRef = useRef<AltStoreRepoEntry[]>(customRepos);
 
   const [searchTemplates, setSearchTemplates] = useState<ExternalSearchTemplate[]>(() =>
     loadSearchTemplates()
@@ -85,48 +91,142 @@ export function App() {
 
   useEffect(() => {
     saveCustomRepos(customRepos);
+    customReposRef.current = customRepos;
   }, [customRepos]);
+
+  useEffect(() => {
+    appsRef.current = apps;
+  }, [apps]);
+
+  useEffect(() => {
+    presetReposRef.current = presetRepos;
+  }, [presetRepos]);
 
   useEffect(() => {
     saveSearchTemplates(searchTemplates);
   }, [searchTemplates]);
 
-  const fetchCatalog = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const fetchCatalog = useCallback(async (bustCache = false): Promise<AppEntry[]> => {
+    if (!bustCache) {
+      setLoading(true);
+      setError(null);
+    }
     try {
-      const response = await fetch('./data/apps.json', { cache: 'no-cache' });
+      const url = bustCache ? `./data/apps.json?t=${Date.now()}` : './data/apps.json';
+      const response = await fetch(url, { cache: bustCache ? 'no-store' : 'no-cache' });
       if (!response.ok) {
         throw new Error(`索引响应异常，状态码 ${response.status}`);
       }
       const data = (await response.json()) as AppsIndex;
-      setApps(Array.isArray(data.apps) ? data.apps : []);
+      const nextApps = Array.isArray(data.apps) ? data.apps : [];
+      setApps(nextApps);
+      appsRef.current = nextApps;
       setGeneratedAt(data.generatedAt ?? null);
+      if (bustCache) {
+        setError(null);
+      }
+      return nextApps;
     } catch (err) {
-      const message = err instanceof Error ? err.message : '无法读取本地应用索引';
-      setError(message);
+      if (!bustCache) {
+        const message = err instanceof Error ? err.message : '无法读取本地应用索引';
+        setError(message);
+      }
+      return appsRef.current;
     } finally {
-      setLoading(false);
+      if (!bustCache) {
+        setLoading(false);
+      }
     }
   }, []);
 
-  const fetchPresetRepos = useCallback(async () => {
-    setReposLoading(true);
-    setReposError(null);
-    try {
-      const response = await fetch('./data/repo_apps.json', { cache: 'no-cache' });
-      if (!response.ok) {
-        throw new Error(`软件源响应异常，状态码 ${response.status}`);
+  const fetchPresetRepos = useCallback(
+    async (bustCache = false): Promise<AltStoreRepoEntry[]> => {
+      if (!bustCache) {
+        setReposLoading(true);
+        setReposError(null);
       }
-      const data = (await response.json()) as RepoAppsIndex;
-      setPresetRepos(Array.isArray(data.repos) ? data.repos : []);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : '无法读取预置软件源索引';
-      setReposError(message);
-    } finally {
-      setReposLoading(false);
+      try {
+        const url = bustCache
+          ? `./data/repo_apps.json?t=${Date.now()}`
+          : './data/repo_apps.json';
+        const response = await fetch(url, { cache: bustCache ? 'no-store' : 'no-cache' });
+        if (!response.ok) {
+          throw new Error(`软件源响应异常，状态码 ${response.status}`);
+        }
+        const data = (await response.json()) as RepoAppsIndex;
+        const nextRepos = Array.isArray(data.repos) ? data.repos : [];
+        setPresetRepos(nextRepos);
+        presetReposRef.current = nextRepos;
+        if (bustCache) {
+          setReposError(null);
+        }
+        return nextRepos;
+      } catch (err) {
+        if (!bustCache) {
+          const message = err instanceof Error ? err.message : '无法读取预置软件源索引';
+          setReposError(message);
+        }
+        return presetReposRef.current;
+      } finally {
+        if (!bustCache) {
+          setReposLoading(false);
+        }
+      }
+    },
+    []
+  );
+
+  const handleRefreshDiscover = useCallback(async (): Promise<number> => {
+    if (refreshingDiscoverRef.current) {
+      return buildUnifiedFeed(appsRef.current, presetReposRef.current, customReposRef.current)
+        .length;
     }
-  }, []);
+    refreshingDiscoverRef.current = true;
+    setRefreshingDiscover(true);
+
+    try {
+      const customSnapshot = [...customReposRef.current];
+      const refreshCustomSilent = async (): Promise<AltStoreRepoEntry[]> => {
+        if (customSnapshot.length === 0) {
+          return customSnapshot;
+        }
+        const updatedMap = new Map<string, AltStoreRepoEntry>();
+        await Promise.all(
+          customSnapshot.map(async (existing) => {
+            try {
+              const refreshed = await fetchAltStoreSource(existing.sourceUrl);
+              updatedMap.set(existing.id, {
+                ...existing,
+                ...refreshed,
+                id: existing.id,
+                isPreset: false,
+                errorMessage: undefined,
+              });
+            } catch {
+              updatedMap.set(existing.id, existing);
+            }
+          })
+        );
+        const merged = customSnapshot.map((item) => updatedMap.get(item.id) ?? item);
+        setCustomRepos((prev) => prev.map((item) => updatedMap.get(item.id) ?? item));
+        customReposRef.current = merged;
+        return merged;
+      };
+
+      const [nextApps, nextPresetRepos, nextCustomRepos] = await Promise.all([
+        fetchCatalog(true),
+        fetchPresetRepos(true),
+        refreshCustomSilent(),
+      ]);
+
+      const count = buildUnifiedFeed(nextApps, nextPresetRepos, nextCustomRepos).length;
+      showToast(`已刷新，共聚合 ${count} 款应用`);
+      return count;
+    } finally {
+      refreshingDiscoverRef.current = false;
+      setRefreshingDiscover(false);
+    }
+  }, [fetchCatalog, fetchPresetRepos, showToast]);
 
   useEffect(() => {
     void Promise.allSettled([fetchCatalog(), fetchPresetRepos()]);
@@ -470,6 +570,14 @@ export function App() {
     }
   }, []);
 
+  const handleTrackFromSheet = useCallback(
+    (repo: TrackedRepo) => {
+      handleAddTracked(repo);
+      showToast('已加入追踪列表');
+    },
+    [handleAddTracked, showToast]
+  );
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-50">
       {toast && (
@@ -484,12 +592,19 @@ export function App() {
         {activeTab === 'discover' && (
           <DiscoverTab
             apps={apps}
+            presetRepos={presetRepos}
+            customRepos={customRepos}
             generatedAt={generatedAt}
             loading={loading}
+            refreshing={refreshingDiscover}
             error={error}
             onRetry={() => void fetchCatalog()}
+            onRefresh={handleRefreshDiscover}
             onSelectApp={(app) => setSheetItem({ kind: 'catalog', app })}
+            onSelectRepoApp={handleSelectRepoApp}
+            onSelectTracked={handleSelectTracked}
             onOpenGuide={() => setGuideOpen(true)}
+            onToast={showToast}
           />
         )}
 
@@ -580,6 +695,12 @@ export function App() {
         item={sheetItem}
         onClose={() => setSheetItem(null)}
         onToast={showToast}
+        onTrackRepo={handleTrackFromSheet}
+        isTracked={
+          sheetItem?.kind === 'tracked'
+            ? trackedRepoNames.has(sheetItem.item.repo.toLowerCase())
+            : false
+        }
       />
 
       <GuideModal

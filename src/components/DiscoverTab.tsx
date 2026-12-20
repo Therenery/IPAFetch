@@ -1,19 +1,44 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { TouchEvent } from 'react';
 import {
   AlertCircle,
+  ArrowDown,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Compass,
+  HardDrive,
   HelpCircle,
+  Layers,
+  Loader2,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
+  Shuffle,
+  Sparkles,
+  Star,
+  Tag,
 } from 'lucide-react';
-import type { AppEntry, CompatibilityStatus } from '../types/app';
-import { formatRelativeTime } from '../lib/format';
-import { AppCard } from './AppCard';
+import type {
+  AltStoreApp,
+  AltStoreRepoEntry,
+  AppEntry,
+  CompatibilityStatus,
+  GitHubSearchRepo,
+  TrackedRepo,
+} from '../types/app';
+import { buildUnifiedFeed, shuffleWithSeed } from '../lib/feed';
+import type { FeedItem } from '../lib/feed';
+import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
+import { exploreGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
+import { AppIcon } from './AppIcon';
+import { CompatBadge } from './CompatBadge';
 
 const FILTER_OPTIONS = [
   '全部',
+  '随机发现',
+  'GitHub 精选',
+  '软件源应用',
   '实测可用',
   '近期更新',
   '热门高星',
@@ -32,28 +57,67 @@ const COMPAT_WEIGHT: Record<CompatibilityStatus, number> = {
   issues: 3,
 };
 
-function compareByCompatThenStars(a: AppEntry, b: AppEntry): number {
-  const wa = COMPAT_WEIGHT[a.compatibility] ?? 2;
-  const wb = COMPAT_WEIGHT[b.compatibility] ?? 2;
+const BATCH_SIZE = 12;
+const PULL_DAMPING = 0.5;
+const PULL_MAX_PX = 72;
+const PULL_TRIGGER_PX = 54;
+const EXPLORE_MAX_PAGE = 10;
+
+function getCompatWeight(item: FeedItem): number {
+  if (item.compatibility) {
+    return COMPAT_WEIGHT[item.compatibility] ?? 2;
+  }
+  return 1.5;
+}
+
+function getTimeMs(iso: string | null): number {
+  if (!iso) {
+    return 0;
+  }
+  const parsed = Date.parse(iso);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function compareByWeightStarsUpdated(a: FeedItem, b: FeedItem): number {
+  const wa = getCompatWeight(a);
+  const wb = getCompatWeight(b);
   if (wa !== wb) {
     return wa - wb;
   }
-  return b.stars - a.stars;
+  if (b.stars !== a.stars) {
+    return b.stars - a.stars;
+  }
+  return getTimeMs(b.updatedAt) - getTimeMs(a.updatedAt);
+}
+
+function compareByUpdated(a: FeedItem, b: FeedItem): number {
+  const diff = getTimeMs(b.updatedAt) - getTimeMs(a.updatedAt);
+  if (diff !== 0) {
+    return diff;
+  }
+  return compareByWeightStarsUpdated(a, b);
 }
 
 interface DiscoverTabProps {
   apps: AppEntry[];
+  presetRepos: AltStoreRepoEntry[];
+  customRepos: AltStoreRepoEntry[];
   generatedAt: string | null;
   loading: boolean;
+  refreshing: boolean;
   error: string | null;
   onRetry: () => void;
+  onRefresh: () => Promise<number | void>;
   onSelectApp: (app: AppEntry) => void;
+  onSelectRepoApp: (app: AltStoreApp, repoName: string) => void;
+  onSelectTracked: (item: TrackedRepo) => void;
   onOpenGuide: () => void;
+  onToast: (msg: string) => void;
 }
 
 function SkeletonCard() {
   return (
-    <div className="flex animate-pulse items-center gap-3.5 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
+    <div className="flex animate-pulse items-center gap-3.5 rounded-3xl border border-slate-200/70 bg-white/95 p-4 shadow-sm dark:border-zinc-800/80 dark:bg-zinc-900/90">
       <div className="h-14 w-14 shrink-0 rounded-2xl bg-slate-200 dark:bg-zinc-800" />
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex items-center justify-between gap-2">
@@ -67,19 +131,165 @@ function SkeletonCard() {
   );
 }
 
+function UnifiedFeedCard({
+  item,
+  onClick,
+}: {
+  item: FeedItem;
+  onClick: () => void;
+}) {
+  const isGithub = item.kind === 'github';
+  const platforms =
+    isGithub && Array.isArray(item.platforms)
+      ? item.platforms.filter((p) => typeof p === 'string' && p.trim()).slice(0, 3)
+      : [];
+  const formats =
+    isGithub && item.catalogApp
+      ? Array.from(new Set(item.catalogApp.assets.map((asset) => asset.format.toUpperCase())))
+      : item.format
+        ? [item.format.toUpperCase()]
+        : ['IPA'];
+  const extraCount = item.extraSources.length;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-4 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
+    >
+      <div className="flex items-start gap-3.5">
+        <AppIcon src={item.iconUrl} name={item.name} size="md" />
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="truncate text-[16px] font-semibold tracking-tight text-slate-900 dark:text-zinc-50">
+              {item.name}
+            </h3>
+            {isGithub && item.compatibility ? (
+              <CompatBadge status={item.compatibility} compact />
+            ) : (
+              <span
+                className={`inline-flex max-w-[44%] shrink-0 items-center gap-1 truncate rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${
+                  item.isCustomRepo
+                    ? 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/25'
+                    : 'bg-indigo-500/10 text-indigo-700 ring-indigo-500/20 dark:bg-indigo-400/15 dark:text-indigo-300 dark:ring-indigo-400/25'
+                }`}
+              >
+                <Layers className="h-2.5 w-2.5 shrink-0" />
+                <span className="truncate">{item.sourceLabel}</span>
+              </span>
+            )}
+          </div>
+
+          <p className="mt-1 line-clamp-2 break-words text-[13px] leading-relaxed text-slate-500 dark:text-zinc-400">
+            {item.description || '暂无应用简介'}
+          </p>
+
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {isGithub && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-500/15 dark:bg-blue-400/15 dark:text-blue-300 dark:ring-blue-400/20">
+                <Sparkles className="h-2.5 w-2.5" />
+                {item.sourceLabel}
+              </span>
+            )}
+
+            {extraCount > 0 && (
+              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700/70">
+                +{extraCount} 源
+              </span>
+            )}
+
+            {platforms.map((platform) => (
+              <span
+                key={platform}
+                className="rounded-md bg-slate-100/90 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200/80 dark:bg-zinc-800/90 dark:text-zinc-300 dark:ring-zinc-700/70"
+              >
+                {platform}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+            <span className="inline-flex max-w-[140px] items-center gap-1 truncate rounded-full bg-slate-100 px-2 py-0.5 text-slate-700 dark:bg-zinc-800 dark:text-zinc-200">
+              <Tag className="h-3 w-3 shrink-0 opacity-70" />
+              <span className="truncate">{item.version || '未知版本'}</span>
+            </span>
+
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-3 w-3 opacity-70" />
+              {formatRelativeTime(item.updatedAt)}
+            </span>
+
+            {isGithub ? (
+              <span className="inline-flex items-center gap-1">
+                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                {formatStars(item.stars)}
+              </span>
+            ) : item.size > 0 ? (
+              <span className="inline-flex items-center gap-1">
+                <HardDrive className="h-3 w-3 opacity-70" />
+                {formatBytes(item.size)}
+              </span>
+            ) : null}
+
+            {formats.map((format) => (
+              <span
+                key={format}
+                className="rounded-md bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-blue-600 dark:bg-blue-400/15 dark:text-blue-300"
+              >
+                {format}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </button>
+  );
+}
+
 export function DiscoverTab({
   apps,
+  presetRepos,
+  customRepos,
   generatedAt,
   loading,
+  refreshing,
   error,
   onRetry,
+  onRefresh,
   onSelectApp,
+  onSelectRepoApp,
+  onSelectTracked,
   onOpenGuide,
+  onToast,
 }: DiscoverTabProps) {
   const [activeFilter, setActiveFilter] = useState<FilterOption>('全部');
+  const [shuffleSeed, setShuffleSeed] = useState<number>(() => (Date.now() & 0xfffffff) || 1);
+  const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
+
+  // 顶部下拉刷新状态
+  const [pullDistance, setPullDistance] = useState(0);
+  const [isPulling, setIsPulling] = useState(false);
+  const pullStartYRef = useRef(0);
+  const pullActiveRef = useRef(false);
+  const pullDistanceRef = useRef(0);
+
+  // 横向筛选栏滚动状态
   const filterScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+
+  // 本地懒加载与 GitHub 实时探索流状态
+  const localSentinelRef = useRef<HTMLDivElement>(null);
+  const exploreSentinelRef = useRef<HTMLDivElement>(null);
+  const exploreLoadingRef = useRef(false);
+  const [exploreItems, setExploreItems] = useState<GitHubSearchRepo[]>([]);
+  const [explorePage, setExplorePage] = useState(0);
+  const [exploreLoading, setExploreLoading] = useState(false);
+  const [exploreHasMore, setExploreHasMore] = useState(true);
+  const [exploreRateLimited, setExploreRateLimited] = useState(false);
+  const [exploreError, setExploreError] = useState<string | null>(null);
+  const [sniffingRepo, setSniffingRepo] = useState<string | null>(null);
 
   const updateScrollIndicators = useCallback(() => {
     const el = filterScrollRef.current;
@@ -121,35 +331,296 @@ export function DiscoverTab({
     filterScrollRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
   };
 
-  const filteredApps = useMemo(() => {
-    const list = [...apps];
+  const bumpShuffleSeed = useCallback(() => {
+    setShuffleSeed((prev) => ((prev + 1) ^ Date.now()) >>> 0 || 1);
+  }, []);
+
+  const handleFilterClick = useCallback(
+    (option: FilterOption) => {
+      if (option === '随机发现' && activeFilter === '随机发现') {
+        bumpShuffleSeed();
+        return;
+      }
+      setActiveFilter(option);
+    },
+    [activeFilter, bumpShuffleSeed]
+  );
+
+  const handleTriggerRefresh = useCallback(() => {
+    if (refreshing) return;
+    if (activeFilter === '随机发现') {
+      bumpShuffleSeed();
+    }
+    void onRefresh();
+  }, [activeFilter, bumpShuffleSeed, onRefresh, refreshing]);
+
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    if (refreshing || event.touches.length !== 1) return;
+    if (window.scrollY > 2) return;
+    pullStartYRef.current = event.touches[0].clientY;
+    pullActiveRef.current = true;
+    pullDistanceRef.current = 0;
+  };
+
+  const handleTouchMove = (event: TouchEvent<HTMLDivElement>) => {
+    if (!pullActiveRef.current || refreshing || event.touches.length !== 1) return;
+    if (window.scrollY > 2) {
+      pullActiveRef.current = false;
+      pullDistanceRef.current = 0;
+      setPullDistance(0);
+      setIsPulling(false);
+      return;
+    }
+    const delta = event.touches[0].clientY - pullStartYRef.current;
+    if (delta <= 0) {
+      pullDistanceRef.current = 0;
+      setPullDistance(0);
+      setIsPulling(false);
+      return;
+    }
+    const damped = Math.min(PULL_MAX_PX, delta * PULL_DAMPING);
+    pullDistanceRef.current = damped;
+    setPullDistance(damped);
+    setIsPulling(true);
+  };
+
+  const finishPullGesture = () => {
+    if (!pullActiveRef.current) return;
+    const finalDistance = pullDistanceRef.current;
+    pullActiveRef.current = false;
+    pullDistanceRef.current = 0;
+    setIsPulling(false);
+    setPullDistance(0);
+    if (finalDistance >= PULL_TRIGGER_PX && !refreshing) {
+      handleTriggerRefresh();
+    }
+  };
+
+  const unifiedFeed = useMemo(
+    () => buildUnifiedFeed(apps, presetRepos, customRepos),
+    [apps, presetRepos, customRepos]
+  );
+
+  const existingRepoSet = useMemo(() => {
+    return new Set(apps.map((app) => app.repo.toLowerCase()));
+  }, [apps]);
+
+  const filteredItems = useMemo(() => {
     switch (activeFilter) {
       case '全部':
       case '热门高星':
-        return list.sort(compareByCompatThenStars);
+        return [...unifiedFeed].sort(compareByWeightStarsUpdated);
+      case '随机发现':
+        return shuffleWithSeed(unifiedFeed, shuffleSeed);
+      case 'GitHub 精选':
+        return unifiedFeed
+          .filter((item) => item.kind === 'github')
+          .sort(compareByWeightStarsUpdated);
+      case '软件源应用':
+        return unifiedFeed
+          .filter((item) => item.kind === 'repoApp')
+          .sort(compareByUpdated);
       case '实测可用':
-        return list
-          .filter((app) => app.compatibility === 'verified')
-          .sort(compareByCompatThenStars);
+        return unifiedFeed
+          .filter((item) => item.compatibility === 'verified')
+          .sort(compareByWeightStarsUpdated);
       case '近期更新':
-        return list
-          .filter((app) => Boolean(app.publishedAt))
-          .sort((a, b) => {
-            const ta = a.publishedAt ? Date.parse(a.publishedAt) : 0;
-            const tb = b.publishedAt ? Date.parse(b.publishedAt) : 0;
-            return tb - ta;
-          });
+        return [...unifiedFeed].sort(compareByUpdated);
       default:
-        return list
-          .filter((app) => app.category === activeFilter)
-          .sort(compareByCompatThenStars);
+        return unifiedFeed
+          .filter((item) => item.category === activeFilter)
+          .sort(compareByWeightStarsUpdated);
     }
-  }, [apps, activeFilter]);
+  }, [unifiedFeed, activeFilter, shuffleSeed]);
+
+  useEffect(() => {
+    setVisibleCount(BATCH_SIZE);
+  }, [activeFilter, shuffleSeed]);
+
+  const displayedItems = useMemo(
+    () => filteredItems.slice(0, visibleCount),
+    [filteredItems, visibleCount]
+  );
+
+  const hasMoreLocal = visibleCount < filteredItems.length;
+  const localComplete = !loading && !error && !hasMoreLocal;
+
+  useEffect(() => {
+    if (loading || error || !hasMoreLocal) return;
+    const node = localSentinelRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((prev) => Math.min(prev + BATCH_SIZE, filteredItems.length));
+        }
+      },
+      { rootMargin: '240px' }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [loading, error, hasMoreLocal, filteredItems.length]);
+
+  const loadNextExplorePage = useCallback(async () => {
+    if (
+      exploreLoadingRef.current ||
+      exploreRateLimited ||
+      !exploreHasMore ||
+      explorePage >= EXPLORE_MAX_PAGE
+    ) {
+      return;
+    }
+
+    const nextPage = explorePage + 1;
+    exploreLoadingRef.current = true;
+    setExploreLoading(true);
+    setExploreError(null);
+
+    try {
+      const result = await exploreGitHubIpaRepos(nextPage, 10);
+      if (result.rateLimited) {
+        setExploreRateLimited(true);
+        setExploreHasMore(false);
+        return;
+      }
+
+      setExplorePage(nextPage);
+      setExploreHasMore(result.hasMore && nextPage < EXPLORE_MAX_PAGE);
+      setExploreItems((prev) => {
+        const seen = new Set(prev.map((repo) => repo.fullName.toLowerCase()));
+        const additions: GitHubSearchRepo[] = [];
+        for (const repo of result.items) {
+          const key = repo.fullName.toLowerCase();
+          if (existingRepoSet.has(key) || seen.has(key)) {
+            continue;
+          }
+          seen.add(key);
+          additions.push(repo);
+        }
+        return additions.length > 0 ? [...prev, ...additions] : prev;
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '加载 GitHub 实时探索流失败';
+      setExploreError(message);
+    } finally {
+      exploreLoadingRef.current = false;
+      setExploreLoading(false);
+    }
+  }, [exploreHasMore, explorePage, exploreRateLimited, existingRepoSet]);
+
+  useEffect(() => {
+    if (
+      !localComplete ||
+      !exploreHasMore ||
+      exploreRateLimited ||
+      exploreLoading ||
+      exploreError ||
+      explorePage >= EXPLORE_MAX_PAGE
+    ) {
+      return;
+    }
+    const node = exploreSentinelRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void loadNextExplorePage();
+        }
+      },
+      { rootMargin: '240px' }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [
+    localComplete,
+    exploreHasMore,
+    exploreRateLimited,
+    exploreLoading,
+    exploreError,
+    explorePage,
+    loadNextExplorePage,
+  ]);
+
+  const handleSelectExploreRepo = useCallback(
+    async (repo: GitHubSearchRepo) => {
+      if (sniffingRepo) return;
+      setSniffingRepo(repo.fullName);
+      try {
+        const tracked = await sniffGitHubRepo(repo.fullName);
+        onSelectTracked(tracked);
+      } catch (err) {
+        const rawMessage = err instanceof Error ? err.message : '';
+        if (rawMessage.includes('未发现') || rawMessage.includes('安装包')) {
+          onToast('该仓库最近发行版暂未提供 IPA，可前往 GitHub 查看');
+        } else {
+          onToast(rawMessage || '暂时无法嗅探该仓库，请稍后重试');
+        }
+      } finally {
+        setSniffingRepo(null);
+      }
+    },
+    [onSelectTracked, onToast, sniffingRepo]
+  );
+
+  const visibleExploreItems = useMemo(() => {
+    return exploreItems.filter((repo) => !existingRepoSet.has(repo.fullName.toLowerCase()));
+  }, [exploreItems, existingRepoSet]);
+
+  const handleSelectFeedItem = useCallback(
+    (item: FeedItem) => {
+      if (item.kind === 'github' && item.catalogApp) {
+        onSelectApp(item.catalogApp);
+      } else if (item.kind === 'repoApp' && item.repoApp) {
+        onSelectRepoApp(item.repoApp, item.repoName || item.sourceLabel);
+      }
+    },
+    [onSelectApp, onSelectRepoApp]
+  );
+
+  const indicatorHeight = refreshing ? 44 : pullDistance;
+  const pullStatusText = refreshing
+    ? '正在刷新...'
+    : pullDistance >= PULL_TRIGGER_PX
+      ? '松开立即刷新'
+      : '下拉刷新';
 
   return (
-    <div className="flex flex-col">
+    <div
+      className="flex flex-col"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={finishPullGesture}
+      onTouchCancel={finishPullGesture}
+    >
+      <div
+        aria-live="polite"
+        style={{ height: `${indicatorHeight}px` }}
+        className={`flex items-center justify-center overflow-hidden ${
+          isPulling ? '' : 'transition-[height] duration-200 ease-out'
+        }`}
+      >
+        {(refreshing || pullDistance > 6) && (
+          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
+            {refreshing ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500 dark:text-blue-400" />
+            ) : (
+              <ArrowDown
+                className={`h-3.5 w-3.5 text-blue-500 transition-transform duration-150 dark:text-blue-400 ${
+                  pullDistance >= PULL_TRIGGER_PX ? 'rotate-180' : ''
+                }`}
+              />
+            )}
+            <span>{pullStatusText}</span>
+          </div>
+        )}
+      </div>
+
       <header className="px-4 pt-3 pb-2">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-2.5">
           <div className="min-w-0">
             <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900 dark:text-zinc-50">
               IPAFetch
@@ -164,6 +635,21 @@ export function DiscoverTab({
               <Clock className="h-3 w-3 text-blue-500 dark:text-blue-400" />
               <span>{generatedAt ? formatRelativeTime(generatedAt) : '同步中'}</span>
             </div>
+
+            <button
+              type="button"
+              onClick={handleTriggerRefresh}
+              disabled={refreshing}
+              aria-label="刷新应用列表"
+              className="inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 disabled:opacity-70 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 text-blue-500 dark:text-blue-400 ${
+                  refreshing ? 'animate-spin' : ''
+                }`}
+              />
+            </button>
+
             <button
               type="button"
               onClick={onOpenGuide}
@@ -188,7 +674,7 @@ export function DiscoverTab({
               <button
                 key={option}
                 type="button"
-                onClick={() => setActiveFilter(option)}
+                onClick={() => handleFilterClick(option)}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
                   active
                     ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20 dark:bg-blue-500 dark:text-white'
@@ -236,6 +722,28 @@ export function DiscoverTab({
         )}
       </div>
 
+      {!loading && !error && (
+        <div className="px-4 pb-2">
+          {activeFilter === '随机发现' ? (
+            <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-100/80 px-3 py-2 text-[11px] font-medium text-slate-600 dark:bg-zinc-900/80 dark:text-zinc-300">
+              <span>随机发现 · 共 {filteredItems.length} 款应用</span>
+              <button
+                type="button"
+                onClick={bumpShuffleSeed}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-blue-50 active:scale-95 dark:bg-zinc-800 dark:text-blue-400 dark:ring-zinc-700 dark:hover:bg-zinc-700"
+              >
+                <Shuffle className="h-3 w-3" />
+                <span>换一批</span>
+              </button>
+            </div>
+          ) : (
+            <p className="px-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+              已聚合 {unifiedFeed.length} 款应用，来源涵盖 GitHub 精选与 AltStore 软件源
+            </p>
+          )}
+        </div>
+      )}
+
       <section className="space-y-2.5 px-4 pt-1 pb-4">
         {loading ? (
           <>
@@ -265,7 +773,7 @@ export function DiscoverTab({
               <span>重新加载</span>
             </button>
           </div>
-        ) : filteredApps.length === 0 ? (
+        ) : filteredItems.length === 0 ? (
           <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
             <p className="text-sm font-medium text-slate-600 dark:text-zinc-300">
               当前分类暂无收录应用
@@ -281,11 +789,152 @@ export function DiscoverTab({
             )}
           </div>
         ) : (
-          filteredApps.map((app) => (
-            <AppCard key={app.id} app={app} onClick={() => onSelectApp(app)} />
-          ))
+          <>
+            {displayedItems.map((item) => (
+              <UnifiedFeedCard
+                key={item.id}
+                item={item}
+                onClick={() => handleSelectFeedItem(item)}
+              />
+            ))}
+
+            {hasMoreLocal && (
+              <div ref={localSentinelRef} className="pt-1 pb-2 text-center">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVisibleCount((prev) => Math.min(prev + BATCH_SIZE, filteredItems.length))
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800"
+                >
+                  <span>展开更多，剩余 {filteredItems.length - visibleCount} 款</span>
+                </button>
+              </div>
+            )}
+          </>
         )}
       </section>
+
+      {localComplete && (
+        <section className="space-y-3 px-4 pt-2 pb-4">
+          <div className="flex items-center gap-2 pt-1">
+            <div className="h-px flex-1 bg-slate-200/80 dark:bg-zinc-800" />
+            <div className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-zinc-400">
+              <Compass className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
+              <span>继续下滑探索更多开源 iOS / IPA 项目</span>
+            </div>
+            <div className="h-px flex-1 bg-slate-200/80 dark:bg-zinc-800" />
+          </div>
+
+          {visibleExploreItems.length > 0 && (
+            <div className="space-y-2.5">
+              {visibleExploreItems.map((repo) => {
+                const isSniffing = sniffingRepo === repo.fullName;
+                return (
+                  <button
+                    key={`${repo.id}-${repo.fullName}`}
+                    type="button"
+                    disabled={Boolean(sniffingRepo)}
+                    onClick={() => void handleSelectExploreRepo(repo)}
+                    className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-4 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] disabled:cursor-wait disabled:opacity-80 dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <AppIcon src={repo.avatarUrl} name={repo.name} size="md" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="truncate text-[16px] font-semibold tracking-tight text-slate-900 dark:text-zinc-50">
+                            {repo.name}
+                          </h3>
+                          {isSniffing ? (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:bg-blue-400/15 dark:text-blue-300">
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                              嗅探中
+                            </span>
+                          ) : (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                              实时探索
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400 dark:text-zinc-500">
+                          {repo.fullName}
+                        </p>
+
+                        <p className="mt-1 line-clamp-2 break-words text-[13px] leading-relaxed text-slate-500 dark:text-zinc-400">
+                          {repo.description || '暂无项目简介'}
+                        </p>
+
+                        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                          <span className="inline-flex items-center gap-1">
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                            {formatStars(repo.stars)}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3 w-3 opacity-70" />
+                            {formatRelativeTime(repo.updatedAt)}
+                          </span>
+                          {repo.language && (
+                            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                              {repo.language}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {exploreRateLimited && (
+            <div className="rounded-2xl border border-amber-200/80 bg-amber-50/80 px-4 py-3.5 text-xs leading-relaxed text-amber-800 dark:border-amber-500/25 dark:bg-amber-950/30 dark:text-amber-200">
+              当前 GitHub 公共接口访问已达频率上限，稍后再试或部署自有网关配置 Token 即可放宽限额
+            </div>
+          )}
+
+          {exploreError && !exploreRateLimited && (
+            <div className="rounded-2xl bg-white p-4 text-center shadow-sm ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">{exploreError}</p>
+              <button
+                type="button"
+                onClick={() => void loadNextExplorePage()}
+                className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>重试加载</span>
+              </button>
+            </div>
+          )}
+
+          {!exploreRateLimited && exploreHasMore && (
+            <div ref={exploreSentinelRef} className="pt-1 pb-2 text-center">
+              {exploreLoading ? (
+                <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-medium text-slate-500 shadow-sm ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500 dark:text-blue-400" />
+                  <span>正在探索 GitHub 开源项目...</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void loadNextExplorePage()}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800"
+                >
+                  <Compass className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
+                  <span>加载更多</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {!exploreRateLimited && !exploreHasMore && visibleExploreItems.length > 0 && (
+            <p className="py-2 text-center text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+              已展示本轮全部探索结果
+            </p>
+          )}
+        </section>
+      )}
 
       <footer className="px-5 pt-2 pb-6">
         <div className="flex items-start gap-2 rounded-2xl bg-slate-100/80 px-3.5 py-3 text-[11px] leading-relaxed text-slate-500 dark:bg-zinc-900/70 dark:text-zinc-400">

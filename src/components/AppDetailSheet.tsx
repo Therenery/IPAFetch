@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
+  BookmarkCheck,
+  BookmarkPlus,
   Check,
   ChevronDown,
   Clock,
@@ -35,6 +37,8 @@ interface AppDetailSheetProps {
   item: SheetItem | null;
   onClose: () => void;
   onToast: (msg: string) => void;
+  onTrackRepo?: (repo: TrackedRepo) => void;
+  isTracked?: boolean;
 }
 
 function fallbackCopyText(text: string): boolean {
@@ -79,7 +83,13 @@ function buildRepoAppAsset(app: AltStoreApp, activeVersion: AltStoreVersion | nu
   };
 }
 
-export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) {
+export function AppDetailSheet({
+  item,
+  onClose,
+  onToast,
+  onTrackRepo,
+  isTracked = false,
+}: AppDetailSheetProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const [quickInstallOpen, setQuickInstallOpen] = useState(false);
@@ -608,6 +618,31 @@ export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) 
               <ExternalLink className="h-4 w-4" />
               <span>前往 GitHub Release 查看</span>
             </a>
+          )}
+
+          {item.kind === 'tracked' && onTrackRepo && (
+            <button
+              type="button"
+              disabled={isTracked}
+              onClick={() => onTrackRepo(item.item)}
+              className={`mt-2.5 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold transition ${
+                isTracked
+                  ? 'cursor-not-allowed bg-emerald-500/10 text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/25'
+                  : 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 active:scale-[0.99] dark:bg-indigo-500 dark:hover:bg-indigo-400'
+              }`}
+            >
+              {isTracked ? (
+                <>
+                  <BookmarkCheck className="h-4 w-4" />
+                  <span>已在追踪列表</span>
+                </>
+              ) : (
+                <>
+                  <BookmarkPlus className="h-4 w-4" />
+                  <span>一键加入追踪</span>
+                </>
+              )}
+            </button>
           )}
 
           <div className="mt-2.5 grid grid-cols-2 gap-2.5">
