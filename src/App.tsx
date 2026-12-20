@@ -11,7 +11,8 @@ import type {
   RepoAppsIndex,
   TrackedRepo,
 } from './types/app';
-import { fetchAltStoreSource } from './lib/altstore';
+import { batchImportSources, fetchAltStoreSource } from './lib/altstore';
+import type { IPAFetchConfigPack } from './lib/configPack';
 import { buildUnifiedFeed } from './lib/feed';
 import { sniffGitHubRepo } from './lib/github';
 import { applyPwaUpdate, checkPwaUpdate, initPwaUpdater } from './lib/pwaUpdate';
@@ -62,6 +63,8 @@ export function App() {
   const [appTemplates, setAppTemplates] = useState<ExternalAppTemplate[]>(() =>
     loadAppTemplates()
   );
+  const appTemplatesRef = useRef<ExternalAppTemplate[]>(appTemplates);
+  const [openPackSignal, setOpenPackSignal] = useState(0);
 
   const [tracked, setTracked] = useState<TrackedRepo[]>(() => loadTrackedRepos());
   const [checking, setChecking] = useState(false);
@@ -115,6 +118,7 @@ export function App() {
 
   useEffect(() => {
     saveAppTemplates(appTemplates);
+    appTemplatesRef.current = appTemplates;
   }, [appTemplates]);
 
   const fetchCatalog = useCallback(async (bustCache = false): Promise<AppEntry[]> => {
@@ -485,6 +489,81 @@ export function App() {
     [showToast]
   );
 
+  const handleOpenConfigPack = useCallback(() => {
+    setSheetItem(null);
+    setActiveTab('repos');
+    setOpenPackSignal((n) => n + 1);
+  }, []);
+
+  const handleImportConfigPack = useCallback(
+    async (
+      pack: IPAFetchConfigPack
+    ): Promise<{ addedRepos: number; failedRepos: number; addedTemplates: number }> => {
+      let addedRepos = 0;
+      let failedRepos = 0;
+
+      if (pack.repos.length > 0) {
+        const result = await batchImportSources(pack.repos.join('\n'));
+        failedRepos = result.failed.length;
+        if (result.succeeded.length > 0) {
+          const existingUrls = new Set(
+            customReposRef.current.map((item) => item.sourceUrl.trim().toLowerCase())
+          );
+          const batchSeen = new Set<string>();
+          for (const repo of result.succeeded) {
+            const key = repo.sourceUrl.trim().toLowerCase();
+            if (!existingUrls.has(key) && !batchSeen.has(key)) {
+              batchSeen.add(key);
+              addedRepos += 1;
+            }
+          }
+          handleAddCustomRepos(result.succeeded);
+        }
+      }
+
+      let addedTemplates = 0;
+      if (pack.templates.length > 0) {
+        const seen = new Set(
+          appTemplatesRef.current.map((item) => item.urlTemplate.trim().toLowerCase())
+        );
+        const newTemplates: ExternalAppTemplate[] = [];
+        for (const tpl of pack.templates) {
+          const key = tpl.urlTemplate.trim().toLowerCase();
+          if (seen.has(key)) {
+            continue;
+          }
+          seen.add(key);
+          newTemplates.push({
+            id: `app-tpl-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            name: tpl.name.trim(),
+            urlTemplate: tpl.urlTemplate.trim(),
+            isPreset: false,
+          });
+        }
+        addedTemplates = newTemplates.length;
+        if (newTemplates.length > 0) {
+          setAppTemplates((prev) => {
+            const prevSeen = new Set(prev.map((item) => item.urlTemplate.trim().toLowerCase()));
+            const deduped = newTemplates.filter((item) => {
+              const key = item.urlTemplate.trim().toLowerCase();
+              if (prevSeen.has(key)) return false;
+              prevSeen.add(key);
+              return true;
+            });
+            return deduped.length > 0 ? [...prev, ...deduped] : prev;
+          });
+        }
+      }
+
+      const failSuffix = failedRepos > 0 ? `，${failedRepos} 个源导入失败` : '';
+      showToast(
+        `配置包导入完成：新增 ${addedRepos} 个软件源、${addedTemplates} 个查询模板${failSuffix}`
+      );
+      return { addedRepos, failedRepos, addedTemplates };
+    },
+    [handleAddCustomRepos, showToast]
+  );
+
   const handleAddTracked = useCallback((repo: TrackedRepo) => {
     setTracked((prev) => {
       const targetKey = repo.repo.toLowerCase();
@@ -723,6 +802,9 @@ export function App() {
             onRemoveCustomRepo={handleRemoveCustomRepo}
             onSelectRepoApp={handleSelectRepoApp}
             onToast={showToast}
+            appTemplates={appTemplates}
+            onImportConfigPack={handleImportConfigPack}
+            openPackSignal={openPackSignal}
           />
         )}
 
@@ -788,6 +870,10 @@ export function App() {
         appTemplates={appTemplates}
         onAddAppTemplate={handleAddAppTemplate}
         onRemoveAppTemplate={handleRemoveAppTemplate}
+        catalogApps={apps}
+        presetRepos={presetRepos}
+        customRepos={customRepos}
+        onOpenConfigPack={handleOpenConfigPack}
       />
 
       <GuideModal

@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BookmarkCheck,
   BookmarkPlus,
   Check,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   Copy,
   Download,
   ExternalLink,
+  FolderInput,
   History,
   Info,
   Layers,
@@ -22,6 +24,7 @@ import {
 } from 'lucide-react';
 import type {
   AltStoreApp,
+  AltStoreRepoEntry,
   AltStoreVersion,
   AppEntry,
   AppStoreApp,
@@ -30,6 +33,8 @@ import type {
   ReleaseAsset,
   TrackedRepo,
 } from '../types/app';
+import { findCollisionMatches } from '../lib/collision';
+import type { CollisionMatch } from '../lib/collision';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { getQuickInstallLinks, resolveDownloadAction } from '../lib/idroidScheme';
 import { lookupAppStoreApp } from '../lib/itunes';
@@ -52,7 +57,14 @@ interface AppDetailSheetProps {
   appTemplates?: ExternalAppTemplate[];
   onAddAppTemplate?: (tpl: ExternalAppTemplate) => void;
   onRemoveAppTemplate?: (id: string) => void;
+  catalogApps?: AppEntry[];
+  presetRepos?: AltStoreRepoEntry[];
+  customRepos?: AltStoreRepoEntry[];
+  onOpenConfigPack?: () => void;
 }
+
+const EMPTY_CATALOG_APPS: AppEntry[] = [];
+const EMPTY_REPOS: AltStoreRepoEntry[] = [];
 
 function fallbackCopyText(text: string): boolean {
   try {
@@ -134,9 +146,16 @@ export function AppDetailSheet({
   appTemplates = [],
   onAddAppTemplate,
   onRemoveAppTemplate,
+  catalogApps = EMPTY_CATALOG_APPS,
+  presetRepos = EMPTY_REPOS,
+  customRepos = EMPTY_REPOS,
+  onOpenConfigPack,
 }: AppDetailSheetProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedCollisionIdx, setSelectedCollisionIdx] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [copiedCollisionUrl, setCopiedCollisionUrl] = useState(false);
+  const [collisionQuickInstallOpen, setCollisionQuickInstallOpen] = useState(false);
   const [copiedField, setCopiedField] = useState<'id' | 'bundleId' | null>(null);
   const [quickInstallOpen, setQuickInstallOpen] = useState(false);
 
@@ -159,7 +178,10 @@ export function AppDetailSheet({
 
   useEffect(() => {
     setSelectedIndex(0);
+    setSelectedCollisionIdx(0);
     setCopied(false);
+    setCopiedCollisionUrl(false);
+    setCollisionQuickInstallOpen(false);
     setCopiedField(null);
     setQuickInstallOpen(false);
     setAppStoreDetail(null);
@@ -169,6 +191,14 @@ export function AppDetailSheet({
     setAppTplUrl('');
     setAppTplError(null);
   }, [itemKey]);
+
+  const collisionMatches: CollisionMatch[] = useMemo(() => {
+    if (!item || item.kind !== 'appStore') {
+      return [];
+    }
+    const targetApp = appStoreDetail ?? item.app;
+    return findCollisionMatches(targetApp, catalogApps, presetRepos, customRepos);
+  }, [item, appStoreDetail, catalogApps, presetRepos, customRepos]);
 
   useEffect(() => {
     if (!item || item.kind !== 'appStore') {
@@ -275,6 +305,44 @@ export function AppDetailSheet({
       country: app.country,
     };
 
+    const safeCollisionIdx =
+      selectedCollisionIdx < collisionMatches.length ? selectedCollisionIdx : 0;
+    const activeMatch =
+      collisionMatches.length > 0 ? collisionMatches[safeCollisionIdx] : null;
+    const activeMatchAsset: ReleaseAsset | null = activeMatch
+      ? {
+          name: activeMatch.assetName,
+          downloadUrl: activeMatch.downloadUrl,
+          size: activeMatch.size,
+          contentType: 'application/octet-stream',
+          format: activeMatch.format,
+        }
+      : null;
+    const activeMatchAction = activeMatchAsset
+      ? resolveDownloadAction(activeMatchAsset)
+      : null;
+
+    const renderedTemplates = appTemplates
+      .map((tpl) => {
+        const href = renderAppTemplateUrl(tpl.urlTemplate, templateCtx);
+        return href ? { tpl, href } : null;
+      })
+      .filter((entry): entry is { tpl: ExternalAppTemplate; href: string } => entry !== null);
+    const primaryTemplate = renderedTemplates.length > 0 ? renderedTemplates[0] : null;
+    const secondaryTemplates = renderedTemplates.slice(1);
+
+    const handleCopyCollisionUrl = async (url: string) => {
+      if (!url) return;
+      const success = await copyText(url);
+      if (success) {
+        setCopiedCollisionUrl(true);
+        onToast('已复制下载直链');
+        window.setTimeout(() => setCopiedCollisionUrl(false), 1800);
+      } else {
+        onToast('复制失败，请长按链接手动复制');
+      }
+    };
+
     const handleSubmitAppTemplate = (event: React.FormEvent) => {
       event.preventDefault();
       const validation = validateTemplateInput(appTplName, appTplUrl);
@@ -365,6 +433,127 @@ export function AppDetailSheet({
                 </div>
               </div>
             </div>
+
+            {activeMatch && activeMatchAction && (
+              <div className="mt-4 rounded-2xl border-2 border-emerald-500/80 bg-emerald-50/75 p-3.5 shadow-sm dark:border-emerald-400/70 dark:bg-emerald-950/35">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-1.5 text-sm font-bold text-emerald-900 dark:text-emerald-100">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <span className="truncate">已匹配到可用 IPA 安装包</span>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-emerald-600/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-200">
+                    {activeMatch.matchType === 'bundleId' ? 'Bundle ID 匹配' : '名称匹配'}
+                  </span>
+                </div>
+
+                {collisionMatches.length > 1 && (
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {collisionMatches.map((match, idx) => {
+                      const isActive = idx === safeCollisionIdx;
+                      return (
+                        <button
+                          key={match.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedCollisionIdx(idx);
+                            setCopiedCollisionUrl(false);
+                          }}
+                          className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
+                            isActive
+                              ? 'bg-emerald-600 text-white shadow-sm dark:bg-emerald-500 dark:text-zinc-950'
+                              : 'bg-white/90 text-emerald-900 ring-1 ring-emerald-300/80 hover:bg-emerald-100/80 dark:bg-zinc-900/80 dark:text-emerald-200 dark:ring-emerald-700/70 dark:hover:bg-zinc-800'
+                          }`}
+                        >
+                          <span className="truncate">
+                            {match.sourceName} · {match.version}
+                          </span>
+                          <span
+                            className={`shrink-0 rounded px-1 py-0.2 text-[9px] font-semibold ${
+                              isActive
+                                ? 'bg-white/20 text-white dark:bg-zinc-950/15 dark:text-zinc-950'
+                                : 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300'
+                            }`}
+                          >
+                            {match.matchType === 'bundleId' ? 'Bundle ID 匹配' : '名称匹配'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-emerald-900/85 dark:text-emerald-100/85">
+                  <span className="font-semibold">{activeMatch.sourceName}</span>
+                  <span>版本 {activeMatch.version}</span>
+                  <span>大小 {formatBytes(activeMatch.size)}</span>
+                </div>
+
+                <div className="mt-3 flex items-center gap-2">
+                  <a
+                    href={activeMatchAction.url}
+                    target={activeMatchAction.mode === 'direct' ? '_blank' : undefined}
+                    rel="noopener noreferrer"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.99] dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
+                  >
+                    <Download className="h-4 w-4" />
+                    <span>直接下载 IPA</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyCollisionUrl(activeMatch.downloadUrl)}
+                    className="inline-flex shrink-0 items-center justify-center gap-1 rounded-xl bg-white px-3 py-2.5 text-xs font-semibold text-emerald-900 ring-1 ring-emerald-300/80 transition hover:bg-emerald-100/70 active:scale-95 dark:bg-zinc-900 dark:text-emerald-200 dark:ring-emerald-700/70 dark:hover:bg-zinc-800"
+                  >
+                    {copiedCollisionUrl ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>已复制</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>复制直链</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="mt-2.5 rounded-xl border border-emerald-200/80 bg-white/75 dark:border-emerald-800/60 dark:bg-zinc-900/50">
+                  <button
+                    type="button"
+                    onClick={() => setCollisionQuickInstallOpen((prev) => !prev)}
+                    aria-expanded={collisionQuickInstallOpen}
+                    className="flex w-full items-center justify-between px-3 py-2 text-xs font-semibold text-emerald-900 transition hover:text-emerald-950 dark:text-emerald-200 dark:hover:text-emerald-100"
+                  >
+                    <span>快捷唤起安装</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 text-emerald-600/80 transition-transform dark:text-emerald-400 ${
+                        collisionQuickInstallOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {collisionQuickInstallOpen && (
+                    <div className="border-t border-emerald-200/70 px-3 pb-2.5 pt-2 dark:border-emerald-800/50">
+                      <div className="grid grid-cols-3 gap-2">
+                        {getQuickInstallLinks(activeMatch.downloadUrl).map((link) => (
+                          <a
+                            key={link.id}
+                            href={link.url}
+                            className="flex flex-col items-center justify-center rounded-lg bg-white px-2 py-2 text-center ring-1 ring-emerald-200/90 transition hover:bg-emerald-50 active:scale-[0.98] dark:bg-zinc-900 dark:ring-emerald-800/70 dark:hover:bg-zinc-800"
+                          >
+                            <span className="text-[11px] font-semibold text-slate-800 dark:text-zinc-100">
+                              {link.label}
+                            </span>
+                            <span className="mt-0.5 text-[10px] text-slate-400 dark:text-zinc-500">
+                              {link.hint}
+                            </span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
 
             <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-3 dark:bg-zinc-800/60">
               <div className="flex flex-col items-center justify-center rounded-xl px-1 py-1 text-center">
@@ -483,47 +672,88 @@ export function AppDetailSheet({
                 外部获取模板
               </h3>
 
-              {appTemplates.length === 0 ? (
+              {collisionMatches.length === 0 && (
+                <button
+                  type="button"
+                  onClick={() => onOpenConfigPack?.()}
+                  className="mb-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-blue-300 bg-blue-50/70 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100/80 active:scale-[0.99] dark:border-blue-500/40 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20"
+                >
+                  <FolderInput className="h-3.5 w-3.5 shrink-0" />
+                  <span>导入社区配置包以解锁更多直下源</span>
+                </button>
+              )}
+
+              {renderedTemplates.length === 0 ? (
                 <p className="rounded-xl bg-slate-50 px-3.5 py-3 text-xs text-slate-400 dark:bg-zinc-800/50 dark:text-zinc-500">
                   暂无外部获取模板，可在下方新增。
                 </p>
               ) : (
-                <div className="flex flex-wrap gap-2">
-                  {appTemplates.map((tpl) => {
-                    const href = renderAppTemplateUrl(tpl.urlTemplate, templateCtx);
-                    if (!href) return null;
-                    const canDelete = !tpl.isPreset && Boolean(onRemoveAppTemplate);
-                    return (
-                      <div
-                        key={tpl.id}
-                        className="inline-flex max-w-full items-center overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/80 dark:bg-zinc-800 dark:ring-zinc-700/80"
+                <div className="space-y-2.5">
+                  {primaryTemplate && (
+                    <div className="flex items-stretch gap-1.5">
+                      <a
+                        href={primaryTemplate.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex w-full min-w-0 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
                       >
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`inline-flex min-w-0 items-center gap-1.5 py-1.5 pl-3 text-xs font-medium text-slate-700 transition hover:text-blue-600 dark:text-zinc-200 dark:hover:text-blue-400 ${
-                            canDelete ? 'pr-2' : 'pr-3'
-                          }`}
+                        <span className="truncate">{primaryTemplate.tpl.name}</span>
+                        <ExternalLink className="h-4 w-4 shrink-0 opacity-90" />
+                      </a>
+                      {!primaryTemplate.tpl.isPreset && Boolean(onRemoveAppTemplate) && (
+                        <button
+                          type="button"
+                          onClick={() => onRemoveAppTemplate?.(primaryTemplate.tpl.id)}
+                          aria-label={`删除模板 ${primaryTemplate.tpl.name}`}
+                          className="flex w-10 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 transition hover:bg-red-50 hover:text-red-500 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
                         >
-                          <span className="truncate">{tpl.name}</span>
-                          <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
-                        </a>
-                        {canDelete && (
-                          <button
-                            type="button"
-                            onClick={() => onRemoveAppTemplate?.(tpl.id)}
-                            aria-label={`删除模板 ${tpl.name}`}
-                            className="flex h-7 w-7 shrink-0 items-center justify-center border-l border-slate-200/80 text-slate-400 transition hover:bg-red-50 hover:text-red-500 dark:border-zinc-700 dark:text-zinc-500 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {secondaryTemplates.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {secondaryTemplates.map(({ tpl, href }) => {
+                        const canDelete = !tpl.isPreset && Boolean(onRemoveAppTemplate);
+                        return (
+                          <div
+                            key={tpl.id}
+                            className="inline-flex max-w-full items-center overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/80 dark:bg-zinc-800 dark:ring-zinc-700/80"
                           >
-                            <Trash2 className="h-3 w-3" />
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`inline-flex min-w-0 items-center gap-1.5 py-1.5 pl-3 text-xs font-medium text-slate-700 transition hover:text-blue-600 dark:text-zinc-200 dark:hover:text-blue-400 ${
+                                canDelete ? 'pr-2' : 'pr-3'
+                              }`}
+                            >
+                              <span className="truncate">{tpl.name}</span>
+                              <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
+                            </a>
+                            {canDelete && (
+                              <button
+                                type="button"
+                                onClick={() => onRemoveAppTemplate?.(tpl.id)}
+                                aria-label={`删除模板 ${tpl.name}`}
+                                className="flex h-7 w-7 shrink-0 items-center justify-center border-l border-slate-200/80 text-slate-400 transition hover:bg-red-50 hover:text-red-500 dark:border-zinc-700 dark:text-zinc-500 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
+
+              <p className="mt-2.5 text-[11px] leading-relaxed text-slate-400 dark:text-zinc-500">
+                以上为第三方公开站点快捷跳转，IPAFetch 不托管任何商业安装包；在目标站获取未加密 .ipa 后即可导入 iDroid、PlayCover 或巨魔安装。
+              </p>
 
               <div className="mt-3">
                 <button
@@ -607,15 +837,14 @@ export function AppDetailSheet({
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-2.5 text-center backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(0.9rem+env(safe-area-inset-bottom))]">
             <a
               href={app.storeUrl || `https://apps.apple.com/${app.country}/app/id${app.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 active:scale-[0.99] dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+              className="inline-flex items-center justify-center text-xs font-medium text-slate-400 transition hover:text-slate-600 hover:underline dark:text-zinc-500 dark:hover:text-zinc-300"
             >
-              <ExternalLink className="h-4 w-4" />
-              <span>打开 App Store 官方页面</span>
+              查看苹果官方元数据页 ↗
             </a>
           </div>
         </div>

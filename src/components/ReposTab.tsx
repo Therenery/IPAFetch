@@ -1,10 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  Check,
   ChevronRight,
+  Copy,
   Download,
+  FileDown,
+  FolderInput,
   Globe,
   Loader2,
   Package,
@@ -12,12 +16,15 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Share2,
   Trash2,
   X,
 } from 'lucide-react';
-import type { AltStoreApp, AltStoreRepoEntry } from '../types/app';
+import type { AltStoreApp, AltStoreRepoEntry, ExternalAppTemplate } from '../types/app';
 import { batchImportSources } from '../lib/altstore';
 import type { BatchImportResult } from '../lib/altstore';
+import { buildShareableConfigPack, loadConfigPackFromInput } from '../lib/configPack';
+import type { IPAFetchConfigPack } from '../lib/configPack';
 import { formatBytes, formatRelativeTime } from '../lib/format';
 import { AppIcon } from './AppIcon';
 
@@ -35,6 +42,46 @@ interface ReposTabProps {
   onRemoveCustomRepo: (id: string) => void;
   onSelectRepoApp: (app: AltStoreApp, repoName: string) => void;
   onToast: (msg: string) => void;
+  appTemplates?: ExternalAppTemplate[];
+  onImportConfigPack?: (
+    pack: IPAFetchConfigPack
+  ) => Promise<{ addedRepos: number; failedRepos: number; addedTemplates: number }>;
+  openPackSignal?: number;
+}
+
+const EMPTY_APP_TEMPLATES: ExternalAppTemplate[] = [];
+
+function fallbackCopyText(text: string): boolean {
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.left = '-9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+async function copyText(text: string): Promise<boolean> {
+  if (!text) return false;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return fallbackCopyText(text);
+    }
+  }
+  return fallbackCopyText(text);
 }
 
 function RepoSkeletonCard() {
@@ -64,6 +111,9 @@ export function ReposTab({
   onRemoveCustomRepo,
   onSelectRepoApp,
   onToast,
+  appTemplates = EMPTY_APP_TEMPLATES,
+  onImportConfigPack,
+  openPackSignal = 0,
 }: ReposTabProps) {
   const [sourceInput, setSourceInput] = useState('');
   const [adding, setAdding] = useState(false);
@@ -72,6 +122,33 @@ export function ReposTab({
   const [selectedRepoId, setSelectedRepoId] = useState<string | null>(null);
   const [appQuery, setAppQuery] = useState('');
   const [refreshingUrl, setRefreshingUrl] = useState<string | null>(null);
+
+  const [packPanel, setPackPanel] = useState<'import' | 'export' | null>(null);
+  const [packInput, setPackInput] = useState('');
+  const [importingPack, setImportingPack] = useState(false);
+  const [packError, setPackError] = useState<string | null>(null);
+  const [packFeedback, setPackFeedback] = useState<string | null>(null);
+  const [copiedPackJson, setCopiedPackJson] = useState(false);
+
+  useEffect(() => {
+    if (openPackSignal > 0) {
+      setSelectedRepoId(null);
+      setAppQuery('');
+      setPackPanel('import');
+      setPackError(null);
+      setPackFeedback(null);
+    }
+  }, [openPackSignal]);
+
+  const shareablePack = useMemo(
+    () => buildShareableConfigPack(customRepos, appTemplates),
+    [customRepos, appTemplates]
+  );
+
+  const shareablePackJson = useMemo(
+    () => JSON.stringify(shareablePack, null, 2),
+    [shareablePack]
+  );
 
   const selectedRepo = useMemo(() => {
     if (!selectedRepoId) return null;
@@ -171,6 +248,62 @@ export function ReposTab({
   const handleBackToList = () => {
     setSelectedRepoId(null);
     setAppQuery('');
+  };
+
+  const handleImportPackSubmit = async () => {
+    if (!packInput.trim()) {
+      setPackError('请输入配置包 JSON 链接或粘贴 JSON 内容');
+      setPackFeedback(null);
+      return;
+    }
+
+    setPackError(null);
+    setPackFeedback(null);
+    setImportingPack(true);
+    try {
+      const pack = await loadConfigPackFromInput(packInput);
+      if (!onImportConfigPack) {
+        setPackError('当前环境暂不支持导入配置包');
+        return;
+      }
+      const res = await onImportConfigPack(pack);
+      const failSuffix = res.failedRepos > 0 ? `，${res.failedRepos} 个源导入失败` : '';
+      const message = `配置包导入完成：新增 ${res.addedRepos} 个软件源、${res.addedTemplates} 个查询模板${failSuffix}`;
+      setPackFeedback(message);
+      if (res.failedRepos === 0) {
+        setPackInput('');
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '导入配置包失败，请检查内容格式';
+      setPackError(message);
+      onToast(message);
+    } finally {
+      setImportingPack(false);
+    }
+  };
+
+  const handleCopyPackJson = async () => {
+    const ok = await copyText(shareablePackJson);
+    if (ok) {
+      setCopiedPackJson(true);
+      onToast('已复制配置包 JSON');
+      window.setTimeout(() => setCopiedPackJson(false), 1800);
+    } else {
+      onToast('复制失败，请手动全选复制');
+    }
+  };
+
+  const handleDownloadPackJson = () => {
+    const blob = new Blob([shareablePackJson], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ipafetch-pack.json';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    onToast('已下载 ipafetch-pack.json');
   };
 
   if (selectedRepo) {
@@ -312,6 +445,165 @@ export function ReposTab({
       </header>
 
       <div className="space-y-5 px-4 pt-1 pb-6">
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setPackPanel((prev) => (prev === 'import' ? null : 'import'));
+                setPackError(null);
+              }}
+              aria-expanded={packPanel === 'import'}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-sm ring-1 transition active:scale-95 ${
+                packPanel === 'import'
+                  ? 'bg-blue-600 text-white ring-blue-600 dark:bg-blue-500 dark:ring-blue-500'
+                  : 'bg-white text-slate-700 ring-slate-200/80 hover:bg-slate-50 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 dark:hover:bg-zinc-800'
+              }`}
+            >
+              <FolderInput className="h-3.5 w-3.5" />
+              <span>导入配置包</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPackPanel((prev) => (prev === 'export' ? null : 'export'));
+                setCopiedPackJson(false);
+              }}
+              aria-expanded={packPanel === 'export'}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-sm ring-1 transition active:scale-95 ${
+                packPanel === 'export'
+                  ? 'bg-blue-600 text-white ring-blue-600 dark:bg-blue-500 dark:ring-blue-500'
+                  : 'bg-white text-slate-700 ring-slate-200/80 hover:bg-slate-50 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 dark:hover:bg-zinc-800'
+              }`}
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span>导出分享包</span>
+            </button>
+          </div>
+
+          {packPanel === 'import' && (
+            <div className="rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-blue-200/80 dark:bg-zinc-900 dark:ring-blue-500/30">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="config-pack-input"
+                  className="text-xs font-semibold text-slate-700 dark:text-zinc-200"
+                >
+                  导入社区配置包
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setPackPanel(null)}
+                  aria-label="收起导入面板"
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <textarea
+                id="config-pack-input"
+                rows={4}
+                value={packInput}
+                onChange={(e) => {
+                  setPackInput(e.target.value);
+                  if (packError) setPackError(null);
+                  if (packFeedback) setPackFeedback(null);
+                }}
+                placeholder='支持粘贴配置包 JSON URL 或原始 JSON 文本，例如：{"format":"ipafetch-pack","version":1,"name":"示例配置包","repos":[...],"templates":[...]}'
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                className="mt-2 w-full resize-y rounded-xl border-0 bg-slate-100 px-3 py-2.5 font-mono text-xs leading-relaxed text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:ring-blue-400"
+              />
+              <div className="mt-2.5 flex items-center justify-between gap-2">
+                <p className="text-[11px] text-slate-400 dark:text-zinc-500">
+                  自动合并软件源并去重添加外部查询模板
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void handleImportPackSubmit()}
+                  disabled={importingPack}
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 active:scale-95 disabled:opacity-60 dark:bg-blue-500 dark:hover:bg-blue-400"
+                >
+                  {importingPack ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span>导入中</span>
+                    </>
+                  ) : (
+                    <>
+                      <FolderInput className="h-3.5 w-3.5" />
+                      <span>一键导入</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              {packError && (
+                <p className="mt-2 text-xs text-red-600 dark:text-red-400">{packError}</p>
+              )}
+              {packFeedback && (
+                <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                  {packFeedback}
+                </p>
+              )}
+            </div>
+          )}
+
+          {packPanel === 'export' && (
+            <div className="rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                  导出分享配置包
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setPackPanel(null)}
+                  aria-label="收起导出面板"
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                当前包含 {shareablePack.repos.length} 个自定义软件源、{shareablePack.templates.length} 个自定义查询模板，可直接分享给他人一键导入。
+              </p>
+              <textarea
+                readOnly
+                rows={5}
+                value={shareablePackJson}
+                aria-label="配置包 JSON 内容"
+                className="mt-2 w-full resize-y rounded-xl border-0 bg-slate-100 px-3 py-2 font-mono text-[11px] leading-relaxed text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:text-zinc-200"
+              />
+              <div className="mt-2.5 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyPackJson()}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                >
+                  {copiedPackJson ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-500" />
+                      <span>已复制 JSON</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>复制配置包 JSON</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadPackJson}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 active:scale-95 dark:bg-blue-500 dark:hover:bg-blue-400"
+                >
+                  <FileDown className="h-3.5 w-3.5" />
+                  <span>下载 ipafetch-pack.json</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
         <form
           onSubmit={handleAddSubmit}
           className="rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:ring-zinc-800"
