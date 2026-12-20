@@ -198,6 +198,7 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           TAG="${{ needs.meta.outputs.tag }}"
           cat > release_notes.md << 'EOF'
@@ -211,9 +212,9 @@ jobs:
 
           在线网页版：https://therenery.github.io/IPAFetch/
           EOF
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" artifacts/* --clobber
-            gh release edit "$TAG" --notes-file release_notes.md
+          if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/* --clobber --repo "$GH_REPO"
+            gh release edit "$TAG" --notes-file release_notes.md --repo "$GH_REPO"
           else
-            gh release create "$TAG" artifacts/* --title "IPAFetch ${TAG}" --notes-file release_notes.md
+            gh release create "$TAG" artifacts/* --title "IPAFetch ${TAG}" --notes-file release_notes.md --repo "$GH_REPO"
           fi
