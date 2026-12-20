@@ -1,0 +1,34 @@
+[
+  {
+    "id": "sidestore-community",
+    "name": "SideStore Team Picks",
+    "url": "https://community-apps.sidestore.io/sidecommunity.json",
+    "description": "SideStore 社区维护的开源与独立 iOS 应用精选源，涵盖模拟器与实用工具。",
+    "homepage": "https://sidestore.io",
+    "tags": ["社区精选", "开源", "模拟器"]
+  },
+  {
+    "id": "altstore-official",
+    "name": "AltStore Official",
+    "url": "https://apps.altstore.io/",
+    "description": "AltStore 官方软件源，包含 Delta、Clip 等经典开源与官方发布应用。",
+    "homepage": "https://altstore.io",
+    "tags": ["官方", "经典", "侧载"]
+  },
+  {
+    "id": "provenance-emu",
+    "name": "Provenance Emulator",
+    "url": "https://provenance-emu.com/apps.json",
+    "description": "Provenance 模拟器团队官方源，提供多版本复古游戏模拟器安装包。",
+    "homepage": "https://provenance-emu.com",
+    "tags": ["模拟器", "官方", "复古游戏"]
+  },
+  {
+    "id": "utm-official",
+    "name": "UTM Repository",
+    "url": "https://alt.getutm.app",
+    "description": "UTM 虚拟机官方 AltStore 软件源，提供标准版与精简版虚拟机应用。",
+    "homepage": "https://getutm.app",
+    "tags": ["虚拟机", "官方", "工具"]
+  }
+]

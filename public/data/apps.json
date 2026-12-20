@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-19T17:22:39.208101Z",
-  "totalCount": 14,
+  "generatedAt": "2026-12-20T01:42:25.387620Z",
+  "totalCount": 16,
   "failedRepos": [],
   "apps": [
     {
@@ -17,8 +17,13 @@
         "视频",
         "Flutter"
       ],
-      "description": "基于自定义规则的番剧采集APP，支持流媒体在线观看，支持弹幕，支持实时超分辨率。",
-      "stars": 46521,
+      "platforms": [
+        "iDroid",
+        "PlayCover",
+        "侧载"
+      ],
+      "description": "基于自定义规则的开源番剧采集与观看应用，支持弹幕与超分辨率。",
+      "stars": 46527,
       "iconUrl": "https://avatars.githubusercontent.com/u/34627277?v=4",
       "version": "2.5.0",
       "releaseName": "2.5.0",
@@ -34,7 +39,92 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "基于自定义规则的开源番剧采集与观看应用，支持弹幕与超分辨率。"
+    },
+    {
+      "id": "utm",
+      "name": "UTM",
+      "repo": "utmapp/UTM",
+      "repoUrl": "https://github.com/utmapp/UTM",
+      "category": "实用工具",
+      "compatibility": "playable",
+      "compatNotes": "完整虚拟机运行依赖虚拟化或 JIT 能力，Remote 远程控制版在 iDroid v0.11 可直接使用。",
+      "tags": [
+        "虚拟机",
+        "QEMU",
+        "Linux",
+        "工具"
+      ],
+      "platforms": [
+        "iDroid",
+        "PlayCover",
+        "侧载"
+      ],
+      "description": "基于 QEMU 的 iOS 与 macOS 开源虚拟机及远程控制客户端。",
+      "stars": 37406,
+      "iconUrl": "https://avatars.githubusercontent.com/u/49966544?v=4",
+      "version": "v5.0.9-2",
+      "releaseName": "v5.0.9",
+      "publishedAt": "2026-11-18T09:03:04Z",
+      "releaseUrl": "https://github.com/utmapp/UTM/releases/tag/v5.0.9-2",
+      "releaseNotes": "## Highlights\n* (macOS) **DirectX graphics support for Windows**: Modern accelerated graphics for Windows 11 is now available on UTM for the first time. The driver is still experimental and games compatibility is currently limited.\n* **Vulkan 1.3 graphics support for Linux**: Vulkan 1.3 is now supported on Linux guests with VirtIO Venus drivers in Mesa. Additionally, OpenGL 4.1 is supported with the new Apple Core OpenGL backend (macOS only).\n* **Snapshots**: Save your VM at any point and go back to it later from the new Snapshots tab. Works with QEMU VMs on macOS and iOS 26, and with Apple Vi...",
+      "assets": [
+        {
+          "name": "UTM-HV.ipa",
+          "downloadUrl": "https://github.com/utmapp/UTM/releases/download/v5.0.9-2/UTM-HV.ipa",
+          "size": 150730267,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "UTM-Remote.ipa",
+          "downloadUrl": "https://github.com/utmapp/UTM/releases/download/v5.0.9-2/UTM-Remote.ipa",
+          "size": 37685697,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "基于 QEMU 的 iOS 与 macOS 开源虚拟机及远程控制客户端。"
+    },
+    {
+      "id": "hiddify",
+      "name": "Hiddify",
+      "repo": "hiddify/hiddify-app",
+      "repoUrl": "https://github.com/hiddify/hiddify-app",
+      "category": "实用工具",
+      "compatibility": "playable",
+      "compatNotes": "多协议网络工具客户端，界面适配良好，系统 VPN 扩展权限视运行环境而定。",
+      "tags": [
+        "网络",
+        "客户端",
+        "开源",
+        "工具"
+      ],
+      "platforms": [
+        "iDroid",
+        "侧载"
+      ],
+      "description": "基于 sing-box 的开源跨平台网络工具客户端，界面简洁易配置。",
+      "stars": 35234,
+      "iconUrl": "https://avatars.githubusercontent.com/u/126981719?v=4",
+      "version": "v6.1.0",
+      "releaseName": "v6.1.0",
+      "publishedAt": "2026-12-19T12:52:23Z",
+      "releaseUrl": "https://github.com/hiddify/hiddify-app/releases/tag/v6.1.0",
+      "releaseNotes": "## Downloads\n\n**Download based on your OS:**\n\n**بر اساس سیستم عامل خود دانلود کنید:**\n\n<table>\n<thead><tr><th>OS</th><th>Download</th><th>Downloads</th><th>VirusTotal</th></tr></thead>\n<tbody>\n<tr>\n  <td rowspan=\"4\">Android</td>\n  <td><a href=\"https://github.com/hiddify/hiddify-app/releases/download/v6.1.0/Hiddify-Android-universal.apk\"><img src=\"https://img.shields.io/badge/APK-Universal-044d29?logo=android\" alt=\"APK Universal\"></a></td>\n  <td><a href=\"https://github.com/hiddify/hiddify-app/releases/download/v6.1.0/Hiddify-Android-universal.apk\"><img src=\"https://img.shields.io/github/downloa...",
+      "assets": [
+        {
+          "name": "Hiddify-iOS.ipa",
+          "downloadUrl": "https://github.com/hiddify/hiddify-app/releases/download/v6.1.0/Hiddify-iOS.ipa",
+          "size": 135643699,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "基于 sing-box 的开源跨平台网络工具客户端，界面简洁易配置。"
     },
     {
       "id": "animeko",
@@ -50,8 +140,13 @@
         "影音",
         "开源"
       ],
-      "description": "集找番、追番、看番的一站式弹幕追番平台，云收藏同步 (Bangumi)，离线缓存，BitTorrent，弹幕云过滤。100% Kotlin/Compose Multiplatform",
-      "stars": 22683,
+      "platforms": [
+        "iDroid",
+        "PlayCover",
+        "侧载"
+      ],
+      "description": "一站式开源弹幕追番平台，支持 Bangumi 进度同步与离线缓存。",
+      "stars": 22687,
       "iconUrl": "https://avatars.githubusercontent.com/u/166622089?v=4",
       "version": "v6.4.1",
       "releaseName": "6.4.1",
@@ -67,7 +162,8 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "一站式开源弹幕追番平台，支持 Bangumi 进度同步与离线缓存。"
     },
     {
       "id": "piliplus",
@@ -83,8 +179,13 @@
         "客户端",
         "Flutter"
       ],
-      "description": "PiliPlus",
-      "stars": 22337,
+      "platforms": [
+        "iDroid",
+        "PlayCover",
+        "侧载"
+      ],
+      "description": "使用 Flutter 编写的开源第三方 B 站客户端，支持弹幕、动态与离线缓存。",
+      "stars": 22342,
       "iconUrl": "https://avatars.githubusercontent.com/u/114972867?v=4",
       "version": "2.2.1",
       "releaseName": "2.2.1",
@@ -100,7 +201,8 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "使用 Flutter 编写的开源第三方 B 站客户端，支持弹幕、动态与离线缓存。"
     },
     {
       "id": "livecontainer",
@@ -116,8 +218,11 @@
         "工具",
         "多开"
       ],
-      "description": "Run iOS apps without actually installing them!",
-      "stars": 15654,
+      "platforms": [
+        "侧载"
+      ],
+      "description": "在单一容器内免安装运行多个 iOS 应用，突破免费签名数量限制。",
+      "stars": 15663,
       "iconUrl": "https://avatars.githubusercontent.com/u/206676373?v=4",
       "version": "nightly",
       "releaseName": "Nightly Release @ 20261218",
@@ -140,7 +245,8 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "在单一容器内免安装运行多个 iOS 应用，突破免费签名数量限制。"
     },
     {
       "id": "ppsspp",
@@ -156,8 +262,13 @@
         "开源",
         "游戏"
       ],
-      "description": "A PSP emulator for Android, Windows, Mac, Linux and iOS, written in C++. Want to contribute? Join us on Discord at https://discord.gg/5NJB6dD or just send pull requests / issues.",
-      "stars": 15326,
+      "platforms": [
+        "iDroid",
+        "PlayCover",
+        "侧载"
+      ],
+      "description": "开源 PSP 掌机模拟器，支持高分辨率渲染、金手指与即时存档。",
+      "stars": 15333,
       "iconUrl": "https://avatars.githubusercontent.com/u/130929?v=4",
       "version": "v2.0.1",
       "releaseName": "v2.0.1",
@@ -173,7 +284,8 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "开源 PSP 掌机模拟器，支持高分辨率渲染、金手指与即时存档。"
     },
     {
       "id": "devilutionx",
@@ -189,8 +301,13 @@
         "经典游戏",
         "开源"
       ],
-      "description": "Diablo build for modern operating systems",
-      "stars": 10120,
+      "platforms": [
+        "iDroid",
+        "PlayCover",
+        "侧载"
+      ],
+      "description": "经典暗黑破坏神 1 开源重制引擎，适配触屏操控与现代高分屏。",
+      "stars": 10121,
       "iconUrl": "https://avatars.githubusercontent.com/u/40645014?v=4",
       "version": "1.5.5",
       "releaseName": "1.5.5",
@@ -206,7 +323,8 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "经典暗黑破坏神 1 开源重制引擎，适配触屏操控与现代高分屏。"
     },
     {
       "id": "provenance",
@@ -222,7 +340,11 @@
         "复古游戏",
         "模拟器"
       ],
-      "description": "iOS & tvOS multi-emulator frontend, supporting various Atari, Bandai, NEC, Nintendo, Sega, SNK and Sony console systems… Get Started:  https://wiki.provenance-emu.com  |",
+      "platforms": [
+        "iDroid",
+        "侧载"
+      ],
+      "description": "多平台复古主机模拟器前端，覆盖 PS1、PSP、Sega 与任天堂经典主机。",
       "stars": 6440,
       "iconUrl": "https://avatars.githubusercontent.com/u/37421993?v=4",
       "version": "alpha",
@@ -246,7 +368,8 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "多平台复古主机模拟器前端，覆盖 PS1、PSP、Sega 与任天堂经典主机。"
     },
     {
       "id": "delta",
@@ -262,8 +385,12 @@
         "复古游戏",
         "模拟器"
       ],
-      "description": "Delta is an all-in-one classic video game emulator for non-jailbroken iOS devices.",
-      "stars": 6324,
+      "platforms": [
+        "iDroid",
+        "侧载"
+      ],
+      "description": "一体化复古游戏机模拟器，支持 NES、SNES、GBA、NDS 与 N64。",
+      "stars": 6326,
       "iconUrl": "https://avatars.githubusercontent.com/u/705880?v=4",
       "version": "v1.6",
       "releaseName": "Delta 1.6",
@@ -279,7 +406,8 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "一体化复古游戏机模拟器，支持 NES、SNES、GBA、NDS 与 N64。"
     },
     {
       "id": "feather",
@@ -295,8 +423,12 @@
         "侧载",
         "工具"
       ],
-      "description": "Free on-device iOS/iPadOS application manager/installer, using certificates part of the Apple Developer Program.",
-      "stars": 5435,
+      "platforms": [
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "免费开源的设备端 iOS 应用签名与 AltStore 源管理工具。",
+      "stars": 5437,
       "iconUrl": "https://avatars.githubusercontent.com/u/97859147?v=4",
       "version": "v2.10.1",
       "releaseName": "Feather v2.10.1",
@@ -312,7 +444,8 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "免费开源的设备端 iOS 应用签名与 AltStore 源管理工具。"
     },
     {
       "id": "aidoku",
@@ -328,8 +461,13 @@
         "Swift",
         "开源"
       ],
-      "description": "Manga reading app for iOS, iPadOS, and macOS",
-      "stars": 4926,
+      "platforms": [
+        "iDroid",
+        "PlayCover",
+        "侧载"
+      ],
+      "description": "原生 Swift 开发的开源漫画阅读器，支持扩展图源与本地缓存。",
+      "stars": 4927,
       "iconUrl": "https://avatars.githubusercontent.com/u/97767528?v=4",
       "version": "v0.9.1",
       "releaseName": "v0.9.1",
@@ -345,7 +483,47 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "原生 Swift 开发的开源漫画阅读器，支持扩展图源与本地缓存。"
+    },
+    {
+      "id": "yattee",
+      "name": "Yattee",
+      "repo": "yattee/yattee",
+      "repoUrl": "https://github.com/yattee/yattee",
+      "category": "影音阅读",
+      "compatibility": "verified",
+      "compatNotes": "原生轻量播放器，iDroid v0.11 下支持接入 Invidious 与 Piped 开源实例观看视频。",
+      "tags": [
+        "视频",
+        "隐私",
+        "播放器",
+        "开源"
+      ],
+      "platforms": [
+        "iDroid",
+        "PlayCover",
+        "侧载"
+      ],
+      "description": "注重隐私的开源视频播放器，支持接入 Invidious 与 Piped 实例。",
+      "stars": 3879,
+      "iconUrl": "https://avatars.githubusercontent.com/u/93869658?v=4",
+      "version": "2.0.0-beta.278",
+      "releaseName": "2.0.0-beta.278",
+      "publishedAt": "2026-10-31T19:49:09Z",
+      "releaseUrl": "https://github.com/yattee/yattee/releases/tag/2.0.0-beta.278",
+      "releaseNotes": "## What's Changed\n\n### Bug fixes\n* Log and alert when hardware decoding falls back to software mid-playback\n* Reload the avfoundation audio output when it restarts while paused\n* Keep the display link paused while the app is in the background\n* Open SwiftData and TipKit stores after didFinishLaunching on iOS",
+      "assets": [
+        {
+          "name": "Yattee-2.0.0-iOS.ipa",
+          "downloadUrl": "https://github.com/yattee/yattee/releases/download/2.0.0-beta.278/Yattee-2.0.0-iOS.ipa",
+          "size": 39795855,
+          "contentType": "raw",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "注重隐私的开源视频播放器，支持接入 Invidious 与 Piped 实例。"
     },
     {
       "id": "itorrent",
@@ -361,8 +539,13 @@
         "磁力",
         "工具"
       ],
-      "description": "Torrent client for iOS 16+",
-      "stars": 3459,
+      "platforms": [
+        "iDroid",
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "开源 iOS BitTorrent 下载器，支持磁力链接、种子管理与边下边看。",
+      "stars": 3460,
       "iconUrl": "https://avatars.githubusercontent.com/u/9553519?v=4",
       "version": "v2.3.0-1",
       "releaseName": "v2.3.0-1",
@@ -378,7 +561,8 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "开源 iOS BitTorrent 下载器，支持磁力链接、种子管理与边下边看。"
     },
     {
       "id": "pojavlauncher",
@@ -394,8 +578,13 @@
         "启动器",
         "移植"
       ],
-      "description": "A Minecraft: Java Edition Launcher for Android and iOS based on Boardwalk. Succeeded by https://github.com/AngelAuraMC/Amethyst-iOS",
-      "stars": 3304,
+      "platforms": [
+        "iDroid",
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "移动端开源 Minecraft Java 版启动器，支持多版本与模组加载。",
+      "stars": 3303,
       "iconUrl": "https://avatars.githubusercontent.com/u/69146964?v=4",
       "version": "v2.2",
       "releaseName": "v2.2 Deepslate",
@@ -411,40 +600,8 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "moonlight",
-      "name": "Moonlight",
-      "repo": "moonlight-stream/moonlight-ios",
-      "repoUrl": "https://github.com/moonlight-stream/moonlight-ios",
-      "category": "游戏移植",
-      "compatibility": "untested",
-      "compatNotes": "局域网低延迟串流客户端，尚未在 iDroid v0.11 上完成系统性视频解码与手柄测试。",
-      "tags": [
-        "串流",
-        "远程桌面",
-        "手柄",
-        "游戏"
-      ],
-      "description": "GameStream client for iOS/tvOS",
-      "stars": 1756,
-      "iconUrl": "https://avatars.githubusercontent.com/u/6118379?v=4",
-      "version": "v0.9.2",
-      "releaseName": "v0.9.2",
-      "publishedAt": "2015-07-16T03:25:54Z",
-      "releaseUrl": "https://github.com/moonlight-stream/moonlight-ios/releases/tag/v0.9.2",
-      "releaseNotes": "暂无更新说明。",
-      "assets": [
-        {
-          "name": "Moonlight_0_9_2.ipa",
-          "downloadUrl": "https://github.com/moonlight-stream/moonlight-ios/releases/download/v0.9.2/Moonlight_0_9_2.ipa",
-          "size": 2051477,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "移动端开源 Minecraft Java 版启动器，支持多版本与模组加载。"
     },
     {
       "id": "trollspeed",
@@ -460,7 +617,10 @@
         "TIPA",
         "工具"
       ],
-      "description": "Shows upload & download speed below the status bar. Supports opa334’s TrollStore.",
+      "platforms": [
+        "TrollStore"
+      ],
+      "description": "轻量级悬浮实时网速监测工具，适合 TrollStore 巨魔环境使用。",
       "stars": 858,
       "iconUrl": "https://avatars.githubusercontent.com/u/5410705?v=4",
       "version": "v2.0-13",
@@ -484,7 +644,8 @@
           "format": "tipa"
         }
       ],
-      "fetchStatus": "ok"
+      "fetchStatus": "ok",
+      "customDescription": "轻量级悬浮实时网速监测工具，适合 TrollStore 巨魔环境使用。"
     }
   ]
 }

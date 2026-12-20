@@ -13,6 +13,8 @@ export interface AppSource {
   category: AppCategory;
   compatibility: CompatibilityStatus;
   compatNotes: string;
+  customDescription?: string;
+  platforms?: string[];
   tags: string[];
   assetRegex?: string;
 }
@@ -33,6 +35,8 @@ export interface AppEntry {
   category: AppCategory;
   compatibility: CompatibilityStatus;
   compatNotes: string;
+  customDescription?: string;
+  platforms?: string[];
   tags: string[];
   description: string;
   stars: number;
@@ -93,4 +97,73 @@ export interface GitHubSearchRepo {
   updatedAt: string;
   language: string | null;
   topics: string[];
+}
+
+export interface AltStoreVersion {
+  version: string;
+  date: string | null;
+  localizedDescription: string;
+  downloadURL: string;
+  size: number;
+}
+
+export interface AltStoreApp {
+  bundleIdentifier: string;
+  name: string;
+  developerName: string;
+  localizedDescription: string;
+  iconURL: string;
+  tintColor?: string;
+  version: string;
+  versionDate: string | null;
+  versionDescription: string;
+  downloadURL: string;
+  size: number;
+  versions: AltStoreVersion[];
+}
+
+export interface AltStoreRepoEntry {
+  id: string;
+  name: string;
+  identifier: string;
+  sourceUrl: string;
+  description: string;
+  iconUrl: string;
+  tintColor?: string;
+  website?: string;
+  isPreset: boolean;
+  updatedAt: string;
+  appsCount: number;
+  apps: AltStoreApp[];
+  fetchStatus: FetchStatus;
+  errorMessage?: string;
+}
+
+export interface FailedAltRepoRecord {
+  id: string;
+  url: string;
+  reason: string;
+  usedCache: boolean;
+}
+
+export interface RepoAppsIndex {
+  generatedAt: string;
+  totalRepos: number;
+  totalApps: number;
+  failedRepos: FailedAltRepoRecord[];
+  repos: AltStoreRepoEntry[];
+}
+
+export interface ExternalSearchTemplate {
+  id: string;
+  name: string;
+  urlTemplate: string;
+}
+
+export interface IPAFetchBackup {
+  version: 2;
+  exportedAt: string;
+  tracked: TrackedRepo[];
+  customRepos: AltStoreRepoEntry[];
+  searchTemplates: ExternalSearchTemplate[];
 }

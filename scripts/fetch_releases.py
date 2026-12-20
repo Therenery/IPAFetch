@@ -81,6 +81,19 @@ def clean_release_notes(raw: str | None) -> str:
     return text
 
 
+def choose_description(source: dict[str, Any], repo_description: str | None) -> str:
+    custom = str(source.get("customDescription") or "").strip()
+    raw = str(repo_description or "").strip()
+    name = str(source.get("name") or "").strip().lower()
+    repo_name = source.get("repo", "").split("/")[-1].strip().lower()
+
+    if custom:
+        return custom
+    if not raw or len(raw) < 12 or raw.lower() in (name, repo_name):
+        return f"{source.get('name', '开源应用')} 的开源 iOS 客户端。"
+    return raw
+
+
 def compile_asset_pattern(pattern_str: str | None) -> re.Pattern[str]:
     if not pattern_str:
         return DEFAULT_ASSET_PATTERN
@@ -116,6 +129,11 @@ def extract_matching_assets(release: dict[str, Any], pattern: re.Pattern[str]) -
     return matched
 
 
+def fallback_icon_url(repo: str) -> str:
+    owner = repo.split("/", 1)[0]
+    return f"https://github.com/{owner}.png?size=128"
+
+
 def fetch_with_retry(source: dict[str, Any]) -> dict[str, Any]:
     last_exc: Exception | None = None
     for attempt in range(3):
@@ -130,11 +148,6 @@ def fetch_with_retry(source: dict[str, Any]) -> dict[str, Any]:
             session.close()
     assert last_exc is not None
     raise last_exc
-
-
-def fallback_icon_url(repo: str) -> str:
-    owner = repo.split("/", 1)[0]
-    return f"https://github.com/{owner}.png?size=128"
 
 
 def fetch_single_source(
@@ -179,7 +192,7 @@ def fetch_single_source(
     tag = str(chosen_release.get("tag_name") or "unknown")
     release_name = str(chosen_release.get("name") or tag).strip() or tag
 
-    return {
+    entry: dict[str, Any] = {
         "id": source["id"],
         "name": source["name"],
         "repo": repo,
@@ -188,7 +201,8 @@ def fetch_single_source(
         "compatibility": source["compatibility"],
         "compatNotes": source["compatNotes"],
         "tags": list(source.get("tags") or []),
-        "description": str(repo_data.get("description") or "开源 iOS 项目").strip(),
+        "platforms": list(source.get("platforms") or []),
+        "description": choose_description(source, repo_data.get("description")),
         "stars": int(repo_data.get("stargazers_count") or 0),
         "iconUrl": str(avatar),
         "version": tag,
@@ -199,11 +213,14 @@ def fetch_single_source(
         "assets": chosen_assets,
         "fetchStatus": "ok",
     }
+    if source.get("customDescription"):
+        entry["customDescription"] = str(source["customDescription"]).strip()
+    return entry
 
 
 def make_error_entry(source: dict[str, Any], reason: str) -> dict[str, Any]:
     repo = source["repo"].strip()
-    return {
+    entry: dict[str, Any] = {
         "id": source["id"],
         "name": source["name"],
         "repo": repo,
@@ -212,7 +229,8 @@ def make_error_entry(source: dict[str, Any], reason: str) -> dict[str, Any]:
         "compatibility": source["compatibility"],
         "compatNotes": source["compatNotes"],
         "tags": list(source.get("tags") or []),
-        "description": "暂时无法获取仓库简介，请点击查看 GitHub 主页。",
+        "platforms": list(source.get("platforms") or []),
+        "description": choose_description(source, None),
         "stars": 0,
         "iconUrl": fallback_icon_url(repo),
         "version": "未知",
@@ -224,6 +242,9 @@ def make_error_entry(source: dict[str, Any], reason: str) -> dict[str, Any]:
         "fetchStatus": "error",
         "errorMessage": reason,
     }
+    if source.get("customDescription"):
+        entry["customDescription"] = str(source["customDescription"]).strip()
+    return entry
 
 
 def merge_cached_entry(cached: dict[str, Any], source: dict[str, Any], reason: str) -> dict[str, Any]:
@@ -234,6 +255,10 @@ def merge_cached_entry(cached: dict[str, Any], source: dict[str, Any], reason: s
     merged["compatibility"] = source["compatibility"]
     merged["compatNotes"] = source["compatNotes"]
     merged["tags"] = list(source.get("tags") or [])
+    merged["platforms"] = list(source.get("platforms") or [])
+    if source.get("customDescription"):
+        merged["customDescription"] = str(source["customDescription"]).strip()
+        merged["description"] = str(source["customDescription"]).strip()
     merged["fetchStatus"] = "cached"
     merged["errorMessage"] = reason
     return merged
