@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertCircle,
   BookmarkCheck,
   BookmarkPlus,
   Check,
@@ -17,6 +18,7 @@ import {
   Loader2,
   Package,
   Plus,
+  RotateCcw,
   Star,
   Tag,
   Trash2,
@@ -38,6 +40,11 @@ import type { CollisionMatch } from '../lib/collision';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { getQuickInstallLinks, resolveDownloadAction } from '../lib/idroidScheme';
 import { lookupAppStoreApp } from '../lib/itunes';
+import {
+  isAndroidCompanion,
+  subscribeNativeDownload,
+  triggerAndroidDownload,
+} from '../lib/nativeBridge';
 import { renderAppTemplateUrl, validateTemplateInput } from '../lib/templates';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
@@ -165,6 +172,40 @@ export function AppDetailSheet({
   const [appTplName, setAppTplName] = useState('');
   const [appTplUrl, setAppTplUrl] = useState('');
   const [appTplError, setAppTplError] = useState<string | null>(null);
+  const [nativeDownloadState, setNativeDownloadState] = useState<{
+    url: string;
+    status: 'progress' | 'done' | 'error';
+    progress: number;
+    message?: string;
+  } | null>(null);
+
+  const androidCompanion = isAndroidCompanion();
+
+  useEffect(() => {
+    return subscribeNativeDownload((event) => {
+      setNativeDownloadState((prev) => {
+        const targetUrl = event.url || prev?.url || '';
+        if (!targetUrl) {
+          return prev;
+        }
+        const sameUrl = prev?.url === targetUrl;
+        const nextProgress =
+          event.status === 'done'
+            ? 100
+            : typeof event.progress === 'number' && Number.isFinite(event.progress)
+              ? Math.max(0, Math.min(100, Math.round(event.progress)))
+              : sameUrl
+                ? prev.progress
+                : 0;
+        return {
+          url: targetUrl,
+          status: event.status,
+          progress: nextProgress,
+          message: event.message,
+        };
+      });
+    });
+  }, []);
 
   const itemKey = item
     ? item.kind === 'catalog'
@@ -190,6 +231,7 @@ export function AppDetailSheet({
     setAppTplName('');
     setAppTplUrl('');
     setAppTplError(null);
+    setNativeDownloadState(null);
   }, [itemKey]);
 
   const collisionMatches: CollisionMatch[] = useMemo(() => {
@@ -293,6 +335,91 @@ export function AppDetailSheet({
     } else {
       onToast('复制失败，请手动复制');
     }
+  };
+
+  const handleAndroidDownload = (url: string, filename: string) => {
+    if (!url) return;
+    const safeFilename = filename.trim() || 'app.ipa';
+    setNativeDownloadState({
+      url,
+      status: 'progress',
+      progress: 0,
+    });
+    const started = triggerAndroidDownload(url, safeFilename);
+    if (!started) {
+      setNativeDownloadState({
+        url,
+        status: 'error',
+        progress: 0,
+        message: '未检测到安卓伴侣壳下载接口',
+      });
+    }
+  };
+
+  const renderNativeDownloadStatus = (
+    activeUrl: string,
+    filename: string,
+    variant: 'emerald' | 'blue' = 'blue'
+  ) => {
+    if (!androidCompanion || !nativeDownloadState || nativeDownloadState.url !== activeUrl) {
+      return null;
+    }
+
+    if (nativeDownloadState.status === 'progress') {
+      const boxClass =
+        variant === 'emerald'
+          ? 'border-emerald-200/80 bg-white/85 text-emerald-900 dark:border-emerald-800/60 dark:bg-zinc-900/60 dark:text-emerald-200'
+          : 'border-blue-200/80 bg-blue-50/70 text-blue-900 dark:border-blue-500/25 dark:bg-blue-500/10 dark:text-blue-200';
+      const trackClass =
+        variant === 'emerald'
+          ? 'bg-emerald-200/70 dark:bg-emerald-950/80'
+          : 'bg-blue-200/70 dark:bg-blue-950/80';
+      const barClass =
+        variant === 'emerald'
+          ? 'bg-emerald-600 dark:bg-emerald-400'
+          : 'bg-blue-600 dark:bg-blue-400';
+
+      return (
+        <div className={`mt-2.5 rounded-xl border px-3 py-2.5 ${boxClass}`}>
+          <div className="flex items-center justify-between gap-2 text-xs font-medium">
+            <span>正在下载 {nativeDownloadState.progress}%</span>
+            <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin opacity-80" />
+          </div>
+          <div className={`mt-2 h-2 w-full overflow-hidden rounded-full ${trackClass}`}>
+            <div
+              className={`h-full rounded-full transition-all duration-200 ${barClass}`}
+              style={{ width: `${nativeDownloadState.progress}%` }}
+            />
+          </div>
+        </div>
+      );
+    }
+
+    if (nativeDownloadState.status === 'done') {
+      return (
+        <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/90 px-3 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-200">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <span>下载完成，正在交给 iDroid 安装</span>
+        </div>
+      );
+    }
+
+    return (
+      <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-red-200/80 bg-red-50/90 px-3 py-2.5 text-xs text-red-700 dark:border-red-500/30 dark:bg-red-950/40 dark:text-red-300">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span className="break-words">{nativeDownloadState.message || '下载失败，请稍后重试'}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => handleAndroidDownload(activeUrl, filename)}
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-red-700 ring-1 ring-red-200 transition hover:bg-red-100/70 active:scale-95 dark:bg-zinc-900 dark:text-red-300 dark:ring-red-800/70 dark:hover:bg-zinc-800"
+        >
+          <RotateCcw className="h-3 w-3" />
+          <span>重试下载</span>
+        </button>
+      </div>
+    );
   };
 
   if (item.kind === 'appStore') {
@@ -489,15 +616,28 @@ export function AppDetailSheet({
                 </div>
 
                 <div className="mt-3 flex items-center gap-2">
-                  <a
-                    href={activeMatchAction.url}
-                    target={activeMatchAction.mode === 'direct' ? '_blank' : undefined}
-                    rel="noopener noreferrer"
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.99] dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
-                  >
-                    <Download className="h-4 w-4" />
-                    <span>直接下载 IPA</span>
-                  </a>
+                  {androidCompanion ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleAndroidDownload(activeMatch.downloadUrl, activeMatch.assetName)
+                      }
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.99] dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
+                    >
+                      <Download className="h-4 w-4" />
+                      <span>下载并交给 iDroid 安装</span>
+                    </button>
+                  ) : (
+                    <a
+                      href={activeMatchAction.url}
+                      target={activeMatchAction.mode === 'direct' ? '_blank' : undefined}
+                      rel="noopener noreferrer"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.99] dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
+                    >
+                      <Download className="h-4 w-4" />
+                      <span>直接下载 IPA</span>
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() => void handleCopyCollisionUrl(activeMatch.downloadUrl)}
@@ -516,6 +656,12 @@ export function AppDetailSheet({
                     )}
                   </button>
                 </div>
+
+                {renderNativeDownloadStatus(
+                  activeMatch.downloadUrl,
+                  activeMatch.assetName,
+                  'emerald'
+                )}
 
                 <div className="mt-2.5 rounded-xl border border-emerald-200/80 bg-white/75 dark:border-emerald-800/60 dark:bg-zinc-900/50">
                   <button
@@ -1026,21 +1172,42 @@ export function AppDetailSheet({
           </div>
 
           <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-            {downloadAction ? (
-              <a
-                href={downloadAction.url}
-                target={downloadAction.mode === 'direct' ? '_blank' : undefined}
-                rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
-              >
-                <Download className="h-4 w-4" />
-                <span>{downloadAction.label}</span>
-                {selectedAsset && (
+            {downloadAction && selectedAsset ? (
+              androidCompanion ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleAndroidDownload(selectedAsset.downloadUrl, selectedAsset.name)
+                    }
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
+                  >
+                    <Download className="h-4 w-4" />
+                    <span>下载并交给 iDroid 安装</span>
+                    <span className="text-xs font-normal text-blue-100">
+                      {formatBytes(selectedAsset.size)}
+                    </span>
+                  </button>
+                  {renderNativeDownloadStatus(
+                    selectedAsset.downloadUrl,
+                    selectedAsset.name,
+                    'blue'
+                  )}
+                </>
+              ) : (
+                <a
+                  href={downloadAction.url}
+                  target={downloadAction.mode === 'direct' ? '_blank' : undefined}
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>{downloadAction.label}</span>
                   <span className="text-xs font-normal text-blue-100">
                     {formatBytes(selectedAsset.size)}
                   </span>
-                )}
-              </a>
+                </a>
+              )
             ) : (
               <div className="flex w-full items-center justify-center rounded-2xl bg-slate-100 px-4 py-3 text-xs font-semibold text-slate-500 dark:bg-zinc-800 dark:text-zinc-400">
                 当前版本暂无可用下载链接
@@ -1290,21 +1457,42 @@ export function AppDetailSheet({
         </div>
 
         <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-          {downloadAction ? (
-            <a
-              href={downloadAction.url}
-              target={downloadAction.mode === 'direct' ? '_blank' : undefined}
-              rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
-            >
-              <Download className="h-4 w-4" />
-              <span>{downloadAction.label}</span>
-              {selectedAsset && (
+          {downloadAction && selectedAsset ? (
+            androidCompanion ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleAndroidDownload(selectedAsset.downloadUrl, selectedAsset.name)
+                  }
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>下载并交给 iDroid 安装</span>
+                  <span className="text-xs font-normal text-blue-100">
+                    {formatBytes(selectedAsset.size)}
+                  </span>
+                </button>
+                {renderNativeDownloadStatus(
+                  selectedAsset.downloadUrl,
+                  selectedAsset.name,
+                  'blue'
+                )}
+              </>
+            ) : (
+              <a
+                href={downloadAction.url}
+                target={downloadAction.mode === 'direct' ? '_blank' : undefined}
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
+              >
+                <Download className="h-4 w-4" />
+                <span>{downloadAction.label}</span>
                 <span className="text-xs font-normal text-blue-100">
                   {formatBytes(selectedAsset.size)}
                 </span>
-              )}
-            </a>
+              </a>
+            )
           ) : (
             <a
               href={releaseHref}

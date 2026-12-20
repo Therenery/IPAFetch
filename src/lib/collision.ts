@@ -19,13 +19,15 @@ export interface CollisionMatch {
   compatibility?: CompatibilityStatus;
 }
 
+const NAME_SPLIT_RE = new RegExp('[:：·—–|\\u002d]');
+
 function extractNameCandidates(name: string): string[] {
   const keys = new Set<string>();
   const fullKey = normalizeAppKey(name);
   if (fullKey) {
     keys.add(fullKey);
   }
-  const head = name.split(/[-:：·—–|]/)[0]?.trim() || '';
+  const head = name.split(NAME_SPLIT_RE)[0]?.trim() || '';
   const headKey = normalizeAppKey(head);
   if (headKey.length >= 3) {
     keys.add(headKey);
@@ -43,7 +45,7 @@ function hasNameOverlap(appKeys: string[], targetName: string): boolean {
       return true;
     }
   }
-  const targetHead = targetName.split(/[-:：·—–|]/)[0]?.trim() || '';
+  const targetHead = targetName.split(NAME_SPLIT_RE)[0]?.trim() || '';
   const targetHeadKey = normalizeAppKey(targetHead);
   if (targetHeadKey.length >= 3) {
     for (const key of appKeys) {
@@ -53,6 +55,34 @@ function hasNameOverlap(appKeys: string[], targetName: string): boolean {
     }
   }
   return false;
+}
+
+function parseVersionSegments(raw: string): number[] | null {
+  const cleaned = raw.trim().replace(/^v/i, '');
+  const match = cleaned.match(/^\d+(?:\.\d+)*/);
+  if (!match) {
+    return null;
+  }
+  return match[0].split('.').map((part) => Number.parseInt(part, 10) || 0);
+}
+
+export function compareVersionsDesc(a: string, b: string): number {
+  const va = parseVersionSegments(a);
+  const vb = parseVersionSegments(b);
+  if (va && vb) {
+    const len = Math.max(va.length, vb.length);
+    for (let i = 0; i < len; i += 1) {
+      const da = va[i] ?? 0;
+      const db = vb[i] ?? 0;
+      if (da !== db) {
+        return db - da;
+      }
+    }
+    return 0;
+  }
+  if (va && !vb) return -1;
+  if (!va && vb) return 1;
+  return 0;
 }
 
 const SOURCE_ORDER: Record<CollisionMatch['sourceKind'], number> = {
@@ -72,7 +102,6 @@ export function findCollisionMatches(
 
   const rawMatches: CollisionMatch[] = [];
 
-  // 第一步：碰撞 GitHub 精选索引
   for (const entry of catalogApps) {
     if (!entry.assets || entry.assets.length === 0) {
       continue;
@@ -98,7 +127,6 @@ export function findCollisionMatches(
     });
   }
 
-  // 第二步：碰撞预置与自定义 AltStore / PlayCover 软件源
   const allRepos: Array<{ repo: AltStoreRepoEntry; kind: 'presetRepo' | 'customRepo' }> = [
     ...presetRepos.map((repo) => ({ repo, kind: 'presetRepo' as const })),
     ...customRepos.map((repo) => ({ repo, kind: 'customRepo' as const })),
@@ -116,7 +144,6 @@ export function findCollisionMatches(
       } else if (hasNameOverlap(appNameKeys, repoApp.name)) {
         matchType = 'name';
       }
-
       if (!matchType) {
         continue;
       }
@@ -135,8 +162,17 @@ export function findCollisionMatches(
     }
   }
 
-  // 按下载直链去重，优先保留 bundleId 精确匹配项
+  // 排序优先级：版本号降序 → 含 iDroid 兼容标注的 GitHub 精选 → bundleId 精确匹配 → 预置源 → 自定义源
   rawMatches.sort((a, b) => {
+    const verCmp = compareVersionsDesc(a.version, b.version);
+    if (verCmp !== 0) {
+      return verCmp;
+    }
+    const aHasCompat = a.sourceKind === 'github' && Boolean(a.compatibility);
+    const bHasCompat = b.sourceKind === 'github' && Boolean(b.compatibility);
+    if (aHasCompat !== bHasCompat) {
+      return aHasCompat ? -1 : 1;
+    }
     if (a.matchType !== b.matchType) {
       return a.matchType === 'bundleId' ? -1 : 1;
     }
