@@ -1,0 +1,39 @@
+services:
+  ipafetch:
+    build: .
+    container_name: ipafetch
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - PORT=8080
+      - HOST=0.0.0.0
+      - DIST_DIR=/app/dist
+      - DATA_DIR=/app/data-cache
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ipafetch_data:/app/data-cache
+
+  # 可选：自带自动 HTTPS 证书的反代服务，启用命令：docker compose --profile caddy up -d
+  caddy:
+    image: caddy:2-alpine
+    container_name: ipafetch-caddy
+    profiles: ["caddy"]
+    restart: unless-stopped
+    depends_on:
+      - ipafetch
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  ipafetch_data:
+  caddy_data:
+  caddy_config:

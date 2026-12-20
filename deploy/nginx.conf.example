@@ -1,0 +1,31 @@
+# 给 1Panel / 宝塔 / 已有 Nginx 的反向代理参考模板
+# 使用前将 【填你的域名，例如 ipa.example.com】 替换为你的真实域名并开启 SSL 证书
+
+server {
+    listen 80;
+    server_name 【填你的域名，例如 ipa.example.com】;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name 【填你的域名，例如 ipa.example.com】;
+
+    # 填入面板或 Certbot 生成的证书路径
+    ssl_certificate     /path/to/fullchain.pem;
+    ssl_certificate_key /path/to/privkey.pem;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+        proxy_buffering off;
+    }
+}
