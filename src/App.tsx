@@ -5,6 +5,8 @@ import type {
   AltStoreRepoEntry,
   AppEntry,
   AppsIndex,
+  AppStoreApp,
+  ExternalAppTemplate,
   ExternalSearchTemplate,
   RepoAppsIndex,
   TrackedRepo,
@@ -15,10 +17,12 @@ import { sniffGitHubRepo } from './lib/github';
 import { applyPwaUpdate, checkPwaUpdate, initPwaUpdater } from './lib/pwaUpdate';
 import {
   exportBackupJson,
+  loadAppTemplates,
   loadCustomRepos,
   loadSearchTemplates,
   loadTrackedRepos,
   parseAndMergeBackupJson,
+  saveAppTemplates,
   saveCustomRepos,
   saveSearchTemplates,
   saveTrackedRepos,
@@ -54,6 +58,9 @@ export function App() {
 
   const [searchTemplates, setSearchTemplates] = useState<ExternalSearchTemplate[]>(() =>
     loadSearchTemplates()
+  );
+  const [appTemplates, setAppTemplates] = useState<ExternalAppTemplate[]>(() =>
+    loadAppTemplates()
   );
 
   const [tracked, setTracked] = useState<TrackedRepo[]>(() => loadTrackedRepos());
@@ -105,6 +112,10 @@ export function App() {
   useEffect(() => {
     saveSearchTemplates(searchTemplates);
   }, [searchTemplates]);
+
+  useEffect(() => {
+    saveAppTemplates(appTemplates);
+  }, [appTemplates]);
 
   const fetchCatalog = useCallback(async (bustCache = false): Promise<AppEntry[]> => {
     if (!bustCache) {
@@ -276,6 +287,10 @@ export function App() {
     setSheetItem({ kind: 'repoApp', app, repoName });
   }, []);
 
+  const handleSelectAppStoreApp = useCallback((app: AppStoreApp) => {
+    setSheetItem({ kind: 'appStore', app });
+  }, []);
+
   const handleAddCustomRepo = useCallback(
     (repo: AltStoreRepoEntry) => {
       let updated = false;
@@ -300,6 +315,51 @@ export function App() {
     },
     [showToast]
   );
+
+  const handleAddCustomRepos = useCallback((repos: AltStoreRepoEntry[]) => {
+    if (repos.length === 0) return;
+    setCustomRepos((prev) => {
+      const next = [...prev];
+      const indexByUrl = new Map<string, number>();
+      next.forEach((item, index) => {
+        indexByUrl.set(item.sourceUrl.trim().toLowerCase(), index);
+      });
+      const additions: AltStoreRepoEntry[] = [];
+
+      for (const repo of repos) {
+        const key = repo.sourceUrl.trim().toLowerCase();
+        const existingIndex = indexByUrl.get(key);
+        if (existingIndex === undefined) {
+          indexByUrl.set(key, -1);
+          additions.push({ ...repo, isPreset: false, errorMessage: undefined });
+        } else if (existingIndex >= 0) {
+          const prevItem = next[existingIndex];
+          next[existingIndex] = {
+            ...prevItem,
+            ...repo,
+            id: prevItem.id,
+            isPreset: false,
+            errorMessage: undefined,
+          };
+        } else {
+          const pendingIndex = additions.findIndex(
+            (item) => item.sourceUrl.trim().toLowerCase() === key
+          );
+          if (pendingIndex >= 0) {
+            additions[pendingIndex] = {
+              ...additions[pendingIndex],
+              ...repo,
+              id: additions[pendingIndex].id,
+              isPreset: false,
+              errorMessage: undefined,
+            };
+          }
+        }
+      }
+
+      return [...additions, ...next];
+    });
+  }, []);
 
   const handleRefreshCustomRepo = useCallback(
     async (url: string) => {
@@ -409,6 +469,22 @@ export function App() {
     [showToast]
   );
 
+  const handleAddAppTemplate = useCallback(
+    (tpl: ExternalAppTemplate) => {
+      setAppTemplates((prev) => [...prev, tpl]);
+      showToast(`已添加外部模板 ${tpl.name}`);
+    },
+    [showToast]
+  );
+
+  const handleRemoveAppTemplate = useCallback(
+    (id: string) => {
+      setAppTemplates((prev) => prev.filter((item) => item.id !== id || Boolean(item.isPreset)));
+      showToast('已删除外部模板');
+    },
+    [showToast]
+  );
+
   const handleAddTracked = useCallback((repo: TrackedRepo) => {
     setTracked((prev) => {
       const targetKey = repo.repo.toLowerCase();
@@ -507,7 +583,7 @@ export function App() {
   }, [checking, tracked, showToast]);
 
   const handleExportBackup = useCallback(() => {
-    const json = exportBackupJson(tracked, customRepos, searchTemplates);
+    const json = exportBackupJson(tracked, customRepos, searchTemplates, appTemplates);
     const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -518,7 +594,7 @@ export function App() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     showToast('已导出完整备份');
-  }, [tracked, customRepos, searchTemplates, showToast]);
+  }, [tracked, customRepos, searchTemplates, appTemplates, showToast]);
 
   const handleImportBackup = useCallback(
     (rawJson: string) => {
@@ -527,11 +603,13 @@ export function App() {
           rawJson,
           tracked,
           customRepos,
-          searchTemplates
+          searchTemplates,
+          appTemplates
         );
         setTracked(result.tracked);
         setCustomRepos(result.customRepos);
         setSearchTemplates(result.searchTemplates);
+        setAppTemplates(result.appTemplates);
 
         const parts: string[] = [];
         if (result.addedTracked > 0) {
@@ -542,6 +620,9 @@ export function App() {
         }
         if (result.addedTemplates > 0) {
           parts.push(`新增 ${result.addedTemplates} 个模板`);
+        }
+        if (result.addedAppTemplates > 0) {
+          parts.push(`新增 ${result.addedAppTemplates} 个外部模板`);
         }
 
         if (parts.length > 0) {
@@ -554,7 +635,7 @@ export function App() {
         showToast(message);
       }
     },
-    [tracked, customRepos, searchTemplates, showToast]
+    [tracked, customRepos, searchTemplates, appTemplates, showToast]
   );
 
   const handleSelectTracked = useCallback((item: TrackedRepo) => {
@@ -602,6 +683,7 @@ export function App() {
             onRefresh={handleRefreshDiscover}
             onSelectApp={(app) => setSheetItem({ kind: 'catalog', app })}
             onSelectRepoApp={handleSelectRepoApp}
+            onSelectAppStoreApp={handleSelectAppStoreApp}
             onSelectTracked={handleSelectTracked}
             onOpenGuide={() => setGuideOpen(true)}
             onToast={showToast}
@@ -615,6 +697,7 @@ export function App() {
             tracked={tracked}
             onSelectApp={(app) => setSheetItem({ kind: 'catalog', app })}
             onSelectRepoApp={handleSelectRepoApp}
+            onSelectAppStoreApp={handleSelectAppStoreApp}
             onSelectTracked={handleSelectTracked}
             onTrackRepo={handleAddTracked}
             trackedRepoNames={trackedRepoNames}
@@ -633,6 +716,7 @@ export function App() {
             error={reposError}
             onRetryPreset={() => void fetchPresetRepos()}
             onAddCustomRepo={handleAddCustomRepo}
+            onAddCustomRepos={handleAddCustomRepos}
             onRefreshCustomRepo={handleRefreshCustomRepo}
             onRefreshAllCustom={handleRefreshAllCustom}
             refreshing={refreshingRepos}
@@ -701,6 +785,9 @@ export function App() {
             ? trackedRepoNames.has(sheetItem.item.repo.toLowerCase())
             : false
         }
+        appTemplates={appTemplates}
+        onAddAppTemplate={handleAddAppTemplate}
+        onRemoveAppTemplate={handleRemoveAppTemplate}
       />
 
       <GuideModal

@@ -16,7 +16,8 @@ import {
   X,
 } from 'lucide-react';
 import type { AltStoreApp, AltStoreRepoEntry } from '../types/app';
-import { fetchAltStoreSource } from '../lib/altstore';
+import { batchImportSources } from '../lib/altstore';
+import type { BatchImportResult } from '../lib/altstore';
 import { formatBytes, formatRelativeTime } from '../lib/format';
 import { AppIcon } from './AppIcon';
 
@@ -27,6 +28,7 @@ interface ReposTabProps {
   error: string | null;
   onRetryPreset: () => void;
   onAddCustomRepo: (repo: AltStoreRepoEntry) => void;
+  onAddCustomRepos?: (repos: AltStoreRepoEntry[]) => void;
   onRefreshCustomRepo: (url: string) => Promise<void>;
   onRefreshAllCustom: () => Promise<void>;
   refreshing: boolean;
@@ -55,6 +57,7 @@ export function ReposTab({
   error,
   onRetryPreset,
   onAddCustomRepo,
+  onAddCustomRepos,
   onRefreshCustomRepo,
   onRefreshAllCustom,
   refreshing,
@@ -65,6 +68,7 @@ export function ReposTab({
   const [sourceInput, setSourceInput] = useState('');
   const [adding, setAdding] = useState(false);
   const [inputError, setInputError] = useState<string | null>(null);
+  const [batchResult, setBatchResult] = useState<BatchImportResult | null>(null);
   const [selectedRepoId, setSelectedRepoId] = useState<string | null>(null);
   const [appQuery, setAppQuery] = useState('');
   const [refreshingUrl, setRefreshingUrl] = useState<string | null>(null);
@@ -101,23 +105,48 @@ export function ReposTab({
     event.preventDefault();
     const raw = sourceInput.trim();
     if (!raw) {
-      setInputError('请输入 AltStore 或 SideStore JSON 源地址');
-      return;
-    }
-    if (!/^https?:\/\//i.test(raw)) {
-      setInputError('源地址需以 http:// 或 https:// 开头');
+      setInputError('请输入至少一条 http:// 或 https:// 软件源链接或纯文本合集地址');
+      setBatchResult(null);
       return;
     }
 
     setInputError(null);
+    setBatchResult(null);
     setAdding(true);
     try {
-      const repo = await fetchAltStoreSource(raw);
-      onAddCustomRepo(repo);
-      setSourceInput('');
+      const result = await batchImportSources(raw);
+      if (result.succeeded.length === 0 && result.failed.length === 0) {
+        setInputError('未识别到有效的 http:// 或 https:// 链接，请检查输入内容');
+        return;
+      }
+
+      if (result.succeeded.length > 0) {
+        if (onAddCustomRepos) {
+          onAddCustomRepos(result.succeeded);
+        } else {
+          for (const repo of result.succeeded) {
+            onAddCustomRepo(repo);
+          }
+        }
+      }
+
+      setBatchResult(result);
+
+      if (result.failed.length === 0 && result.succeeded.length > 0) {
+        setSourceInput('');
+        onToast(
+          result.succeeded.length === 1
+            ? `已导入软件源 ${result.succeeded[0].name}`
+            : `已批量导入 ${result.succeeded.length} 个软件源`
+        );
+      } else if (result.succeeded.length > 0) {
+        onToast(`成功 ${result.succeeded.length} 个，失败 ${result.failed.length} 个`);
+      } else {
+        onToast(`导入失败 ${result.failed.length} 个，请查看下方原因`);
+      }
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : '解析软件源失败，请确认地址可公开访问且支持跨域';
+        err instanceof Error ? err.message : '批量解析软件源失败，请确认地址可公开访问且支持跨域';
       setInputError(message);
       onToast(message);
     } finally {
@@ -278,7 +307,7 @@ export function ReposTab({
           软件源
         </h1>
         <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
-          预置精选与自定义 AltStore JSON 源
+          兼容 AltStore、SideStore、TrollApps 与 PlayCover JSON 格式
         </p>
       </header>
 
@@ -287,47 +316,79 @@ export function ReposTab({
           onSubmit={handleAddSubmit}
           className="rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:ring-zinc-800"
         >
-          <label
-            htmlFor="custom-repo-url"
-            className="block text-xs font-semibold text-slate-700 dark:text-zinc-200"
-          >
-            添加自定义软件源
-          </label>
-          <div className="mt-2 flex gap-2">
-            <input
-              id="custom-repo-url"
-              type="url"
-              value={sourceInput}
-              onChange={(e) => {
-                setSourceInput(e.target.value);
-                if (inputError) setInputError(null);
-              }}
-              placeholder="输入 AltStore 或 SideStore JSON 源 URL"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              className="min-w-0 flex-1 rounded-xl border-0 bg-slate-100 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:ring-blue-400"
-            />
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="custom-repo-url"
+              className="block text-xs font-semibold text-slate-700 dark:text-zinc-200"
+            >
+              添加或批量导入软件源
+            </label>
+            <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-500">
+              AltStore / SideStore / TrollApps / PlayCover
+            </span>
+          </div>
+
+          <textarea
+            id="custom-repo-url"
+            rows={3}
+            value={sourceInput}
+            onChange={(e) => {
+              setSourceInput(e.target.value);
+              if (inputError) setInputError(null);
+            }}
+            placeholder="支持粘贴单条或多行 AltStore / PlayCover JSON 源地址，或纯文本合集链接"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            className="mt-2 w-full resize-y rounded-xl border-0 bg-slate-100 px-3 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:ring-blue-400"
+          />
+
+          <div className="mt-2.5 flex items-center justify-between gap-2">
+            <p className="text-[11px] text-slate-400 dark:text-zinc-500">
+              支持换行、逗号或空格分隔多条链接
+            </p>
             <button
               type="submit"
               disabled={adding}
-              className="inline-flex shrink-0 items-center justify-center gap-1 rounded-xl bg-blue-600 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700 active:scale-95 disabled:opacity-60 dark:bg-blue-500 dark:hover:bg-blue-400"
+              className="inline-flex shrink-0 items-center justify-center gap-1 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 active:scale-95 disabled:opacity-60 dark:bg-blue-500 dark:hover:bg-blue-400"
             >
               {adding ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  <span>解析中</span>
+                  <span>导入中</span>
                 </>
               ) : (
                 <>
                   <Plus className="h-3.5 w-3.5" />
-                  <span>添加源</span>
+                  <span>批量导入</span>
                 </>
               )}
             </button>
           </div>
+
           {inputError && (
             <p className="mt-2 text-xs text-red-600 dark:text-red-400">{inputError}</p>
+          )}
+
+          {batchResult && (
+            <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs ring-1 ring-slate-200/70 dark:bg-zinc-800/60 dark:ring-zinc-700/70">
+              <div className="font-semibold text-slate-700 dark:text-zinc-200">
+                导入完成：成功 {batchResult.succeeded.length} 个，失败 {batchResult.failed.length} 个
+              </div>
+              {batchResult.failed.length > 0 && (
+                <ul className="mt-2 space-y-1.5">
+                  {batchResult.failed.map((item) => (
+                    <li
+                      key={item.url}
+                      className="rounded-lg bg-red-50/80 px-2.5 py-1.5 text-[11px] leading-relaxed text-red-700 dark:bg-red-500/10 dark:text-red-300"
+                    >
+                      <div className="break-all font-mono font-semibold">{item.url}</div>
+                      <div className="mt-0.5">{item.reason}</div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
         </form>
 
@@ -437,7 +498,7 @@ export function ReposTab({
                 尚未添加自定义软件源
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
-                在上方粘贴公开的 AltStore 或 SideStore JSON 源链接，即可即时解析并聚合应用列表。
+                在上方粘贴公开的 AltStore、SideStore、TrollApps 或 PlayCover JSON 源链接，即可即时解析并聚合应用列表。
               </p>
             </div>
           ) : (

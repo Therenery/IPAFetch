@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, MouseEvent } from 'react';
 import {
   Check,
@@ -10,6 +10,7 @@ import {
   Plus,
   Search,
   Star,
+  Store,
   Trash2,
   X,
 } from 'lucide-react';
@@ -17,14 +18,19 @@ import type {
   AltStoreApp,
   AltStoreRepoEntry,
   AppEntry,
+  AppStoreApp,
+  AppStoreCountry,
   ExternalSearchTemplate,
   GitHubSearchRepo,
   TrackedRepo,
 } from '../types/app';
 import { formatBytes, formatStars } from '../lib/format';
 import { searchGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
+import { APP_STORE_COUNTRIES, searchAppStore } from '../lib/itunes';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
+
+type SearchMode = 'local' | 'appStore';
 
 interface SearchTabProps {
   apps: AppEntry[];
@@ -32,6 +38,7 @@ interface SearchTabProps {
   tracked: TrackedRepo[];
   onSelectApp: (app: AppEntry) => void;
   onSelectRepoApp: (app: AltStoreApp, repoName: string) => void;
+  onSelectAppStoreApp: (app: AppStoreApp) => void;
   onSelectTracked: (item: TrackedRepo) => void;
   onTrackRepo: (repo: TrackedRepo) => void;
   trackedRepoNames: Set<string>;
@@ -55,6 +62,7 @@ export function SearchTab({
   tracked,
   onSelectApp,
   onSelectRepoApp,
+  onSelectAppStoreApp,
   onSelectTracked,
   onTrackRepo,
   trackedRepoNames,
@@ -63,6 +71,7 @@ export function SearchTab({
   onRemoveTemplate,
   onToast,
 }: SearchTabProps) {
+  const [searchMode, setSearchMode] = useState<SearchMode>('local');
   const [query, setQuery] = useState('');
   const [remoteResults, setRemoteResults] = useState<GitHubSearchRepo[]>([]);
   const [remoteLoading, setRemoteLoading] = useState(false);
@@ -70,12 +79,98 @@ export function SearchTab({
   const [searchedQuery, setSearchedQuery] = useState<string | null>(null);
   const [sniffingRepo, setSniffingRepo] = useState<string | null>(null);
 
+  // App Store 全量检索状态
+  const [storeCountry, setStoreCountry] = useState<AppStoreCountry>('cn');
+  const [storeQuery, setStoreQuery] = useState('');
+  const [storeResults, setStoreResults] = useState<AppStoreApp[]>([]);
+  const [storeLoading, setStoreLoading] = useState(false);
+  const [storeError, setStoreError] = useState<string | null>(null);
+  const [storeSearchedTerm, setStoreSearchedTerm] = useState<string | null>(null);
+  const storeReqIdRef = useRef(0);
+  const storeDebounceRef = useRef<number | null>(null);
+
   const [showAddTemplate, setShowAddTemplate] = useState(false);
   const [tplName, setTplName] = useState('');
   const [tplUrl, setTplUrl] = useState('');
   const [tplError, setTplError] = useState<string | null>(null);
 
   const trimmedQuery = query.trim();
+  const trimmedStoreQuery = storeQuery.trim();
+
+  const executeStoreSearch = useCallback(async (term: string, country: AppStoreCountry) => {
+    const cleaned = term.trim();
+    if (!cleaned) {
+      storeReqIdRef.current += 1;
+      setStoreResults([]);
+      setStoreError(null);
+      setStoreSearchedTerm(null);
+      setStoreLoading(false);
+      return;
+    }
+
+    const reqId = ++storeReqIdRef.current;
+    setStoreLoading(true);
+    setStoreError(null);
+    setStoreSearchedTerm(cleaned);
+
+    try {
+      const results = await searchAppStore(cleaned, country, 25);
+      if (reqId !== storeReqIdRef.current) return;
+      setStoreResults(results);
+    } catch (err) {
+      if (reqId !== storeReqIdRef.current) return;
+      const message =
+        err instanceof Error ? err.message : 'App Store 检索失败，请稍后重试';
+      setStoreError(message);
+      setStoreResults([]);
+    } finally {
+      if (reqId === storeReqIdRef.current) {
+        setStoreLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (searchMode !== 'appStore') return;
+
+    if (storeDebounceRef.current !== null) {
+      window.clearTimeout(storeDebounceRef.current);
+      storeDebounceRef.current = null;
+    }
+
+    if (!trimmedStoreQuery) {
+      storeReqIdRef.current += 1;
+      setStoreResults([]);
+      setStoreError(null);
+      setStoreSearchedTerm(null);
+      setStoreLoading(false);
+      return;
+    }
+
+    storeDebounceRef.current = window.setTimeout(() => {
+      storeDebounceRef.current = null;
+      void executeStoreSearch(trimmedStoreQuery, storeCountry);
+    }, 450);
+
+    return () => {
+      if (storeDebounceRef.current !== null) {
+        window.clearTimeout(storeDebounceRef.current);
+        storeDebounceRef.current = null;
+      }
+    };
+  }, [searchMode, trimmedStoreQuery, storeCountry, executeStoreSearch]);
+
+  const handleManualStoreSearch = () => {
+    if (storeDebounceRef.current !== null) {
+      window.clearTimeout(storeDebounceRef.current);
+      storeDebounceRef.current = null;
+    }
+    if (!trimmedStoreQuery) {
+      onToast('请输入要检索的应用关键词');
+      return;
+    }
+    void executeStoreSearch(trimmedStoreQuery, storeCountry);
+  };
 
   const totalRepoAppsCount = useMemo(
     () => allRepos.reduce((sum, repo) => sum + repo.apps.length, 0),
@@ -234,37 +329,221 @@ export function SearchTab({
           搜索
         </h1>
         <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
-          同时检索精选索引、软件源聚合与我的追踪，亦可直连 GitHub
+          {searchMode === 'local'
+            ? '同时检索精选索引、软件源聚合与我的追踪，亦可直连 GitHub'
+            : '直连苹果官方公开接口检索全球应用元数据'}
         </p>
 
-        <div className="relative mt-3">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => handleQueryChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && trimmedQuery && totalLocalCount === 0) {
-                void handleRemoteSearch();
-              }
-            }}
-            placeholder="搜索应用名称、开发者、仓库名、分类或标签"
-            className="w-full rounded-2xl border-0 bg-white py-3 pl-10 pr-10 text-sm text-slate-900 shadow-sm ring-1 ring-slate-200/80 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-zinc-800 dark:placeholder:text-zinc-500 dark:focus:ring-blue-400"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => handleQueryChange('')}
-              aria-label="清除搜索"
-              className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-slate-200/80 text-slate-500 transition hover:bg-slate-300 dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-600"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
+        <div className="mt-3 grid grid-cols-2 gap-1 rounded-2xl bg-slate-200/70 p-1 dark:bg-zinc-900 dark:ring-1 dark:ring-zinc-800">
+          <button
+            type="button"
+            onClick={() => setSearchMode('local')}
+            className={`rounded-xl py-2 text-xs font-semibold transition active:scale-[0.98] ${
+              searchMode === 'local'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-50'
+                : 'text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200'
+            }`}
+          >
+            本地与开源源
+          </button>
+          <button
+            type="button"
+            onClick={() => setSearchMode('appStore')}
+            className={`rounded-xl py-2 text-xs font-semibold transition active:scale-[0.98] ${
+              searchMode === 'appStore'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-50'
+                : 'text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200'
+            }`}
+          >
+            App Store 全量检索
+          </button>
         </div>
+
+        {searchMode === 'local' ? (
+          <div className="relative mt-3">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => handleQueryChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && trimmedQuery && totalLocalCount === 0) {
+                  void handleRemoteSearch();
+                }
+              }}
+              placeholder="搜索应用名称、开发者、仓库名、分类或标签"
+              className="w-full rounded-2xl border-0 bg-white py-3 pl-10 pr-10 text-sm text-slate-900 shadow-sm ring-1 ring-slate-200/80 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-zinc-800 dark:placeholder:text-zinc-500 dark:focus:ring-blue-400"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => handleQueryChange('')}
+                aria-label="清除搜索"
+                className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-slate-200/80 text-slate-500 transition hover:bg-slate-300 dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-600"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="mt-3 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              {APP_STORE_COUNTRIES.map((country) => {
+                const active = country.code === storeCountry;
+                return (
+                  <button
+                    key={country.code}
+                    type="button"
+                    onClick={() => setStoreCountry(country.code)}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition active:scale-95 ${
+                      active
+                        ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/20 dark:bg-sky-500 dark:text-white'
+                        : 'bg-white text-slate-600 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    {country.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex gap-2">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
+                <input
+                  type="search"
+                  value={storeQuery}
+                  onChange={(e) => setStoreQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleManualStoreSearch();
+                    }
+                  }}
+                  placeholder="输入中英文应用名称检索 App Store"
+                  className="w-full rounded-2xl border-0 bg-white py-3 pl-10 pr-10 text-sm text-slate-900 shadow-sm ring-1 ring-slate-200/80 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-zinc-800 dark:placeholder:text-zinc-500 dark:focus:ring-sky-400"
+                />
+                {storeQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setStoreQuery('')}
+                    aria-label="清除 App Store 搜索"
+                    className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-slate-200/80 text-slate-500 transition hover:bg-slate-300 dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-600"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleManualStoreSearch}
+                disabled={storeLoading}
+                className="inline-flex shrink-0 items-center justify-center gap-1 rounded-2xl bg-sky-600 px-4 py-3 text-xs font-semibold text-white shadow-sm shadow-sky-600/20 transition hover:bg-sky-700 active:scale-95 disabled:opacity-60 dark:bg-sky-500 dark:hover:bg-sky-400"
+              >
+                {storeLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Search className="h-4 w-4" />
+                )}
+                <span>搜索</span>
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
-      <div className="space-y-4 px-4 pt-2 pb-6">
+      {searchMode === 'appStore' ? (
+        <div className="space-y-3 px-4 pt-2 pb-6">
+          {!trimmedStoreQuery ? (
+            <div className="rounded-2xl bg-white p-5 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400">
+                <Store className="h-5 w-5" />
+              </div>
+              <h2 className="mt-3 text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                检索 App Store 官方元数据
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
+                支持切换国区、美区、港区与日区，输入关键词停顿片刻自动搜索，也可回车直达。
+              </p>
+            </div>
+          ) : storeLoading ? (
+            <div className="flex items-center justify-center gap-2 rounded-2xl bg-white py-10 text-xs font-medium text-slate-500 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
+              <Loader2 className="h-4 w-4 animate-spin text-sky-500" />
+              <span>正在检索 App Store...</span>
+            </div>
+          ) : storeError ? (
+            <div className="rounded-2xl bg-white p-5 text-center shadow-sm ring-1 ring-red-100 dark:bg-zinc-900 dark:ring-red-500/20">
+              <p className="text-xs text-red-600 dark:text-red-400">{storeError}</p>
+              <button
+                type="button"
+                onClick={handleManualStoreSearch}
+                className="mt-3 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+              >
+                重试检索
+              </button>
+            </div>
+          ) : storeSearchedTerm && storeResults.length === 0 ? (
+            <div className="rounded-2xl bg-white p-6 text-center text-xs text-slate-500 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
+              当前地区未找到「{storeSearchedTerm}」相关应用，可切换地区或更换关键词重试。
+            </div>
+          ) : (
+            <section className="space-y-2.5">
+              {storeResults.length > 0 && (
+                <div className="flex items-center justify-between px-0.5">
+                  <h2 className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                    官方检索结果 · {storeResults.length} 款
+                  </h2>
+                </div>
+              )}
+
+              {storeResults.map((app) => (
+                <button
+                  key={`${app.country}:${app.id}`}
+                  type="button"
+                  onClick={() => onSelectAppStoreApp(app)}
+                  className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-3.5 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
+                >
+                  <div className="flex items-start gap-3">
+                    <AppIcon src={app.iconUrl} name={app.name} size="md" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-zinc-50">
+                          {app.name}
+                        </h3>
+                        <span className="shrink-0 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                          {app.priceLabel || '免费'}
+                        </span>
+                      </div>
+
+                      <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-zinc-400">
+                        {app.developer || '未知开发者'}
+                      </p>
+
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
+                        {app.version && (
+                          <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            v{app.version}
+                          </span>
+                        )}
+                        {app.category && (
+                          <span className="rounded-md bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">
+                            {app.category}
+                          </span>
+                        )}
+                        <span className="rounded-md bg-slate-100/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:bg-zinc-800/80 dark:text-zinc-400">
+                          ID {app.id}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </section>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-4 px-4 pt-2 pb-6">
         {!trimmedQuery ? (
           <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
             <div className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
@@ -681,6 +960,7 @@ export function SearchTab({
           )}
         </section>
       </div>
+      )}
     </div>
   );
 }

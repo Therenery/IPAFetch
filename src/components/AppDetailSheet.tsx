@@ -4,34 +4,44 @@ import {
   BookmarkPlus,
   Check,
   ChevronDown,
+  ChevronUp,
   Clock,
   Copy,
   Download,
   ExternalLink,
   History,
+  Info,
   Layers,
+  Loader2,
   Package,
+  Plus,
   Star,
   Tag,
+  Trash2,
   X,
 } from 'lucide-react';
 import type {
   AltStoreApp,
   AltStoreVersion,
   AppEntry,
+  AppStoreApp,
   AssetFormat,
+  ExternalAppTemplate,
   ReleaseAsset,
   TrackedRepo,
 } from '../types/app';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { getQuickInstallLinks, resolveDownloadAction } from '../lib/idroidScheme';
+import { lookupAppStoreApp } from '../lib/itunes';
+import { renderAppTemplateUrl, validateTemplateInput } from '../lib/templates';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 
 export type SheetItem =
   | { kind: 'catalog'; app: AppEntry }
   | { kind: 'tracked'; item: TrackedRepo }
-  | { kind: 'repoApp'; app: AltStoreApp; repoName: string };
+  | { kind: 'repoApp'; app: AltStoreApp; repoName: string }
+  | { kind: 'appStore'; app: AppStoreApp };
 
 interface AppDetailSheetProps {
   item: SheetItem | null;
@@ -39,6 +49,9 @@ interface AppDetailSheetProps {
   onToast: (msg: string) => void;
   onTrackRepo?: (repo: TrackedRepo) => void;
   isTracked?: boolean;
+  appTemplates?: ExternalAppTemplate[];
+  onAddAppTemplate?: (tpl: ExternalAppTemplate) => void;
+  onRemoveAppTemplate?: (id: string) => void;
 }
 
 function fallbackCopyText(text: string): boolean {
@@ -83,30 +96,117 @@ function buildRepoAppAsset(app: AltStoreApp, activeVersion: AltStoreVersion | nu
   };
 }
 
+async function copyText(text: string): Promise<boolean> {
+  if (!text) return false;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return fallbackCopyText(text);
+    }
+  }
+  return fallbackCopyText(text);
+}
+
+function mergeAppStoreApp(base: AppStoreApp, detail: AppStoreApp): AppStoreApp {
+  return {
+    ...base,
+    bundleId: base.bundleId || detail.bundleId,
+    name: base.name || detail.name,
+    developer: base.developer || detail.developer,
+    iconUrl: detail.iconUrl || base.iconUrl,
+    category: base.category || detail.category,
+    version: base.version || detail.version,
+    description: base.description || detail.description,
+    fileSizeBytes: base.fileSizeBytes > 0 ? base.fileSizeBytes : detail.fileSizeBytes,
+    storeUrl: base.storeUrl || detail.storeUrl,
+    priceLabel: base.priceLabel || detail.priceLabel,
+  };
+}
+
 export function AppDetailSheet({
   item,
   onClose,
   onToast,
   onTrackRepo,
   isTracked = false,
+  appTemplates = [],
+  onAddAppTemplate,
+  onRemoveAppTemplate,
 }: AppDetailSheetProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [copiedField, setCopiedField] = useState<'id' | 'bundleId' | null>(null);
   const [quickInstallOpen, setQuickInstallOpen] = useState(false);
+
+  const [appStoreDetail, setAppStoreDetail] = useState<AppStoreApp | null>(null);
+  const [enrichingAppStore, setEnrichingAppStore] = useState(false);
+  const [showAddAppTemplate, setShowAddAppTemplate] = useState(false);
+  const [appTplName, setAppTplName] = useState('');
+  const [appTplUrl, setAppTplUrl] = useState('');
+  const [appTplError, setAppTplError] = useState<string | null>(null);
 
   const itemKey = item
     ? item.kind === 'catalog'
       ? `catalog:${item.app.id}`
       : item.kind === 'tracked'
         ? `tracked:${item.item.id}`
-        : `repoApp:${item.repoName}:${item.app.bundleIdentifier}:${item.app.name}`
+        : item.kind === 'repoApp'
+          ? `repoApp:${item.repoName}:${item.app.bundleIdentifier}:${item.app.name}`
+          : `appStore:${item.app.country}:${item.app.id}`
     : '';
 
   useEffect(() => {
     setSelectedIndex(0);
     setCopied(false);
+    setCopiedField(null);
     setQuickInstallOpen(false);
+    setAppStoreDetail(null);
+    setEnrichingAppStore(false);
+    setShowAddAppTemplate(false);
+    setAppTplName('');
+    setAppTplUrl('');
+    setAppTplError(null);
   }, [itemKey]);
+
+  useEffect(() => {
+    if (!item || item.kind !== 'appStore') {
+      return;
+    }
+    const targetApp = item.app;
+    const needsLookup =
+      !targetApp.version ||
+      !targetApp.description ||
+      targetApp.fileSizeBytes <= 0 ||
+      !targetApp.bundleId ||
+      !targetApp.iconUrl;
+
+    if (!needsLookup) {
+      return;
+    }
+
+    let cancelled = false;
+    setEnrichingAppStore(true);
+
+    lookupAppStoreApp(targetApp.id, targetApp.country)
+      .then((detail) => {
+        if (cancelled || !detail) return;
+        setAppStoreDetail(mergeAppStoreApp(targetApp, detail));
+      })
+      .catch(() => {
+        // 查询失败时保留现有基础元数据
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setEnrichingAppStore(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [item, itemKey]);
 
   useEffect(() => {
     if (!item) return;
@@ -129,22 +229,18 @@ export function AppDetailSheet({
 
   if (!item) return null;
 
-  const title = item.kind === 'repoApp' ? item.app.name : item.kind === 'catalog' ? item.app.name : item.item.name;
+  const title =
+    item.kind === 'repoApp'
+      ? item.app.name
+      : item.kind === 'catalog'
+        ? item.app.name
+        : item.kind === 'appStore'
+          ? item.app.name
+          : item.item.name;
 
   const handleCopyUrl = async (url: string) => {
     if (!url) return;
-    let success = false;
-
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(url);
-        success = true;
-      } catch {
-        success = fallbackCopyText(url);
-      }
-    } else {
-      success = fallbackCopyText(url);
-    }
+    const success = await copyText(url);
 
     if (success) {
       setCopied(true);
@@ -154,6 +250,378 @@ export function AppDetailSheet({
       onToast('复制失败，请长按链接手动复制');
     }
   };
+
+  const handleCopyMeta = async (field: 'id' | 'bundleId', value: string) => {
+    if (!value) return;
+    const success = await copyText(value);
+    if (success) {
+      setCopiedField(field);
+      onToast(field === 'id' ? '已复制 App ID' : '已复制 Bundle ID');
+      window.setTimeout(() => {
+        setCopiedField((prev) => (prev === field ? null : prev));
+      }, 1800);
+    } else {
+      onToast('复制失败，请手动复制');
+    }
+  };
+
+  if (item.kind === 'appStore') {
+    const app = appStoreDetail ?? item.app;
+    const countryLabel = app.country.toUpperCase();
+    const templateCtx = {
+      id: app.id,
+      bundleId: app.bundleId,
+      name: app.name,
+      country: app.country,
+    };
+
+    const handleSubmitAppTemplate = (event: React.FormEvent) => {
+      event.preventDefault();
+      const validation = validateTemplateInput(appTplName, appTplUrl);
+      if (!validation.valid) {
+        setAppTplError(validation.error || '模板格式无效');
+        return;
+      }
+      setAppTplError(null);
+      if (onAddAppTemplate) {
+        onAddAppTemplate({
+          id: `app-tpl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: appTplName.trim(),
+          urlTemplate: appTplUrl.trim(),
+          isPreset: false,
+        });
+      }
+      setAppTplName('');
+      setAppTplUrl('');
+      setShowAddAppTemplate(false);
+    };
+
+    return (
+      <div
+        className="fixed inset-0 z-50 flex items-end justify-center"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${app.name} 详情`}
+      >
+        <div
+          className="fixed inset-0 bg-slate-950/45 backdrop-blur-[2px] transition-opacity"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+
+        <div
+          className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl ring-1 ring-slate-900/5 dark:bg-zinc-900 dark:ring-white/10"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex shrink-0 flex-col items-center pt-2.5 pb-1">
+            <span className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-zinc-700" />
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="关闭详情"
+            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700 active:scale-95 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+          >
+            <X className="h-4 w-4" />
+          </button>
+
+          <div className="flex-1 overflow-y-auto px-5 pb-6 pt-2">
+            <div className="mb-3 flex flex-wrap items-center gap-2 pr-10">
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-500/20 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/25">
+                App Store 官方目录 · 仅元数据
+              </span>
+              {enrichingAppStore && (
+                <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 dark:text-zinc-500">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  <span>正在补全详情</span>
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-start gap-4 pr-6">
+              <AppIcon src={app.iconUrl} name={app.name} size="lg" />
+              <div className="min-w-0 flex-1 pt-0.5">
+                <h2 className="break-words text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+                  {app.name}
+                </h2>
+                <p className="mt-0.5 break-words text-xs font-medium text-slate-500 dark:text-zinc-400">
+                  {app.developer || '未知开发者'}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                    {countryLabel}
+                  </span>
+                  {app.category && (
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                      {app.category}
+                    </span>
+                  )}
+                  {app.priceLabel && (
+                    <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                      {app.priceLabel}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-3 dark:bg-zinc-800/60">
+              <div className="flex flex-col items-center justify-center rounded-xl px-1 py-1 text-center">
+                <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                  <Tag className="h-3 w-3" />
+                  版本
+                </span>
+                <span className="mt-1 w-full truncate text-xs font-semibold text-slate-800 dark:text-zinc-100">
+                  {app.version || (enrichingAppStore ? '读取中' : '未知')}
+                </span>
+              </div>
+              <div className="flex flex-col items-center justify-center border-x border-slate-200/80 px-1 py-1 text-center dark:border-zinc-700/80">
+                <span className="text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                  地区
+                </span>
+                <span className="mt-1 w-full truncate text-xs font-semibold text-slate-800 dark:text-zinc-100">
+                  {countryLabel}
+                </span>
+              </div>
+              <div className="flex flex-col items-center justify-center rounded-xl px-1 py-1 text-center">
+                <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                  <Package className="h-3 w-3" />
+                  体积
+                </span>
+                <span className="mt-1 w-full truncate text-xs font-semibold text-slate-800 dark:text-zinc-100">
+                  {app.fileSizeBytes > 0
+                    ? formatBytes(app.fileSizeBytes)
+                    : enrichingAppStore
+                      ? '读取中'
+                      : '未知'}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-800/40">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-zinc-500">
+                    App ID
+                  </div>
+                  <div className="truncate font-mono text-xs font-semibold text-slate-800 dark:text-zinc-100">
+                    {app.id}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyMeta('id', app.id)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200/80 transition hover:bg-slate-100 active:scale-95 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-800"
+                >
+                  {copiedField === 'id' ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-500" />
+                      <span>已复制</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" />
+                      <span>复制</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="h-px bg-slate-200/80 dark:bg-zinc-700/70" />
+
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-zinc-500">
+                    Bundle ID
+                  </div>
+                  <div className="break-all font-mono text-xs font-semibold text-slate-800 dark:text-zinc-100">
+                    {app.bundleId || (enrichingAppStore ? '读取中' : '暂无信息')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={!app.bundleId}
+                  onClick={() => void handleCopyMeta('bundleId', app.bundleId)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200/80 transition hover:bg-slate-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-800"
+                >
+                  {copiedField === 'bundleId' ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-500" />
+                      <span>已复制</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" />
+                      <span>复制</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/80 px-3.5 py-3 text-xs leading-relaxed text-amber-900 dark:border-amber-500/25 dark:bg-amber-950/30 dark:text-amber-200">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <p>
+                官方商店包自带 FairPlay 加密，需通过外部渠道获取未加密 IPA 后再导入 iDroid、PlayCover 或巨魔安装。
+              </p>
+            </div>
+
+            {app.description && (
+              <div className="mt-4">
+                <h3 className="mb-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                  应用简介
+                </h3>
+                <div className="max-h-44 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600 dark:bg-zinc-800/60 dark:text-zinc-300">
+                  {app.description}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-5">
+              <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                外部获取模板
+              </h3>
+
+              {appTemplates.length === 0 ? (
+                <p className="rounded-xl bg-slate-50 px-3.5 py-3 text-xs text-slate-400 dark:bg-zinc-800/50 dark:text-zinc-500">
+                  暂无外部获取模板，可在下方新增。
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {appTemplates.map((tpl) => {
+                    const href = renderAppTemplateUrl(tpl.urlTemplate, templateCtx);
+                    if (!href) return null;
+                    const canDelete = !tpl.isPreset && Boolean(onRemoveAppTemplate);
+                    return (
+                      <div
+                        key={tpl.id}
+                        className="inline-flex max-w-full items-center overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/80 dark:bg-zinc-800 dark:ring-zinc-700/80"
+                      >
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`inline-flex min-w-0 items-center gap-1.5 py-1.5 pl-3 text-xs font-medium text-slate-700 transition hover:text-blue-600 dark:text-zinc-200 dark:hover:text-blue-400 ${
+                            canDelete ? 'pr-2' : 'pr-3'
+                          }`}
+                        >
+                          <span className="truncate">{tpl.name}</span>
+                          <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
+                        </a>
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={() => onRemoveAppTemplate?.(tpl.id)}
+                            aria-label={`删除模板 ${tpl.name}`}
+                            className="flex h-7 w-7 shrink-0 items-center justify-center border-l border-slate-200/80 text-slate-400 transition hover:bg-red-50 hover:text-red-500 dark:border-zinc-700 dark:text-zinc-500 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="mt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAddAppTemplate((prev) => !prev);
+                    setAppTplError(null);
+                  }}
+                  aria-expanded={showAddAppTemplate}
+                  className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                >
+                  {showAddAppTemplate ? (
+                    <>
+                      <ChevronUp className="h-3.5 w-3.5" />
+                      <span>收起模板表单</span>
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>添加自定义外部模板</span>
+                    </>
+                  )}
+                </button>
+
+                {showAddAppTemplate && (
+                  <form
+                    onSubmit={handleSubmitAppTemplate}
+                    className="mt-2.5 space-y-2 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200/70 dark:bg-zinc-800/60 dark:ring-zinc-700/70"
+                  >
+                    <input
+                      type="text"
+                      value={appTplName}
+                      onChange={(e) => {
+                        setAppTplName(e.target.value);
+                        if (appTplError) setAppTplError(null);
+                      }}
+                      placeholder="自定义查询站"
+                      className="w-full rounded-xl border-0 bg-white px-3 py-2 text-xs text-slate-900 ring-1 ring-slate-200/80 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-zinc-700 dark:placeholder:text-zinc-500"
+                    />
+                    <input
+                      type="url"
+                      value={appTplUrl}
+                      onChange={(e) => {
+                        setAppTplUrl(e.target.value);
+                        if (appTplError) setAppTplError(null);
+                      }}
+                      placeholder="https://example.com/app/{id}?b={bundleId}&c={country}"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      className="w-full rounded-xl border-0 bg-white px-3 py-2 text-xs text-slate-900 ring-1 ring-slate-200/80 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-zinc-700 dark:placeholder:text-zinc-500"
+                    />
+                    <p className="text-[11px] leading-relaxed text-slate-400 dark:text-zinc-500">
+                      支持占位符：
+                      <code className="mx-0.5 rounded bg-slate-200/70 px-1 py-0.5 font-mono text-[10px] text-slate-700 dark:bg-zinc-700 dark:text-zinc-200">
+                        {'{id}'}
+                      </code>
+                      <code className="mx-0.5 rounded bg-slate-200/70 px-1 py-0.5 font-mono text-[10px] text-slate-700 dark:bg-zinc-700 dark:text-zinc-200">
+                        {'{bundleId}'}
+                      </code>
+                      <code className="mx-0.5 rounded bg-slate-200/70 px-1 py-0.5 font-mono text-[10px] text-slate-700 dark:bg-zinc-700 dark:text-zinc-200">
+                        {'{name}'}
+                      </code>
+                      <code className="mx-0.5 rounded bg-slate-200/70 px-1 py-0.5 font-mono text-[10px] text-slate-700 dark:bg-zinc-700 dark:text-zinc-200">
+                        {'{country}'}
+                      </code>
+                    </p>
+                    {appTplError && (
+                      <p className="text-[11px] text-red-600 dark:text-red-400">{appTplError}</p>
+                    )}
+                    <button
+                      type="submit"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>保存模板</span>
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <a
+              href={app.storeUrl || `https://apps.apple.com/${app.country}/app/id${app.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 active:scale-[0.99] dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+            >
+              <ExternalLink className="h-4 w-4" />
+              <span>打开 App Store 官方页面</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (item.kind === 'repoApp') {
     const { app, repoName } = item;
