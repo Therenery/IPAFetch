@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-20T03:08:59.538402Z",
-  "totalCount": 15,
+  "generatedAt": "2026-12-20T04:03:46.513396Z",
+  "totalCount": 16,
   "failedRepos": [],
   "apps": [
     {
@@ -23,7 +23,7 @@
         "侧载"
       ],
       "description": "基于自定义规则的开源番剧采集与观看应用，支持弹幕与超分辨率。",
-      "stars": 46530,
+      "stars": 46533,
       "iconUrl": "https://avatars.githubusercontent.com/u/34627277?v=4",
       "version": "2.5.0",
       "releaseName": "2.5.0",
@@ -108,7 +108,7 @@
         "侧载"
       ],
       "description": "一站式开源弹幕追番平台，支持 Bangumi 进度同步与离线缓存。",
-      "stars": 22688,
+      "stars": 22689,
       "iconUrl": "https://avatars.githubusercontent.com/u/166622089?v=4",
       "version": "v6.4.1",
       "releaseName": "6.4.1",
@@ -147,7 +147,7 @@
         "侧载"
       ],
       "description": "使用 Flutter 编写的开源第三方 B 站客户端，支持弹幕、动态与离线缓存。",
-      "stars": 22343,
+      "stars": 22344,
       "iconUrl": "https://avatars.githubusercontent.com/u/114972867?v=4",
       "version": "2.2.1",
       "releaseName": "2.2.1",
@@ -184,7 +184,7 @@
         "侧载"
       ],
       "description": "在单一容器内免安装运行多个 iOS 应用，突破免费签名数量限制。",
-      "stars": 15664,
+      "stars": 15663,
       "iconUrl": "https://avatars.githubusercontent.com/u/206676373?v=4",
       "version": "nightly",
       "releaseName": "Nightly Release @ 20261218",
@@ -230,7 +230,7 @@
         "侧载"
       ],
       "description": "开源 PSP 掌机模拟器，支持高分辨率渲染、金手指与即时存档。",
-      "stars": 15333,
+      "stars": 15334,
       "iconUrl": "https://avatars.githubusercontent.com/u/130929?v=4",
       "version": "v2.0.1",
       "releaseName": "v2.0.1",
@@ -608,6 +608,45 @@
       ],
       "fetchStatus": "ok",
       "customDescription": "轻量级悬浮实时网速监测工具，适合 TrollStore 巨魔环境使用。"
+    },
+    {
+      "id": "ipafetch",
+      "name": "IPAFetch",
+      "repo": "Therenery/IPAFetch",
+      "repoUrl": "https://github.com/Therenery/IPAFetch",
+      "category": "实用工具",
+      "compatibility": "verified",
+      "compatNotes": "本项目自身无签名壳，适合在 iDroid 或巨魔环境中直接安装并自举更新。",
+      "tags": [
+        "IPA",
+        "软件源",
+        "聚合器",
+        "开源"
+      ],
+      "platforms": [
+        "iDroid",
+        "TrollStore",
+        "侧载"
+      ],
+      "description": "去中心化 IPA 追踪与软件源聚合器自身无签名客户端，支持下载接管与自定义域名。",
+      "stars": 1,
+      "iconUrl": "https://avatars.githubusercontent.com/u/242518403?v=4",
+      "version": "v0.5.0",
+      "releaseName": "IPAFetch v0.5.0",
+      "publishedAt": "2026-12-20T04:03:00Z",
+      "releaseUrl": "https://github.com/Therenery/IPAFetch/releases/tag/v0.5.0",
+      "releaseNotes": "## IPAFetch 多端安装包\n\n本版本自动构建了三个平台的安装包，请按设备选择下载：\n\n- **安卓伴侣壳**：下载 `IPAFetch-android-*.apk`，安装后内置浏览器支持下载 IPA 并通过系统打开方式直接移交给 iDroid 导入，右上角齿轮图标可随时切换自定义服务器地址。\n- **iOS 无签名壳**：下载 `IPAFetch-unsigned-*.ipa`，适合 iDroid、TrollStore 或自签名侧载工具安装，内置下载接管与分享面板。\n- **Web 纯静态包**：下载 `IPAFetch-web-*.zip`，解压即可托管到任意静态服务器。\n\n在线网页版：https://therenery.github.io/IPAFetch/",
+      "assets": [
+        {
+          "name": "IPAFetch-unsigned-v0.5.0.ipa",
+          "downloadUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.5.0/IPAFetch-unsigned-v0.5.0.ipa",
+          "size": 75448,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "去中心化 IPA 追踪与软件源聚合器自身无签名客户端，支持下载接管与自定义域名。"
     }
   ]
 }

@@ -306,5 +306,26 @@
       "移植"
     ],
     "assetRegex": "(?i)\\.ipa$"
+  },
+  {
+    "id": "ipafetch",
+    "name": "IPAFetch",
+    "repo": "Therenery/IPAFetch",
+    "category": "实用工具",
+    "compatibility": "verified",
+    "compatNotes": "本项目自身无签名壳，适合在 iDroid 或巨魔环境中直接安装并自举更新。",
+    "customDescription": "去中心化 IPA 追踪与软件源聚合器自身无签名客户端，支持下载接管与自定义域名。",
+    "platforms": [
+      "iDroid",
+      "TrollStore",
+      "侧载"
+    ],
+    "tags": [
+      "IPA",
+      "软件源",
+      "聚合器",
+      "开源"
+    ],
+    "assetRegex": "(?i)\\.ipa$"
   }
 ]
