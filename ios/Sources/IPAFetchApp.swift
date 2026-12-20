@@ -12,31 +12,33 @@ struct IPAFetchApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack(alignment: .topTrailing) {
+                Color(uiColor: .systemBackground)
+                    .ignoresSafeArea()
+
                 WebViewContainer(
                     urlString: serverURL,
                     reloadTrigger: reloadTrigger
                 )
-                .ignoresSafeArea(.container, edges: .bottom)
+                .ignoresSafeArea()
 
                 Button {
                     draftURL = serverURL
                     showSettings = true
                 } label: {
                     Image(systemName: "gearshape.fill")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Color.primary.opacity(0.85))
-                        .frame(width: 36, height: 36)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.primary.opacity(0.75))
+                        .frame(width: 30, height: 30)
                         .background(.ultraThinMaterial, in: Circle())
                         .overlay(
                             Circle()
                                 .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
                         )
-                        .shadow(color: Color.black.opacity(0.14), radius: 6, x: 0, y: 2)
+                        .shadow(color: Color.black.opacity(0.12), radius: 4, x: 0, y: 1)
                 }
                 .accessibilityLabel("设置")
-                // 下移 64pt，避开网页顶部右侧的使用指南与刷新按钮
-                .padding(.top, 64)
-                .padding(.trailing, 14)
+                .padding(.top, 2)
+                .padding(.trailing, 8)
             }
             .sheet(isPresented: $showSettings) {
                 SettingsSheet(
@@ -69,8 +71,8 @@ private struct SettingsSheet: View {
 
     private var versionLabel: String {
         let info = Bundle.main.infoDictionary
-        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "0.5.0"
-        let buildVersion = info?["CFBundleVersion"] as? String ?? "5"
+        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "0.5.1"
+        let buildVersion = info?["CFBundleVersion"] as? String ?? "6"
         return "\(shortVersion) 构建 \(buildVersion)"
     }
 

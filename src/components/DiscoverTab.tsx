@@ -792,8 +792,13 @@ export function DiscoverTab({
       <header className="px-4 pt-3 pb-2">
         <div className="flex items-start justify-between gap-2.5">
           <div className="min-w-0">
-            <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900 dark:text-zinc-50">
-              IPAFetch
+            <h1 className="flex items-center gap-2 text-[28px] font-bold leading-tight tracking-tight text-slate-900 dark:text-zinc-50">
+              <img
+                src="./logo.svg"
+                alt="IPAFetch"
+                className="h-7 w-7 shrink-0 rounded-lg shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+              />
+              <span>IPAFetch</span>
             </h1>
             <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
               去中心化 IPA 追踪与软件源聚合

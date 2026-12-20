@@ -359,10 +359,22 @@ class MainActivity : AppCompatActivity() {
             setText(getTargetPackageName())
         }
 
+        val idroidPresetButton = TextView(this).apply {
+            text = "填入 iDroid 包名 dev.idroid.panel"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTextColor(Color.parseColor("#2563EB"))
+            setPadding(0, dp(6), 0, dp(4))
+            setOnClickListener {
+                pkgInput.setText("dev.idroid.panel")
+                showToast("已填入 iDroid 包名")
+            }
+        }
+
         container.addView(urlLabel)
         container.addView(urlInput)
         container.addView(pkgLabel)
         container.addView(pkgInput)
+        container.addView(idroidPresetButton)
 
         AlertDialog.Builder(this)
             .setTitle("IPAFetch 设置")

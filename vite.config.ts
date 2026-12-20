@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   base: './',
   define: {
-    __APP_VERSION__: JSON.stringify('0.5.0'),
+    __APP_VERSION__: JSON.stringify('0.5.1'),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     __REPO_URL__: JSON.stringify('https://github.com/Therenery/IPAFetch'),
   },

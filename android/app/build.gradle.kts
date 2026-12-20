@@ -27,8 +27,8 @@ android {
         applicationId = "com.therenery.ipafetch"
         minSdk = 24
         targetSdk = 35
-        versionCode = envVersionCode ?: 5
-        versionName = envVersionName ?: "0.5.0"
+        versionCode = envVersionCode ?: 6
+        versionName = envVersionName ?: "0.5.1"
     }
 
     signingConfigs {

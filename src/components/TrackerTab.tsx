@@ -105,7 +105,7 @@ export function TrackerTab({
         </p>
       </header>
 
-      <div className="space-y-4 px-4 pt-1 pb-6">
+      <div className="space-y-4 px-4 pt-1 pb-28">
         <form
           onSubmit={handleSubmit}
           className="rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:ring-zinc-800"
@@ -126,7 +126,7 @@ export function TrackerTab({
                 setRepoInput(e.target.value);
                 if (inputError) setInputError(null);
               }}
-              placeholder="owner/repo 或完整 GitHub 链接"
+              placeholder="owner/repo 或 GitHub 链接"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
