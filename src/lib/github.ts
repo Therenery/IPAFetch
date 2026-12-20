@@ -4,10 +4,34 @@ import type {
   ReleaseAsset,
   TrackedRepo,
 } from '../types/app';
+import { getGitHubApiBase } from './gateway';
+
+const GITHUB_DIRECT_BASE = 'https://api.github.com';
 
 const GITHUB_API_HEADERS: HeadersInit = {
   Accept: 'application/vnd.github+json',
 };
+
+function resolveRequestBase(baseUrl: string): string {
+  return baseUrl.startsWith('/api/') ? `.${baseUrl}` : baseUrl;
+}
+
+async function fetchGitHubApi(path: string, init?: RequestInit): Promise<Response> {
+  const { baseUrl, usingGateway } = await getGitHubApiBase();
+  const primaryBase = usingGateway ? resolveRequestBase(baseUrl) : baseUrl;
+  try {
+    const response = await fetch(`${primaryBase}${path}`, init);
+    if (usingGateway && response.status >= 500) {
+      return fetch(`${GITHUB_DIRECT_BASE}${path}`, init);
+    }
+    return response;
+  } catch (err) {
+    if (usingGateway) {
+      return fetch(`${GITHUB_DIRECT_BASE}${path}`, init);
+    }
+    throw err;
+  }
+}
 
 interface RawGitHubRepo {
   full_name: string;
@@ -126,10 +150,10 @@ export async function sniffGitHubRepo(repoInput: string): Promise<TrackedRepo> {
   }
 
   const [repoRes, releasesRes] = await Promise.all([
-    fetch(`https://api.github.com/repos/${parsedRepo}`, {
+    fetchGitHubApi(`/repos/${parsedRepo}`, {
       headers: GITHUB_API_HEADERS,
     }),
-    fetch(`https://api.github.com/repos/${parsedRepo}/releases?per_page=5`, {
+    fetchGitHubApi(`/repos/${parsedRepo}/releases?per_page=5`, {
       headers: GITHUB_API_HEADERS,
     }),
   ]);
@@ -207,8 +231,8 @@ export async function searchGitHubIpaRepos(query: string): Promise<GitHubSearchR
   }
 
   const encoded = encodeURIComponent(`${trimmed} ios ipa`);
-  const response = await fetch(
-    `https://api.github.com/search/repositories?q=${encoded}&sort=stars&per_page=12`,
+  const response = await fetchGitHubApi(
+    `/search/repositories?q=${encoded}&sort=stars&per_page=12`,
     {
       headers: GITHUB_API_HEADERS,
     }

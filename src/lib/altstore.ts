@@ -1,4 +1,5 @@
 import type { AltStoreApp, AltStoreRepoEntry, AltStoreVersion } from '../types/app';
+import { buildGatewayProxyUrl } from './gateway';
 
 export const DEFAULT_CORS_PROXIES: string[] = [
   'https://corsproxy.io/?url=',
@@ -210,6 +211,19 @@ export async function fetchAltStoreSource(
 
   const errors: string[] = [];
 
+  const gatewayProxyUrl = await buildGatewayProxyUrl(url);
+  if (gatewayProxyUrl) {
+    const resolvedGatewayUrl = gatewayProxyUrl.startsWith('/api/')
+      ? `.${gatewayProxyUrl}`
+      : gatewayProxyUrl;
+    try {
+      const gatewayData = await fetchJsonWithTimeout(resolvedGatewayUrl, FETCH_TIMEOUT_MS);
+      return normalizeAltStoreJson(gatewayData, url, { isPreset: false });
+    } catch (err) {
+      errors.push(`自有网关失败：${err instanceof Error ? err.message : '网络异常'}`);
+    }
+  }
+
   try {
     const directData = await fetchJsonWithTimeout(url, FETCH_TIMEOUT_MS);
     return normalizeAltStoreJson(directData, url, { isPreset: false });
@@ -229,7 +243,8 @@ export async function fetchAltStoreSource(
   }
 
   const detail = errors.length > 0 ? `，详情：${errors[0]}` : '';
+  const channelLabel = gatewayProxyUrl ? '自有网关、直连与代理通道' : '直连与代理通道';
   throw new Error(
-    `直连与代理通道均未能读取该软件源，可能被跨域策略拦截、源地址不可达，或内容格式不符合规范${detail}`
+    `${channelLabel}均未能读取该软件源，可能被跨域策略拦截、源地址不可达，或内容格式不符合规范${detail}`
   );
 }
