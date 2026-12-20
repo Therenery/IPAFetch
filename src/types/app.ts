@@ -160,10 +160,36 @@ export interface ExternalSearchTemplate {
   urlTemplate: string;
 }
 
+export type AppStoreCountry = 'cn' | 'us' | 'hk' | 'jp';
+
+export interface AppStoreApp {
+  id: string;
+  bundleId: string;
+  name: string;
+  developer: string;
+  iconUrl: string;
+  category: string;
+  country: AppStoreCountry;
+  version: string;
+  description: string;
+  fileSizeBytes: number;
+  storeUrl: string;
+  priceLabel: string;
+  rank?: number;
+}
+
+export interface ExternalAppTemplate {
+  id: string;
+  name: string;
+  urlTemplate: string;
+  isPreset?: boolean;
+}
+
 export interface IPAFetchBackup {
   version: 2;
   exportedAt: string;
   tracked: TrackedRepo[];
   customRepos: AltStoreRepoEntry[];
   searchTemplates: ExternalSearchTemplate[];
+  appTemplates?: ExternalAppTemplate[];
 }

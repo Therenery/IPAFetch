@@ -2,15 +2,18 @@ import type {
   AltStoreApp,
   AltStoreRepoEntry,
   AltStoreVersion,
+  ExternalAppTemplate,
   ExternalSearchTemplate,
   IPAFetchBackup,
   ReleaseAsset,
   TrackedRepo,
 } from '../types/app';
+import { DEFAULT_APP_TEMPLATES } from './templates';
 
 export const TRACKED_STORAGE_KEY = 'idroidhub_tracked_v1';
 export const CUSTOM_REPOS_STORAGE_KEY = 'ipafetch_custom_repos_v1';
 export const SEARCH_TEMPLATES_STORAGE_KEY = 'ipafetch_search_templates_v1';
+export const APP_TEMPLATES_STORAGE_KEY = 'ipafetch_app_templates_v1';
 
 export const DEFAULT_SEARCH_TEMPLATES: ExternalSearchTemplate[] = [
   {
@@ -314,6 +317,73 @@ export function saveSearchTemplates(templates: ExternalSearchTemplate[]): void {
   }
 }
 
+function normalizeAppTemplate(raw: unknown): ExternalAppTemplate | null {
+  if (!raw || typeof raw !== 'object') {
+    return null;
+  }
+  const tpl = raw as Partial<ExternalAppTemplate>;
+  if (typeof tpl.name !== 'string' || !tpl.name.trim()) {
+    return null;
+  }
+  if (typeof tpl.urlTemplate !== 'string' || !tpl.urlTemplate.trim()) {
+    return null;
+  }
+  const urlTemplate = tpl.urlTemplate.trim();
+  if (!/^https?:\/\//i.test(urlTemplate)) {
+    return null;
+  }
+  const id =
+    typeof tpl.id === 'string' && tpl.id.trim()
+      ? tpl.id.trim()
+      : `app-tpl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+  return {
+    id,
+    name: tpl.name.trim(),
+    urlTemplate,
+    ...(typeof tpl.isPreset === 'boolean' ? { isPreset: tpl.isPreset } : {}),
+  };
+}
+
+function ensurePresetAppTemplates(templates: ExternalAppTemplate[]): ExternalAppTemplate[] {
+  const existingIds = new Set(templates.map((item) => item.id));
+  const existingUrls = new Set(templates.map((item) => item.urlTemplate.trim()));
+  const missingPresets = DEFAULT_APP_TEMPLATES.filter(
+    (preset) => !existingIds.has(preset.id) && !existingUrls.has(preset.urlTemplate.trim())
+  ).map((preset) => ({ ...preset }));
+  return [...missingPresets, ...templates];
+}
+
+export function loadAppTemplates(): ExternalAppTemplate[] {
+  try {
+    const raw = window.localStorage.getItem(APP_TEMPLATES_STORAGE_KEY);
+    if (!raw) {
+      return DEFAULT_APP_TEMPLATES.map((item) => ({ ...item }));
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return DEFAULT_APP_TEMPLATES.map((item) => ({ ...item }));
+    }
+    const normalized = parsed
+      .map((item) => normalizeAppTemplate(item))
+      .filter((item): item is ExternalAppTemplate => item !== null);
+    if (normalized.length === 0) {
+      return DEFAULT_APP_TEMPLATES.map((item) => ({ ...item }));
+    }
+    return ensurePresetAppTemplates(normalized);
+  } catch {
+    return DEFAULT_APP_TEMPLATES.map((item) => ({ ...item }));
+  }
+}
+
+export function saveAppTemplates(templates: ExternalAppTemplate[]): void {
+  try {
+    window.localStorage.setItem(APP_TEMPLATES_STORAGE_KEY, JSON.stringify(templates));
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
+
 export function exportTrackedJson(repos: TrackedRepo[]): string {
   return JSON.stringify(
     {
@@ -329,7 +399,8 @@ export function exportTrackedJson(repos: TrackedRepo[]): string {
 export function exportBackupJson(
   tracked: TrackedRepo[],
   customRepos: AltStoreRepoEntry[],
-  searchTemplates: ExternalSearchTemplate[]
+  searchTemplates: ExternalSearchTemplate[],
+  appTemplates?: ExternalAppTemplate[]
 ): string {
   const payload: IPAFetchBackup = {
     version: 2,
@@ -337,6 +408,7 @@ export function exportBackupJson(
     tracked,
     customRepos,
     searchTemplates,
+    ...(Array.isArray(appTemplates) ? { appTemplates } : {}),
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -422,14 +494,17 @@ export function parseAndMergeBackupJson(
   rawJson: string,
   existingTracked: TrackedRepo[],
   existingRepos: AltStoreRepoEntry[],
-  existingTemplates: ExternalSearchTemplate[]
+  existingTemplates: ExternalSearchTemplate[],
+  existingAppTemplates: ExternalAppTemplate[] = []
 ): {
   tracked: TrackedRepo[];
   customRepos: AltStoreRepoEntry[];
   searchTemplates: ExternalSearchTemplate[];
+  appTemplates: ExternalAppTemplate[];
   addedTracked: number;
   addedRepos: number;
   addedTemplates: number;
+  addedAppTemplates: number;
 } {
   let parsed: unknown;
   try {
@@ -453,9 +528,15 @@ export function parseAndMergeBackupJson(
     templateMap.set(item.urlTemplate.trim(), item);
   }
 
+  const appTemplateMap = new Map<string, ExternalAppTemplate>();
+  for (const item of existingAppTemplates) {
+    appTemplateMap.set(item.urlTemplate.trim(), item);
+  }
+
   let addedTracked = 0;
   let addedRepos = 0;
   let addedTemplates = 0;
+  let addedAppTemplates = 0;
   let recognizedAnySection = false;
   let validCount = 0;
 
@@ -530,6 +611,28 @@ export function parseAndMergeBackupJson(
           }
         }
       }
+      if (Array.isArray(obj.appTemplates)) {
+        recognizedAnySection = true;
+        for (const rawAppTpl of obj.appTemplates) {
+          const normalized = normalizeAppTemplate(rawAppTpl);
+          if (!normalized) {
+            continue;
+          }
+          validCount += 1;
+          const key = normalized.urlTemplate.trim();
+          if (appTemplateMap.has(key)) {
+            const prev = appTemplateMap.get(key)!;
+            appTemplateMap.set(key, {
+              ...prev,
+              name: normalized.name,
+              ...(prev.isPreset || normalized.isPreset ? { isPreset: true } : {}),
+            });
+          } else {
+            appTemplateMap.set(key, normalized);
+            addedAppTemplates += 1;
+          }
+        }
+      }
     } else if (Array.isArray(obj.repos)) {
       mergeTrackedList(obj.repos);
     }
@@ -544,9 +647,11 @@ export function parseAndMergeBackupJson(
       tracked: Array.from(trackedMap.values()),
       customRepos: Array.from(repoMap.values()),
       searchTemplates: Array.from(templateMap.values()),
+      appTemplates: Array.from(appTemplateMap.values()),
       addedTracked: 0,
       addedRepos: 0,
       addedTemplates: 0,
+      addedAppTemplates: 0,
     };
   }
 
@@ -554,8 +659,10 @@ export function parseAndMergeBackupJson(
     tracked: Array.from(trackedMap.values()),
     customRepos: Array.from(repoMap.values()),
     searchTemplates: Array.from(templateMap.values()),
+    appTemplates: Array.from(appTemplateMap.values()),
     addedTracked,
     addedRepos,
     addedTemplates,
+    addedAppTemplates,
   };
 }
