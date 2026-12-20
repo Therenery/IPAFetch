@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Check,
+  ChevronDown,
   Clock,
   Copy,
   Download,
@@ -21,7 +22,7 @@ import type {
   TrackedRepo,
 } from '../types/app';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
-import { resolveDownloadAction } from '../lib/idroidScheme';
+import { getQuickInstallLinks, resolveDownloadAction } from '../lib/idroidScheme';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 
@@ -81,6 +82,7 @@ function buildRepoAppAsset(app: AltStoreApp, activeVersion: AltStoreVersion | nu
 export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [quickInstallOpen, setQuickInstallOpen] = useState(false);
 
   const itemKey = item
     ? item.kind === 'catalog'
@@ -93,6 +95,7 @@ export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) 
   useEffect(() => {
     setSelectedIndex(0);
     setCopied(false);
+    setQuickInstallOpen(false);
   }, [itemKey]);
 
   useEffect(() => {
@@ -357,6 +360,47 @@ export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) 
                 )}
               </button>
             </div>
+
+            {selectedAsset && (
+              <div className="mt-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 dark:border-zinc-800 dark:bg-zinc-800/45">
+                <button
+                  type="button"
+                  onClick={() => setQuickInstallOpen((prev) => !prev)}
+                  aria-expanded={quickInstallOpen}
+                  className="flex w-full items-center justify-between px-3 py-2 text-xs font-semibold text-slate-700 transition hover:text-slate-900 dark:text-zinc-300 dark:hover:text-zinc-100"
+                >
+                  <span>快捷唤起安装</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-slate-400 transition-transform dark:text-zinc-500 ${
+                      quickInstallOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {quickInstallOpen && (
+                  <div className="border-t border-slate-200/70 px-3 pb-2.5 pt-2 dark:border-zinc-700/70">
+                    <div className="grid grid-cols-3 gap-2">
+                      {getQuickInstallLinks(selectedAsset.downloadUrl).map((link) => (
+                        <a
+                          key={link.id}
+                          href={link.url}
+                          className="flex flex-col items-center justify-center rounded-lg bg-white px-2 py-2 text-center ring-1 ring-slate-200/90 transition hover:bg-slate-100 active:scale-[0.98] dark:bg-zinc-900 dark:ring-zinc-700 dark:hover:bg-zinc-800"
+                        >
+                          <span className="text-[11px] font-semibold text-slate-800 dark:text-zinc-100">
+                            {link.label}
+                          </span>
+                          <span className="mt-0.5 text-[10px] text-slate-400 dark:text-zinc-500">
+                            {link.hint}
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
+                      仅在已安装对应侧载工具的 iOS 设备上可用；iDroid、Mac 或常规用户请直接使用上方主下载按钮。未来 iDroid 原生唤起接口已预留。
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -596,6 +640,47 @@ export function AppDetailSheet({ item, onClose, onToast }: AppDetailSheetProps) 
               <span>GitHub Release</span>
             </a>
           </div>
+
+          {selectedAsset && (
+            <div className="mt-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 dark:border-zinc-800 dark:bg-zinc-800/45">
+              <button
+                type="button"
+                onClick={() => setQuickInstallOpen((prev) => !prev)}
+                aria-expanded={quickInstallOpen}
+                className="flex w-full items-center justify-between px-3 py-2 text-xs font-semibold text-slate-700 transition hover:text-slate-900 dark:text-zinc-300 dark:hover:text-zinc-100"
+              >
+                <span>快捷唤起安装</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-slate-400 transition-transform dark:text-zinc-500 ${
+                    quickInstallOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {quickInstallOpen && (
+                <div className="border-t border-slate-200/70 px-3 pb-2.5 pt-2 dark:border-zinc-700/70">
+                  <div className="grid grid-cols-3 gap-2">
+                    {getQuickInstallLinks(selectedAsset.downloadUrl).map((link) => (
+                      <a
+                        key={link.id}
+                        href={link.url}
+                        className="flex flex-col items-center justify-center rounded-lg bg-white px-2 py-2 text-center ring-1 ring-slate-200/90 transition hover:bg-slate-100 active:scale-[0.98] dark:bg-zinc-900 dark:ring-zinc-700 dark:hover:bg-zinc-800"
+                      >
+                        <span className="text-[11px] font-semibold text-slate-800 dark:text-zinc-100">
+                          {link.label}
+                        </span>
+                        <span className="mt-0.5 text-[10px] text-slate-400 dark:text-zinc-500">
+                          {link.hint}
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
+                    仅在已安装对应侧载工具的 iOS 设备上可用；iDroid、Mac 或常规用户请直接使用上方主下载按钮。未来 iDroid 原生唤起接口已预留。
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

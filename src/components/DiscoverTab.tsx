@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  HelpCircle,
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
@@ -47,6 +48,7 @@ interface DiscoverTabProps {
   error: string | null;
   onRetry: () => void;
   onSelectApp: (app: AppEntry) => void;
+  onOpenGuide: () => void;
 }
 
 function SkeletonCard() {
@@ -72,6 +74,7 @@ export function DiscoverTab({
   error,
   onRetry,
   onSelectApp,
+  onOpenGuide,
 }: DiscoverTabProps) {
   const [activeFilter, setActiveFilter] = useState<FilterOption>('全部');
   const filterScrollRef = useRef<HTMLDivElement>(null);
@@ -156,9 +159,19 @@ export function DiscoverTab({
             </p>
           </div>
 
-          <div className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-slate-500 shadow-sm ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
-            <Clock className="h-3 w-3 text-blue-500 dark:text-blue-400" />
-            <span>{generatedAt ? formatRelativeTime(generatedAt) : '同步中'}</span>
+          <div className="mt-1 flex shrink-0 items-center gap-1.5">
+            <div className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-slate-500 shadow-sm ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
+              <Clock className="h-3 w-3 text-blue-500 dark:text-blue-400" />
+              <span>{generatedAt ? formatRelativeTime(generatedAt) : '同步中'}</span>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenGuide}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+            >
+              <HelpCircle className="h-3 w-3 text-blue-500 dark:text-blue-400" />
+              <span>使用指南</span>
+            </button>
           </div>
         </div>
       </header>

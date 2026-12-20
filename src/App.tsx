@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { RefreshCw, X } from 'lucide-react';
 import type {
   AltStoreApp,
   AltStoreRepoEntry,
@@ -10,6 +11,7 @@ import type {
 } from './types/app';
 import { fetchAltStoreSource } from './lib/altstore';
 import { sniffGitHubRepo } from './lib/github';
+import { applyPwaUpdate, checkPwaUpdate, initPwaUpdater } from './lib/pwaUpdate';
 import {
   exportBackupJson,
   loadCustomRepos,
@@ -28,6 +30,7 @@ import { TabBar } from './components/TabBar';
 import type { TabId } from './components/TabBar';
 import { AppDetailSheet } from './components/AppDetailSheet';
 import type { SheetItem } from './components/AppDetailSheet';
+import { GuideModal } from './components/GuideModal';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('discover');
@@ -50,6 +53,10 @@ export function App() {
   const [tracked, setTracked] = useState<TrackedRepo[]>(() => loadTrackedRepos());
   const [checking, setChecking] = useState(false);
   const [sheetItem, setSheetItem] = useState<SheetItem | null>(null);
+  const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [updateDismissed, setUpdateDismissed] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -124,6 +131,34 @@ export function App() {
   useEffect(() => {
     void Promise.allSettled([fetchCatalog(), fetchPresetRepos()]);
   }, [fetchCatalog, fetchPresetRepos]);
+
+  useEffect(() => {
+    initPwaUpdater(() => {
+      setUpdateAvailable(true);
+      setUpdateDismissed(false);
+    });
+  }, []);
+
+  const handleCheckUpdate = useCallback(async () => {
+    if (checkingUpdate) return;
+    setCheckingUpdate(true);
+    try {
+      const result = await checkPwaUpdate();
+      if (result === 'updated') {
+        setUpdateAvailable(true);
+        setUpdateDismissed(false);
+        showToast('发现新版本，请点击底部刷新条');
+      } else if (result === 'latest') {
+        showToast('当前已是最新版本');
+      } else {
+        showToast('当前浏览模式不支持自动检查，请刷新页面获取新版');
+      }
+    } catch {
+      showToast('当前浏览模式不支持自动检查，请刷新页面获取新版');
+    } finally {
+      setCheckingUpdate(false);
+    }
+  }, [checkingUpdate, showToast]);
 
   const allRepos = useMemo(() => {
     return [...presetRepos, ...customRepos];
@@ -454,6 +489,7 @@ export function App() {
             error={error}
             onRetry={() => void fetchCatalog()}
             onSelectApp={(app) => setSheetItem({ kind: 'catalog', app })}
+            onOpenGuide={() => setGuideOpen(true)}
           />
         )}
 
@@ -506,12 +542,51 @@ export function App() {
         )}
       </main>
 
+      {updateAvailable && !updateDismissed && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 px-3"
+        >
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-2.5 rounded-2xl bg-slate-900/95 px-3.5 py-2.5 text-white shadow-lg ring-1 ring-white/10 backdrop-blur-md dark:bg-zinc-100/95 dark:text-zinc-900 dark:ring-zinc-900/10">
+            <div className="flex min-w-0 items-center gap-2 text-xs font-medium">
+              <RefreshCw className="h-3.5 w-3.5 shrink-0 text-blue-400 dark:text-blue-600" />
+              <span className="truncate">发现 IPAFetch 新版本，点击立即刷新</span>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => void applyPwaUpdate()}
+                className="rounded-full bg-blue-500 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-blue-400 active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-500"
+              >
+                立即刷新
+              </button>
+              <button
+                type="button"
+                onClick={() => setUpdateDismissed(true)}
+                aria-label="关闭更新提示"
+                className="flex h-6 w-6 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-95 dark:text-zinc-500 dark:hover:bg-zinc-900/10 dark:hover:text-zinc-900"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <TabBar activeTab={activeTab} onChange={setActiveTab} hasUpdates={hasUpdates} />
 
       <AppDetailSheet
         item={sheetItem}
         onClose={() => setSheetItem(null)}
         onToast={showToast}
+      />
+
+      <GuideModal
+        open={guideOpen}
+        onClose={() => setGuideOpen(false)}
+        onCheckUpdate={handleCheckUpdate}
+        checkingUpdate={checkingUpdate}
       />
     </div>
   );

@@ -13,8 +13,39 @@ export interface DownloadAction {
   label: string;
 }
 
+export interface QuickInstallLink {
+  id: 'trollstore' | 'sidestore' | 'altstore';
+  label: string;
+  hint: string;
+  url: string;
+}
+
 export function getIDroidSchemeUrl(assetUrl: string): string {
   return `${IDROID_SCHEME_PREFIX}${encodeURIComponent(assetUrl)}`;
+}
+
+export function getQuickInstallLinks(assetUrl: string): QuickInstallLink[] {
+  const encoded = encodeURIComponent(assetUrl);
+  return [
+    {
+      id: 'trollstore',
+      label: '巨魔直装',
+      hint: 'TrollStore',
+      url: `apple-magnifier://install?url=${encoded}`,
+    },
+    {
+      id: 'sidestore',
+      label: 'SideStore',
+      hint: '侧载安装',
+      url: `sidestore://install?url=${encoded}`,
+    },
+    {
+      id: 'altstore',
+      label: 'AltStore',
+      hint: '侧载安装',
+      url: `altstore://install?url=${encoded}`,
+    },
+  ];
 }
 
 export function resolveDownloadAction(asset: ReleaseAsset): DownloadAction {
