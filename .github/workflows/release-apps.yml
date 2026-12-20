@@ -1,0 +1,219 @@
+name: Release Multi-Platform Apps
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.5.0)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+    steps:
+      - name: Resolve release tag and version
+        id: resolve
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.tag }}" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v$(node -p "require('./package.json').version" 2>/dev/null || echo '0.5.0')"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Resolved TAG=${TAG}, VERSION=${VERSION}"
+
+  build-web:
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static PWA
+        run: npm run build
+
+      - name: Package web zip
+        run: |
+          cd dist
+          zip -r "../IPAFetch-web-${{ needs.meta.outputs.tag }}.zip" .
+
+      - name: Upload web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: IPAFetch-web-${{ needs.meta.outputs.tag }}.zip
+
+  build-android:
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Decode Android signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "Using fixed release keystore."
+          else
+            echo "No release keystore secret found; falling back to debug signing."
+          fi
+
+      - name: Build Android APK
+        working-directory: android
+        env:
+          APP_VERSION_NAME: ${{ needs.meta.outputs.version }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+          APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "APK output not found"
+            exit 1
+          fi
+          cp "$APK_PATH" "../IPAFetch-android-${{ needs.meta.outputs.tag }}.apk"
+          ls -lh "../IPAFetch-android-${{ needs.meta.outputs.tag }}.apk"
+
+      - name: Cleanup keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: IPAFetch-android-${{ needs.meta.outputs.tag }}.apk
+
+  build-ios:
+    needs: meta
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project IPAFetch.xcodeproj \
+            -scheme IPAFetch \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            MARKETING_VERSION="${{ needs.meta.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package unsigned IPA
+        working-directory: ios
+        run: |
+          APP_DIR="build/Build/Products/Release-iphoneos/IPAFetch.app"
+          if [ ! -d "$APP_DIR" ]; then
+            echo "Built IPAFetch.app not found"
+            exit 1
+          fi
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_DIR" build/ipa/Payload/
+          cd build/ipa
+          zip -r "../../../IPAFetch-unsigned-${{ needs.meta.outputs.tag }}.ipa" Payload
+          ls -lh "../../../IPAFetch-unsigned-${{ needs.meta.outputs.tag }}.ipa"
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: IPAFetch-unsigned-${{ needs.meta.outputs.tag }}.ipa
+
+  publish-release:
+    needs: [meta, build-web, build-android, build-ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Verify artifacts are non-empty
+        run: |
+          ls -lh artifacts
+          TAG="${{ needs.meta.outputs.tag }}"
+          for f in "IPAFetch-web-${TAG}.zip" "IPAFetch-android-${TAG}.apk" "IPAFetch-unsigned-${TAG}.ipa"; do
+            if [ ! -s "artifacts/$f" ]; then
+              echo "Missing or empty artifact: $f"
+              exit 1
+            fi
+          done
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ needs.meta.outputs.tag }}"
+          cat > release_notes.md << 'EOF'
+          ## IPAFetch 多端安装包
+
+          本版本自动构建了三个平台的安装包，请按设备选择下载：
+
+          - **安卓伴侣壳**：下载 `IPAFetch-android-*.apk`，安装后内置浏览器支持下载 IPA 并通过系统打开方式直接移交给 iDroid 导入，右上角齿轮图标可随时切换自定义服务器地址。
+          - **iOS 无签名壳**：下载 `IPAFetch-unsigned-*.ipa`，适合 iDroid、TrollStore 或自签名侧载工具安装，内置下载接管与分享面板。
+          - **Web 纯静态包**：下载 `IPAFetch-web-*.zip`，解压即可托管到任意静态服务器。
+
+          在线网页版：https://therenery.github.io/IPAFetch/
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/* --clobber
+            gh release edit "$TAG" --notes-file release_notes.md
+          else
+            gh release create "$TAG" artifacts/* --title "IPAFetch ${TAG}" --notes-file release_notes.md
+          fi
