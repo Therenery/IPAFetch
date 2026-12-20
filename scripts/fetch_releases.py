@@ -31,7 +31,7 @@ def build_headers() -> dict[str, str]:
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "iDroidHub-Fetcher/0.1",
+        "User-Agent": "IPAFetch-Fetcher/0.2",
         "Connection": "close",
     }
     token = os.environ.get("GITHUB_TOKEN", "").strip()

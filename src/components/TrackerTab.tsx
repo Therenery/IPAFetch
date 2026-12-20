@@ -85,7 +85,7 @@ export function TrackerTab({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'idroidhub-subscriptions.json';
+    link.download = 'ipafetch-backup.json';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

@@ -80,10 +80,10 @@ export function DiscoverTab({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900 dark:text-zinc-50">
-              iDroidHub
+              IPAFetch
             </h1>
             <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
-              开源 IPA 轻商店与直链索引
+              去中心化 IPA 追踪与软件源聚合
             </p>
           </div>
 

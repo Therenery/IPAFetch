@@ -15,9 +15,9 @@ export default defineConfig({
         'icons/apple-touch-icon.png',
       ],
       manifest: {
-        name: 'iDroidHub',
-        short_name: 'iDroidHub',
-        description: '面向 iDroid 用户的开源 IPA 追踪与发现轻商店',
+        name: 'IPAFetch',
+        short_name: 'IPAFetch',
+        description: '去中心化 IPA 追踪与软件源聚合器',
         start_url: './',
         scope: './',
         display: 'standalone',
@@ -43,12 +43,12 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,json}'],
         runtimeCaching: [
           {
-            urlPattern: /\/data\/apps\.json$/,
+            urlPattern: /\/data\/(apps|repo_apps)\.json$/,
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'idroidhub-apps-index',
+              cacheName: 'ipafetch-data-index',
               expiration: {
-                maxEntries: 5,
+                maxEntries: 8,
                 maxAgeSeconds: 60 * 60 * 24,
               },
               networkTimeoutSeconds: 5,
