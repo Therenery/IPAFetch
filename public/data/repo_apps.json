@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-20T01:42:28.996377Z",
-  "totalRepos": 4,
-  "totalApps": 35,
+  "generatedAt": "2026-12-20T06:45:23.940620Z",
+  "totalRepos": 11,
+  "totalApps": 78,
   "failedRepos": [],
   "repos": [
     {
@@ -13,7 +13,7 @@
       "iconUrl": "https://sidestore.io/assets/icon.png",
       "website": "https://sidestore.io",
       "isPreset": true,
-      "updatedAt": "2026-12-20T01:42:27.001291Z",
+      "updatedAt": "2026-12-20T06:45:20.324919Z",
       "appsCount": 23,
       "apps": [
         {
@@ -730,7 +730,7 @@
       "iconUrl": "https://user-images.githubusercontent.com/705880/65270980-1eb96f80-dad1-11e9-9367-78ccd25ceb02.png",
       "website": "https://altstore.io",
       "isPreset": true,
-      "updatedAt": "2026-12-20T01:42:28.993770Z",
+      "updatedAt": "2026-12-20T06:45:22.502551Z",
       "appsCount": 6,
       "apps": [
         {
@@ -1290,8 +1290,8 @@
       "iconUrl": "https://raw.githubusercontent.com/Provenance-Emu/Provenance/develop/Provenance/Resources/Assets.xcassets/AppIcon.appiconset/iTunesArtwork%402x.png",
       "website": "https://provenance-emu.com",
       "isPreset": true,
-      "updatedAt": "2026-12-20T01:42:26.957132Z",
-      "appsCount": 4,
+      "updatedAt": "2026-12-20T06:45:20.180539Z",
+      "appsCount": 2,
       "apps": [
         {
           "bundleIdentifier": "org.provenance-emu.provenance",
@@ -1371,162 +1371,20 @@
           "localizedDescription": "Alpha builds of Provenance from the develop branch. These builds include the latest features and fixes but may contain bugs. Install alongside the stable version to test new features without losing your stable install.\n\nSupports 60+ retro gaming systems including NES, SNES, N64, Genesis, PlayStation, GBA, and many more.",
           "iconURL": "https://raw.githubusercontent.com/Provenance-Emu/Provenance/develop/Provenance/Resources/Assets.xcassets/AppIcon.appiconset/iTunesArtwork%402x.png",
           "version": "3.4.0",
-          "versionDate": "2026-12-19",
-          "versionDescription": "Alpha build 093f85e · 2026-12-19\n\nChanges in this build:\n• build: pin Dolphin 49d6cfdc1f with the Metal and Auto resolution fixes\n\nInstalls alongside the stable app. Built automatically from develop — expect rough edges.",
+          "versionDate": "2026-12-20",
+          "versionDescription": "Alpha build 441f6fd · 2026-12-20\n\nChanges in this build:\n• [Agent] build(deps): update shared packages (#4067)\n\nInstalls alongside the stable app. Built automatically from develop — expect rough edges.",
           "downloadURL": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS-NoExtensions.ipa",
-          "size": 798220388,
+          "size": 798248172,
           "versions": [
             {
               "version": "3.4.0",
-              "date": "2026-12-19",
-              "localizedDescription": "Alpha build 093f85e · 2026-12-19\n\nChanges in this build:\n• build: pin Dolphin 49d6cfdc1f with the Metal and Auto resolution fixes\n\nInstalls alongside the stable app. Built automatically from develop — expect rough edges.",
+              "date": "2026-12-20",
+              "localizedDescription": "Alpha build 441f6fd · 2026-12-20\n\nChanges in this build:\n• [Agent] build(deps): update shared packages (#4067)\n\nInstalls alongside the stable app. Built automatically from develop — expect rough edges.",
               "downloadURL": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS-NoExtensions.ipa",
-              "size": 798220388
+              "size": 798248172
             }
           ],
           "tintColor": "FF6B35"
-        },
-        {
-          "bundleIdentifier": "com.provenance.ifly",
-          "name": "iFly",
-          "developerName": "Provenance Emu",
-          "localizedDescription": "Experience classic Sega Dreamcast games on your iOS devices and Apple TV.\n\nFeatures:\n• Full Dreamcast emulation\n• Controller support (MFi, PlayStation, Xbox)\n• Save states and real-time saves\n• High-resolution rendering\n• Fast-forward and slow motion\n• Customizable controls\n• Game library management\n• And much more!\n\nThis is an early build of iFly optimized for iOS and tvOS devices.",
-          "iconURL": "https://ifly-emu.com/icon-1024.png",
-          "version": "1.0.0+1797662592",
-          "versionDate": "2026-12-19",
-          "versionDescription": "iFly 1.0.0 (build 1797662592) for iOS",
-          "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797662592/iFly-1.0.0-1797662592.ipa",
-          "size": 111302664,
-          "versions": [
-            {
-              "version": "1.0.0+1797662592",
-              "date": "2026-12-19",
-              "localizedDescription": "iFly 1.0.0 (build 1797662592) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797662592/iFly-1.0.0-1797662592.ipa",
-              "size": 111302664
-            },
-            {
-              "version": "1.0.0+1797660870",
-              "date": "2026-12-19",
-              "localizedDescription": "iFly 1.0.0 (build 1797660870) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797660870/iFly-1.0.0-1797660870.ipa",
-              "size": 111298929
-            },
-            {
-              "version": "1.0.0+1797634388",
-              "date": "2026-12-18",
-              "localizedDescription": "iFly 1.0.0 (build 1797634388) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797634388/iFly-1.0.0-1797634388.ipa",
-              "size": 111298945
-            },
-            {
-              "version": "1.0.0+1797624023",
-              "date": "2026-12-18",
-              "localizedDescription": "iFly 1.0.0 (build 1797624023) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797624023/iFly-1.0.0-1797624023.ipa",
-              "size": 111296276
-            },
-            {
-              "version": "1.0.0+1797576549",
-              "date": "2026-12-18",
-              "localizedDescription": "iFly 1.0.0 (build 1797576549) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797576549/iFly-1.0.0-1797576549.ipa",
-              "size": 111264271
-            },
-            {
-              "version": "1.0.0+1797572265",
-              "date": "2026-12-18",
-              "localizedDescription": "iFly 1.0.0 (build 1797572265) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797572265/iFly-1.0.0-1797572265.ipa",
-              "size": 111260629
-            },
-            {
-              "version": "1.0.0+1797567068",
-              "date": "2026-12-18",
-              "localizedDescription": "iFly 1.0.0 (build 1797567068) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797567068/iFly-1.0.0-1797567068.ipa",
-              "size": 111260659
-            },
-            {
-              "version": "1.0.0+1797564007",
-              "date": "2026-12-18",
-              "localizedDescription": "iFly 1.0.0 (build 1797564007) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797564007/iFly-1.0.0-1797564007.ipa",
-              "size": 111260637
-            },
-            {
-              "version": "1.0.0+1797495084",
-              "date": "2026-12-17",
-              "localizedDescription": "iFly 1.0.0 (build 1797495084) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797495084/iFly-1.0.0-1797495084.ipa",
-              "size": 111260626
-            },
-            {
-              "version": "1.0.0+1797491400",
-              "date": "2026-12-17",
-              "localizedDescription": "iFly 1.0.0 (build 1797491400) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797491400/iFly-1.0.0-1797491400.ipa",
-              "size": 111245900
-            },
-            {
-              "version": "1.0.0+1796967011",
-              "date": "2026-12-11",
-              "localizedDescription": "iFly 1.0.0 (build 1796967011) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1796967011/iFly-1.0.0-1796967011.ipa",
-              "size": 111204963
-            },
-            {
-              "version": "1.0.0+1796957344",
-              "date": "2026-12-11",
-              "localizedDescription": "iFly 1.0.0 (build 1796957344) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1796957344/iFly-1.0.0-1796957344.ipa",
-              "size": 111205113
-            },
-            {
-              "version": "1.0.0+1796951279",
-              "date": "2026-12-11",
-              "localizedDescription": "iFly 1.0.0 (build 1796951279) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1796951279/iFly-1.0.0-1796951279.ipa",
-              "size": 111356522
-            },
-            {
-              "version": "1.0.0+1796950553",
-              "date": "2026-12-11",
-              "localizedDescription": "iFly 1.0.0 (build 1796950553) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1796950553/iFly-1.0.0-1796950553.ipa",
-              "size": 111356524
-            },
-            {
-              "version": "1.0.0+1796946081",
-              "date": "2026-12-10",
-              "localizedDescription": "iFly 1.0.0 (build 1796946081) for iOS",
-              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1796946081/iFly-1.0.0-1796946081.ipa",
-              "size": 111356484
-            }
-          ],
-          "tintColor": "#ff6900"
-        },
-        {
-          "bundleIdentifier": "com.joemattiello.iCube",
-          "name": "iCube",
-          "developerName": "Provenance Emu",
-          "localizedDescription": "Experience classic Nintendo GameCube and Wii games on your iOS devices and Apple TV. Built on the proven Dolphin emulator foundation.\n\nFeatures:\n• Full GameCube and Wii emulation\n• Controller support (MFi, PlayStation, Xbox)\n• Save states and real-time saves\n• High-resolution rendering\n• Fast-forward and slow motion\n• Customizable controls\n• Game library management\n• And much more!\n\niCube is a fork of DolphiniOS, optimized for iOS and tvOS devices.",
-          "iconURL": "https://icube-emu.com/icon-1024.png",
-          "version": "1.0.0",
-          "versionDate": "2026-12-20T01:03:41.851Z",
-          "versionDescription": "Rolling CI alpha from GitHub Releases. Unsigned; replaced on every successful default-branch or develop build.",
-          "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha/Non-Jailbroken-1451.ipa",
-          "size": 146195258,
-          "versions": [
-            {
-              "version": "1.0.0",
-              "date": "2026-12-20T01:03:41.851Z",
-              "localizedDescription": "Rolling CI alpha from GitHub Releases. Unsigned; replaced on every successful default-branch or develop build.",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha/Non-Jailbroken-1451.ipa",
-              "size": 146195258
-            }
-          ],
-          "tintColor": "#3B82F6"
         }
       ],
       "fetchStatus": "ok"
@@ -1540,7 +1398,7 @@
       "iconUrl": "https://alt.getutm.app/icon.png",
       "website": "https://getutm.app",
       "isPreset": true,
-      "updatedAt": "2026-12-20T01:42:26.937826Z",
+      "updatedAt": "2026-12-20T06:45:20.401919Z",
       "appsCount": 2,
       "apps": [
         {
@@ -1590,6 +1448,1928 @@
       ],
       "fetchStatus": "ok",
       "tintColor": "#1a2cc2"
+    },
+    {
+      "id": "quantum-source",
+      "name": "Quantum Source",
+      "identifier": "com.quarksources.quantumsource",
+      "sourceUrl": "https://quarksources.github.io/quantumsource.json",
+      "description": "QuarkSources 社区维护的开源与免费 iOS 应用合集源，涵盖多款复古模拟器与实用工具。",
+      "iconUrl": "https://quarksources.github.io/assets/ElementQ-Circled.png",
+      "website": "https://quarksources.github.io/",
+      "isPreset": true,
+      "updatedAt": "2026-12-20T06:45:21.430703Z",
+      "appsCount": 38,
+      "apps": [
+        {
+          "bundleIdentifier": "com.antique.emuThreeDS",
+          "name": "emuThreeDS",
+          "developerName": "Antique",
+          "localizedDescription": "emuThreeDS is a Nintendo 3DS emulator for Apple TV, iPad and iPhone based on Citra.",
+          "iconURL": "https://i.imgur.com/XUAH0bL.png",
+          "version": "1.0.7.1",
+          "versionDate": "2024-03-01T03:47:43Z",
+          "versionDescription": "# v1.0.7.1.2",
+          "downloadURL": "https://github.com/emuPlace/emuThreeDS/releases/download/v1.0.7.1.2/emuThreeDS_v1.0.7.1.2.ipa",
+          "size": 35010897,
+          "versions": [
+            {
+              "version": "1.0.7.1",
+              "date": "2024-03-01T03:47:43Z",
+              "localizedDescription": "# v1.0.7.1.2",
+              "downloadURL": "https://github.com/emuPlace/emuThreeDS/releases/download/v1.0.7.1.2/emuThreeDS_v1.0.7.1.2.ipa",
+              "size": 35010897
+            },
+            {
+              "version": "1.0.6.5",
+              "date": "2023-07-31T11:16:28Z",
+              "localizedDescription": "# v1.0.6.5 (6) is now out!\n\nSee **[CHANGELOG.md](https://github.com/emuplace/emuthreeds/blob/main/resources/markdowns/CHANGELOG.md)** for more information.",
+              "downloadURL": "https://github.com/emuPlace/emuThreeDS/releases/download/1.0.6.5.6/emuThreeDS.v1.0.6.5.6.ipa",
+              "size": 35642893
+            },
+            {
+              "version": "1.0.6",
+              "date": "2023-06-15T08:42:18Z",
+              "localizedDescription": "# Settings galore, Full controller support, Latest Vulkan and more!\n\nSee **[CHANGELOG.md](https://github.com/emuPlace/emuThreeDS/blob/main/resources/markdowns/CHANGELOG.md)** for more information.\n\nThis will be the last SwiftUI release as the project is moving back to Swift.",
+              "downloadURL": "https://github.com/emuPlace/emuThreeDS/releases/download/1.0.6.4/emuThreeDS_v1.0.6.4.ipa",
+              "size": 37520848
+            },
+            {
+              "version": "1.0.6",
+              "date": "2023-06-08T08:31:08Z",
+              "localizedDescription": "# Added new virtual controller buttons and added new settings.\n\nChange-logs will go back to normal from here on out... I've not kept track properly for this version.",
+              "downloadURL": "https://github.com/emuPlace/emuThreeDS/releases/download/1.0.6.3/emuThreeDS_v1.0.6.3.ipa",
+              "size": 37590539
+            }
+          ],
+          "tintColor": "#5CA399"
+        },
+        {
+          "bundleIdentifier": "net.rinsuki.slapps.citra.ci-artifact",
+          "name": "citra",
+          "developerName": "rinsuki",
+          "localizedDescription": "Citra is a Nintendo 3DS emulator. This is a fork specifically compiled for iOS devices and is still in its early stages of development. You should not expect the same compatibility and performance that you might expect of the PC version of Citra.",
+          "iconURL": "https://github.com/rinsuki/citra/blob/ios_frontend/dist/icon.png?raw=true",
+          "version": "0.1.gha.4865233241.Release.5af330c0e6cac9c183a432d5839cf78780873951",
+          "versionDate": "2023-05-02T20:46:17Z",
+          "versionDescription": "# iOS (α) CI.4865233241\n\n* Tell compiler to support only A12 or later CPU, but I'm not sure this actually improves performance\n\n## NOTE\n* This version requires A12 or later device (iPhone XS/XR or later)\n  * this is coming from GPU requirements (we need layered rendering)\n* This version can install to iOS 14 or later device, but...\n  * We only supports latest stable iOS.\n  * in iOS 14.x or older, you can't use virtual controller (which means you need to use external controller, like DS4 or Xbox...",
+          "downloadURL": "https://github.com/rinsuki/citra/releases/download/ios/alpha/4865233241/citra_ios_ci_4865233241_Release_5af330c0e6cac9c183a432d5839cf78780873951.ipa",
+          "size": 8581046,
+          "versions": [
+            {
+              "version": "0.1.gha.4865233241.Release.5af330c0e6cac9c183a432d5839cf78780873951",
+              "date": "2023-05-02T20:46:17Z",
+              "localizedDescription": "# iOS (α) CI.4865233241\n\n* Tell compiler to support only A12 or later CPU, but I'm not sure this actually improves performance\n\n## NOTE\n* This version requires A12 or later device (iPhone XS/XR or later)\n  * this is coming from GPU requirements (we need layered rendering)\n* This version can install to iOS 14 or later device, but...\n  * We only supports latest stable iOS.\n  * in iOS 14.x or older, you can't use virtual controller (which means you need to use external controller, like DS4 or Xbox...",
+              "downloadURL": "https://github.com/rinsuki/citra/releases/download/ios/alpha/4865233241/citra_ios_ci_4865233241_Release_5af330c0e6cac9c183a432d5839cf78780873951.ipa",
+              "size": 8581046
+            }
+          ],
+          "tintColor": "#5CA399"
+        },
+        {
+          "bundleIdentifier": "com.worthdoingbadly.WDBRemoveThreeAppLimit",
+          "name": "WDBRemoveThreeAppLimit",
+          "developerName": "Zhuowei",
+          "localizedDescription": "An app that removes the three app limit for free provisioning. Hit \"Go\" just before installing apps. Should work on iOS 16.1.2 and below / iOS 15.7.1 and below.\n\nThis is very limited:\n\n• Apps still expire after a week\n• They still do not get arbitrary entitlements\n• They still must be signed. It's probably not going to be that useful. It's meant more as a demo of what you can do with MacDirtyCow.",
+          "iconURL": "https://i.imgur.com/ODvSw7D.png",
+          "version": "1.0",
+          "versionDate": "2023-02-16",
+          "versionDescription": "• Updated WDBRemoveThreeAppLimit to v1.0",
+          "downloadURL": "https://github.com/zhuowei/WDBRemoveThreeAppLimit/releases/download/v1.0/WDBRemoveThreeAppLimit-v1.0.ipa",
+          "size": 88800,
+          "versions": [
+            {
+              "version": "1.0",
+              "date": "2023-02-16",
+              "localizedDescription": "• Updated WDBRemoveThreeAppLimit to v1.0",
+              "downloadURL": "https://github.com/zhuowei/WDBRemoveThreeAppLimit/releases/download/v1.0/WDBRemoveThreeAppLimit-v1.0.ipa",
+              "size": 88800
+            }
+          ],
+          "tintColor": "#404040"
+        },
+        {
+          "bundleIdentifier": "com.ginsudev.WDBFontOverwrite",
+          "name": "WDBFontOverwrite",
+          "developerName": "Zhuowei + Ginsudev",
+          "localizedDescription": "An app that allows you to override the system used iOS font with one of the fonts from our built in selection. It's probably not going to be that useful. It's meant more as a demo of what you can do with MacDirtyCow.",
+          "iconURL": "https://i.imgur.com/SXK4rhS.png",
+          "version": "1.10.8",
+          "versionDate": "2023-02-09T10:15:32Z",
+          "versionDescription": "# v1.10.8\n\n- Updated grant_full_disk_access.\n- Concurrency and code improvements/fixes.",
+          "downloadURL": "https://github.com/ginsudev/WDBFontOverwrite/releases/download/v1.10.8/WDBFontOverwrite.ipa",
+          "size": 5348316,
+          "versions": [
+            {
+              "version": "1.10.8",
+              "date": "2023-02-09T10:15:32Z",
+              "localizedDescription": "# v1.10.8\n\n- Updated grant_full_disk_access.\n- Concurrency and code improvements/fixes.",
+              "downloadURL": "https://github.com/ginsudev/WDBFontOverwrite/releases/download/v1.10.8/WDBFontOverwrite.ipa",
+              "size": 5348316
+            }
+          ],
+          "tintColor": "#404040"
+        },
+        {
+          "bundleIdentifier": "com.rileytestut.Deltroid",
+          "name": "Deltroid",
+          "developerName": "SideStore Team",
+          "localizedDescription": "Deltroid is an all-in-one emulator for iOS. Deltroid builds upon the strengths of its predecessor Delta while improving on it in a community supported fashion. \n\nGithub Repository (https://github.com/lonkelle/Deltroid) \n\nFEATURES\n\nSupported Game Systems\n• Nintendo Entertainment System\n• Super Nintendo Entertainment System\n• Nintendo 64\n• Game Boy (Color)\n• Game Boy Advance\n• Nintendo DS\n• Nintendo DSi\n• Sega Genesis\n• And plenty more to come!\n\nController Support\n• Supports PS4, PS5, Xbox One S,...",
+          "iconURL": "https://i.imgur.com/Bimx1aO.png",
+          "version": "1.5",
+          "versionDate": "2023-02-02T10:51:30Z",
+          "versionDescription": "# v0.9.1\n\n• Fixes default NES / DS skins\n• Fixes importing `.md` files from the in-app File Picker.",
+          "downloadURL": "https://github.com/lonkelle/Deltroid/releases/download/v0.9.1/Deltroid.ipa",
+          "size": 48342198,
+          "versions": [
+            {
+              "version": "1.5",
+              "date": "2023-02-02T10:51:30Z",
+              "localizedDescription": "# v0.9.1\n\n• Fixes default NES / DS skins\n• Fixes importing `.md` files from the in-app File Picker.",
+              "downloadURL": "https://github.com/lonkelle/Deltroid/releases/download/v0.9.1/Deltroid.ipa",
+              "size": 48342198
+            },
+            {
+              "version": "0.1",
+              "date": "2023-2-02T03:00:00-05:00",
+              "localizedDescription": "Additions and Bugfixes. More info: https://github.com/lonkelle/Deltroid/releases",
+              "downloadURL": "https://github.com/lonkelle/Deltroid/releases/download/v0.9.1/Deltroid.ipa",
+              "size": 48300000
+            }
+          ],
+          "tintColor": "8A28F7"
+        },
+        {
+          "bundleIdentifier": "eu.vcmi.vcmiclient",
+          "name": "VCMI",
+          "developerName": "VCMI Team",
+          "localizedDescription": "VCMI is a open source cross-platform HoMM3 engine written from scratch. \n\nYou need data copied from original game to play. \nFollow instructions from https://wiki.vcmi.eu/Installation_on_iOS",
+          "iconURL": "https://github.com/vcmi/vcmi/raw/develop/client/icons/vcmiclient.512x512.png",
+          "version": "1.7.1",
+          "versionDate": "2025-12-30T14:32:15Z",
+          "versionDescription": "# VCMI 1.7.1\n\nNote: saved games from 1.6 release can be loaded in 1.7\n\n### Changelog\n- Player Changelog: [1.7.0 -> 1.7.1](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#170---171)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.7.0..1.7.1\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be available on VCMI PPA shortly -->\n<!-- - Android release is av...",
+          "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.7.1/VCMI-iOS.ipa",
+          "size": 26841233,
+          "versions": [
+            {
+              "version": "1.7.1",
+              "date": "2025-12-30T14:32:15Z",
+              "localizedDescription": "# VCMI 1.7.1\n\nNote: saved games from 1.6 release can be loaded in 1.7\n\n### Changelog\n- Player Changelog: [1.7.0 -> 1.7.1](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#170---171)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.7.0..1.7.1\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be available on VCMI PPA shortly -->\n<!-- - Android release is av...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.7.1/VCMI-iOS.ipa",
+              "size": 26841233
+            },
+            {
+              "version": "1.7",
+              "date": "2025-12-23T15:25:21Z",
+              "localizedDescription": "# VCMI 1.7.0\n\nNote: saved games from 1.6 release can be loaded in 1.7\n\n### Changelog\n- Player Changelog: [1.6.8 -> 1.7.0](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#168---170)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.6.8..1.7.0\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be available on VCMI PPA shortly -->\n<!-- - Android release is av...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.7.0/VCMI-iOS.ipa",
+              "size": 26811586
+            },
+            {
+              "version": "1.6.8",
+              "date": "2025-04-25T13:09:24Z",
+              "localizedDescription": "# VCMI 1.6.8\n\nNote: saved games from 1.5 release can be loaded in 1.6\n\n### Changelog\n- Player Changelog: [1.6.7 -> 1.6.8](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#167---168)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.6.7..1.6.8\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be available on VCMI PPA shortly -->\n<!-- - Android release is av...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.6.8/VCMI-iOS.ipa",
+              "size": 20825440
+            },
+            {
+              "version": "1.6.7",
+              "date": "2025-02-27T19:32:02Z",
+              "localizedDescription": "# VCMI 1.6.7\n\nNote: saved games from 1.5 release can be loaded in 1.6\n\n### Changelog\n- Player Changelog: [1.6.6 -> 1.6.7](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#166---167)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.6.6..1.6.7\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be available on VCMI PPA shortly -->\n<!-- - Android release is av...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.6.7/VCMI-iOS.ipa",
+              "size": 20863158
+            },
+            {
+              "version": "1.6.6",
+              "date": "2025-02-21T13:02:15Z",
+              "localizedDescription": "# VCMI 1.6.6\n\nNote: saved games from 1.5 release can be loaded in 1.6\n\n### Changelog\n- Player Changelog: [1.6.5 -> 1.6.6](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#165---166)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.6.5..1.6.6\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be available on VCMI PPA shortly -->\n<!-- - Android release is av...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.6.6/VCMI-iOS.ipa",
+              "size": 20850507
+            },
+            {
+              "version": "1.6.5",
+              "date": "2025-02-03T15:34:30Z",
+              "localizedDescription": "# VCMI 1.6.5\n\nNote: saved games from 1.5 release can be loaded in 1.6\n\n### Changelog\n- Player Changelog: [1.6.4 -> 1.6.5](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#164---165)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.6.4..1.6.5\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be available on VCMI PPA shortly -->\n<!-- - Android release is av...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.6.5/VCMI-iOS.ipa",
+              "size": 20770400
+            },
+            {
+              "version": "1.6.4",
+              "date": "2025-01-31T13:20:58Z",
+              "localizedDescription": "# VCMI 1.6.4\n\nNote: saved games from 1.5 release can be loaded in 1.6\n\n### Changelog\n- Player Changelog: [1.6.3 -> 1.6.4](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#163---164)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.6.3..1.6.4\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be available on VCMI PPA shortly -->\n<!-- - Android release is av...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.6.4/VCMI-iOS.ipa",
+              "size": 20767021
+            },
+            {
+              "version": "1.6.3",
+              "date": "2025-01-09T21:50:13Z",
+              "localizedDescription": "# VCMI 1.6.3\n\nNote: saved games from 1.5 release can be loaded in 1.6\n\n### Changelog\n- Player Changelog: [1.6.2 -> 1.6.3](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#162---163)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.6.2..1.6.3\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be available on VCMI PPA shortly -->\n<!-- - Android release is av...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.6.3/VCMI-iOS.ipa",
+              "size": 20716731
+            },
+            {
+              "version": "1.6.2",
+              "date": "2025-01-04T16:43:21Z",
+              "localizedDescription": "# VCMI 1.6.2\n\nNote: saved games from 1.5 release can be loaded in 1.6\n\n### Changelog\n- Player Changelog: [1.6.1 -> 1.6.2](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#161---162)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.6.1..1.6.2\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be available on VCMI PPA shortly -->\n<!-- - Android release is av...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.6.2/VCMI-iOS.ipa",
+              "size": 20690030
+            },
+            {
+              "version": "1.6.1",
+              "date": "2024-12-27T11:24:07Z",
+              "localizedDescription": "# VCMI 1.6.1\n\n<!--Warning: saved games from 1.3 release are not supported-->\nNote: saved games from 1.5 release can be loaded in 1.6\n\n### Changelog\n- Player Changelog: [1.6.0 -> 1.6.1](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#160---161)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.6.0..1.6.1\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.6.1/VCMI-iOS.ipa",
+              "size": 20685749
+            },
+            {
+              "version": "1.6",
+              "date": "2024-12-19T18:14:57Z",
+              "localizedDescription": "# VCMI 1.6.0\n\n<!--Warning: saved games from 1.3 release are not supported-->\nNote: saved games from 1.5 release can be loaded in 1.6\n\n### Changelog\n- Player Changelog: [1.5.7 -> 1.6.0](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#157---160)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.5.7..1.6.0\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.6.0/VCMI-iOS.ipa",
+              "size": 20639756
+            },
+            {
+              "version": "1.5.7",
+              "date": "2024-08-26T13:38:22Z",
+              "localizedDescription": "# VCMI 1.5.7\n\n<!--Warning: saved games from 1.3 release are not supported-->\nNote: saved games from 1.4 release can be loaded in 1.5\n\n### Changelog\n- Player Changelog: [1.5.6 -> 1.5.7](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#156---157)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.5.6..1.5.7\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.5.7/VCMI-iOS.ipa",
+              "size": 25094551
+            },
+            {
+              "version": "1.5.6",
+              "date": "2024-08-05T10:00:11Z",
+              "localizedDescription": "# VCMI 1.5.6\n\n<!--Warning: saved games from 1.3 release are not supported-->\nNote: saved games from 1.4 release can be loaded in 1.5\n\n### Changelog\n- Player Changelog: [1.5.5 -> 1.5.6](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#155---156)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.5.5..1.5.6\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.5.6/VCMI-iOS.ipa",
+              "size": 25092792
+            },
+            {
+              "version": "1.5.5",
+              "date": "2024-07-17T13:39:37Z",
+              "localizedDescription": "# VCMI 1.5.5\n\n<!--Warning: saved games from 1.3 release are not supported-->\nNote: saved games from 1.4 release can be loaded in 1.5\n\n### Changelog\n- Player Changelog: [1.5.4 -> 1.5.5](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#153---154)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.5.4..1.5.5\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.5.5/VCMI-iOS.ipa",
+              "size": 25087512
+            },
+            {
+              "version": "1.5.4",
+              "date": "2024-07-11T15:12:39Z",
+              "localizedDescription": "# VCMI 1.5.4\n\n<!--Warning: saved games from 1.3 release are not supported-->\nNote: saved games from 1.4 release can be loaded in 1.5\n\n### Changelog\n- Player Changelog: [1.5.3 -> 1.5.4](https://github.com/vcmi/vcmi/blob/master/ChangeLog.md#153---154)\n- Full Changelog: https://github.com/vcmi/vcmi/compare/1.5.3..1.5.4\n\n### Additional builds\n<!-- - Android release will be available on Google Play shortly -->\n<!-- - Linux release will be available on Flathub shortly -->\n<!-- - Ubuntu release will be...",
+              "downloadURL": "https://github.com/vcmi/vcmi/releases/download/1.5.4/VCMI-iOS.ipa",
+              "size": 25083368
+            }
+          ],
+          "tintColor": "CD8526"
+        },
+        {
+          "bundleIdentifier": "com.ianclawson.DeltaPacEdition",
+          "name": "Delta iPac Edition",
+          "developerName": "Riley Testut & Ian Clawson",
+          "localizedDescription": "This version of Delta is essentially the base version of Delta, but with a large number of popular and highly anticipated Pull Requests merged in. Keep in mind there are some bugs and graphical glitches. Refer to https://github.com/ianclawson/Delta-iPac-Edition#readme for more details.",
+          "iconURL": "https://i.imgur.com/OPkKmCO.png",
+          "version": "1",
+          "versionDate": "2021-11-19T19:13:13Z",
+          "versionDescription": "# iPac Edition Official Release\n\nOnly the IPA is included. The \"Source Code\" is merely the README.\n\nNew Features:\n* Optimized AirPlay Support\n* Local Mulitplayer (NES, SNES, N64, GEN)\n* Nintendo-Switch-Online-like Rewind\n* Additional MFi Inputs (L3, R3, Options, Home, and some PS/Xbox-specific inputs)\n* External Controller deadzones for analog inputs (allows analog sticks to work properly for d-pads)\n* External Controller connection now prevents game screen from rotating\n* SNES Audio no longer c...",
+          "downloadURL": "https://github.com/ianclawson/Delta-iPac-Edition/releases/download/1.0.1/Delta-iPac.ipa",
+          "size": 19765623,
+          "versions": [
+            {
+              "version": "1",
+              "date": "2021-11-19T19:13:13Z",
+              "localizedDescription": "# iPac Edition Official Release\n\nOnly the IPA is included. The \"Source Code\" is merely the README.\n\nNew Features:\n* Optimized AirPlay Support\n* Local Mulitplayer (NES, SNES, N64, GEN)\n* Nintendo-Switch-Online-like Rewind\n* Additional MFi Inputs (L3, R3, Options, Home, and some PS/Xbox-specific inputs)\n* External Controller deadzones for analog inputs (allows analog sticks to work properly for d-pads)\n* External Controller connection now prevents game screen from rotating\n* SNES Audio no longer c...",
+              "downloadURL": "https://github.com/ianclawson/Delta-iPac-Edition/releases/download/1.0.1/Delta-iPac.ipa",
+              "size": 19765623
+            }
+          ],
+          "tintColor": "#8A28F7"
+        },
+        {
+          "bundleIdentifier": "org.ppsspp.ppsspp",
+          "name": "PPSSPP",
+          "developerName": "Henrik Rydgård",
+          "localizedDescription": "PPSSPP can run your PSP games on your iPhone and iPad in full HD resolution. It can even upscale textures that would otherwise be too blurry as they were made for the small screen of the original PSP. Even on modern iPhones and iPads, you can often run at double the original resolution.",
+          "iconURL": "https://i.imgur.com/JP0Fncv.png",
+          "version": "1.13.2",
+          "versionDate": "2022-09-18T23:59:49Z",
+          "versionDescription": "# v1.13.2",
+          "downloadURL": "https://github.com/QuarkSources/ppsspp-builder/releases/download/v1.13.2/PPSSPP_v1.13.2.ipa",
+          "size": 14509458,
+          "versions": [
+            {
+              "version": "1.13.2",
+              "date": "2022-09-18T23:59:49Z",
+              "localizedDescription": "# v1.13.2",
+              "downloadURL": "https://github.com/QuarkSources/ppsspp-builder/releases/download/v1.13.2/PPSSPP_v1.13.2.ipa",
+              "size": 14509458
+            }
+          ],
+          "tintColor": "#21486b"
+        },
+        {
+          "bundleIdentifier": "com.adriweb.firebird-emu",
+          "name": "Firebird Emu",
+          "developerName": "nspire-emus",
+          "localizedDescription": "Third-party multi-platform emulator of the ARM-based TI-Nspire calculators.",
+          "iconURL": "https://i.imgur.com/U2HvZFZ.png",
+          "version": "1.6",
+          "versionDate": "2023-01-07T16:36:46Z",
+          "versionDescription": "# New year, new version: Firebird 1.6\n\n**New features:**\n* New dialog for creating Flash images, which is also available in the Mobile UI! (#262) \n* Running as 64bit application on Windows is supported now (#234)\n* Polish translation is available now (#207)\n* CX II (/-T/CAS) calculators can now be emulated (#165)! However, with the current dumping programs you will not get a complete bootrom and booting the OS will fail.\n\n**Improvements:**\n* Multiple files can be sent in the Mobile UI and by dro...",
+          "downloadURL": "https://github.com/nspire-emus/firebird/releases/download/v1.6/firebird-iOS.ipa",
+          "size": 9953289,
+          "versions": [
+            {
+              "version": "1.6",
+              "date": "2023-01-07T16:36:46Z",
+              "localizedDescription": "# New year, new version: Firebird 1.6\n\n**New features:**\n* New dialog for creating Flash images, which is also available in the Mobile UI! (#262) \n* Running as 64bit application on Windows is supported now (#234)\n* Polish translation is available now (#207)\n* CX II (/-T/CAS) calculators can now be emulated (#165)! However, with the current dumping programs you will not get a complete bootrom and booting the OS will fail.\n\n**Improvements:**\n* Multiple files can be sent in the Mobile UI and by dro...",
+              "downloadURL": "https://github.com/nspire-emus/firebird/releases/download/v1.6/firebird-iOS.ipa",
+              "size": 9953289
+            },
+            {
+              "version": "1.5",
+              "date": "2020-03-28T14:25:34Z",
+              "localizedDescription": "# A heap of improvements: Firebird 1.5\n\n**New features:**\n* UI language can be switched\n* The debugger has a command history, press Up and Down arrow keys\n* On Android, the system file picker is used now, which fixes \"Could not start the emulation\" in many cases\n* The color scheme follows the system now\n* Improved performance of CX flash access by ignoring certain cache flush requests\n\n**Improvements:**\n* LCD can be resized freely now\n* Performance improvements for the ARM and AArch64 JITs\n* Sup...",
+              "downloadURL": "https://github.com/nspire-emus/firebird/releases/download/v1.5/firebird-iOS.ipa",
+              "size": 9680896
+            }
+          ],
+          "tintColor": "#010f00"
+        },
+        {
+          "bundleIdentifier": "com.yoshisuga.activeGS",
+          "name": "ActiveGS iOS",
+          "developerName": "yoshisuga & Olivier Goguel",
+          "localizedDescription": "An emulator for all things Apple.",
+          "iconURL": "https://i.imgur.com/7LuLkoR.png",
+          "version": "2021.9",
+          "versionDate": "2021-09-23T09:28:59Z",
+          "versionDescription": "# 2021.9\n\nThis is a fork of Olivier Goguel's ActiveGS emulator for iOS.\n\nI've been tinkering it over the years and added some experimental features such as:\n\n- Support for iOS 15\n- Remap keyboard to supported wireless controller buttons (mFi/PS4/PS5/XBox One)\n- Custom split keyboard usable in landscape mode (written in Swift)\n\n![Simulator Screen Shot - iPhone 13 Pro Max - 2021-09-22 at 22 43 15](https://user-images.githubusercontent.com/564774/134484167-3c17c2a7-1d6a-467c-ac82-d7bfae7f281b.png)...",
+          "downloadURL": "https://github.com/yoshisuga/activegs-ios/releases/download/2021.9/ActiveGS.ipa",
+          "size": 16593403,
+          "versions": [
+            {
+              "version": "2021.9",
+              "date": "2021-09-23T09:28:59Z",
+              "localizedDescription": "# 2021.9\n\nThis is a fork of Olivier Goguel's ActiveGS emulator for iOS.\n\nI've been tinkering it over the years and added some experimental features such as:\n\n- Support for iOS 15\n- Remap keyboard to supported wireless controller buttons (mFi/PS4/PS5/XBox One)\n- Custom split keyboard usable in landscape mode (written in Swift)\n\n![Simulator Screen Shot - iPhone 13 Pro Max - 2021-09-22 at 22 43 15](https://user-images.githubusercontent.com/564774/134484167-3c17c2a7-1d6a-467c-ac82-d7bfae7f281b.png)...",
+              "downloadURL": "https://github.com/yoshisuga/activegs-ios/releases/download/2021.9/ActiveGS.ipa",
+              "size": 16593403
+            }
+          ],
+          "tintColor": "#21486b"
+        },
+        {
+          "bundleIdentifier": "at.spiderlab.c64",
+          "name": "Ready",
+          "developerName": "T-Pau",
+          "localizedDescription": "Ready is an open source emulator for the following 8 bit home computers:\n* Commodore 64\n* Commodore VIC-20\n* Commodore 16, Plus/4\n* Sinclair ZX Spectrum (16k, 48k, Spectrum+, 128k, +2)\n\nWith preliminary support for these computers:\n* Atari 600XL, 800XL\n* Commodore 128\n* Commander X16\n\nIt is based on atari800, fuse, Vice, and x16-emulator, which provide accurate emulation of many hardware variants and peripherals. Ready requires at least iPadOS 13.5.\n\nReady aims to approximate the feeling of usin...",
+          "iconURL": "https://i.imgur.com/S9WS2C2.png",
+          "version": "1.6.1",
+          "versionDate": "2024-05-09T23:33:26Z",
+          "versionDescription": "# Release 1.6.1\n\n- Add Commodore 128.\n- Add Atari 8-Bit Computers.\n- Add Commander X16.\n- Add Polyplay Trap Them Controller.\n- Add VIC-20 32K RAM expansion.\n- Update Vice to 3.5.",
+          "downloadURL": "https://github.com/T-Pau/Ready/releases/download/release-1.6.1/Ready-1.6.1.ipa",
+          "size": 73079686,
+          "versions": [
+            {
+              "version": "1.6.1",
+              "date": "2024-05-09T23:33:26Z",
+              "localizedDescription": "# Release 1.6.1\n\n- Add Commodore 128.\n- Add Atari 8-Bit Computers.\n- Add Commander X16.\n- Add Polyplay Trap Them Controller.\n- Add VIC-20 32K RAM expansion.\n- Update Vice to 3.5.",
+              "downloadURL": "https://github.com/T-Pau/Ready/releases/download/release-1.6.1/Ready-1.6.1.ipa",
+              "size": 73079686
+            },
+            {
+              "version": "1.6",
+              "date": "2020-07-08T15:55:00Z",
+              "localizedDescription": "# Release 1.6\n\n- Rename to Ready.\n\n- Add Commodore 16 and Plus/4 emulation.\n\n- Add ZX Spectrum emulation. Supported models are 16k, 48k, Specturm+, 128k, +2.\n\n- Add new app icons, one for each supported computer.",
+              "downloadURL": "https://github.com/T-Pau/Ready/releases/download/release-1.6/Ready-1.6.ipa",
+              "size": 63972294
+            }
+          ],
+          "tintColor": "#1c71c6"
+        },
+        {
+          "bundleIdentifier": "me.oatmealdome.dolphinios-njb",
+          "name": "DolphiniOS",
+          "developerName": "OatmealDome",
+          "localizedDescription": "DolphiniOS is a port of the popular Dolphin emulator to iOS. Dolphin lets you play your favourite GameCube and Wii software with enhancements like higher resolutions, save states, and more. You can even play all of Nintendo's classics from past consoles through the Wii's Virtual Console library.\n\nPlease note that devices with A8 processors and older are not compatible.",
+          "iconURL": "https://cdn.oatmealdome.me/dolphinios/AppIcon.appiconset/ios_marketing1024x1024.png",
+          "version": "3.2.1",
+          "versionDate": "2022-09-11T18:00:00-04:00",
+          "versionDescription": "This update contains the following changes:\n\n- Fixed ubershaders.\n- Fixed fastmem crashing on iOS 16.\n\nFor more information, see https://oatmealdome.me/blog/dolphinios-ver-3-2-0/.",
+          "downloadURL": "https://github.com/OatmealDome/dolphin/releases/download/3.2.1/DolphiniOS-NJB-Universal-3.2.1-213.ipa",
+          "size": 80253902,
+          "versions": [
+            {
+              "version": "3.2.1",
+              "date": "2022-09-11T18:00:00-04:00",
+              "localizedDescription": "This update contains the following changes:\n\n- Fixed ubershaders.\n- Fixed fastmem crashing on iOS 16.\n\nFor more information, see https://oatmealdome.me/blog/dolphinios-ver-3-2-0/.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin/releases/download/3.2.1/DolphiniOS-NJB-Universal-3.2.1-213.ipa",
+              "size": 80253902
+            },
+            {
+              "version": "3.2.0",
+              "date": "2022-05-22T18:00:00-04:00",
+              "localizedDescription": "This update contains the following changes:\n\n- Fixes crashing when starting a game\n- Fixes graphical problems caused by an Apple silicon GPU driver bug\n- Integrates support for AltJIT and JitStreamer\n- Adds rumble when using the Touchscreen controller on iPhones\n\nFor more information, see https://oatmealdome.me/blog/dolphinios-ver-3-2-0/.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin/releases/download/3.2.0/DolphiniOS-NJB-Universal-3.2.0-211.ipa",
+              "size": 80253902
+            }
+          ],
+          "tintColor": "41cdff"
+        },
+        {
+          "bundleIdentifier": "me.oatmealdome.DolphiniOS-njb-patreon-beta",
+          "name": "DolphiniOS (Public Beta)",
+          "developerName": "OatmealDome",
+          "localizedDescription": "DolphiniOS is a port of the popular Dolphin emulator to iOS. Dolphin lets you play your favourite GameCube and Wii software with enhancements like higher resolutions, save states, and more. You can even play all of Nintendo's classics from past consoles through the Wii's Virtual Console library.\n\nPlease note that devices with A8 processors and older are not compatible.",
+          "iconURL": "https://cdn.oatmealdome.me/dolphinios/AppIcon.appiconset/BetaAppStore.png",
+          "version": "5.0.0b4",
+          "versionDate": "2025-10-23T02:30:00.0000000Z",
+          "versionDescription": "Beta 4 attempts to fix crashes when using JIT on devices with an A12, A13, A14, or M1 chip running iOS 26.\n\nBeta 3 adds support for emulating Skylander Portal of Power, fixes JIT on some devices running iOS 17 and 18, and fixes random errors with JIT on iOS 26.\n\nBeta 1 adds support for JIT on iOS 26 using StikDebug.",
+          "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v5.0.0b4/Non-Jailbroken.ipa",
+          "size": 17958943,
+          "versions": [
+            {
+              "version": "5.0.0b4",
+              "date": "2025-10-23T02:30:00.0000000Z",
+              "localizedDescription": "Beta 4 attempts to fix crashes when using JIT on devices with an A12, A13, A14, or M1 chip running iOS 26.\n\nBeta 3 adds support for emulating Skylander Portal of Power, fixes JIT on some devices running iOS 17 and 18, and fixes random errors with JIT on iOS 26.\n\nBeta 1 adds support for JIT on iOS 26 using StikDebug.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v5.0.0b4/Non-Jailbroken.ipa",
+              "size": 17958943
+            },
+            {
+              "version": "5.0.0b3",
+              "date": "2025-10-18T00:00:00.0000000Z",
+              "localizedDescription": "Adds support for emulating Skylander Portal of Power, and fixes JIT on some devices running iOS 17 and 18.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v5.0.0b3/Non-Jailbroken.ipa",
+              "size": 17958943
+            },
+            {
+              "version": "5.0.0b2",
+              "date": "2025-10-13T00:00:00.0000000Z",
+              "localizedDescription": "Adds support for JIT on iOS 26 using StikDebug.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v5.0.0b2/Non-Jailbroken.ipa",
+              "size": 17958943
+            },
+            {
+              "version": "5.0.0b1",
+              "date": "2025-10-11T17:00:00.0000000Z",
+              "localizedDescription": "This is the second public beta build based on the rewritten DolphiniOS code.\n\niOS 14 is required to run this build.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v5.0.0b1/Non-Jailbroken.ipa",
+              "size": 17958943
+            },
+            {
+              "version": "4.0.0b8",
+              "date": "2025-01-19T00:00:00.0000000Z",
+              "localizedDescription": "This is the second public beta build based on the rewritten DolphiniOS code.\n\niOS 14 is required to run this build.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v4.0.0b8/Non-Jailbroken.ipa",
+              "size": 15830129
+            },
+            {
+              "version": "4.0.0b7",
+              "date": "2024-01-21T20:30:00.0000000Z",
+              "localizedDescription": "This is the first build based on the rewritten DolphiniOS code.\n\niOS 14 is required to run this build.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v4.0.0b7/Non-Jailbroken.ipa",
+              "size": 13775833
+            },
+            {
+              "version": "3.2.1b1",
+              "date": "2022-07-05T18:00:00-04:00",
+              "localizedDescription": "This update contains the following changes:\n\n- Fixed ubershaders.\n- Fixed fastmem crashing on iOS 16 betas.\n\nThe next beta build will be based off the rewritten DolphiniOS source code.\n\nFor more information, see https://oatmealdome.me/blog/dolphinios-ver-3-2-0/.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin/releases/download/3.2.1b1-213/DolphiniOS-NJB-Beta-Universal-3.2.1b1-213.ipa",
+              "size": 80291610
+            }
+          ],
+          "tintColor": "ffbb3d"
+        },
+        {
+          "bundleIdentifier": "net.nerd.iNDS",
+          "name": "iNDS",
+          "developerName": "iNDS Team",
+          "localizedDescription": "iNDS is a derivation of the previous Nintendo DS emulator apps for iOS: nds4ios and Nitrogen. The iNDS Team release of iNDS is a fork of the original iNDS emulator by William Cobb. The iNDS Team aims to create a version that is driven by support from the community, adding trusted contributors to the team over time so that pull requests and issues do not sit untouched.\n\nCurrently, emulation is powered by the DeSmuME threaded ARM interpreter and runs at nearly full speed on the iPhone 5 and above....",
+          "iconURL": "https://i.imgur.com/DbWJeF8.png",
+          "version": "1.10.8",
+          "versionDate": "2021-03-01T22:39:20Z",
+          "versionDescription": "Version 1.10.8 fixes the cover art system, thus closing #190. ~~There also appears to be an issue with the previous Cydia release being corrupted, so hopefully, that is fixed in this version.~~\n\n**Full Changelog**\n- Fixed cover art system (#203). Thanks, @unlmtd.\n- Fixed compilation errors (#191). Thanks, @jdkula.",
+          "downloadURL": "https://github.com/iNDS-Team/iNDS/releases/download/v1.10.8/iNDS.ipa",
+          "size": 8553596,
+          "versions": [
+            {
+              "version": "1.10.8",
+              "date": "2021-03-01T22:39:20Z",
+              "localizedDescription": "Version 1.10.8 fixes the cover art system, thus closing #190. ~~There also appears to be an issue with the previous Cydia release being corrupted, so hopefully, that is fixed in this version.~~\n\n**Full Changelog**\n- Fixed cover art system (#203). Thanks, @unlmtd.\n- Fixed compilation errors (#191). Thanks, @jdkula.",
+              "downloadURL": "https://github.com/iNDS-Team/iNDS/releases/download/v1.10.8/iNDS.ipa",
+              "size": 8553596
+            }
+          ],
+          "tintColor": "#fc2125"
+        },
+        {
+          "bundleIdentifier": "com.example.mame4ios",
+          "name": "MAME4iOS",
+          "developerName": "yoshisuga",
+          "localizedDescription": "MAME stands for Multi Arcade Machine Emulator. This app lets you play arcade games from the past 30+ years on your iPhone, iPad, macOS, or AppleTV.\n\nMore than 2000 games are supported, and the currently supported romset version is MAME 0.139u1 (September 2010).\n\nOther nifty features include:\n* 64-bit binary to run on modern and future iOS devices\n* Supports modern device screen sizes, including iPhone X/XR/XS/XS Max and iPad Pro\n* A native iOS/iPadOS/tvOS frontend (by @ToddLa, new in 2020!)\n* A...",
+          "iconURL": "https://i.imgur.com/gZCjhLl.png",
+          "version": "2022.5",
+          "versionDate": "2022-12-12T02:16:35Z",
+          "versionDescription": "# 2022.5\n\n* Updated to [MAME 250](https://www.mamedev.org/releases/whatsnew_0250.txt).\n* tvOS UX: use a Alert instead of a inline Segmented Control.\n* Show upload feedback in Web Server UX.\n* Added `Make First Favorite` to game context menu.",
+          "downloadURL": "https://github.com/yoshisuga/MAME4iOS/releases/download/2022.5/MAME4iOS-2022.5-139.ipa",
+          "size": 52332306,
+          "versions": [
+            {
+              "version": "2022.5",
+              "date": "2022-12-12T02:16:35Z",
+              "localizedDescription": "# 2022.5\n\n* Updated to [MAME 250](https://www.mamedev.org/releases/whatsnew_0250.txt).\n* tvOS UX: use a Alert instead of a inline Segmented Control.\n* Show upload feedback in Web Server UX.\n* Added `Make First Favorite` to game context menu.",
+              "downloadURL": "https://github.com/yoshisuga/MAME4iOS/releases/download/2022.5/MAME4iOS-2022.5-139.ipa",
+              "size": 52332306
+            },
+            {
+              "version": "2022.3",
+              "date": "2022-09-17T02:33:58Z",
+              "localizedDescription": "# 2022.3\n\n# Version 2022.3\n\n* iOS 16 support",
+              "downloadURL": "https://github.com/yoshisuga/MAME4iOS/releases/download/2022.3/MAME4tvOS-2022.3-139.ipa",
+              "size": 46033990
+            }
+          ],
+          "tintColor": "#51bacc"
+        },
+        {
+          "bundleIdentifier": "com.zrc.BudgetingBuddy",
+          "name": "OldOS",
+          "developerName": "zzanehip",
+          "localizedDescription": "OldOS is a testament to the days of yesteryear, showcasing what iOS once was ten years ago. The ethos of the app is to merge the technologies of today with a pixel-perfect recreation of the user experience of the past. The vast majority of apps in OldOS are fully functional — meaning they seamlessly integrate with the data on your phone to deliver a live, emulator-esque experience. What does this mean? Well, you can play your music in iPod, get directions in Maps, surf the web in Safari, view th...",
+          "iconURL": "https://raw.githubusercontent.com/zzanehip/The-OldOS-Project/master/OldOS/OldOS/Assets.xcassets/AppIcon.appiconset/1024.png",
+          "version": "1.0",
+          "versionDate": "2025-12-07T21:25:30Z",
+          "versionDescription": "# IPA V2.0 Build 7\n\n2.0 (7):\n- New Weather backend and added performance improvements\n- Updated home button \n- Everything else in 2.0 (1) - 2.0 (6)\n\nNOTE: BundleIdentifier changed in this version and automatic updates have been disabled until manual install occurs.",
+          "downloadURL": "https://github.com/zzanehip/The-OldOS-Project/releases/download/2.0_7/OldOS.ipa",
+          "size": 83206660,
+          "versions": [
+            {
+              "version": "1.0",
+              "date": "2025-12-07T21:25:30Z",
+              "localizedDescription": "# IPA V2.0 Build 7\n\n2.0 (7):\n- New Weather backend and added performance improvements\n- Updated home button \n- Everything else in 2.0 (1) - 2.0 (6)\n\nNOTE: BundleIdentifier changed in this version and automatic updates have been disabled until manual install occurs.",
+              "downloadURL": "https://github.com/zzanehip/The-OldOS-Project/releases/download/2.0_7/OldOS.ipa",
+              "size": 83206660
+            },
+            {
+              "version": "2.0",
+              "date": "2025-06-29T18:02:05Z",
+              "localizedDescription": "# IPA V2.0 Build 1\n\n2.0 (1):\n\nWhere to begin. I think, first and foremost a sorry is in order — college, life, work all got in the way. This update, and my goal with it, is to bring the project back from the dead so to speak. In doing so, the codebase has been retooled and refactored, APIs have been restored, and compilation errors have been resolved. In the same vein, all (or maybe most?) bugs related to changes in iOS/Swift/SwiftUI over the past few years have been resolved. My goal is to put...",
+              "downloadURL": "https://github.com/zzanehip/The-OldOS-Project/releases/download/2.0_1/OldOS.ipa",
+              "size": 108485082
+            },
+            {
+              "version": "1.0",
+              "date": "2021-11-23T19:01:20Z",
+              "localizedDescription": "# IPA V1.0 Build 18\n\n1.0 (18):\n- Mail is here! This is a full-blown email client, no ifs, ands, or buts\n- View mailboxes, read emails, move emails, manage inbox, and send emails\n- Fixes to YouTube backend\n- Other bug fixes",
+              "downloadURL": "https://github.com/zzanehip/The-OldOS-Project/releases/download/1.0_18/OldOS.ipa",
+              "size": 88173533
+            }
+          ],
+          "tintColor": "#181818"
+        },
+        {
+          "bundleIdentifier": "science.xnu.undecimus",
+          "name": "unc0ver",
+          "developerName": "Pwn20wnd",
+          "localizedDescription": "unc0ver is an advanced jailbreaking tool for iOS devices. Jailbreaking with unc0ver unlocks the true power of your iDevice. Customize the appearance of your device, gain full control over how your device operates, obtain access to hidden features of iOS, and more.\n\nCompatibility:\n* unc0ver supports iOS 11.0 through to iOS 14.3 (Excluding 13.5.1 and 13.3.1)\n\nStability:\n* Utilizing the latest stable APT and Mobile Substrate, stability is guaranteed.\n\nSecurity:\n* Utilizing native system sandbox exc...",
+          "iconURL": "https://i.imgur.com/5aehDxj.png",
+          "version": "8.0.2",
+          "versionDate": "2021-12-29T21:35:42Z",
+          "versionDescription": "# v8.0.2 Release\n\n- Add exploit guidance to improve reliability on A12-A13 iPhones running iOS 14.6-14.8\n- Fix exploit reliability on iPhone XS devices running iOS 14.6-14.8",
+          "downloadURL": "https://unc0ver.dev/downloads/8.0.2/9e44edfbfd1905cadf23c3b9ad1d5bed683ce061/unc0ver_Release_8.0.2.ipa",
+          "size": 54489484,
+          "versions": [
+            {
+              "version": "8.0.2",
+              "date": "2021-12-29T21:35:42Z",
+              "localizedDescription": "# v8.0.2 Release\n\n- Add exploit guidance to improve reliability on A12-A13 iPhones running iOS 14.6-14.8\n- Fix exploit reliability on iPhone XS devices running iOS 14.6-14.8",
+              "downloadURL": "https://unc0ver.dev/downloads/8.0.2/9e44edfbfd1905cadf23c3b9ad1d5bed683ce061/unc0ver_Release_8.0.2.ipa",
+              "size": 54489484
+            }
+          ],
+          "tintColor": "#101216"
+        },
+        {
+          "bundleIdentifier": "ru.nonamedude.iTorrent",
+          "name": "iTorrent",
+          "developerName": "XITRIX",
+          "localizedDescription": "iTorrent is an ordinary torrent client for iOS with Files app support.\n\nWhat can this app do:\n\n• Download in the background\n• Sequential download (use VLC to watch films while loading)\n• Add torrent files from Share menu (Safari and other apps)\n• Add magnet links directly from Safari\n• Store files in Files app (iOS 11+)\n• File sharing directly from app\n• Download torrent by link\n• Download torrent by magnet\n• Send notification on torrent downloaded\n• FTP Server (unstable)\n• Select files to downl...",
+          "iconURL": "https://i.imgur.com/C3KwMP5.png",
+          "version": "1.8.3",
+          "versionDate": "2020-09-20",
+          "versionDescription": "What's new:\n\n• Text accessibility support added\n• Huge backend refactoring\n• Libtorrent updated to 1.2.9\n• Minor UI improvements\n• Many bugs fixed (possibly new ones added)",
+          "downloadURL": "https://github.com/XITRIX/iTorrent/releases/download/v1.8.3/iTorrent.ipa",
+          "size": 21218913,
+          "versions": [
+            {
+              "version": "1.8.3",
+              "date": "2020-09-20",
+              "localizedDescription": "What's new:\n\n• Text accessibility support added\n• Huge backend refactoring\n• Libtorrent updated to 1.2.9\n• Minor UI improvements\n• Many bugs fixed (possibly new ones added)",
+              "downloadURL": "https://github.com/XITRIX/iTorrent/releases/download/v1.8.3/iTorrent.ipa",
+              "size": 21218913
+            }
+          ],
+          "tintColor": "#e32b3c"
+        },
+        {
+          "bundleIdentifier": "com.rileytestut.GBA4iOS",
+          "name": "GBA4iOS",
+          "developerName": "Riley Testut",
+          "localizedDescription": "Classic Gaming, Meet iOS.\n\nWhile iPhone and iOS have brought a new era of gaming upon us, there will always be room in our hearts for those classic games from decades ago. Unfortunately, there has been no easy way for people to play these games whenever they so desired...that is, until now. GBA4iOS was made for one purpose and one purpose only: to help everyone relive their favorite games from their past. Now, every where you take your iPhone, iPad, or iPod Touch, you can bring and play your cla...",
+          "iconURL": "https://i.imgur.com/SBrqO9g.png",
+          "version": "2.1",
+          "versionDate": "2020-03-24T14:30:00-07:00",
+          "versionDescription": "Initial AltStore release!",
+          "downloadURL": "https://f000.backblazeb2.com/file/altstore/sources/demo/GBA4iOS.ipa",
+          "size": 7924507,
+          "versions": [
+            {
+              "version": "2.1",
+              "date": "2020-03-24T14:30:00-07:00",
+              "localizedDescription": "Initial AltStore release!",
+              "downloadURL": "https://f000.backblazeb2.com/file/altstore/sources/demo/GBA4iOS.ipa",
+              "size": 7924507
+            }
+          ],
+          "tintColor": "78209d"
+        },
+        {
+          "bundleIdentifier": "com.libretro.RetroArchiOS11",
+          "name": "RetroArch",
+          "developerName": "libretro",
+          "localizedDescription": "RetroArch is a frontend for a plethora of emulators. Almost every Retro console can be run using one of RetroArch's downloadable cores.\n\nThere are several ways to customize your experience by installing different themes, rearranging your touchscreen controls, and downloading game box art.\nRetroArch enables you to run classic games on a wide range of computers and consoles through its slick graphical interface. Settings are also unified so configuration is done once and for all.\n\nIn addition to t...",
+          "iconURL": "https://i.imgur.com/pqgVB0v.png",
+          "version": "1.12.0",
+          "versionDate": "2022-10-17",
+          "versionDescription": "Many bug fixes and quality of life improvements. See full changelog for details: https://github.com/libretro/RetroArch/blob/master/CHANGES.md",
+          "downloadURL": "https://buildbot.libretro.com/stable/1.12.0/apple/ios-arm64/RetroArch.ipa",
+          "size": 435770036,
+          "versions": [
+            {
+              "version": "1.12.0",
+              "date": "2022-10-17",
+              "localizedDescription": "Many bug fixes and quality of life improvements. See full changelog for details: https://github.com/libretro/RetroArch/blob/master/CHANGES.md",
+              "downloadURL": "https://buildbot.libretro.com/stable/1.12.0/apple/ios-arm64/RetroArch.ipa",
+              "size": 435770036
+            },
+            {
+              "version": "1.9.0",
+              "date": "2020-08-07",
+              "localizedDescription": "Many bug fixes and quality of life improvements. See full changelog for details: https://github.com/libretro/RetroArch/blob/master/CHANGES.md",
+              "downloadURL": "https://github.com/QuarkSources/quarksources.github.io/releases/download/v1.0/RetroArch.ipa",
+              "size": 255389680
+            }
+          ],
+          "tintColor": "#000000"
+        },
+        {
+          "bundleIdentifier": "com.louisanslow.record",
+          "name": "Rewound",
+          "developerName": "Louis Anslow",
+          "localizedDescription": "Rewound uses your Apple Music library and displays it in the nostalgic style of an old spin-wheel iPod.",
+          "iconURL": "https://i.imgur.com/LfIRxqb.png",
+          "version": "2019.7",
+          "versionDate": "2019-12-09",
+          "versionDescription": "Small fixes.",
+          "downloadURL": "https://github.com/QuarkSources/quarksources.github.io/releases/download/v1.0/Rewound.ipa",
+          "size": 5628716,
+          "versions": [
+            {
+              "version": "2019.7",
+              "date": "2019-12-09",
+              "localizedDescription": "Small fixes.",
+              "downloadURL": "https://github.com/QuarkSources/quarksources.github.io/releases/download/v1.0/Rewound.ipa",
+              "size": 5628716
+            }
+          ],
+          "tintColor": "#9e968d"
+        },
+        {
+          "bundleIdentifier": "org.scummvm.scummvm",
+          "name": "ScummVM",
+          "developerName": "ScummVM Team",
+          "localizedDescription": "ScummVM is a program which allows you to run certain classic graphical point-and-click adventure games and role-playing games, provided you already have their data files. The clever part about this: ScummVM just replaces the executables shipped with the games, allowing you to play them on systems for which they were never designed!\n\nScummVM supports a huge library of adventures with over 250 games in total. It supports many classics published by legendary studios like LucasArts, Sierra On-Line,...",
+          "iconURL": "https://i.imgur.com/sSQhbwJ.png",
+          "version": "2.6.0",
+          "versionDate": "2022-07-25",
+          "versionDescription": "Bug fixes.",
+          "downloadURL": "https://downloads.scummvm.org/frs/scummvm/2.6.0/scummvm-2.6.0-ios.ipa",
+          "size": 92033520,
+          "versions": [
+            {
+              "version": "2.6.0",
+              "date": "2022-07-25",
+              "localizedDescription": "Bug fixes.",
+              "downloadURL": "https://downloads.scummvm.org/frs/scummvm/2.6.0/scummvm-2.6.0-ios.ipa",
+              "size": 92033520
+            },
+            {
+              "version": "2.2.0",
+              "date": "2020-09-13",
+              "localizedDescription": "Bug fixes.",
+              "downloadURL": "https://github.com/QuarkSources/quarksources.github.io/releases/download/v1.0/ScummVM.ipa",
+              "size": 57222372
+            }
+          ],
+          "tintColor": "#bf6a27"
+        },
+        {
+          "bundleIdentifier": "net.namedfork.minivmac",
+          "name": "Mini vMac",
+          "developerName": "Gryphel Project & zydeco",
+          "localizedDescription": "Features\n\n• Emulates Mac Plus, Mac II or Mac 128K\n• Full simulated keyboard (including all Mac keys)\n• Full sound output\n• Uses external keyboard if available\n• Regulable emulation speed\n• Easy(ish) to import/export disk images\n\nPlease check out the github README for usage instructions: https://github.com/zydeco/minivmac4ios",
+          "iconURL": "https://i.imgur.com/MGxGvKR.png",
+          "version": "2.6",
+          "versionDate": "2024-07-09T16:09:01Z",
+          "versionDescription": "# Mini vMac for iOS v2.6\n\n* Added 512×384 variant of Mac II\n* Requires iOS 13.4\n    * Dropping 32-bit support (iOS 9) made the app smaller\n* Prefer pixel-perfect scaling when display scaling filter is set to nearest\n* Auto-hide iOS home indicator\n* Partially fix some command-key shortcuts going to iOS instead of the emulated Mac (#45)\n    * ⌘-w and most others will get passed to the emulated machine if it's running\n    * ⌘-q and ⌘-h don't seem interceptable, the app doesn't receive any key event...",
+          "downloadURL": "https://github.com/zydeco/minivmac4ios/releases/download/v2.6/minivmac4ios-2.6.ipa",
+          "size": 668434,
+          "versions": [
+            {
+              "version": "2.6",
+              "date": "2024-07-09T16:09:01Z",
+              "localizedDescription": "# Mini vMac for iOS v2.6\n\n* Added 512×384 variant of Mac II\n* Requires iOS 13.4\n    * Dropping 32-bit support (iOS 9) made the app smaller\n* Prefer pixel-perfect scaling when display scaling filter is set to nearest\n* Auto-hide iOS home indicator\n* Partially fix some command-key shortcuts going to iOS instead of the emulated Mac (#45)\n    * ⌘-w and most others will get passed to the emulated machine if it's running\n    * ⌘-q and ⌘-h don't seem interceptable, the app doesn't receive any key event...",
+              "downloadURL": "https://github.com/zydeco/minivmac4ios/releases/download/v2.6/minivmac4ios-2.6.ipa",
+              "size": 668434
+            },
+            {
+              "version": "2.5",
+              "date": "2022-05-26T18:30:55Z",
+              "localizedDescription": "# Mini vMac for iOS 2.5\n\n* Update to Mini vMac 37.03 beta\n* Fixed crash when deleting disk images on iPad\n* Adds recently used disks to quick actions menu\n* Removed custom presentation modes for disk and settings screens\n* Doesn't show \"The developer of this app needs to update it to work with this version of iOS\" error when installing IPA on iOS 15",
+              "downloadURL": "https://github.com/zydeco/minivmac4ios/releases/download/v2.5/minivmac4ios-2.5.ipa",
+              "size": 1194371
+            }
+          ],
+          "tintColor": "#dd2b03"
+        },
+        {
+          "bundleIdentifier": "com.dry05.filzaescaped11-12",
+          "name": "Filza Escaped",
+          "developerName": "Bas vT",
+          "localizedDescription": "It's just normal Filza but for jailed iPhones running iOS 12.1.3 - 13.4.1. This is possible using the Psychic Paper exploit to gain greater file access on stock iOS. Since the exploit used here was patched in iOS 13.5, do not expect many further updates to this application and it will likely never work the same on iOS 13.5 and up.",
+          "iconURL": "https://i.imgur.com/VsEGbQN.png",
+          "version": "3.7",
+          "versionDate": "2020-05-04",
+          "versionDescription": "iOS 13 support.",
+          "downloadURL": "https://github.com/QuarkSources/quarksources.github.io/releases/download/v1.0/Filza-Escaped.ipa",
+          "size": 10832361,
+          "versions": [
+            {
+              "version": "3.7",
+              "date": "2020-05-04",
+              "localizedDescription": "iOS 13 support.",
+              "downloadURL": "https://github.com/QuarkSources/quarksources.github.io/releases/download/v1.0/Filza-Escaped.ipa",
+              "size": 10832361
+            }
+          ],
+          "tintColor": "#d5ad0b"
+        },
+        {
+          "bundleIdentifier": "com.wh0ba.xpatcher",
+          "name": "XPatcher",
+          "developerName": "Wh0ba",
+          "localizedDescription": "XPatcher is a GUI front-end for flips, libppf, xdelta, and libRUP patching libraries.\n\nThis app allows you to apply patches to files on your iOS devices, mostly used to apply rom hacks to video game roms with a simple to use interface to make it as user-friendly as possible.",
+          "iconURL": "https://i.imgur.com/cgrsWgC.png",
+          "version": "2.2",
+          "versionDate": "2022-01-07T10:15:55Z",
+          "versionDescription": "# File hashes when selecting files\n\n### XPatcher 2.2\n### A small updated with a little feature \n\nNow when you select a file in the Documents tab, it will show SHA1, MD5, and CRC32 hashes of the selected file.\nclosing #5\nother changes might be adding .vcdiff to the recognized patch formats (XDelta) but so far it seems kinda broken as stated in #6 .\n\n**Full Changelog**: https://github.com/Wh0ba/XPatcher/compare/2.0...v2.2",
+          "downloadURL": "https://github.com/Wh0ba/XPatcher/releases/download/v2.2/XPatcher_2.2.ipa",
+          "size": 357189,
+          "versions": [
+            {
+              "version": "2.2",
+              "date": "2022-01-07T10:15:55Z",
+              "localizedDescription": "# File hashes when selecting files\n\n### XPatcher 2.2\n### A small updated with a little feature \n\nNow when you select a file in the Documents tab, it will show SHA1, MD5, and CRC32 hashes of the selected file.\nclosing #5\nother changes might be adding .vcdiff to the recognized patch formats (XDelta) but so far it seems kinda broken as stated in #6 .\n\n**Full Changelog**: https://github.com/Wh0ba/XPatcher/compare/2.0...v2.2",
+              "downloadURL": "https://github.com/Wh0ba/XPatcher/releases/download/v2.2/XPatcher_2.2.ipa",
+              "size": 357189
+            }
+          ],
+          "tintColor": "#ff767d"
+        },
+        {
+          "bundleIdentifier": "app.ish.iSH",
+          "name": "iSH",
+          "developerName": "Theodore Dubois and contributors",
+          "localizedDescription": "iSH is a project to get a Linux shell environment running locally on your iOS device, using a usermode x86 emulator.",
+          "iconURL": "https://ish.app/assets/icon-full.png",
+          "version": "1.3.2",
+          "versionDate": "2023-05-20T23:52:43Z",
+          "versionDescription": "# iSH 1.3.2 (build 494)\n\nFixed bugs:\n- Make better diagnostics work in the file provider too, to diagnose Files app issues",
+          "downloadURL": "https://github.com/ish-app/ish/releases/download/builds/494/iSH.ipa",
+          "size": 4232682,
+          "versions": [
+            {
+              "version": "1.3.2",
+              "date": "2023-05-20T23:52:43Z",
+              "localizedDescription": "# iSH 1.3.2 (build 494)\n\nFixed bugs:\n- Make better diagnostics work in the file provider too, to diagnose Files app issues",
+              "downloadURL": "https://github.com/ish-app/ish/releases/download/builds/494/iSH.ipa",
+              "size": 4232682
+            },
+            {
+              "version": "1.3",
+              "date": "2023-04-23T04:46:13Z",
+              "localizedDescription": "# iSH 1.3 (build 482)\n\nNew stuff:\n- iSH now supports custom themes\n- Preferences are now exposed via procfs\n- Some more app icon choices\n- Hyperlinks created by OSC 8 are underlined instead of invisible\n\nFixed bugs:\n- Forward SO_RCVTIMEO, SO_SNDTIMEO in setsockopts to support snac\n- Add about four dozen SIMD instructions to improve support for nodejs and Rust\n- Fix bottom keyboard inset for iPad, Stage Manager, and devices with no home button\n- Implement /proc/pid/task to fix recent versions of...",
+              "downloadURL": "https://github.com/ish-app/ish/releases/download/builds/482/iSH.ipa",
+              "size": 4183791
+            },
+            {
+              "version": "1.2.3",
+              "date": "2021-02-25T06:06:58+00:00",
+              "localizedDescription": "Automated daily build",
+              "downloadURL": "https://github.com/ish-app/ish/releases/download/builds/458/iSH.ipa",
+              "size": 4183190
+            }
+          ],
+          "tintColor": "#000000"
+        },
+        {
+          "bundleIdentifier": "com.virtualapplications.play",
+          "name": "Play!",
+          "developerName": "Jean-Philip Desjardins",
+          "localizedDescription": "Play! is a portable PlayStation2 emulator. The focus of the project is on making PlayStation2 emulation easy and accessible. Just pop in your favorite game's disc and have fun!\n\n• No BIOS required. Play! is an high-level emulator.\n• Easy configuration. No custom settings to fix specific games.\n• Available on many platforms, making sure the experience is the same quality everywhere.",
+          "iconURL": "https://i.imgur.com/NOi1cdl.png",
+          "version": "0.58",
+          "versionDate": "2022-12-22",
+          "versionDescription": "Bug fixes.",
+          "downloadURL": "https://purei.org/downloads/play/stable/0.58/Play.ipa",
+          "size": 13389347,
+          "versions": [
+            {
+              "version": "0.58",
+              "date": "2022-12-22",
+              "localizedDescription": "Bug fixes.",
+              "downloadURL": "https://purei.org/downloads/play/stable/0.58/Play.ipa",
+              "size": 13389347
+            },
+            {
+              "version": "0.56",
+              "date": "2022-09-13",
+              "localizedDescription": "Bug fixes.",
+              "downloadURL": "https://purei.org/downloads/play/stable/0.56/Play.ipa",
+              "size": 13371703
+            },
+            {
+              "version": "0.50",
+              "date": "2022-03-07",
+              "localizedDescription": "Bug fixes.",
+              "downloadURL": "https://github.com/QuarkSources/quarksources.github.io/releases/download/v1.0/Play.ipa",
+              "size": 12346902
+            }
+          ],
+          "tintColor": "#5f5fff"
+        },
+        {
+          "bundleIdentifier": "it.ned.appdb-ios",
+          "name": "appdb",
+          "developerName": "ned",
+          "localizedDescription": "A fully-featured iOS client for appdb.to written in Swift 5 (iOS 10+).",
+          "iconURL": "https://i.imgur.com/vmryx82.png",
+          "version": "1.1.6",
+          "versionDate": "2023-08-24T09:47:24Z",
+          "versionDescription": "# Release 1.1.6\n\nUpdate to latest appdb API version, fix bugs, replace old PLUS options",
+          "downloadURL": "https://github.com/n3d1117/appdb/releases/download/v1.1.6/appdb-v1.1.6-stev3fvcks.ipa",
+          "size": 23229778,
+          "versions": [
+            {
+              "version": "1.1.6",
+              "date": "2023-08-24T09:47:24Z",
+              "localizedDescription": "# Release 1.1.6\n\nUpdate to latest appdb API version, fix bugs, replace old PLUS options",
+              "downloadURL": "https://github.com/n3d1117/appdb/releases/download/v1.1.6/appdb-v1.1.6-stev3fvcks.ipa",
+              "size": 23229778
+            },
+            {
+              "version": "1.1.5",
+              "date": "2023-04-06T07:51:43Z",
+              "localizedDescription": "# Release 1.1.5\n\nSwitch between available Free Enterprise Signing certificates\nSupport for listing and deleting IPA Cache files\nShow download statistics on app detail page\nFix the bug on status page not showing some values\nAdd black icon\nAdd translations for icon chooser\nMake disabling ads easy and disabled by default\nCompletely remove old \"PRO\" stuff",
+              "downloadURL": "https://github.com/n3d1117/appdb/releases/download/v1.1.5/appdb-v1.1.5-stev3fvcks.ipa",
+              "size": 24408468
+            },
+            {
+              "version": "1.1.4",
+              "date": "2023-04-03T23:20:04Z",
+              "localizedDescription": "# Release 1.1.4\n\nSupport for Free Enterprise Signing\nSupport for appdb PLUS\nFull support for latest appdb features\nSupport for injecting dylibs, frameworks and debs into apps - Make sure to enable \"Ask for installation options\" in Settings!\nSupport for AltStore repos\nSupport for displaying link reports and link compatibility\nVarious UI and bug fixes",
+              "downloadURL": "https://github.com/n3d1117/appdb/releases/download/v1.1.4/appdb_1.1.4.ipa",
+              "size": 24356196
+            },
+            {
+              "version": "1.1.3",
+              "date": "2022-03-26T21:12:55Z",
+              "localizedDescription": "# Release 1.1.3\n\n- Full support for new v1.5 APIs\n- Support new installation options (patch in-app, push notifications, app duplication, game trainer etc...). Make sure to enable \"Ask for installation options\" in Settings!\n- Added alternate icons! You can now change app icon from settings, check out the new shiny colors!\n- Various UI fixes and iOS 15 specific improvements",
+              "downloadURL": "https://github.com/n3d1117/appdb/releases/download/v1.1.3/appdb_1.1.3_hotfix4.ipa",
+              "size": 25756822
+            }
+          ],
+          "tintColor": "#007ed8"
+        },
+        {
+          "bundleIdentifier": "org.coolstar.odyssey",
+          "name": "Odyssey",
+          "developerName": "Odyssey Team",
+          "localizedDescription": "Supporting iOS Versions: 13.0 - 13.7.\nOdyssey is the first jailbreak to be written almost entirely in Swift. Completely open source and welcomes community contributions and pull requests, as a tribute to the dearly departed s0uthwes and his continued optimism and faith in the project. Comes with the open source Procursus bootstrap, designed from the ground up with openness and compatiblity in mind. Along with a new tweak injection platform, libhooker.",
+          "iconURL": "https://theodyssey.dev/assets/images/icon.png",
+          "version": "1.4.3",
+          "versionDate": "2023-04-03",
+          "versionDescription": "- Update Sileo to 2.3-1",
+          "downloadURL": "https://github.com/Odyssey-Team/Odyssey/releases/download/1.4.3/Odyssey-1.4.3.ipa",
+          "size": 27200000,
+          "versions": [
+            {
+              "version": "1.4.3",
+              "date": "2023-04-03",
+              "localizedDescription": "- Update Sileo to 2.3-1",
+              "downloadURL": "https://github.com/Odyssey-Team/Odyssey/releases/download/1.4.3/Odyssey-1.4.3.ipa",
+              "size": 27200000
+            },
+            {
+              "version": "1.4.2",
+              "date": "2022-02-18",
+              "localizedDescription": "- Update Sileo to 2.3\n- Replace Packix with Havoc as default repo",
+              "downloadURL": "https://github.com/Odyssey-Team/Odyssey/releases/download/1.4.2/Odyssey-1.4.2.ipa",
+              "size": 27200000
+            }
+          ],
+          "tintColor": "D287F4"
+        },
+        {
+          "bundleIdentifier": "com.utmapp.UTM",
+          "name": "UTM",
+          "developerName": "osy",
+          "localizedDescription": "UTM is a full featured virtual machine host for iOS. In short, it allows you to run Windows, Android, and more on your iPhone and iPad.\nThis version requires using AltJIT or iOS < 14.0 or iOS 14.2-14.4 (A14+ devices only). Install UTM SE for slower emulation without JIT.\n\n\nMore information at https://getutm.app/\n\nFeatures:\n\n• Emulate any Processor\n30+ processors supported by qemu including x86_64, ARM64, and RISC-V\n• Run any Operating System\nWindows, Linux, and more natively and securely on iOS...",
+          "iconURL": "https://alt.getutm.app/icon.png",
+          "version": "4.3.5",
+          "versionDate": "2023-08-04T23:53:11Z",
+          "versionDescription": "## Highlights\n* **Rewrite of QEMU support internals.** Much of the code to support QEMU has been refactored into a new project, [QEMUKit](https://github.com/utmapp/QEMUKit), which will make it easier to support QEMU changes as well as support for new platforms.\n* **TPM 2.0 and Secure Boot** This is required for Windows 11 updates to 22H2. To enable TPM on an existing virtual machine (only x86_64, i386, and ARM64 architectures are supported), open the VM settings, go to the QEMU page and select \"...",
+          "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.3.5/UTM.ipa",
+          "size": 123210353,
+          "versions": [
+            {
+              "version": "4.3.5",
+              "date": "2023-08-04T23:53:11Z",
+              "localizedDescription": "## Highlights\n* **Rewrite of QEMU support internals.** Much of the code to support QEMU has been refactored into a new project, [QEMUKit](https://github.com/utmapp/QEMUKit), which will make it easier to support QEMU changes as well as support for new platforms.\n* **TPM 2.0 and Secure Boot** This is required for Windows 11 updates to 22H2. To enable TPM on an existing virtual machine (only x86_64, i386, and ARM64 architectures are supported), open the VM settings, go to the QEMU page and select \"...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.3.5/UTM.ipa",
+              "size": 123210353
+            },
+            {
+              "version": "4.3.4",
+              "date": "2023-08-02T08:33:55Z",
+              "localizedDescription": "## Highlights\n* **QEMU backend updated to v8.0.2**\n* **Rewrite of QEMU support internals.** Much of the code to support QEMU has been refactored into a new project, [QEMUKit](https://github.com/utmapp/QEMUKit), which will make it easier to support QEMU changes as well as support for new platforms. This means that v4.3.1 may contain a lot of UI bugs as testing is needed to make sure the new internals match up with the existing UI. Please help us by reporting any such issue you stumble upon.\n* **T...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.3.4/UTM.ipa",
+              "size": 127184615
+            },
+            {
+              "version": "4.2.5",
+              "date": "2023-04-25T05:29:12Z",
+              "localizedDescription": "## Highlights\n* (iOS SE) **TCTI backend updates**. Vector instruction support can improve the performance of certain workloads.\n* (macOS) **Guest interface commands**. New commands accessible from the scripting interface as well as the command line interface (utmctl) can be used to read/write files, execute commands, and list IP addresses. These commands require QEMU guest agent to be installed.\n* (macOS) **Scripting interface additions**. The scripting interface now allows for creation of a new...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.2.5/UTM.ipa",
+              "size": 121911309
+            },
+            {
+              "version": "4.2.4",
+              "date": "2023-04-23T22:15:49Z",
+              "localizedDescription": "## Highlights\n* (iOS SE) **TCTI backend updates**. Vector instruction support can improve the performance of certain workloads.\n* (macOS) **Guest interface commands**. New commands accessible from the scripting interface as well as the command line interface (utmctl) can be used to read/write files, execute commands, and list IP addresses. These commands require QEMU guest agent to be installed.\n* (macOS) **Scripting interface additions**. The scripting interface now allows for creation of a new...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.2.4/UTM.ipa",
+              "size": 121701488
+            },
+            {
+              "version": "4.1.6",
+              "date": "2023-02-27T02:28:31Z",
+              "localizedDescription": "This is the same release as v4.1.5 but with the change to default enable GPU acceleration for Linux reverted. This is due to a number of guest-side driver issues in the latest version of Mesa (#4983). As a result of these issues, we decided to disable GPU acceleration in Linux by default for new VMs created by the wizard. If you have an existing VM with graphical issues, you can disable GPU acceleration by going into the VM settings, under Display, change the Emulated Display Card to `virtio-gpu...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.1.6/UTM.ipa",
+              "size": 121696501
+            },
+            {
+              "version": "4.1.5",
+              "date": "2023-01-04T04:12:52Z",
+              "localizedDescription": "## Highlights\n* **QEMU backend updated to v7.2.0**. Also updated usbredir (0.13.0), virglrenderer (latest commit), ANGLE (latest commit)\n* **Improved renderer backend**. Lots of bug fixes and stability improvements to GPU accelerated Linux VMs (most common crashes when GPU acceleration is enabled should be gone now). New option to change the renderer backend to ANGLE Metal and limit FPS (in Preferences). Switching to Metal is highly recommended.\n* (iOS) **TrollStore build (UTM.HV.ipa) now suppor...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.1.5/UTM.ipa",
+              "size": 121694840
+            },
+            {
+              "version": "4.0.9",
+              "date": "2022-10-21T16:16:34Z",
+              "localizedDescription": "## Highlights\n* **Multiple display and headless display is now supported for QEMU machines.** You can configure 0 or more displays as well as 0 or more builtin terminal consoles. On macOS, a new window will be created for each display and builtin terminal. On iOS, you can create multiple windows (iPad) as well as plug in an external display or AirPlay (iPad or iPhone) and assign outputs to each window.\n* **Ventura updates to Virtualization.** macOS Ventura introduces new features that is now int...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.0.9/UTM.ipa",
+              "size": 138928961
+            },
+            {
+              "version": "4.0.8",
+              "date": "2022-10-19T17:54:08Z",
+              "localizedDescription": "## Highlights\n* **Multiple display and headless display is now supported for QEMU machines.** You can configure 0 or more displays as well as 0 or more builtin terminal consoles. On macOS, a new window will be created for each display and builtin terminal. On iOS, you can create multiple windows (iPad) as well as plug in an external display or AirPlay (iPad or iPhone) and assign outputs to each window.\n* **Ventura updates to Virtualization.** macOS Ventura introduces new features that is now int...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.0.8/UTM.ipa",
+              "size": 138923426
+            },
+            {
+              "version": "3.2.4",
+              "date": "2022-05-20T22:22:00Z",
+              "localizedDescription": "## Installation\n**iOS**: Visit [https://getutm.app/install/][1] for the most up to date installation instructions.\n**macOS**: Download \"UTM.dmg\" below and copy the contents to your `/Applications` directory.\n\n## Highlights\n* **QEMU 7.0.0**: The backend has been updated to the latest release. Check out https://www.qemu.org/2022/04/19/qemu-7-0-0/ for more details. Additionally, other backend components such as SPICE GTK, libusbredir, and more have also been updated.\n* **Reclaiming space**: the hos...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v3.2.4/UTM.ipa",
+              "size": 155169818
+            }
+          ],
+          "tintColor": "1a2cc2"
+        },
+        {
+          "bundleIdentifier": "com.litchie.idosgames",
+          "name": "iDOS",
+          "developerName": "litchie",
+          "localizedDescription": "Play classic DOS games on your iPhone and iPad!\n\niDOS turns your device right into a powerful DOS gaming PC, with modern game control to make your old favorites as playable as possible.\n\nYou can also use iDOS for non-gaming purposes, such as word processing, casual programming. Apps in the DOS days are often simpler and surprisingly productive.\n\nKEYBOARD\n\niDOS provides a PC compatible on-screen keyboard with carefully designed layouts for different devices and orientations. The keyboard has a sl...",
+          "iconURL": "https://i.imgur.com/Yah6zFk.png",
+          "version": "2.1",
+          "versionDate": "2020-10-20",
+          "versionDescription": "- Support Mfi game controllers\n- Support external bluetooth keyboard (Text input only).\nYou can use Command-1, Command-2 .. for function keys.",
+          "downloadURL": "https://github.com/litchie/dospad/releases/download/2.1/iDOS.ipa",
+          "size": 5704322,
+          "versions": [
+            {
+              "version": "2.1",
+              "date": "2020-10-20",
+              "localizedDescription": "- Support Mfi game controllers\n- Support external bluetooth keyboard (Text input only).\nYou can use Command-1, Command-2 .. for function keys.",
+              "downloadURL": "https://github.com/litchie/dospad/releases/download/2.1/iDOS.ipa",
+              "size": 5704322
+            }
+          ],
+          "tintColor": "#042eef"
+        },
+        {
+          "bundleIdentifier": "org.coolstar.taurine",
+          "name": "Taurine",
+          "developerName": "Odyssey Team",
+          "localizedDescription": "Taurine is an iOS 14.0-14.3 jailbreak, utilizing Procursus and Libhooker.",
+          "iconURL": "https://taurine.app/assets/images/icon.png",
+          "version": "1.1.7-3",
+          "versionDate": "2023-09-23T18:59:42Z",
+          "versionDescription": "# 1.1.7-3\n\nFix kfd change being implemented incorrectly",
+          "downloadURL": "https://github.com/Odyssey-Team/Taurine/releases/download/1.1.7-3/Taurine.1.1.7-3.ipa",
+          "size": 32244737,
+          "versions": [
+            {
+              "version": "1.1.7-3",
+              "date": "2023-09-23T18:59:42Z",
+              "localizedDescription": "# 1.1.7-3\n\nFix kfd change being implemented incorrectly",
+              "downloadURL": "https://github.com/Odyssey-Team/Taurine/releases/download/1.1.7-3/Taurine.1.1.7-3.ipa",
+              "size": 32244737
+            },
+            {
+              "version": "1.1.7-2",
+              "date": "2023-09-20T05:45:05Z",
+              "localizedDescription": "# 1.1.7-2\n\nFix A11 14.0 - 14.4.x failing with kfd",
+              "downloadURL": "https://github.com/Odyssey-Team/Taurine/releases/download/1.1.7-2/Taurine.1.1.7-2.ipa",
+              "size": 32244695
+            },
+            {
+              "version": "1.1.7",
+              "date": "2023-09-18T15:46:21Z",
+              "localizedDescription": "# 1.1.7\n\nThe long awaited release of Taurine for iOS 14.8.1 is here, now you can jailbreak all of your devices from 14.0 up to 14.8.1!\nThis update includes a patch to allow Old ABI tweaks to work on iOS 14.5 (and its enabled by default) so everything should just work!\n![](https://cdn-images-1.medium.com/max/499/1*67VnoVW3Oh3DZpRJoEIPPQ.png)\n**Important: If you are on iOS 14.5 or above you must use Libhooker New ABI**",
+              "downloadURL": "https://github.com/Odyssey-Team/Taurine/releases/download/1.1.7/Taurine_1.1.7.ipa",
+              "size": 32244677
+            },
+            {
+              "version": "1.1.6",
+              "date": "2022-07-17T12:33:15Z",
+              "localizedDescription": "# 1.1.6\n\n- Backports DER entitlement fixes from Taurine15\n- Backports codesignature fixes from Taurine15\n- Backports various other fixes from Taurine15",
+              "downloadURL": "https://github.com/Odyssey-Team/Taurine/releases/download/1.1.6/Taurine-1.1.6.ipa",
+              "size": 31938370
+            }
+          ],
+          "tintColor": "#F65656"
+        },
+        {
+          "bundleIdentifier": "com.utmapp.UTM-SE",
+          "name": "UTM SE",
+          "developerName": "osy",
+          "localizedDescription": "UTM is a full featured virtual machine host for iOS. In short, it allows you to run Windows, Android, and more on your iPhone and iPad.\nThis version runs on all > iOS 11 devices but lacks JIT support and is slower than regular UTM.\n\n\nMore information at https://getutm.app/\n\nFeatures:\n\n• Emulate any Processor\n30+ processors supported by qemu including x86_64, ARM64, and RISC-V\n• Run any Operating System\nWindows, Linux, and more natively and securely on iOS within an App\n• Fast Emulation\nPara-virt...",
+          "iconURL": "https://alt.getutm.app/icon.png",
+          "version": "4.3.5",
+          "versionDate": "2023-08-04T23:53:11Z",
+          "versionDescription": "## Highlights\n* **Rewrite of QEMU support internals.** Much of the code to support QEMU has been refactored into a new project, [QEMUKit](https://github.com/utmapp/QEMUKit), which will make it easier to support QEMU changes as well as support for new platforms.\n* **TPM 2.0 and Secure Boot** This is required for Windows 11 updates to 22H2. To enable TPM on an existing virtual machine (only x86_64, i386, and ARM64 architectures are supported), open the VM settings, go to the QEMU page and select \"...",
+          "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.3.5/UTM.SE.ipa",
+          "size": 218228704,
+          "versions": [
+            {
+              "version": "4.3.5",
+              "date": "2023-08-04T23:53:11Z",
+              "localizedDescription": "## Highlights\n* **Rewrite of QEMU support internals.** Much of the code to support QEMU has been refactored into a new project, [QEMUKit](https://github.com/utmapp/QEMUKit), which will make it easier to support QEMU changes as well as support for new platforms.\n* **TPM 2.0 and Secure Boot** This is required for Windows 11 updates to 22H2. To enable TPM on an existing virtual machine (only x86_64, i386, and ARM64 architectures are supported), open the VM settings, go to the QEMU page and select \"...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.3.5/UTM.SE.ipa",
+              "size": 218228704
+            },
+            {
+              "version": "4.3.4",
+              "date": "2023-08-02T08:33:55Z",
+              "localizedDescription": "## Highlights\n* **QEMU backend updated to v8.0.2**\n* **Rewrite of QEMU support internals.** Much of the code to support QEMU has been refactored into a new project, [QEMUKit](https://github.com/utmapp/QEMUKit), which will make it easier to support QEMU changes as well as support for new platforms. This means that v4.3.1 may contain a lot of UI bugs as testing is needed to make sure the new internals match up with the existing UI. Please help us by reporting any such issue you stumble upon.\n* **T...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.3.4/UTM.SE.ipa",
+              "size": 219566265
+            },
+            {
+              "version": "4.2.5",
+              "date": "2023-04-25T05:29:12Z",
+              "localizedDescription": "## Highlights\n* (iOS SE) **TCTI backend updates**. Vector instruction support can improve the performance of certain workloads.\n* (macOS) **Guest interface commands**. New commands accessible from the scripting interface as well as the command line interface (utmctl) can be used to read/write files, execute commands, and list IP addresses. These commands require QEMU guest agent to be installed.\n* (macOS) **Scripting interface additions**. The scripting interface now allows for creation of a new...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.2.5/UTM.SE.ipa",
+              "size": 216841321
+            },
+            {
+              "version": "4.2.4",
+              "date": "2023-04-23T22:15:49Z",
+              "localizedDescription": "## Highlights\n* (iOS SE) **TCTI backend updates**. Vector instruction support can improve the performance of certain workloads.\n* (macOS) **Guest interface commands**. New commands accessible from the scripting interface as well as the command line interface (utmctl) can be used to read/write files, execute commands, and list IP addresses. These commands require QEMU guest agent to be installed.\n* (macOS) **Scripting interface additions**. The scripting interface now allows for creation of a new...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.2.4/UTM.SE.ipa",
+              "size": 216630098
+            },
+            {
+              "version": "4.1.6",
+              "date": "2023-02-27T02:28:31Z",
+              "localizedDescription": "This is the same release as v4.1.5 but with the change to default enable GPU acceleration for Linux reverted. This is due to a number of guest-side driver issues in the latest version of Mesa (#4983). As a result of these issues, we decided to disable GPU acceleration in Linux by default for new VMs created by the wizard. If you have an existing VM with graphical issues, you can disable GPU acceleration by going into the VM settings, under Display, change the Emulated Display Card to `virtio-gpu...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.1.6/UTM.SE.ipa",
+              "size": 149873322
+            },
+            {
+              "version": "4.1.5",
+              "date": "2023-01-04T04:12:52Z",
+              "localizedDescription": "## Highlights\n* **QEMU backend updated to v7.2.0**. Also updated usbredir (0.13.0), virglrenderer (latest commit), ANGLE (latest commit)\n* **Improved renderer backend**. Lots of bug fixes and stability improvements to GPU accelerated Linux VMs (most common crashes when GPU acceleration is enabled should be gone now). New option to change the renderer backend to ANGLE Metal and limit FPS (in Preferences). Switching to Metal is highly recommended.\n* (iOS) **TrollStore build (UTM.HV.ipa) now suppor...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.1.5/UTM.SE.ipa",
+              "size": 149850250
+            },
+            {
+              "version": "4.0.9",
+              "date": "2022-10-21T16:16:34Z",
+              "localizedDescription": "## Highlights\n* **Multiple display and headless display is now supported for QEMU machines.** You can configure 0 or more displays as well as 0 or more builtin terminal consoles. On macOS, a new window will be created for each display and builtin terminal. On iOS, you can create multiple windows (iPad) as well as plug in an external display or AirPlay (iPad or iPhone) and assign outputs to each window.\n* **Ventura updates to Virtualization.** macOS Ventura introduces new features that is now int...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.0.9/UTM.SE.ipa",
+              "size": 153976253
+            },
+            {
+              "version": "4.0.8",
+              "date": "2022-10-19T17:54:08Z",
+              "localizedDescription": "## Highlights\n* **Multiple display and headless display is now supported for QEMU machines.** You can configure 0 or more displays as well as 0 or more builtin terminal consoles. On macOS, a new window will be created for each display and builtin terminal. On iOS, you can create multiple windows (iPad) as well as plug in an external display or AirPlay (iPad or iPhone) and assign outputs to each window.\n* **Ventura updates to Virtualization.** macOS Ventura introduces new features that is now int...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v4.0.8/UTM.SE.ipa",
+              "size": 155981135
+            },
+            {
+              "version": "3.2.4",
+              "date": "2022-05-20T22:22:00Z",
+              "localizedDescription": "## Installation\n**iOS**: Visit [https://getutm.app/install/][1] for the most up to date installation instructions.\n**macOS**: Download \"UTM.dmg\" below and copy the contents to your `/Applications` directory.\n\n## Highlights\n* **QEMU 7.0.0**: The backend has been updated to the latest release. Check out https://www.qemu.org/2022/04/19/qemu-7-0-0/ for more details. Additionally, other backend components such as SPICE GTK, libusbredir, and more have also been updated.\n* **Reclaiming space**: the hos...",
+              "downloadURL": "https://github.com/utmapp/UTM/releases/download/v3.2.4/UTM.SE.ipa",
+              "size": 170078284
+            }
+          ],
+          "tintColor": "1a2cc2"
+        },
+        {
+          "bundleIdentifier": "org.provenance-emu.provenance",
+          "name": "Provenance EMU",
+          "developerName": "Joe Mattiello",
+          "localizedDescription": "Provenance is a multi-system emulator frontend for a plethora of retro gaming systems. You can keep all your games in one place, display them with cover art, and play to your heart's content.\n\nSystems Supported:\n\n• Atari\n  - 2600\n  - 5200\n  - 7800\n  - Lynx\n  - Jaguar\n• Bandai\n  - WonderSwan / WonderSwan Color\n• NEC\n  - PC Engine / TurboGrafx-16 (PCE/TG16)\n  - PC Engine Super CD-ROM² System / TurboGrafx-CD\n  - PC Engine SuperGrafx\n  - PC-FX\n• Nintendo\n  - Nintendo Entertainment System / Famicom (...",
+          "iconURL": "https://provenance-emu.com/images/icons/icon.512x512.png",
+          "version": "2.2.1",
+          "versionDate": "2022-12-30T00:01:00-05:00",
+          "versionDescription": "Pre-release of Play!, Dolphin and PPSSPP. JIT Required or cores will crash.",
+          "downloadURL": "https://provenance-builds.s3-us-east-2.amazonaws.com/apps/2.2.1.beta1/Provenance.ipa",
+          "size": 77010038,
+          "versions": [
+            {
+              "version": "2.2.1",
+              "date": "2022-12-30T00:01:00-05:00",
+              "localizedDescription": "Pre-release of Play!, Dolphin and PPSSPP. JIT Required or cores will crash.",
+              "downloadURL": "https://provenance-builds.s3-us-east-2.amazonaws.com/apps/2.2.1.beta1/Provenance.ipa",
+              "size": 77010038
+            },
+            {
+              "version": "2.2.1.beta.1",
+              "date": "2022-12-30T00:01:00-05:00",
+              "localizedDescription": "Pre-release of Play!, Dolphin and PPSSPP. JIT Required or cores will crash.",
+              "downloadURL": "https://provenance-builds.s3-us-east-2.amazonaws.com/apps/2.2.1.beta1/Provenance.ipa",
+              "size": 33978209
+            },
+            {
+              "version": "2.2.0",
+              "date": "2022-12-09T00:01:00-05:00",
+              "localizedDescription": "Many bug fixes, SwiftUI additions, new cores, new features and more. See GitHub changelog for more info.",
+              "downloadURL": "https://provenance-builds.s3-us-east-2.amazonaws.com/apps/2.2.0/Provenance.ipa",
+              "size": 33978209
+            },
+            {
+              "version": "2.1.1",
+              "date": "2022-06-15T12:00:00-05:00",
+              "localizedDescription": "PSX controller fixes, fceux update, SwiftUI updates.",
+              "downloadURL": "https://provenance-builds.s3-us-east-2.amazonaws.com/apps/2.1.1/Provenance-iOS.ipa",
+              "size": 36120321
+            }
+          ],
+          "tintColor": "#1c7cf3"
+        },
+        {
+          "bundleIdentifier": "com.flyinghead.Flycast",
+          "name": "Flycast",
+          "developerName": "Flyinghead",
+          "localizedDescription": "Flycast is a multi-platform Sega Dreamcast, Naomi and Atomiswave emulator derived from reicast.\nInformation about configuration and supported features can be found on TheArcadeStriker's [flycast wiki](https://github.com/TheArcadeStriker/flycast-wiki/wiki).",
+          "iconURL": "https://github.com/flyinghead/flycast/raw/master/shell/linux/flycast.png",
+          "version": "v2.5",
+          "versionDate": "2025-05-07T11:36:00+02:00",
+          "versionDescription": "DCNet support, new on-screen gamepad",
+          "downloadURL": "https://github.com/flyinghead/flycast/releases/download/v2.5/Flycast-2.5.ipa",
+          "size": 8161611,
+          "versions": [
+            {
+              "version": "v2.5",
+              "date": "2025-05-07T11:36:00+02:00",
+              "localizedDescription": "DCNet support, new on-screen gamepad",
+              "downloadURL": "https://github.com/flyinghead/flycast/releases/download/v2.5/Flycast-2.5.ipa",
+              "size": 8161611
+            },
+            {
+              "version": "v2.4",
+              "date": "2024-10-23T15:39:00+02:00",
+              "localizedDescription": "Retro achievements, improved UI",
+              "downloadURL": "https://github.com/flyinghead/flycast/releases/download/v2.4/Flycast-2.4.ipa",
+              "size": 7885887
+            },
+            {
+              "version": "v2.3.2",
+              "date": "2024-05-13T22:26:00+02:00",
+              "localizedDescription": "Battle cable support and more SystemSP games.",
+              "downloadURL": "https://github.com/flyinghead/flycast/releases/download/v2.3.2/Flycast-2.3.2.ipa",
+              "size": 7340264
+            },
+            {
+              "version": "v2.3.1",
+              "date": "2024-03-16T17:12:00+01:00",
+              "localizedDescription": "Battle cable support and more SystemSP games.",
+              "downloadURL": "https://github.com/flyinghead/flycast/releases/download/v2.3/Flycast-2.3.1.ipa",
+              "size": 16799249
+            },
+            {
+              "version": "v2.3",
+              "date": "2024-03-16T17:12:00+01:00",
+              "localizedDescription": "Battle cable support and more SystemSP games.",
+              "downloadURL": "https://github.com/flyinghead/flycast/releases/download/v2.3/Flycast-2.3.ipa",
+              "size": 16799249
+            },
+            {
+              "version": "v2.2",
+              "date": "2023-10-28T12:40:02+02:00",
+              "localizedDescription": "Sega SystemSP and VF.NET.",
+              "downloadURL": "https://github.com/flyinghead/flycast/releases/download/v2.2/Flycast-2.2.ipa",
+              "size": 15815921
+            },
+            {
+              "version": "v2.1",
+              "date": "2023-02-16T11:24:00+01:00",
+              "localizedDescription": "Full framebuffer emulation and texture upscaling on iOS.",
+              "downloadURL": "https://github.com/flyinghead/flycast/releases/download/V2.1/Flycast-2.1.ipa",
+              "size": 14904310
+            },
+            {
+              "version": "v2.0",
+              "date": "2022-08-29T11:21:00+02:00",
+              "localizedDescription": "This update brings Naomi 2 support",
+              "downloadURL": "https://github.com/flyinghead/flycast/releases/download/v2.0/Flycast-2.0.ipa",
+              "size": 14716842
+            }
+          ],
+          "tintColor": "9b54fd"
+        },
+        {
+          "bundleIdentifier": "eu.pokemmo.client",
+          "name": "PokeMMO",
+          "developerName": "PokeMMO",
+          "localizedDescription": "PokeMMO is a free to play mmorpg, come join a growing community as you level up and discover new monsters. Available now on PC, Android, iOS, Mac, and Linux.",
+          "iconURL": "https://pokemmo.com/build/images/altstore.ba9b8a4e.png",
+          "version": "31249",
+          "versionDate": "2025-12-25T02:25:32+00:00",
+          "versionDescription": "暂无版本说明。",
+          "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=31249",
+          "size": 135387770,
+          "versions": [
+            {
+              "version": "31249",
+              "date": "2025-12-25T02:25:32+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=31249",
+              "size": 135387770
+            },
+            {
+              "version": "31237",
+              "date": "2025-12-24T23:14:37+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=31237",
+              "size": 135284931
+            },
+            {
+              "version": "31230",
+              "date": "2025-12-24T21:44:41+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=31230",
+              "size": 135300124
+            },
+            {
+              "version": "30989",
+              "date": "2025-12-02T02:03:33+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=30989",
+              "size": 135806750
+            },
+            {
+              "version": "30987",
+              "date": "2025-12-01T23:38:10+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=30987",
+              "size": 135815727
+            },
+            {
+              "version": "30920",
+              "date": "2025-11-07T02:11:25+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=30920",
+              "size": 135808526
+            },
+            {
+              "version": "30836",
+              "date": "2025-11-04T21:56:32+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=30836",
+              "size": 136251574
+            },
+            {
+              "version": "30807",
+              "date": "2025-11-02T21:09:02+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=30807",
+              "size": 136262738
+            },
+            {
+              "version": "30780",
+              "date": "2025-11-02T04:23:58+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=30780",
+              "size": 135763398
+            },
+            {
+              "version": "30761",
+              "date": "2025-11-01T10:38:22+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=30761",
+              "size": 135777160
+            },
+            {
+              "version": "30750",
+              "date": "2025-11-01T04:36:54+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=30750",
+              "size": 135772818
+            },
+            {
+              "version": "30735",
+              "date": "2025-11-01T02:03:52+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=30735",
+              "size": 135782869
+            },
+            {
+              "version": "29764",
+              "date": "2025-08-01T00:24:37+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=29764",
+              "size": 135158409
+            },
+            {
+              "version": "29729",
+              "date": "2025-07-24T21:42:16+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=29729",
+              "size": 137514090
+            },
+            {
+              "version": "29727",
+              "date": "2025-07-24T20:14:59+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client.ipa?r=29727",
+              "size": 137515956
+            }
+          ],
+          "tintColor": "73ACE2"
+        },
+        {
+          "bundleIdentifier": "com.litritt.ignited",
+          "name": "Ignited",
+          "developerName": "Lit Development",
+          "localizedDescription": "Ignited is an overhaul of Delta, an all-in-one emulator for iOS.\n\nFEATURES\n\nSupported Game Systems\n• Nintendo Entertainment System\n• Super Nintendo Entertainment System\n• Sega Genesis\n• Nintendo 64\n• Game Boy (Color)\n• Game Boy Advance\n• Nintendo DS\n\nController Support\n• Supports PS4, PS5, Xbox One S, Xbox Series X, and MFi game controllers.\n• Supports bluetooth (and wired) keyboards, as well as the Apple Smart Keyboard.\n• Completely customize button mappings on a per-system, per-controller basi...",
+          "iconURL": "https://i.imgur.com/LO2Ckm2.png",
+          "version": "1.8.6",
+          "versionDate": "2024-01-29T10:00:00-04:00",
+          "versionDescription": "New\n• New icons by LitRitt\n  • Super Ignited Bros (Smash Bros)\n  • Red Plumber (Mario)\n  • Green Plumber (Luigi)\n  • Stomp Bait (Goomba)\n  • Sparky (Pikachu)\n  • Puffball (Kirby)\n  • Sword That Seals (Master Sword)\n  • Sword That Seals Alt (Master Sword)\n  • Sword That Ignites (Master Sword)\n  • Sword That Ignites Alt (Master Sword)\n• New icons by Kongolabongo\n  • Barrel of Kong (DK)\n  • Barrel of Flame (DK)\n• New icons by Scoot the Rizzler\n  • Master Sword\n  • Hylian Shield\n  • Many Marios\n• Ad...",
+          "downloadURL": "https://cdn.ignitedemulator.com/versions/1.8.6/Ignited.ipa",
+          "size": 74540387,
+          "versions": [
+            {
+              "version": "1.8.6",
+              "date": "2024-01-29T10:00:00-04:00",
+              "localizedDescription": "New\n• New icons by LitRitt\n  • Super Ignited Bros (Smash Bros)\n  • Red Plumber (Mario)\n  • Green Plumber (Luigi)\n  • Stomp Bait (Goomba)\n  • Sparky (Pikachu)\n  • Puffball (Kirby)\n  • Sword That Seals (Master Sword)\n  • Sword That Seals Alt (Master Sword)\n  • Sword That Ignites (Master Sword)\n  • Sword That Ignites Alt (Master Sword)\n• New icons by Kongolabongo\n  • Barrel of Kong (DK)\n  • Barrel of Flame (DK)\n• New icons by Scoot the Rizzler\n  • Master Sword\n  • Hylian Shield\n  • Many Marios\n• Ad...",
+              "downloadURL": "https://cdn.ignitedemulator.com/versions/1.8.6/Ignited.ipa",
+              "size": 74540387
+            },
+            {
+              "version": "1.8.5",
+              "date": "2024-01-19T10:00:00-04:00",
+              "localizedDescription": "Changed\n• Shrinks icon file sizes\n• Makes the background blur show when a controller is connected\n• Changes \"View patreon\" button to \"View membership\" when signed into Patreon\n• Updates Premium members page to load dynamically from PatreonAPI\n\nFixed\n• Fixes emulation not pausing when app is in the background\n• Fixes emulation not pausing when the screen is locked\n• Fixes issue causing Harmony to skip seeding database\n• Fixes game artwork losing shadows when toggling VRAM and OpenGLES options",
+              "downloadURL": "https://cdn.ignitedemulator.com/versions/1.8.5/Ignited.ipa",
+              "size": 65555254
+            },
+            {
+              "version": "1.8.4",
+              "date": "2024-01-13T10:00:00-04:00",
+              "localizedDescription": "New\n• Battery Safety Feature\n  • Allows users to set low and critical battery level\n  • At low battery (5-10%) a popup is shown and auto save states start being created periodically\n  • At critical battery (2-5%) the currently playing game will save and close, and games cannot be launched until the device is charged\n• N64 Overscan Feature\n  • Allows users to remove the black bars surrounding N64 games\n  • Overscan settings can be edited using the new pause menu button while playing N64 games\n  •...",
+              "downloadURL": "https://cdn.ignitedemulator.com/versions/1.8.4/Ignited.ipa",
+              "size": 73931114
+            },
+            {
+              "version": "1.8.3",
+              "date": "2024-01-10T11:00:00-04:00",
+              "localizedDescription": "New\n• Added a check for N64 games to disallow mismatched OpenGLES versions\n• Added a view in settings to see all games with OpenGLES 3 enabled and remove them\n• Added a view in settings to see all games with Invalid VRAM Access enabled and remove them",
+              "downloadURL": "https://cdn.ignitedemulator.com/versions/1.8.3/Ignited.ipa",
+              "size": 73931114
+            },
+            {
+              "version": "1.8.2",
+              "date": "2024-01-10T10:00:00-04:00",
+              "localizedDescription": "New\n• SNES Invalid VRAM Access\n  • Allows text and other sprites to render properly in some emulator-only games\n  • Applied per game using the game's context menu\n\nChanged\n• N64 Graphics replaced with OpenGLES 3 toggle\n  • Applied per game using the game's context menu\n• Toast notification style updated and the code flow for toasts has been unified/simplified",
+              "downloadURL": "https://cdn.ignitedemulator.com/versions/1.8.2/Ignited.ipa",
+              "size": 73931114
+            },
+            {
+              "version": "1.8.1",
+              "date": "2024-01-08T10:00:00-04:00",
+              "localizedDescription": "New\n• Microphone can now be toggled on and off, and only allows microphone usage when using the melonDS core\n• Create an auto save state any time the app becomes inactive, even when immediately quitting the app from a game\n• Adds new icons by LitRitt and Kongolabongo\n\nChanged\n• Makes the Pro label fancy\n• Makes the alternate icon feature free, some icons will remain Pro only\n• Removes the Documentation link until it's more complete\n• Makes most system titles use full names instead of short names...",
+              "downloadURL": "https://cdn.ignitedemulator.com/versions/1.8.1/Ignited.ipa",
+              "size": 73931114
+            },
+            {
+              "version": "1.8",
+              "date": "2024-01-06T10:00:00-04:00",
+              "localizedDescription": "New\n• Ignited Pro\n  • Select features and options will now only be available to patrons\n• Patreon Integration\n  • You can now link your Patreon account within the app to access Ignited Pro\n\nFixed\n• Fixes skin debugging being shown when the feature is off\n• Fixes game search results overlapping other games\n• Makes the transition from Quick Settings to Main Menu create an auto save state\n• Fixes animated artwork still animating when the feature is off",
+              "downloadURL": "https://cdn.ignitedemulator.com/versions/1.8/Ignited.ipa",
+              "size": 62180523
+            },
+            {
+              "version": "1.7.2",
+              "date": "2023-12-23T10:00:00-04:00",
+              "localizedDescription": "New\n• Adds options for opening the Pause Menu by shaking your device\n\nChanged\n• Makes the New Game, Pause, and Star icons on artwork able to be disabled\n• Makes the Pause Menu items able to be rearranged in settings\n• Makes context menu previews use auto-save states if enabled\n\nFixed\n• Makes custom artwork background color support transparency\n• Adjusts DS artwork forced aspect ratio",
+              "downloadURL": "https://f005.backblazeb2.com/file/lit-apps/ignited/1.7.2/Ignited.ipa",
+              "size": 62108866
+            },
+            {
+              "version": "1.7",
+              "date": "2023-12-02T10:00:00-04:00",
+              "localizedDescription": "Core Separation\n• Cores with support for multiple systems have been made into their own cores to allow for different controller skins and feature sets.\n• Gambatte core has been separated into Game Boy (GB) and Game Boy Color (GBC).\n• GPGX core has been separated into Genesis / Mega Drive (GEN), Master System (MS), and Game Gear (GG).\n\nUser Interface\n• The app now fully supports a unique UI for both light mode and dark mode.\n• You can either match your device dark mode setting or choose from eith...",
+              "downloadURL": "https://f005.backblazeb2.com/file/lit-apps/ignited/1.7/Ignited.ipa",
+              "size": 62108866
+            },
+            {
+              "version": "1.6.1",
+              "date": "2023-10-31T10:00:00-04:00",
+              "localizedDescription": "NEW FEATURES\n• Adds an option to replace the Quick Settings button on skins with another input\n• Adds an option to open Quick Settings by shaking the device\n• Adds a new menu to change or reset Override Traits, and to access the pause menu\n  • Accessible via shaking the device\n• Adds a Power User feature to copy the Google Drive refresh token\n  • Allows other applications and services to access your Google Drive Ignited Sync backup files",
+              "downloadURL": "https://f005.backblazeb2.com/file/lit-apps/ignited/1.6.1/Ignited.ipa",
+              "size": 55219452
+            },
+            {
+              "version": "1.6",
+              "date": "2023-10-30T10:00:00-04:00",
+              "localizedDescription": "NEW FEATURES\n• Adds an informative popup after successfully importing controller skins and games\n• Adds a setting to show unsupported controller skins\n• Adds an All Systems page to settings for controller skin management",
+              "downloadURL": "https://f005.backblazeb2.com/file/lit-apps/ignited/1.6/Ignited.ipa",
+              "size": 55211482
+            },
+            {
+              "version": "1.5.6",
+              "date": "2023-10-27T00:00:00-04:00",
+              "localizedDescription": "New Features\n• Adds support for dynamic background blur tinting based on device light/dark mode setting\n  • The background blur will be darkened in dark mode and lightened in light mode\n  • Intensity of the tint can also be adjusted\n•Updates\n• Makes DSi support toggle-able\n  • Users won't be able to add DSi BIOS files until toggling DSi support on first\n  • The DSi NAND file will be removed when DSi support is toggled off to remove the DSi Home Screen\n• Moves Core Settings below Features in the...",
+              "downloadURL": "https://f005.backblazeb2.com/file/lit-apps/ignited/1.5.6/Ignited.ipa",
+              "size": 45506066
+            },
+            {
+              "version": "1.5.5",
+              "date": "2023-10-26T00:00:00-04:00",
+              "localizedDescription": "Updates\n• Changes some toast notifications to be disabled by default\n\nBugfixes\n• Fixes a bug with AirPlay display losing transparency after rotating the device\n• Fixes a bug with AirPlay not showing the correct DS screens on the external display\n• Fixes games losing audio after switching systems",
+              "downloadURL": "https://f005.backblazeb2.com/file/lit-apps/ignited/1.5.5/Ignited.ipa",
+              "size": 45506066
+            },
+            {
+              "version": "1.5.4",
+              "date": "2023-10-22T00:00:00-04:00",
+              "localizedDescription": "Bugfixes\n• Fixes wrong game collection being used for random game button\n• Fixes a crash when selecting hold buttons\n• Fixes a crash when displaying toasts",
+              "downloadURL": "https://f005.backblazeb2.com/file/lit-apps/ignited/1.5.4/Ignited.ipa",
+              "size": 45506066
+            },
+            {
+              "version": "1.5.3",
+              "date": "2023-08-20T00:00:00-04:00",
+              "localizedDescription": "New Features\n• Added Random Game button to load a random game from your collection\n\nUpdates\n• Improved preset theme color selection screen\n• Updated DS default skin to new style\n• Updated SNES default skin to new style",
+              "downloadURL": "https://f005.backblazeb2.com/file/lit-apps/ignited/1.5.3/Ignited.ipa",
+              "size": 45506066
+            }
+          ],
+          "tintColor": "FF6A00"
+        },
+        {
+          "bundleIdentifier": "eu.pokemmo.client.pts",
+          "name": "PokeMMO PTS",
+          "developerName": "PokeMMO",
+          "localizedDescription": "PokeMMO is a free to play mmorpg, come join a growing community as you level up and discover new monsters. Available now on PC, Android, iOS, Mac, and Linux.",
+          "iconURL": "https://pokemmo.com/build/images/altstore.ba9b8a4e.png",
+          "version": "30557",
+          "versionDate": "2025-10-26T22:21:03+00:00",
+          "versionDescription": "暂无版本说明。",
+          "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client-PTS.ipa?r=29764",
+          "size": 134626479,
+          "versions": [
+            {
+              "version": "30557",
+              "date": "2025-10-26T22:21:03+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client-PTS.ipa?r=29764",
+              "size": 134626479
+            },
+            {
+              "version": "23662",
+              "date": "2023-06-10T18:49:07+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client-PTS.ipa?r=22920",
+              "size": 92882405
+            },
+            {
+              "version": "22920",
+              "date": "2023-06-10T18:49:07+00:00",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://dl.pokemmo.com/PokeMMO-Client-PTS.ipa?r=22920",
+              "size": 92882405
+            }
+          ],
+          "tintColor": "73ACE2"
+        }
+      ],
+      "fetchStatus": "ok",
+      "tintColor": "#343a40"
+    },
+    {
+      "id": "oatmealdome-dolphin",
+      "name": "OatmealDome's AltStore Source",
+      "identifier": "me.oatmealdome.altstore",
+      "sourceUrl": "https://altstore.oatmealdome.me/",
+      "description": "DolphiniOS 官方 AltStore 源，提供正式版与公开测试版安装包。",
+      "iconUrl": "https://cdn.oatmealdome.me/dolphinios/AppIcon.appiconset/ios_marketing1024x1024.png",
+      "website": "https://dolphinios.oatmealdome.me",
+      "isPreset": true,
+      "updatedAt": "2026-12-20T06:45:21.840145Z",
+      "appsCount": 2,
+      "apps": [
+        {
+          "bundleIdentifier": "me.oatmealdome.dolphinios-njb",
+          "name": "DolphiniOS",
+          "developerName": "OatmealDome",
+          "localizedDescription": "DolphiniOS is a port of the popular Dolphin emulator to iOS. Dolphin lets you play your favourite GameCube and Wii software with enhancements like higher resolutions, save states, and more. You can even play all of Nintendo's classics from past consoles through the Wii's Virtual Console library.\n\nPlease note that devices with A8 processors and older are not compatible.",
+          "iconURL": "https://cdn.oatmealdome.me/dolphinios/AppIcon.appiconset/ios_marketing1024x1024.png",
+          "version": "3.2.1",
+          "versionDate": "2022-09-11T22:00:00.0000000Z",
+          "versionDescription": "This update contains the following changes:\n\n- Fixed ubershaders.\n- Fixed fastmem crashing on iOS 16.\n\nPlease update DolphiniOS to version 3.2.1 before attempting to use it on iOS 16.",
+          "downloadURL": "https://github.com/OatmealDome/dolphin/releases/download/3.2.1/DolphiniOS-NJB-3.2.1-213.ipa",
+          "size": 80253902,
+          "versions": [
+            {
+              "version": "3.2.1",
+              "date": "2022-09-11T22:00:00.0000000Z",
+              "localizedDescription": "This update contains the following changes:\n\n- Fixed ubershaders.\n- Fixed fastmem crashing on iOS 16.\n\nPlease update DolphiniOS to version 3.2.1 before attempting to use it on iOS 16.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin/releases/download/3.2.1/DolphiniOS-NJB-3.2.1-213.ipa",
+              "size": 80253902
+            }
+          ],
+          "tintColor": "41cdff"
+        },
+        {
+          "bundleIdentifier": "me.oatmealdome.DolphiniOS-njb-patreon-beta",
+          "name": "DolphiniOS (Public Beta)",
+          "developerName": "OatmealDome",
+          "localizedDescription": "DolphiniOS is a port of the popular Dolphin emulator to iOS. Dolphin lets you play your favourite GameCube and Wii software with enhancements like higher resolutions, save states, and more. You can even play all of Nintendo's classics from past consoles through the Wii's Virtual Console library.\n\nPlease note that devices with A8 processors and older are not compatible.",
+          "iconURL": "https://cdn.oatmealdome.me/dolphinios/AppIcon.appiconset/BetaAppStore.png",
+          "version": "5.0.0b6",
+          "versionDate": "2026-06-16T21:42:57.0000000Z",
+          "versionDescription": "Beta 6 adds support for JIT on non-jailbroken devices running iOS 26.6 and iOS 27 beta.",
+          "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v5.0.0b6/Non-Jailbroken.ipa",
+          "size": 17963367,
+          "versions": [
+            {
+              "version": "5.0.0b6",
+              "date": "2026-06-16T21:42:57.0000000Z",
+              "localizedDescription": "Beta 6 adds support for JIT on non-jailbroken devices running iOS 26.6 and iOS 27 beta.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v5.0.0b6/Non-Jailbroken.ipa",
+              "size": 17963367
+            },
+            {
+              "version": "5.0.0b4",
+              "date": "2025-10-23T02:30:00.0000000Z",
+              "localizedDescription": "Beta 4 attempts to fix crashes when using JIT on devices with an A12, A13, A14, or M1 chip running iOS 26.\n\nBeta 3 adds support for emulating Skylander Portal of Power, fixes JIT on some devices running iOS 17 and 18, and fixes random errors with JIT on iOS 26.\n\nBeta 1 adds support for JIT on iOS 26 using StikDebug.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v5.0.0b4/Non-Jailbroken.ipa",
+              "size": 17958943
+            },
+            {
+              "version": "5.0.0b3",
+              "date": "2025-10-18T00:00:00.0000000Z",
+              "localizedDescription": "Adds support for emulating Skylander Portal of Power, fixes JIT on some devices running iOS 17 and 18, and fixes random errors with JIT on iOS 26.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v5.0.0b3/Non-Jailbroken.ipa",
+              "size": 17958943
+            },
+            {
+              "version": "5.0.0b2",
+              "date": "2025-10-13T00:00:00.0000000Z",
+              "localizedDescription": "Adds support for JIT on iOS 26 using StikDebug.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v5.0.0b2/Non-Jailbroken.ipa",
+              "size": 17958943
+            },
+            {
+              "version": "5.0.0b1",
+              "date": "2025-10-11T17:00:00.0000000Z",
+              "localizedDescription": "This is the second public beta build based on the rewritten DolphiniOS code.\n\niOS 14 is required to run this build.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v5.0.0b1/Non-Jailbroken.ipa",
+              "size": 17958943
+            },
+            {
+              "version": "4.0.0b8",
+              "date": "2025-01-19T00:00:00.0000000Z",
+              "localizedDescription": "This is the second public beta build based on the rewritten DolphiniOS code.\n\niOS 14 is required to run this build.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v4.0.0b8/Non-Jailbroken.ipa",
+              "size": 15830129
+            },
+            {
+              "version": "4.0.0b7",
+              "date": "2024-01-21T20:30:00.0000000Z",
+              "localizedDescription": "This is the first build based on the rewritten DolphiniOS code.\n\niOS 14 is required to run this build.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin-ios/releases/download/v4.0.0b7/Non-Jailbroken.ipa",
+              "size": 13775833
+            },
+            {
+              "version": "3.2.1b1",
+              "date": "2022-07-05T22:00:00.0000000Z",
+              "localizedDescription": "This update contains the following changes:\n\n- Fixed ubershaders.\n- Fixed fastmem crashing on iOS 16 betas.\n\nThe next beta build will be based off the rewritten DolphiniOS source code.",
+              "downloadURL": "https://github.com/OatmealDome/dolphin/releases/download/3.2.1b1-213/DolphiniOS-NJB-Beta-3.2.1b1-213.ipa",
+              "size": 80291610
+            }
+          ],
+          "tintColor": "ffbb3d"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "libretro-retroarch",
+      "name": "Libretro",
+      "identifier": "com.libretro.sources",
+      "sourceUrl": "https://buildbot.libretro.com/stable/altstore.json",
+      "description": "RetroArch 官方稳定版软件源，聚合全平台开源模拟器核心。",
+      "iconUrl": "https://github.com/libretro/RetroArch/raw/master/pkg/apple/iOS/Resources/Media.xcassets/AppIcon.appiconset/Icon-83.5-3.png",
+      "website": "https://www.retroarch.com",
+      "isPreset": true,
+      "updatedAt": "2026-12-20T06:45:21.391972Z",
+      "appsCount": 1,
+      "apps": [
+        {
+          "bundleIdentifier": "com.libretro.RetroArchiOS11",
+          "name": "RetroArch",
+          "developerName": "Libretro",
+          "localizedDescription": "RetroArch is a frontend for emulators, game engines and media players.",
+          "iconURL": "https://github.com/libretro/RetroArch/raw/master/pkg/apple/iOS/Resources/Media.xcassets/AppIcon.appiconset/Icon-83.5-3.png",
+          "version": "1.22.2",
+          "versionDate": "2025-11-20T02:39:19Z",
+          "versionDescription": "Too much awesome stuff to fit in this little space! Check out the blog at libretro.com.",
+          "downloadURL": "https://buildbot.libretro.com/stable/1.22.2/apple/ios-arm64/RetroArch.ipa",
+          "size": 461036714,
+          "versions": [
+            {
+              "version": "1.22.2",
+              "date": "2025-11-20T02:39:19Z",
+              "localizedDescription": "Too much awesome stuff to fit in this little space! Check out the blog at libretro.com.",
+              "downloadURL": "https://buildbot.libretro.com/stable/1.22.2/apple/ios-arm64/RetroArch.ipa",
+              "size": 461036714
+            }
+          ],
+          "tintColor": "353739"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "ish-official",
+      "name": "iSH",
+      "identifier": "app.ish.iSH",
+      "sourceUrl": "https://ish.app/altstore.json",
+      "description": "iSH Linux 终端模拟器官方软件源。",
+      "iconUrl": "https://ish.app/assets/icon-full.png",
+      "website": "https://ish.app",
+      "isPreset": true,
+      "updatedAt": "2026-12-20T06:45:23.301699Z",
+      "appsCount": 1,
+      "apps": [
+        {
+          "bundleIdentifier": "app.ish.iSH",
+          "name": "iSH",
+          "developerName": "Theodore Dubois and contributors",
+          "localizedDescription": "iSH is a project to get a Linux shell environment running locally on your iOS device, using a usermode x86 emulator.",
+          "iconURL": "https://ish.app/assets/icon-full.png",
+          "version": "Build 813",
+          "versionDate": "2026-08-22T06:12:33+00:00",
+          "versionDescription": "Automated daily build",
+          "downloadURL": "https://github.com/ish-app/ish/releases/download/builds/813/iSH.ipa",
+          "size": 4602446,
+          "versions": [
+            {
+              "version": "Build 813",
+              "date": "2026-08-22T06:12:33+00:00",
+              "localizedDescription": "Automated daily build",
+              "downloadURL": "https://github.com/ish-app/ish/releases/download/builds/813/iSH.ipa",
+              "size": 4602446
+            }
+          ],
+          "tintColor": "000000"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "sidestore-official",
+      "name": "SideStore Official",
+      "identifier": "com.SideStore.SideStore",
+      "sourceUrl": "https://apps.sidestore.io/",
+      "description": "SideStore 官方安装源，提供最新开源侧载商店包。",
+      "iconUrl": "https://apps.sidestore.io/apps/sidestore/v0.1.1/icon.png",
+      "website": "https://sidestore.io",
+      "isPreset": true,
+      "updatedAt": "2026-12-20T06:45:22.457945Z",
+      "appsCount": 1,
+      "apps": [
+        {
+          "bundleIdentifier": "com.SideStore.SideStore",
+          "name": "SideStore",
+          "developerName": "SideStore Team",
+          "localizedDescription": "SideStore is an alternative app store for non-jailbroken devices. \n\nSideStore allows you to sideload other .ipa files and apps from the Files app or via the SideStore Library",
+          "iconURL": "https://apps.sidestore.io/apps/sidestore/v0.1.1/icon.png",
+          "version": "0.6.2",
+          "versionDate": "2025-07-01T01:20:17Z",
+          "versionDescription": "Hey there side commmunity. This is a patch to improve stability of sidestore. more specifically for sources.",
+          "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.6.2/SideStore.ipa",
+          "size": 28873303,
+          "versions": [
+            {
+              "version": "0.6.2",
+              "date": "2025-07-01T01:20:17Z",
+              "localizedDescription": "## Build Info\nBuilt at (UTC): `Tue Jul  1 01:20:17 2025`\nBuilt at (UTC date): `2025-07-01`\nCommit SHA: `685d9567752c6b7396304f8b64f0f713f52cf936`\nVersion: `0.6.2`\n\n## What's Changed\n* Rebase 2.0 wip by @nythepegasus in https://github.com/SideStore/SideStore/pull/794\n* [Refresh]: Remove install stuffs from refresh since in refresh should only renew provisioning profiles by @mahee96 in https://github.com/SideStore/SideStore/pull/846\n* [Settings]: Fix: DisableAppLimit switch reverting back to off s...",
+              "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.6.2/SideStore.ipa",
+              "size": 28873303
+            },
+            {
+              "version": "0.5.10",
+              "date": "2024-12-27T01:01:50Z",
+              "localizedDescription": "Hey there side commmunity. This is a patch to improve stability of sidestore. more specifically for sources.",
+              "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.5.10/SideStore.ipa",
+              "size": 9300000
+            },
+            {
+              "version": "0.5.9",
+              "date": "2024-12-24T14:01:50Z",
+              "localizedDescription": "We got another update, just in time for Christmas! (depending on where you live)\n\nBefore we bring in 0.6.0 with AltStore 2.0 fully merged, consider this as a point update for all the fun things we made before it!\n\n## What's Changed\n* feat: show custom anisette server list if set by @moonsn in https://github.com/SideStore/SideStore/pull/717\n* Fix for Refresh Operation causing renewal/install of provisioning profiles for removed app extensions by @mahee96 in https://github.com/SideStore/SideStore/...",
+              "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.5.9/SideStore.ipa",
+              "size": 9300000
+            },
+            {
+              "version": "0.5.8",
+              "date": "2024-9-07T18:30:00Z",
+              "localizedDescription": "Ah, September! You are a doorway to the season that awakens another sidestore update! We have been very busy with doing quality of life changes and fixing bugs everyone’s been having. \n\n\n What's Changed: \n\n - UI Improvements for the Anisette Servers View. by @0-Blu in #672 \n\n - Added more feedback options. by @0-Blu in #673 \n\n - Fix SideJITServer Support for iOS 17+ by @stossy11 in #674 \n\n - Makes revoking optional by @junepark678 in #675 \n\n -  Better pairing file info by @bogotesr in #676  \n\n -...",
+              "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.5.8/SideStore.ipa",
+              "size": 9300000
+            },
+            {
+              "version": "0.5.7",
+              "date": "2024-8-05T18:30:00Z",
+              "localizedDescription": "Happy August! We have been very busy with doing quality of life changes and fixing bugs everyone’s been having. \n\n\n What's Changed: \n\n - Added Stossy11 Anisette Server by stossy11 \n\n - Added SideJITServer Support for Enabling JIT on iOS 17+ by @stossy11 \n\n - Change AltStore Expiring Soon to SideStore Expiring Soon by therealFoxster \n\n - Add Dynamic anisette intervention \n\n -  Update to altstore 1.6.3 by @junepark678  \n\n -  Include Enable JIT errors in Error Log \n\n -  Fix minimuxer status checkin...",
+              "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.5.7/SideStore.ipa",
+              "size": 9300000
+            },
+            {
+              "version": "0.5.6",
+              "date": "2024-4-22T13:30:00Z",
+              "localizedDescription": "Happy April! This update we have some stability fixes and some improvement with sources page text. /n/n/n What has been changed: /n/n - Add description on what disable idle timeout toggle + change add to Siri text for accuracy by @Spidy123222 in #550 /n/n - Remove patreon exclusivity message for sources by @Spidy123222 in #594 /n/n Add ani.wesbryie.com to Anisette list by @WesleyBryie in #604 /n/n - Attempt to (hackily) fix embedded pairing file issues @nythepegasus",
+              "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.5.6/SideStore.ipa",
+              "size": 9195339
+            },
+            {
+              "version": "0.5.4",
+              "date": "2023-11-27T13:30:00Z",
+              "localizedDescription": "Happy November! Since we had to do a quick fix this update. We have been very busy with doing quality of life changes and fixing bugs everyone’s been having. \n\n\n What's Changed: \n\n - Clear cache button to help with the large size issues. \n\n - Fix: Fix AppID Crash \n\n - Version in settings showing as develop \n\n - Added Timeout Feature so when you install an app. Your device will not time out and mess up the install. \n\n - Remove the heavy reliance on Info.plist for UDID. \n\n - Better formatted dates...",
+              "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.5.4/SideStore.ipa",
+              "size": 9195339
+            },
+            {
+              "version": "0.5.2",
+              "date": "2023-10-20T22:30:00Z",
+              "localizedDescription": "Having a spooky October? We have too while working on stability improvements and better error logging for SideStore!\n\n# Changelog\n* Remove the buggy retry code finally (@nythepegasus)\n* Recompile and update AltBackup to make it function again (@nythepegasus)\n* Update submodule dependencies (@naturecodevoid and @nythepegasus)\n* Remove emuthreeds from trusted sources (down too frequently) (@Spidy123222)\n* Use provisioning profile details instead of guessing active app limit by @bogsen in https://g...",
+              "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.5.2/SideStore.ipa",
+              "size": 9195339
+            },
+            {
+              "version": "0.5.1",
+              "date": "2023-09-17T18:50:00Z",
+              "localizedDescription": "Having a good September? We have been hard at work on stability improvements and better error logging for SideStore!\n\n# Changes \n\n * The Unable to install app (aka staging error) error message has been split into explicit error messages. This should allow people who get the error to troubleshoot more easily. (Dadoum for initial implementation, naturecodevoid for fixes)\n* AltSign and all other dependencies were updated. This should help fix some issues. (spidy123222 and Joelle Lonkell for AltSign...",
+              "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.5.1/SideStore.ipa",
+              "size": 9157428
+            },
+            {
+              "version": "0.5.0",
+              "date": "2023-07-27T06:00:00-5:00",
+              "localizedDescription": "Happy July! We have been hard at work on stability improvements for SideStore!\n\n# Changes \n\n * [bugfix] Widget now functions properly from Github Actions builds\n* [bugfix] Installing and refreshing apps should be much more stable\n* [bugfix] Reintroduce notification when refreshing SideStore\n* [feature] Add retries to enabling JIT to make it a little more stable\n* [feature] Change the default anisette server to be https://ani.sidestore.io/ instead of the 6969 port (which no longer exists)\n* [UI]...",
+              "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.5.0/SideStore.ipa",
+              "size": 9157428
+            },
+            {
+              "version": "0.4.0",
+              "date": "2023-05-29T19:00:00-05:00",
+              "localizedDescription": "Happy May! We have been very busy with doing quality of life changes and fixing bugs everyone’s been having. WE RECOMMEND FRESH INSTALL ON THIS UPDATE. it took this long as there was some problems that were hard and some things needed fixed before releasing and testing, but this should make sidestore much better to use. If you ever want to test sidestore versions use nightly version of sidestore. If you’re into even more experimental join our discord and try our ipas we ask for testing. \n\n For p...",
+              "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.4.0/SideStore.ipa",
+              "size": 5465976
+            },
+            {
+              "version": "0.3.1",
+              "date": "2023-03-01T14:00:00-05:00",
+              "localizedDescription": "Happy March! We have been busy with doing quality of life changes and getting stuff up and running like deactivating and getting bugs fixed that you guys found in nightly. We don’t currently have a fix for expiring early issue but is in the works like anisette issues. This should allow basic support for all functions.\n\n For people that want to use MDC no3applimit (MacDirtyCow). It’s currently not ready as it includes the patch not needing any external apps. So for any brave people that really wa...",
+              "downloadURL": "https://github.com/SideStore/SideStore/releases/download/0.3.1/SideStore.ipa",
+              "size": 5465976
+            }
+          ],
+          "tintColor": "A405FA"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "feather-official",
+      "name": "Feather Repository",
+      "identifier": "kh.crysalis.feather-repo",
+      "sourceUrl": "https://raw.githubusercontent.com/khcrysalis/Feather/main/app-repo.json",
+      "description": "Feather 开源签名管理工具官方软件源。",
+      "iconUrl": "https://github.com/khcrysalis/Feather/blob/v1.x/iOS/Resources/Icons/Main/Mac@3x.png?raw=true",
+      "website": "https://github.com/khcrysalis/Feather",
+      "isPreset": true,
+      "updatedAt": "2026-12-20T06:45:22.946456Z",
+      "appsCount": 1,
+      "apps": [
+        {
+          "bundleIdentifier": "thewonderofyou.Feather",
+          "name": "Feather",
+          "developerName": "Samara",
+          "localizedDescription": "Feather is a free on-device iOS application manager/installer built with UIKit for quality.",
+          "iconURL": "https://github.com/khcrysalis/Feather/blob/v1.x/iOS/Resources/Icons/Main/Mac@3x.png?raw=true",
+          "version": "2.10.1",
+          "versionDate": "2026-12-09T05:49:34Z",
+          "versionDescription": "暂无版本说明。",
+          "downloadURL": "https://github.com/claration/feather/releases/download/v2.10.1/Feather.ipa",
+          "size": 12598584,
+          "versions": [
+            {
+              "version": "2.10.1",
+              "date": "2026-12-09T05:49:34Z",
+              "localizedDescription": "暂无版本说明。",
+              "downloadURL": "https://github.com/claration/feather/releases/download/v2.10.1/Feather.ipa",
+              "size": 12598584
+            }
+          ],
+          "tintColor": "848ef9"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "taurine-official",
+      "name": "Taurine",
+      "identifier": "com.odysseyteam.taurinealtstore",
+      "sourceUrl": "https://taurine.app/altstore/taurinestore.json",
+      "description": "Taurine 官方 AltStore 软件源。",
+      "iconUrl": "https://taurine.app/assets/images/icon.png",
+      "website": "https://taurine.app",
+      "isPreset": true,
+      "updatedAt": "2026-12-20T06:45:23.939553Z",
+      "appsCount": 1,
+      "apps": [
+        {
+          "bundleIdentifier": "com.odysseyteam.taurine",
+          "name": "Taurine",
+          "developerName": "Odyssey Team",
+          "localizedDescription": "Taurine is an iOS 14.0-14.8.1 jailbreak, utilising Procursus and Libhooker.",
+          "iconURL": "https://taurine.app/assets/images/icon.png",
+          "version": "1.1.7",
+          "versionDate": "2023-08-23",
+          "versionDescription": "- Add support for up to 14.8.1",
+          "downloadURL": "https://github.com/Odyssey-Team/Taurine/releases/download/1.1.7b1/Taurine_1.1.7b1.ipa",
+          "size": 31500000,
+          "versions": [
+            {
+              "version": "1.1.7",
+              "date": "2023-08-23",
+              "localizedDescription": "- Add support for up to 14.8.1",
+              "downloadURL": "https://github.com/Odyssey-Team/Taurine/releases/download/1.1.7b1/Taurine_1.1.7b1.ipa",
+              "size": 31500000
+            }
+          ],
+          "tintColor": "F65656"
+        }
+      ],
+      "fetchStatus": "ok"
     }
   ]
 }

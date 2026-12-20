@@ -30,5 +30,61 @@
     "description": "UTM 虚拟机官方 AltStore 软件源，提供标准版与精简版虚拟机应用。",
     "homepage": "https://getutm.app",
     "tags": ["虚拟机", "官方", "工具"]
+  },
+  {
+    "id": "quantum-source",
+    "name": "Quantum Source",
+    "url": "https://quarksources.github.io/quantumsource.json",
+    "description": "QuarkSources 社区维护的开源与免费 iOS 应用合集源，涵盖多款复古模拟器与实用工具。",
+    "homepage": "https://quarksources.github.io",
+    "tags": ["社区", "模拟器", "开源"]
+  },
+  {
+    "id": "oatmealdome-dolphin",
+    "name": "OatmealDome Official",
+    "url": "https://altstore.oatmealdome.me/",
+    "description": "DolphiniOS 官方 AltStore 源，提供正式版与公开测试版安装包。",
+    "homepage": "https://dolphinios.oatmealdome.me",
+    "tags": ["模拟器", "官方", "Wii"]
+  },
+  {
+    "id": "libretro-retroarch",
+    "name": "Libretro Official",
+    "url": "https://buildbot.libretro.com/stable/altstore.json",
+    "description": "RetroArch 官方稳定版软件源，聚合全平台开源模拟器核心。",
+    "homepage": "https://www.retroarch.com",
+    "tags": ["模拟器", "官方", "RetroArch"]
+  },
+  {
+    "id": "ish-official",
+    "name": "iSH Official",
+    "url": "https://ish.app/altstore.json",
+    "description": "iSH Linux 终端模拟器官方软件源。",
+    "homepage": "https://ish.app",
+    "tags": ["Linux", "终端", "官方"]
+  },
+  {
+    "id": "sidestore-official",
+    "name": "SideStore Official",
+    "url": "https://apps.sidestore.io/",
+    "description": "SideStore 官方安装源，提供最新开源侧载商店包。",
+    "homepage": "https://sidestore.io",
+    "tags": ["官方", "侧载", "商店"]
+  },
+  {
+    "id": "feather-official",
+    "name": "Feather Repository",
+    "url": "https://raw.githubusercontent.com/khcrysalis/Feather/main/app-repo.json",
+    "description": "Feather 开源签名管理工具官方软件源。",
+    "homepage": "https://github.com/khcrysalis/Feather",
+    "tags": ["官方", "签名", "工具"]
+  },
+  {
+    "id": "taurine-official",
+    "name": "Taurine Official",
+    "url": "https://taurine.app/altstore/taurinestore.json",
+    "description": "Taurine 官方 AltStore 软件源。",
+    "homepage": "https://taurine.app",
+    "tags": ["官方", "系统工具"]
   }
 ]

@@ -1,8 +1,47 @@
 {
-  "generatedAt": "2026-12-20T04:03:46.513396Z",
-  "totalCount": 16,
+  "generatedAt": "2026-12-20T06:45:18.261144Z",
+  "totalCount": 34,
   "failedRepos": [],
   "apps": [
+    {
+      "id": "spotube",
+      "name": "Spotube",
+      "repo": "KRTirtho/spotube",
+      "repoUrl": "https://github.com/team-spotube/spotube",
+      "category": "影音阅读",
+      "compatibility": "verified",
+      "compatNotes": "开源跨平台音乐客户端，Flutter 构建界面清晰，适合移动端听歌与歌单管理。",
+      "tags": [
+        "音乐",
+        "播放器",
+        "开源",
+        "Flutter"
+      ],
+      "platforms": [
+        "iDroid",
+        "PlayCover",
+        "侧载"
+      ],
+      "description": "免费开源的跨平台音乐流媒体播放器，无广告且支持歌词同步。",
+      "stars": 51433,
+      "iconUrl": "https://avatars.githubusercontent.com/u/263316120?v=4",
+      "version": "v6.2.0",
+      "releaseName": "Spotube v6.2.0",
+      "publishedAt": "2026-12-08T03:28:41Z",
+      "releaseUrl": "https://github.com/team-spotube/spotube/releases/tag/v6.2.0",
+      "releaseNotes": "# **Spotube 6.2.0 is out** 🎧\n\n## Highlights\n\n🎚 **Crossfade**: blend tracks into each other (2–12 s). Off by default, under Settings › Playback.\n⚡ **Smart transitions**: skips silence between tracks, follows a track's own fade-out and plays albums without gaps. On by default.\n🔊 **Loudness normalization**: Quiet, Normal or Loud, so tracks play at a similar volume. Off by default.\n🎛 **10-band equalizer** with presets, the same on every platform\n🔈 **Audio output picker**: choose where the sound goes, with a separate EQ curve per output\n📤 **Playlist import/export**: M3U8, JSPF and CSV\n🔌 **Plugins**...",
+      "assets": [
+        {
+          "name": "Spotube-ios.ipa",
+          "downloadUrl": "https://github.com/team-spotube/spotube/releases/download/v6.2.0/Spotube-ios.ipa",
+          "size": 47659467,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "免费开源的跨平台音乐流媒体播放器，无广告且支持歌词同步。"
+    },
     {
       "id": "kazumi",
       "name": "Kazumi",
@@ -23,7 +62,7 @@
         "侧载"
       ],
       "description": "基于自定义规则的开源番剧采集与观看应用，支持弹幕与超分辨率。",
-      "stars": 46533,
+      "stars": 46549,
       "iconUrl": "https://avatars.githubusercontent.com/u/34627277?v=4",
       "version": "2.5.0",
       "releaseName": "2.5.0",
@@ -62,7 +101,7 @@
         "侧载"
       ],
       "description": "基于 QEMU 的 iOS 与 macOS 开源虚拟机及远程控制客户端。",
-      "stars": 37408,
+      "stars": 37411,
       "iconUrl": "https://avatars.githubusercontent.com/u/49966544?v=4",
       "version": "v5.0.9-2",
       "releaseName": "v5.0.9",
@@ -108,7 +147,7 @@
         "侧载"
       ],
       "description": "一站式开源弹幕追番平台，支持 Bangumi 进度同步与离线缓存。",
-      "stars": 22689,
+      "stars": 22693,
       "iconUrl": "https://avatars.githubusercontent.com/u/166622089?v=4",
       "version": "v6.4.1",
       "releaseName": "6.4.1",
@@ -147,7 +186,7 @@
         "侧载"
       ],
       "description": "使用 Flutter 编写的开源第三方 B 站客户端，支持弹幕、动态与离线缓存。",
-      "stars": 22344,
+      "stars": 22346,
       "iconUrl": "https://avatars.githubusercontent.com/u/114972867?v=4",
       "version": "2.2.1",
       "releaseName": "2.2.1",
@@ -167,6 +206,45 @@
       "customDescription": "使用 Flutter 编写的开源第三方 B 站客户端，支持弹幕、动态与离线缓存。"
     },
     {
+      "id": "ish",
+      "name": "iSH",
+      "repo": "ish-app/ish",
+      "repoUrl": "https://github.com/ish-app/ish",
+      "category": "实用工具",
+      "compatibility": "verified",
+      "compatNotes": "在 iOS 端通过用户态模拟运行 Alpine Linux 命令行环境，适合轻量开发与运维调试。",
+      "tags": [
+        "Linux",
+        "终端",
+        "Shell",
+        "工具"
+      ],
+      "platforms": [
+        "iDroid",
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "运行在 iOS 上的开源 Alpine Linux 终端模拟器，支持 apk 包管理。",
+      "stars": 20918,
+      "iconUrl": "https://avatars.githubusercontent.com/u/38895825?v=4",
+      "version": "builds/813",
+      "releaseName": "Build 813",
+      "publishedAt": "2026-08-22T06:20:14Z",
+      "releaseUrl": "https://github.com/ish-app/ish/releases/tag/builds/813",
+      "releaseNotes": "Automated daily build",
+      "assets": [
+        {
+          "name": "iSH.ipa",
+          "downloadUrl": "https://github.com/ish-app/ish/releases/download/builds/813/iSH.ipa",
+          "size": 4602446,
+          "contentType": "application/zip",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "运行在 iOS 上的开源 Alpine Linux 终端模拟器，支持 apk 包管理。"
+    },
+    {
       "id": "livecontainer",
       "name": "LiveContainer",
       "repo": "LiveContainer/LiveContainer",
@@ -184,7 +262,7 @@
         "侧载"
       ],
       "description": "在单一容器内免安装运行多个 iOS 应用，突破免费签名数量限制。",
-      "stars": 15663,
+      "stars": 15674,
       "iconUrl": "https://avatars.githubusercontent.com/u/206676373?v=4",
       "version": "nightly",
       "releaseName": "Nightly Release @ 20261218",
@@ -250,6 +328,82 @@
       "customDescription": "开源 PSP 掌机模拟器，支持高分辨率渲染、金手指与即时存档。"
     },
     {
+      "id": "altstore",
+      "name": "AltStore",
+      "repo": "altstoreio/AltStore",
+      "repoUrl": "https://github.com/altstoreio/AltStore",
+      "category": "实用工具",
+      "compatibility": "playable",
+      "compatNotes": "经典开源侧载商店，适合常规真机配合 AltServer 使用。",
+      "tags": [
+        "侧载",
+        "商店",
+        "软件源",
+        "工具"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "经典的开源 iOS 应用侧载商店，支持自定义软件源订阅与自动续签。",
+      "stars": 15288,
+      "iconUrl": "https://avatars.githubusercontent.com/u/83258927?v=4",
+      "version": "v2.3",
+      "releaseName": "AltStore Classic 2.3",
+      "publishedAt": "2026-09-30T20:16:23Z",
+      "releaseUrl": "https://github.com/altstoreio/AltStore/releases/tag/v2.3",
+      "releaseNotes": "### New\n\nRemote AltServer\n* Supports sideloading apps without a computer\n* Install, refresh, and (de-)activate apps from anywhere with a WiFi connection\n* Tap “Set up Remote AltServer” in AltStore settings to get started\n* Thanks @jkcoxson and the entire SideStore team for making this possible!\n\nLiquid Glass UI\n* Updated design to fit at home on iOS 26\n\n### Improved\n\n* Includes `ALT_CLASSIC_VER` header with current build version when fetching sources\n* Uses app's tint color as background color when loading app icon\n* Improved error messages for better troubleshooting guidance\n* Raised minimum...",
+      "assets": [
+        {
+          "name": "AltStore_Classic_Notarized_2_3.ipa",
+          "downloadUrl": "https://github.com/altstoreio/AltStore/releases/download/v2.3/AltStore_Classic_Notarized_2_3.ipa",
+          "size": 40616419,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "经典的开源 iOS 应用侧载商店，支持自定义软件源订阅与自动续签。"
+    },
+    {
+      "id": "pilipala",
+      "name": "PiliPala",
+      "repo": "guozhigq/pilipala",
+      "repoUrl": "https://github.com/guozhigq/pilipala",
+      "category": "影音阅读",
+      "compatibility": "playable",
+      "compatNotes": "Flutter 开发的轻量 B 站第三方客户端，适合作为 PiliPlus 的备选版本。",
+      "tags": [
+        "视频",
+        "Flutter",
+        "客户端",
+        "开源"
+      ],
+      "platforms": [
+        "iDroid",
+        "PlayCover",
+        "侧载"
+      ],
+      "description": "基于 Flutter 开发的开源 B 站第三方客户端，界面简洁流畅。",
+      "stars": 13653,
+      "iconUrl": "https://avatars.githubusercontent.com/u/25545225?v=4",
+      "version": "v1.0.27.0402",
+      "releaseName": "v1.0.27.0402",
+      "publishedAt": "2025-04-02T16:12:15Z",
+      "releaseUrl": "https://github.com/guozhigq/pilipala/releases/tag/v1.0.27.0402",
+      "releaseNotes": "## 1.0.27\n\n该版本代码未开源，酌情使用。\n\n### 功能\n+ 合集页面正序/倒序 滚动到顶部/底部\n+ 取消长按保存封面，改为长按展示更多\n+ 弹幕插件替换\n+ 弹幕云屏蔽等级\n+ 发布动态\n+ 删除动态 \n+ 全屏时当前时间未居中\n+ 画面镜像\n+ 切换分集tag更新 \n+ 竖屏视频不能自动全屏\n+ 全屏时滑动视频容器被收起\n+ 未读消息数&开关\n+ 字幕样式设置\n+ 记忆倍速开关\n+ 视频筛选（按发布日期）\n\n### 优化\n+ 移除亮度记忆功能\n+ 评论区展开/收起\n+ 视频菜单栏样式\n+ 关注/拉黑用户逻辑\n\n### 修复\n+ Pip进入 全屏状态丢失\n+ 认证用户标识\n+ AI总结\n\n更多更新日志可在Github上查看\n问题反馈、功能建议请查看「关于」页面。",
+      "assets": [
+        {
+          "name": "Pili-1.0.27.0402.ipa",
+          "downloadUrl": "https://github.com/guozhigq/pilipala/releases/download/v1.0.27.0402/Pili-1.0.27.0402.ipa",
+          "size": 21543773,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "基于 Flutter 开发的开源 B 站第三方客户端，界面简洁流畅。"
+    },
+    {
       "id": "devilutionx",
       "name": "DevilutionX",
       "repo": "diasurgical/devilutionX",
@@ -289,6 +443,87 @@
       "customDescription": "经典暗黑破坏神 1 开源重制引擎，适配触屏操控与现代高分屏。"
     },
     {
+      "id": "sidestore",
+      "name": "SideStore",
+      "repo": "SideStore/SideStore",
+      "repoUrl": "https://github.com/SideStore/SideStore",
+      "category": "实用工具",
+      "compatibility": "playable",
+      "compatNotes": "无需常驻电脑的开源侧载商店分支，界面清晰兼容标准 AltStore 源。",
+      "tags": [
+        "侧载",
+        "商店",
+        "软件源",
+        "工具"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "AltStore 开源分支，支持在设备端免电脑刷新签名与管理软件源。",
+      "stars": 8199,
+      "iconUrl": "https://avatars.githubusercontent.com/u/105070799?v=4",
+      "version": "nightly",
+      "releaseName": "Nightly",
+      "publishedAt": "2023-01-04T14:07:28Z",
+      "releaseUrl": "https://github.com/SideStore/SideStore/releases/tag/nightly",
+      "releaseNotes": "This is an ⚠️ **EXPERIMENTAL** ⚠️ Nightly build for commit [cd260851ae99bf1fc946b123db24e89c8cd21dc6](https://github.com/SideStore/SideStore/commit/cd260851ae99bf1fc946b123db24e89c8cd21dc6).\n\nNightly builds are **extremely experimental builds only meant to be used by developers and beta testers. They often contain bugs and experimental features. Use at your own risk!**\n\n## Build Info\n\nBuilt at (UTC): `Tue Oct 27 04:19:32 2026`\nBuilt at (UTC date): `2026-10-27`\nCommit SHA: `cd260851ae99bf1fc946b123db24e89c8cd21dc6`\nVersion: `0.7.0-20261027.1507+cd260851`\n#### What's Changed:\n- Update SDK to 27....",
+      "assets": [
+        {
+          "name": "SideStore.ipa",
+          "downloadUrl": "https://github.com/SideStore/SideStore/releases/download/nightly/SideStore.ipa",
+          "size": 30681634,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "AltStore 开源分支，支持在设备端免电脑刷新签名与管理软件源。"
+    },
+    {
+      "id": "dopamine",
+      "name": "Dopamine",
+      "repo": "opa334/Dopamine",
+      "repoUrl": "https://github.com/opa334/Dopamine",
+      "category": "实用工具",
+      "compatibility": "issues",
+      "compatNotes": "真机系统研究与环境定制工具，iDroid 环境无需也不支持运行。",
+      "tags": [
+        "TrollStore",
+        "系统工具",
+        "开源"
+      ],
+      "platforms": [
+        "TrollStore",
+        "侧载"
+      ],
+      "description": "开源半越狱环境管理工具，支持 iOS 15 及以上受支持机型。",
+      "stars": 7649,
+      "iconUrl": "https://avatars.githubusercontent.com/u/18235760?v=4",
+      "version": "3.0.13",
+      "releaseName": "3.0.13",
+      "publishedAt": "2026-11-03T16:28:05Z",
+      "releaseUrl": "https://github.com/opa334/Dopamine/releases/tag/3.0.13",
+      "releaseNotes": "- FIx a bug in `posix_spawn` hook where changes to the passed attribute structure would persist after the function returned, causing unwanted behavior to happen when the caller reuses the same attribute structure for another call (In practice this fixes Zebra not working properly on iOS 17.6+)\n- Improve logic that redirects SpringBoard snapshots in rootlesshook (Contributed by @verygenericname)",
+      "assets": [
+        {
+          "name": "Dopamine.ipa",
+          "downloadUrl": "https://github.com/opa334/Dopamine/releases/download/3.0.13/Dopamine.ipa",
+          "size": 55422988,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "Dopamine.tipa",
+          "downloadUrl": "https://github.com/opa334/Dopamine/releases/download/3.0.13/Dopamine.tipa",
+          "size": 55422988,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "开源半越狱环境管理工具，支持 iOS 15 及以上受支持机型。"
+    },
+    {
       "id": "provenance",
       "name": "Provenance",
       "repo": "Provenance-Emu/Provenance",
@@ -310,22 +545,22 @@
       "stars": 6440,
       "iconUrl": "https://avatars.githubusercontent.com/u/37421993?v=4",
       "version": "alpha",
-      "releaseName": "Provenance Alpha (de6657c)",
-      "publishedAt": "2026-12-20T02:39:07Z",
+      "releaseName": "Provenance Alpha (441f6fd)",
+      "publishedAt": "2026-12-20T06:18:52Z",
       "releaseUrl": "https://github.com/Provenance-Emu/Provenance/releases/tag/alpha",
-      "releaseNotes": "## Alpha Build `de6657c`\n\n**Automated alpha build from `develop` branch**\n\n| | |\n|---|---|\n| **Commit** | [`de6657c`](https://github.com/Provenance-Emu/Provenance/commit/de6657cb2b5c40b334c5625829aeb137906ea686) |\n| **Built** | 2026-12-20 02:38 UTC |\n| **CI Run** | [View build log](https://github.com/Provenance-Emu/Provenance/actions/runs/50569250892) |\n| **Bundle ID** | `org.provenance-emu.provenance.alpha` |\n\n> **Note:** This alpha build uses a separate bundle ID so it can be installed alongside the stable release.\n\n### Commits since last alpha\n```\nde6657cb2 build: adopt Dolphin e3e67a4469 f...",
+      "releaseNotes": "## Alpha Build `441f6fd`\n\n**Automated alpha build from `develop` branch**\n\n| | |\n|---|---|\n| **Commit** | [`441f6fd`](https://github.com/Provenance-Emu/Provenance/commit/441f6fd55fc9cb1a55f57dc2580494ad3b64aa40) |\n| **Built** | 2026-12-20 06:17 UTC |\n| **CI Run** | [View build log](https://github.com/Provenance-Emu/Provenance/actions/runs/50588310672) |\n| **Bundle ID** | `org.provenance-emu.provenance.alpha` |\n\n> **Note:** This alpha build uses a separate bundle ID so it can be installed alongside the stable release.\n\n### Commits since last alpha\n```\n441f6fd55 [Agent] build(deps): update share...",
       "assets": [
         {
           "name": "Provenance-iOS-NoExtensions.ipa",
           "downloadUrl": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS-NoExtensions.ipa",
-          "size": 798310017,
+          "size": 798248172,
           "contentType": "application/octet-stream",
           "format": "ipa"
         },
         {
           "name": "Provenance-iOS.ipa",
           "downloadUrl": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS.ipa",
-          "size": 1210390705,
+          "size": 1210328998,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -352,7 +587,7 @@
         "侧载"
       ],
       "description": "一体化复古游戏机模拟器，支持 NES、SNES、GBA、NDS 与 N64。",
-      "stars": 6326,
+      "stars": 6327,
       "iconUrl": "https://avatars.githubusercontent.com/u/705880?v=4",
       "version": "v1.6",
       "releaseName": "Delta 1.6",
@@ -390,7 +625,7 @@
         "TrollStore"
       ],
       "description": "免费开源的设备端 iOS 应用签名与 AltStore 源管理工具。",
-      "stars": 5437,
+      "stars": 5439,
       "iconUrl": "https://avatars.githubusercontent.com/u/97859147?v=4",
       "version": "v2.10.1",
       "releaseName": "Feather v2.10.1",
@@ -488,6 +723,89 @@
       "customDescription": "注重隐私的开源视频播放器，支持接入 Invidious 与 Piped 实例。"
     },
     {
+      "id": "ipadn",
+      "name": "iPadn",
+      "repo": "mengangs/ipadn",
+      "repoUrl": "https://github.com/mengangs/ipadn",
+      "category": "实用工具",
+      "compatibility": "playable",
+      "compatNotes": "GPL-2.0 开源 App Store 正版已购应用下载与管理工具，需使用个人账号。",
+      "tags": [
+        "IPA",
+        "工具",
+        "开源",
+        "管理"
+      ],
+      "platforms": [
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "开源 iOS App Store 应用检索、下载与安装辅助工具。",
+      "stars": 3754,
+      "iconUrl": "https://avatars.githubusercontent.com/u/138592982?v=4",
+      "version": "v2.3.5",
+      "releaseName": "iPadn v2.3.5",
+      "publishedAt": "2026-11-23T15:22:43Z",
+      "releaseUrl": "https://github.com/mengangs/ipadn/releases/tag/v2.3.5",
+      "releaseNotes": "## iPadn 2.3.5\n\n**目录 / Contents**：[简体中文](#-核心修复与优化) · [TestFlight 说明与免责](#-testflight-实验性说明与免责声明) · [English](#english) · [TestFlight Notice](#testflight-experimental-notice--disclaimer)\n\n本次为 **v2.3.5** 稳定性修复与体验升级版：根治 **iOS 16.0–16.2 强链接符号闪退**、**iOS 27.2 beta 2 历史版本加载闪退** 与 **iPadOS 全屏/专业模式导航栏异常**；**TestFlight 现支持切换下载 Apple TV 等多平台测试包**并统一展示单色客户端标识，同时修复大型/多变体游戏误报「产物校验失败，已清理」及详情页顶部虚化异常；在「设置 › 外观与图标」开放**自定义全部 177 个 Apple 商店地区**（支持搜索筛选、勾选、拖拽排序与国旗展示）；并修复 FairPlay 高熵插件误拒、登录 `5020`/2FA 提示、未购免费应用首次获取旧版报错与「应用包」批量导入打断问题。安装包均未签名，请使用自用签名工具签名后安装。\n\n### 🔧 核心修复与优化\n\n- **修复 iOS 16/27 闪退与 iPadOS 专业模式导航异常**\n  -...",
+      "assets": [
+        {
+          "name": "iPadn-2.3.5-lite-unsigned.ipa",
+          "downloadUrl": "https://github.com/mengangs/ipadn/releases/download/v2.3.5/iPadn-2.3.5-lite-unsigned.ipa",
+          "size": 49971723,
+          "contentType": "application/x-itunes-ipa",
+          "format": "ipa"
+        },
+        {
+          "name": "iPadn-2.3.5-unsigned.ipa",
+          "downloadUrl": "https://github.com/mengangs/ipadn/releases/download/v2.3.5/iPadn-2.3.5-unsigned.ipa",
+          "size": 50052300,
+          "contentType": "application/x-itunes-ipa",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "开源 iOS App Store 应用检索、下载与安装辅助工具。"
+    },
+    {
+      "id": "stikdebug",
+      "name": "StikDebug",
+      "repo": "StephenDev0/StikDebug",
+      "repoUrl": "https://github.com/StikDebug/StikDebug",
+      "category": "实用工具",
+      "compatibility": "issues",
+      "compatNotes": "面向真机 iOS 17.4+ 的设备端 JIT 调试器，沙盒模拟器环境通常无法启用。",
+      "tags": [
+        "JIT",
+        "调试",
+        "开发",
+        "工具"
+      ],
+      "platforms": [
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "开源的设备端 iOS 调试器与 JIT 开启工具，适配模拟器与虚拟机场景。",
+      "stars": 3600,
+      "iconUrl": "https://avatars.githubusercontent.com/u/311607461?v=4",
+      "version": "3.4.0",
+      "releaseName": "3.4.0",
+      "publishedAt": "2026-12-16T06:07:23Z",
+      "releaseUrl": "https://github.com/StikDebug/StikDebug/releases/tag/3.4.0",
+      "releaseNotes": "* Yet another loopback VPN migration\n* Proper Apple TV support\n* Misc fixes, including #507\n\n## What's Changed\n* feat: add Swipterm to supported apps by @nekohasekai in https://github.com/StikDebug/StikDebug/pull/505\n\n## New Contributors\n* @nekohasekai made their first contribution in https://github.com/StikDebug/StikDebug/pull/505\n\n**Full Changelog**: https://github.com/StikDebug/StikDebug/compare/3.3.0...3.4.0",
+      "assets": [
+        {
+          "name": "StikDebug-3.4.0.ipa",
+          "downloadUrl": "https://github.com/StikDebug/StikDebug/releases/download/3.4.0/StikDebug-3.4.0.ipa",
+          "size": 17399661,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "开源的设备端 iOS 调试器与 JIT 开启工具，适配模拟器与虚拟机场景。"
+    },
+    {
       "id": "itorrent",
       "name": "iTorrent",
       "repo": "XITRIX/iTorrent",
@@ -507,7 +825,7 @@
         "TrollStore"
       ],
       "description": "开源 iOS BitTorrent 下载器，支持磁力链接、种子管理与边下边看。",
-      "stars": 3460,
+      "stars": 3461,
       "iconUrl": "https://avatars.githubusercontent.com/u/9553519?v=4",
       "version": "v2.3.0-1",
       "releaseName": "v2.3.0-1",
@@ -566,6 +884,238 @@
       "customDescription": "移动端开源 Minecraft Java 版启动器，支持多版本与模组加载。"
     },
     {
+      "id": "sideinstaller",
+      "name": "SideInstaller",
+      "repo": "FrizzleM/SideInstaller",
+      "repoUrl": "https://github.com/FrizzleM/SideInstaller",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "面向设备端快速部署 SideStore 的开源辅助工具。",
+      "tags": [
+        "SideStore",
+        "安装器",
+        "侧载",
+        "工具"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "在 iOS 设备端辅助部署与安装 SideStore 的轻量开源工具。",
+      "stars": 3043,
+      "iconUrl": "https://avatars.githubusercontent.com/u/182496942?v=4",
+      "version": "v2.5.0",
+      "releaseName": "v2.5.0",
+      "publishedAt": "2026-12-10T11:15:15Z",
+      "releaseUrl": "https://github.com/FrizzleM/SideInstaller/releases/tag/v2.5.0",
+      "releaseNotes": "## v2.5.0: Loopback in WireGuard\n\nLocalDevVPN was taken down from the App Store, so SideInstaller now works through **WireGuard**, free on the App Store.\n\n- **Turn on Loopback** shows how wherever it's off: get WireGuard, tap **Share Loopback.conf** and pick WireGuard, then turn Loopback on. Settings › Loopback has the same steps and shows which app carries it. Loopback.conf is also at [sideinstaller.net/loopback](https://sideinstaller.net/loopback).\n- SideInstaller answers WireGuard itself, as SideStore's em_proxy does, so Loopback works while SideInstaller is open. Loopback.conf is SideStore...",
+      "assets": [
+        {
+          "name": "SideInstaller.ipa",
+          "downloadUrl": "https://github.com/FrizzleM/SideInstaller/releases/download/v2.5.0/SideInstaller.ipa",
+          "size": 12088921,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "在 iOS 设备端辅助部署与安装 SideStore 的轻量开源工具。"
+    },
+    {
+      "id": "misaka",
+      "name": "Misaka",
+      "repo": "straight-tamago/misaka",
+      "repoUrl": "https://github.com/straight-tamago/misaka",
+      "category": "实用工具",
+      "compatibility": "issues",
+      "compatNotes": "面向旧版 iOS 系统漏洞的界面定制工具箱，iDroid 环境下功能受限。",
+      "tags": [
+        "定制",
+        "美化",
+        "工具",
+        "开源"
+      ],
+      "platforms": [
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "开源的 iOS 与 tvOS 外观个性化定制工具箱。",
+      "stars": 2796,
+      "iconUrl": "https://avatars.githubusercontent.com/u/121408851?v=4",
+      "version": "8.2.4",
+      "releaseName": "8.2.4",
+      "publishedAt": "2024-01-20T04:49:47Z",
+      "releaseUrl": "https://github.com/straight-tamago/misaka/releases/tag/8.2.4",
+      "releaseNotes": "# misaka\n- Fixed Crash Bug (8.2.3 - )\n- Fixed Icon Theme Manager\n- License (ColorfulX)\n\nThere will probably be no update until the new kernel exploit is released.",
+      "assets": [
+        {
+          "name": "misaka-v8.2.4.ipa",
+          "downloadUrl": "https://github.com/straight-tamago/misaka/releases/download/8.2.4/misaka-v8.2.4.ipa",
+          "size": 30742697,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "开源的 iOS 与 tvOS 外观个性化定制工具箱。"
+    },
+    {
+      "id": "trollinstallerx",
+      "name": "TrollInstallerX",
+      "repo": "alfiecg24/TrollInstallerX",
+      "repoUrl": "https://github.com/alfiecg24/TrollInstallerX",
+      "category": "实用工具",
+      "compatibility": "issues",
+      "compatNotes": "面向特定旧版本真机 iOS 的巨魔商店安装工具，不适用于 iDroid。",
+      "tags": [
+        "TrollStore",
+        "安装器",
+        "工具",
+        "开源"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "适用于 iOS 14.0 至 16.6.1 设备的开源 TrollStore 巨魔商店安装器。",
+      "stars": 1903,
+      "iconUrl": "https://avatars.githubusercontent.com/u/63724031?v=4",
+      "version": "1.0.3",
+      "releaseName": "1.0.3",
+      "publishedAt": "2024-09-12T18:27:05Z",
+      "releaseUrl": "https://github.com/alfiecg24/TrollInstallerX/releases/tag/1.0.3",
+      "releaseNotes": "# TrollInstallerX v1.0.3\n\n## Changes:\n* Update for Xcode 15.4+ compilation (fixes #25)\n* Added a temporary fix for yellow iPhone 14 (Plus) devices on iOS 16.3, please use `TrollInstallerX-20D50.ipa` (fixes #33)\n* Removing confusing logging around exploit deinitialisation (e.g. #11)\n* Fix arm64e devices on iOS 15.7.x that couldn't download the kernelcache by updating libgrabkernel2 (should, in theory, fix #21)\n\n**Note**: A8 devices on iOS 15.2+ will not be supported until a future release of TrollInstallerX. Furthermore, support for arm64e (A12+) devices on early iOS 17.0 betas is not planned,...",
+      "assets": [
+        {
+          "name": "TrollInstallerX-20D50.ipa",
+          "downloadUrl": "https://github.com/alfiecg24/TrollInstallerX/releases/download/1.0.3/TrollInstallerX-20D50.ipa",
+          "size": 27098183,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "TrollInstallerX.ipa",
+          "downloadUrl": "https://github.com/alfiecg24/TrollInstallerX/releases/download/1.0.3/TrollInstallerX.ipa",
+          "size": 6889214,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "适用于 iOS 14.0 至 16.6.1 设备的开源 TrollStore 巨魔商店安装器。"
+    },
+    {
+      "id": "bootstrap",
+      "name": "Bootstrap",
+      "repo": "roothide/Bootstrap",
+      "repoUrl": "https://github.com/roothide/Bootstrap",
+      "category": "实用工具",
+      "compatibility": "issues",
+      "compatNotes": "巨魔专用 tipa 引导工具，仅适用于兼容的真机系统版本。",
+      "tags": [
+        "TIPA",
+        "RootHide",
+        "TrollStore",
+        "工具"
+      ],
+      "platforms": [
+        "TrollStore"
+      ],
+      "description": "基于 RootHide 的开源 iOS 引导环境包，使用 TIPA 格式分发。",
+      "stars": 1728,
+      "iconUrl": "https://avatars.githubusercontent.com/u/134120506?v=4",
+      "version": "2.2.1",
+      "releaseName": "2.2.1",
+      "publishedAt": "2026-06-12T06:25:10Z",
+      "releaseUrl": "https://github.com/roothide/Bootstrap/releases/tag/2.2.1",
+      "releaseNotes": "1: add procursus(alt) repo by default\n\n2: hide more jailbreak traces",
+      "assets": [
+        {
+          "name": "Bootstrap.tipa",
+          "downloadUrl": "https://github.com/roothide/Bootstrap/releases/download/2.2.1/Bootstrap.tipa",
+          "size": 55704386,
+          "contentType": "application/trollstore-ipa",
+          "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "基于 RootHide 的开源 iOS 引导环境包，使用 TIPA 格式分发。"
+    },
+    {
+      "id": "cowabunga",
+      "name": "Cowabunga",
+      "repo": "leminlimez/Cowabunga",
+      "repoUrl": "https://github.com/leminlimez/Cowabunga",
+      "category": "实用工具",
+      "compatibility": "issues",
+      "compatNotes": "面向旧版真机 iOS 的系统美化工具箱，iDroid 环境仅可浏览界面。",
+      "tags": [
+        "美化",
+        "主题",
+        "工具",
+        "开源"
+      ],
+      "platforms": [
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "面向 iOS 14 至 16 的开源主题图标与系统细节定制工具箱。",
+      "stars": 1640,
+      "iconUrl": "https://avatars.githubusercontent.com/u/59540996?v=4",
+      "version": "v10.3.2",
+      "releaseName": "v10.3.2",
+      "publishedAt": "2023-05-29T20:49:25Z",
+      "releaseUrl": "https://github.com/leminlimez/Cowabunga/releases/tag/v10.3.2",
+      "releaseNotes": "- Changing carrier bar strength now works when you do not have a sim card (or dual sim for secondary carrier)",
+      "assets": [
+        {
+          "name": "Cowabunga.ipa",
+          "downloadUrl": "https://github.com/leminlimez/Cowabunga/releases/download/v10.3.2/Cowabunga.ipa",
+          "size": 16288960,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "面向 iOS 14 至 16 的开源主题图标与系统细节定制工具箱。"
+    },
+    {
+      "id": "dlipa",
+      "name": "DLiPA",
+      "repo": "AhmedBafkir/DLiPA",
+      "repoUrl": "https://github.com/AhmedBafkir/DLiPA",
+      "category": "实用工具",
+      "compatibility": "playable",
+      "compatNotes": "受 ipatool 启发的图形化开源工具，适合配合自有 Apple ID 拉取正版包。",
+      "tags": [
+        "ipatool",
+        "IPA",
+        "工具",
+        "开源"
+      ],
+      "platforms": [
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "灵感来自 ipatool 的开源图形化 IPA 获取客户端。",
+      "stars": 1075,
+      "iconUrl": "https://avatars.githubusercontent.com/u/23465014?v=4",
+      "version": "v1.4",
+      "releaseName": "DLiPA v1.4",
+      "publishedAt": "2026-08-03T08:46:29Z",
+      "releaseUrl": "https://github.com/AhmedBafkir/DLiPA/releases/tag/v1.4",
+      "releaseNotes": "## What's Changed \n\n- Fixed authentication issues\n- Multi-language support (AI translations):\n  - Chinese, Simplified\n  - French\n  - German\n  - Hindi\n  - Indonesian\n  - Italian\n  - Japanese\n  - Korean\n  - Russian\n  - Spanish\n  - Turkish\n  - Vietnamese\n\n## Support the app ♡\nIf you find this project useful, I would be very grateful for your support in its continuation and development.\n\n[](https://www.paypal.com/ncp/payment/RLKKWBYSKSPVU)",
+      "assets": [
+        {
+          "name": "DLiPA_v1.4.ipa",
+          "downloadUrl": "https://github.com/AhmedBafkir/DLiPA/releases/download/v1.4/DLiPA_v1.4.ipa",
+          "size": 534245,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "灵感来自 ipatool 的开源图形化 IPA 获取客户端。"
+    },
+    {
       "id": "trollspeed",
       "name": "TrollSpeed",
       "repo": "Lessica/TrollSpeed",
@@ -608,6 +1158,188 @@
       ],
       "fetchStatus": "ok",
       "customDescription": "轻量级悬浮实时网速监测工具，适合 TrollStore 巨魔环境使用。"
+    },
+    {
+      "id": "paperback",
+      "name": "Paperback",
+      "repo": "Paperback-iOS/app",
+      "repoUrl": "https://github.com/Paperback-iOS/app",
+      "category": "影音阅读",
+      "compatibility": "verified",
+      "compatNotes": "老牌 iOS 漫画阅读器，支持插件化扩展图源与书架分类管理。",
+      "tags": [
+        "漫画",
+        "阅读器",
+        "iOS",
+        "扩展"
+      ],
+      "platforms": [
+        "iDroid",
+        "PlayCover",
+        "侧载"
+      ],
+      "description": "专为 iOS 设计的漫画阅读器，支持扩展源导入与离线阅读。",
+      "stars": 792,
+      "iconUrl": "https://avatars.githubusercontent.com/u/64667922?v=4",
+      "version": "v0.8.11-r2",
+      "releaseName": "Public Release 0.8.11 (2)",
+      "publishedAt": "2025-05-20T13:56:35Z",
+      "releaseUrl": "https://github.com/Paperback-iOS/app/releases/tag/v0.8.11-r2",
+      "releaseNotes": "暂无更新说明。",
+      "assets": [
+        {
+          "name": "Paperback.ipa",
+          "downloadUrl": "https://github.com/Paperback-iOS/app/releases/download/v0.8.11-r2/Paperback.ipa",
+          "size": 13597210,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "专为 iOS 设计的漫画阅读器，支持扩展源导入与离线阅读。"
+    },
+    {
+      "id": "mame4ios",
+      "name": "MAME4iOS",
+      "repo": "yoshisuga/MAME4iOS",
+      "repoUrl": "https://github.com/yoshisuga/MAME4iOS",
+      "category": "模拟器",
+      "compatibility": "verified",
+      "compatNotes": "经典街机模拟器，对设备算力要求适中，支持虚拟按键与手柄映射。",
+      "tags": [
+        "街机",
+        "MAME",
+        "模拟器",
+        "复古"
+      ],
+      "platforms": [
+        "iDroid",
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "开源 MAME 街机模拟器 iOS 版，支持经典街机游戏合集与存档。",
+      "stars": 781,
+      "iconUrl": "https://avatars.githubusercontent.com/u/564774?v=4",
+      "version": "2022.5",
+      "releaseName": "2022.5",
+      "publishedAt": "2022-12-12T02:14:59Z",
+      "releaseUrl": "https://github.com/yoshisuga/MAME4iOS/releases/tag/2022.5",
+      "releaseNotes": "* Updated to [MAME 250](https://www.mamedev.org/releases/whatsnew_0250.txt).\n* tvOS UX: use a Alert instead of a inline Segmented Control.\n* Show upload feedback in Web Server UX.\n* Added `Make First Favorite` to game context menu.",
+      "assets": [
+        {
+          "name": "MAME4iOS-2022.5-139.ipa",
+          "downloadUrl": "https://github.com/yoshisuga/MAME4iOS/releases/download/2022.5/MAME4iOS-2022.5-139.ipa",
+          "size": 52332306,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "MAME4iOS-2022.5-250.ipa",
+          "downloadUrl": "https://github.com/yoshisuga/MAME4iOS/releases/download/2022.5/MAME4iOS-2022.5-250.ipa",
+          "size": 107682071,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "MAME4tvOS-2022.5-139.ipa",
+          "downloadUrl": "https://github.com/yoshisuga/MAME4iOS/releases/download/2022.5/MAME4tvOS-2022.5-139.ipa",
+          "size": 46380193,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "MAME4tvOS-2022.5-250.ipa",
+          "downloadUrl": "https://github.com/yoshisuga/MAME4iOS/releases/download/2022.5/MAME4tvOS-2022.5-250.ipa",
+          "size": 99480985,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "开源 MAME 街机模拟器 iOS 版，支持经典街机游戏合集与存档。"
+    },
+    {
+      "id": "dolphinios",
+      "name": "DolphiniOS",
+      "repo": "OatmealDome/dolphin",
+      "repoUrl": "https://github.com/OatmealDome/dolphin",
+      "category": "模拟器",
+      "compatibility": "playable",
+      "compatNotes": "GameCube 与 Wii 模拟器，无 JIT 环境下性能受限，适合搭配 JIT 工具使用。",
+      "tags": [
+        "Wii",
+        "GameCube",
+        "模拟器",
+        "开源"
+      ],
+      "platforms": [
+        "iDroid",
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "开源 GameCube 与 Wii 主机模拟器 iOS 移植版，支持外接手柄与高清渲染。",
+      "stars": 261,
+      "iconUrl": "https://avatars.githubusercontent.com/u/11504941?v=4",
+      "version": "3.2.1",
+      "releaseName": "3.2.1 (213)",
+      "publishedAt": "2022-09-11T21:24:42Z",
+      "releaseUrl": "https://github.com/OatmealDome/dolphin/releases/tag/3.2.1",
+      "releaseNotes": "* Fixed ubershaders.\n* Fixed fastmem crashing on iOS 16.",
+      "assets": [
+        {
+          "name": "DolphiniOS-NJB-3.2.1-213.ipa",
+          "downloadUrl": "https://github.com/OatmealDome/dolphin/releases/download/3.2.1/DolphiniOS-NJB-3.2.1-213.ipa",
+          "size": 80254375,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "DolphiniOS-NJB-Universal-3.2.1-213.ipa",
+          "downloadUrl": "https://github.com/OatmealDome/dolphin/releases/download/3.2.1/DolphiniOS-NJB-Universal-3.2.1-213.ipa",
+          "size": 80254316,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "开源 GameCube 与 Wii 主机模拟器 iOS 移植版，支持外接手柄与高清渲染。"
+    },
+    {
+      "id": "trollbox",
+      "name": "TrollBox",
+      "repo": "c22dev/TrollBox",
+      "repoUrl": "https://github.com/c22dev/TrollBox",
+      "category": "实用工具",
+      "compatibility": "issues",
+      "compatNotes": "巨魔环境合集工具，以 tipa 格式分发，部分功能依赖系统权限。",
+      "tags": [
+        "TIPA",
+        "合集",
+        "TrollStore",
+        "工具"
+      ],
+      "platforms": [
+        "TrollStore"
+      ],
+      "description": "聚合多种常用系统小工具的开源 TrollStore 合集应用。",
+      "stars": 113,
+      "iconUrl": "https://avatars.githubusercontent.com/u/102235607?v=4",
+      "version": "0.2",
+      "releaseName": "Beta 0.2",
+      "publishedAt": "2023-11-28T22:55:37Z",
+      "releaseUrl": "https://github.com/c22dev/TrollBox/releases/tag/0.2",
+      "releaseNotes": "## TrollBox 0.2 \n### SOME DIRTY COW TWEAKS IN /SYSTEM MIGHT NOT WORK WITH KFD DEVICES\n#### What's new ?\n- Improved LocSim picker\n   - Allows to Choose Location by tapping on the map by @felipecn in https://github.com/c22dev/TrollBox/pull/26\n- Added TrollStore 2 support (this requires TrollStore v2.0.7 to work)\n#### What was fixed ?\n- Last fix was in august, so I forgot.\n\nIf there is an issue, please report it asap.\n**I removed TrollBox16, as it's not useful anymore.**\n**Full Changelog**: https://github.com/c22dev/TrollBox/compare/0.1...0.2\n# If you are having issues with older versions, please...",
+      "assets": [
+        {
+          "name": "TrollBox.tipa",
+          "downloadUrl": "https://github.com/c22dev/TrollBox/releases/download/0.2/TrollBox.tipa",
+          "size": 26633972,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "聚合多种常用系统小工具的开源 TrollStore 合集应用。"
     },
     {
       "id": "ipafetch",
