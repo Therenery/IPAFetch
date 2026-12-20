@@ -120,8 +120,11 @@ export function parseGitHubRepo(input: string): string | null {
   return `${owner}/${repo}`;
 }
 
-function getAssetFormat(name: string): AssetFormat | null {
+function getAssetFormat(name: string, preferApk = false): AssetFormat | null {
   const lower = name.toLowerCase();
+  if (lower.endsWith('.apk') && preferApk) {
+    return 'apk';
+  }
   if (lower.endsWith('.tipa')) {
     return 'tipa';
   }
@@ -143,7 +146,11 @@ function throwForResponseStatus(response: Response, targetLabel: string): void {
   }
 }
 
-export async function sniffGitHubRepo(repoInput: string): Promise<TrackedRepo> {
+export async function sniffGitHubRepo(
+  repoInput: string,
+  options?: { preferApk?: boolean }
+): Promise<TrackedRepo> {
+  const preferApk = Boolean(options?.preferApk);
   const parsedRepo = parseGitHubRepo(repoInput);
   if (!parsedRepo) {
     throw new Error('请输入有效的 GitHub 仓库地址或 owner/repo 格式');
@@ -177,7 +184,7 @@ export async function sniffGitHubRepo(repoInput: string): Promise<TrackedRepo> {
     }
     const assets: ReleaseAsset[] = [];
     for (const asset of release.assets ?? []) {
-      const format = getAssetFormat(asset.name);
+      const format = getAssetFormat(asset.name, preferApk);
       if (!format) {
         continue;
       }
@@ -190,6 +197,13 @@ export async function sniffGitHubRepo(repoInput: string): Promise<TrackedRepo> {
       });
     }
     if (assets.length > 0) {
+      if (preferApk) {
+        assets.sort((a, b) => {
+          const wa = a.format === 'apk' ? 0 : 1;
+          const wb = b.format === 'apk' ? 0 : 1;
+          return wa - wb;
+        });
+      }
       matchedRelease = release;
       matchedAssets = assets;
       break;

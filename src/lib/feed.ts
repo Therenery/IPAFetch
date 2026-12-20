@@ -22,7 +22,7 @@ export interface FeedItem {
   compatibility?: CompatibilityStatus;
   category?: AppCategory;
   platforms?: string[];
-  format?: 'ipa' | 'tipa';
+  format?: 'ipa' | 'tipa' | 'apk';
   repoName?: string;
   catalogApp?: AppEntry;
   repoApp?: AltStoreApp;
@@ -39,7 +39,7 @@ function getLatestAssetSize(app: AppEntry): number {
   return app.assets[0].size || 0;
 }
 
-function getLatestAssetFormat(app: AppEntry): 'ipa' | 'tipa' {
+function getLatestAssetFormat(app: AppEntry): 'ipa' | 'tipa' | 'apk' {
   if (!app.assets || app.assets.length === 0) {
     return 'ipa';
   }

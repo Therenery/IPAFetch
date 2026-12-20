@@ -13,7 +13,7 @@ export interface CollisionMatch {
   version: string;
   size: number;
   downloadUrl: string;
-  format: 'ipa' | 'tipa';
+  format: 'ipa' | 'tipa' | 'apk';
   assetName: string;
   matchType: 'bundleId' | 'name';
   compatibility?: CompatibilityStatus;

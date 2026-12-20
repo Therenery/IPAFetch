@@ -14,6 +14,23 @@ export const TRACKED_STORAGE_KEY = 'idroidhub_tracked_v1';
 export const CUSTOM_REPOS_STORAGE_KEY = 'ipafetch_custom_repos_v1';
 export const SEARCH_TEMPLATES_STORAGE_KEY = 'ipafetch_search_templates_v1';
 export const APP_TEMPLATES_STORAGE_KEY = 'ipafetch_app_templates_v1';
+export const BOOTSTRAP_SEEDED_KEY = 'ipafetch_bootstrap_seeded_v1';
+
+export function isBootstrapSeeded(): boolean {
+  try {
+    return window.localStorage.getItem(BOOTSTRAP_SEEDED_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+export function markBootstrapSeeded(): void {
+  try {
+    window.localStorage.setItem(BOOTSTRAP_SEEDED_KEY, '1');
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
 
 export const DEFAULT_SEARCH_TEMPLATES: ExternalSearchTemplate[] = [
   {
@@ -43,7 +60,7 @@ function isValidAsset(value: unknown): value is ReleaseAsset {
     typeof asset.downloadUrl === 'string' &&
     typeof asset.size === 'number' &&
     typeof asset.contentType === 'string' &&
-    (asset.format === 'ipa' || asset.format === 'tipa')
+    (asset.format === 'ipa' || asset.format === 'tipa' || asset.format === 'apk')
   );
 }
 

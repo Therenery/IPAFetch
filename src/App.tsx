@@ -15,13 +15,16 @@ import { batchImportSources, fetchAltStoreSource } from './lib/altstore';
 import type { IPAFetchConfigPack } from './lib/configPack';
 import { buildUnifiedFeed } from './lib/feed';
 import { sniffGitHubRepo } from './lib/github';
+import { isAndroidCompanion } from './lib/nativeBridge';
 import { applyPwaUpdate, checkPwaUpdate, initPwaUpdater } from './lib/pwaUpdate';
 import {
   exportBackupJson,
+  isBootstrapSeeded,
   loadAppTemplates,
   loadCustomRepos,
   loadSearchTemplates,
   loadTrackedRepos,
+  markBootstrapSeeded,
   parseAndMergeBackupJson,
   saveAppTemplates,
   saveCustomRepos,
@@ -246,6 +249,64 @@ export function App() {
   useEffect(() => {
     void Promise.allSettled([fetchCatalog(), fetchPresetRepos()]);
   }, [fetchCatalog, fetchPresetRepos]);
+
+  useEffect(() => {
+    if (isBootstrapSeeded() || tracked.length > 0) {
+      return;
+    }
+    markBootstrapSeeded();
+    const preferApk = isAndroidCompanion();
+    let cancelled = false;
+
+    const seedSelfBootstrap = async () => {
+      try {
+        const entry = await sniffGitHubRepo('Therenery/IPAFetch', { preferApk });
+        if (cancelled) return;
+        setTracked((prev) => {
+          if (prev.some((item) => item.repo.toLowerCase() === 'therenery/ipafetch')) {
+            return prev;
+          }
+          return [entry, ...prev];
+        });
+      } catch {
+        // 网络受限或限流时回退使用已加载的本地静态索引
+        const fallback = appsRef.current.find(
+          (item) => item.repo.toLowerCase() === 'therenery/ipafetch'
+        );
+        if (!fallback || cancelled) return;
+        const nowIso = new Date().toISOString();
+        const seeded: TrackedRepo = {
+          id: fallback.repo.toLowerCase(),
+          repo: fallback.repo,
+          name: fallback.name,
+          repoUrl: fallback.repoUrl,
+          description: fallback.description,
+          stars: fallback.stars,
+          iconUrl: fallback.iconUrl,
+          version: fallback.version,
+          releaseName: fallback.releaseName,
+          publishedAt: fallback.publishedAt,
+          releaseUrl: fallback.releaseUrl,
+          releaseNotes: fallback.releaseNotes,
+          assets: fallback.assets,
+          addedAt: nowIso,
+          lastCheckedAt: nowIso,
+          hasUpdate: false,
+        };
+        setTracked((prev) => {
+          if (prev.some((item) => item.repo.toLowerCase() === 'therenery/ipafetch')) {
+            return prev;
+          }
+          return [seeded, ...prev];
+        });
+      }
+    };
+
+    void seedSelfBootstrap();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     initPwaUpdater(() => {
@@ -614,7 +675,9 @@ export function App() {
         await Promise.all(
           batch.map(async (existing) => {
             try {
-              const latest = await sniffGitHubRepo(existing.repo);
+              const preferApk =
+                isAndroidCompanion() && existing.repo.toLowerCase() === 'therenery/ipafetch';
+              const latest = await sniffGitHubRepo(existing.repo, { preferApk });
               const changed =
                 Boolean(latest.version) && latest.version !== existing.version;
               if (changed) {

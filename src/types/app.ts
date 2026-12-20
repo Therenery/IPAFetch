@@ -2,7 +2,7 @@ export type AppCategory = '模拟器' | '实用工具' | '影音阅读' | '游�
 
 export type CompatibilityStatus = 'verified' | 'playable' | 'issues' | 'untested';
 
-export type AssetFormat = 'ipa' | 'tipa';
+export type AssetFormat = 'ipa' | 'tipa' | 'apk';
 
 export type FetchStatus = 'ok' | 'cached' | 'error';
 
