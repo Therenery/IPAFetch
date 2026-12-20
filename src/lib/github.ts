@@ -224,6 +224,57 @@ export async function sniffGitHubRepo(repoInput: string): Promise<TrackedRepo> {
   };
 }
 
+export interface ExplorePageResult {
+  items: GitHubSearchRepo[];
+  hasMore: boolean;
+  rateLimited: boolean;
+}
+
+export async function exploreGitHubIpaRepos(
+  page: number,
+  perPage = 10
+): Promise<ExplorePageResult> {
+  const safePage = Math.max(1, Math.min(page, 10));
+  const safePerPage = Math.max(1, Math.min(perPage, 20));
+  const query = encodeURIComponent(
+    'ios ipa OR trollstore OR sideload in:name,description,topics stars:>30'
+  );
+
+  const response = await fetchGitHubApi(
+    `/search/repositories?q=${query}&sort=updated&order=desc&per_page=${safePerPage}&page=${safePage}`,
+    {
+      headers: GITHUB_API_HEADERS,
+    }
+  );
+
+  if (response.status === 403 || response.status === 429) {
+    return { items: [], hasMore: false, rateLimited: true };
+  }
+  if (!response.ok) {
+    throw new Error(`探索加载失败，状态码 ${response.status}`);
+  }
+
+  const data = (await response.json()) as RawGitHubSearchResponse & {
+    total_count?: number;
+  };
+  const rawItems = Array.isArray(data.items) ? data.items : [];
+  const items: GitHubSearchRepo[] = rawItems.map((item) => ({
+    id: item.id,
+    fullName: item.full_name,
+    name: item.name,
+    description: item.description?.trim() || '暂无项目简介',
+    stars: item.stargazers_count ?? 0,
+    htmlUrl: item.html_url,
+    avatarUrl: item.owner?.avatar_url ?? '',
+    updatedAt: item.updated_at,
+    language: item.language ?? null,
+    topics: Array.isArray(item.topics) ? item.topics : [],
+  }));
+
+  const hasMore = rawItems.length >= safePerPage && safePage < 10;
+  return { items, hasMore, rateLimited: false };
+}
+
 export async function searchGitHubIpaRepos(query: string): Promise<GitHubSearchRepo[]> {
   const trimmed = query.trim();
   if (!trimmed) {

@@ -92,6 +92,7 @@ function buildWhitelistedGitHubUrl(url: URL): string | null {
     const sort = url.searchParams.get('sort');
     const order = url.searchParams.get('order');
     const perPage = clampPerPage(url.searchParams.get('per_page'), 1, 20);
+    const page = clampPerPage(url.searchParams.get('page'), 1, 10);
     if (q !== null) {
       params.set('q', q);
     }
@@ -103,6 +104,9 @@ function buildWhitelistedGitHubUrl(url: URL): string | null {
     }
     if (perPage !== null) {
       params.set('per_page', perPage);
+    }
+    if (page !== null) {
+      params.set('page', page);
     }
     const query = params.toString();
     return `${GITHUB_API_BASE}/search/repositories${query ? `?${query}` : ''}`;
