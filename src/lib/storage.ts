@@ -8,7 +8,7 @@ import type {
   ReleaseAsset,
   TrackedRepo,
 } from '../types/app';
-import { DEFAULT_APP_TEMPLATES } from './templates';
+import { DEFAULT_APP_TEMPLATES, LEGACY_PRESET_TEMPLATE_IDS } from './templates';
 
 export const TRACKED_STORAGE_KEY = 'idroidhub_tracked_v1';
 export const CUSTOM_REPOS_STORAGE_KEY = 'ipafetch_custom_repos_v1';
@@ -345,13 +345,27 @@ function normalizeAppTemplate(raw: unknown): ExternalAppTemplate | null {
   };
 }
 
-function ensurePresetAppTemplates(templates: ExternalAppTemplate[]): ExternalAppTemplate[] {
-  const existingIds = new Set(templates.map((item) => item.id));
-  const existingUrls = new Set(templates.map((item) => item.urlTemplate.trim()));
-  const missingPresets = DEFAULT_APP_TEMPLATES.filter(
-    (preset) => !existingIds.has(preset.id) && !existingUrls.has(preset.urlTemplate.trim())
-  ).map((preset) => ({ ...preset }));
-  return [...missingPresets, ...templates];
+export function migrateAppTemplates(rawList: ExternalAppTemplate[]): ExternalAppTemplate[] {
+  const customOnly: ExternalAppTemplate[] = [];
+  const seenCustomUrls = new Set<string>();
+  const presetUrls = new Set(DEFAULT_APP_TEMPLATES.map((p) => p.urlTemplate.trim().toLowerCase()));
+
+  for (const item of rawList) {
+    if (LEGACY_PRESET_TEMPLATE_IDS.has(item.id)) {
+      continue;
+    }
+    if (item.isPreset) {
+      continue;
+    }
+    const urlKey = item.urlTemplate.trim().toLowerCase();
+    if (presetUrls.has(urlKey) || seenCustomUrls.has(urlKey)) {
+      continue;
+    }
+    seenCustomUrls.add(urlKey);
+    customOnly.push(item);
+  }
+
+  return [...DEFAULT_APP_TEMPLATES.map((preset) => ({ ...preset })), ...customOnly];
 }
 
 export function loadAppTemplates(): ExternalAppTemplate[] {
@@ -370,7 +384,11 @@ export function loadAppTemplates(): ExternalAppTemplate[] {
     if (normalized.length === 0) {
       return DEFAULT_APP_TEMPLATES.map((item) => ({ ...item }));
     }
-    return ensurePresetAppTemplates(normalized);
+    const migrated = migrateAppTemplates(normalized);
+    if (JSON.stringify(migrated) !== JSON.stringify(normalized)) {
+      saveAppTemplates(migrated);
+    }
+    return migrated;
   } catch {
     return DEFAULT_APP_TEMPLATES.map((item) => ({ ...item }));
   }

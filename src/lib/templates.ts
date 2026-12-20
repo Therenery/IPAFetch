@@ -1,15 +1,23 @@
 import type { ExternalAppTemplate } from '../types/app';
 
+export const LEGACY_PRESET_TEMPLATE_IDS = new Set<string>(['preset-appstore']);
+
 export const DEFAULT_APP_TEMPLATES: ExternalAppTemplate[] = [
   {
-    id: 'preset-appstore',
-    name: 'App Store 官方页面',
-    urlTemplate: 'https://apps.apple.com/{country}/app/id{id}',
+    id: 'preset-decrypt-day',
+    name: 'Decrypt.day 免费砸壳站直达',
+    urlTemplate: 'https://decrypt.day/app/id{id}',
+    isPreset: true,
+  },
+  {
+    id: 'preset-bing-ipa',
+    name: '全网搜未加密 IPA',
+    urlTemplate: 'https://www.bing.com/search?q={name}+{bundleId}+decrypted+ipa',
     isPreset: true,
   },
   {
     id: 'preset-github-ipa',
-    name: 'GitHub 搜索相关 IPA / 插件',
+    name: 'GitHub 搜开源版或插件',
     urlTemplate: 'https://github.com/search?q={name}+ipa&type=repositories',
     isPreset: true,
   },
@@ -23,24 +31,25 @@ export interface AppTemplateContext {
   query?: string;
 }
 
-const HTTP_SCHEME_PREFIX = /^https?:\/\//i;
+const HTTP_PROTOCOL_PATTERN = /^https?:\/\//i;
+const PLACEHOLDER_SAMPLE_VALUES: Record<string, string> = {
+  id: '414478124',
+  bundleId: 'com.example.app',
+  name: 'App',
+  country: 'cn',
+  query: 'App',
+};
 
-function isAllowedHttpProtocol(protocol: string): boolean {
-  return protocol === 'http:' || protocol === 'https:';
-}
-
-function replacePlaceholders(urlTemplate: string, ctx: AppTemplateContext): string {
-  const values: Record<string, string> = {
-    id: ctx.id ?? '',
-    bundleId: ctx.bundleId ?? '',
-    name: ctx.name ?? '',
-    country: ctx.country ?? '',
-    query: ctx.query ?? '',
-  };
-
-  return urlTemplate.replace(/\{(id|bundleId|name|country|query)\}/g, (_, key: string) =>
-    encodeURIComponent(values[key] ?? '')
-  );
+function hasValidHttpProtocol(urlText: string): boolean {
+  if (!HTTP_PROTOCOL_PATTERN.test(urlText)) {
+    return false;
+  }
+  try {
+    const parsed = new URL(urlText);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 export function validateTemplateInput(
@@ -54,23 +63,20 @@ export function validateTemplateInput(
 
   const trimmedUrl = urlTemplate.trim();
   if (!trimmedUrl) {
-    return { valid: false, error: '请输入链接模板' };
+    return { valid: false, error: '请输入 URL 模板' };
   }
 
-  if (!HTTP_SCHEME_PREFIX.test(trimmedUrl)) {
-    return { valid: false, error: '链接模板必须以 http:// 或 https:// 开头' };
+  if (!HTTP_PROTOCOL_PATTERN.test(trimmedUrl)) {
+    return { valid: false, error: 'URL 模板必须以 http:// 或 https:// 开头' };
   }
 
-  const rendered = renderAppTemplateUrl(trimmedUrl, {
-    id: '123456',
-    bundleId: 'com.example.app',
-    name: 'Example',
-    country: 'cn',
-    query: 'example',
-  });
+  const replaced = trimmedUrl.replace(
+    /\{(id|bundleId|name|country|query)\}/g,
+    (_, key: string) => encodeURIComponent(PLACEHOLDER_SAMPLE_VALUES[key] ?? 'sample')
+  );
 
-  if (!rendered) {
-    return { valid: false, error: '链接模板格式无效，请检查占位符与域名拼写' };
+  if (!hasValidHttpProtocol(replaced)) {
+    return { valid: false, error: 'URL 模板格式无效，请检查占位符与域名' };
   }
 
   return { valid: true };
@@ -80,22 +86,27 @@ export function renderAppTemplateUrl(
   urlTemplate: string,
   ctx: AppTemplateContext
 ): string | null {
-  if (typeof urlTemplate !== 'string') {
-    return null;
-  }
-  const trimmed = urlTemplate.trim();
-  if (!trimmed || !HTTP_SCHEME_PREFIX.test(trimmed)) {
+  const trimmedUrl = urlTemplate.trim();
+  if (!trimmedUrl || !HTTP_PROTOCOL_PATTERN.test(trimmedUrl)) {
     return null;
   }
 
-  const candidate = replacePlaceholders(trimmed, ctx);
-  try {
-    const parsed = new URL(candidate);
-    if (!isAllowedHttpProtocol(parsed.protocol)) {
-      return null;
-    }
-    return parsed.toString();
-  } catch {
+  const values: Record<string, string> = {
+    id: ctx.id ?? '',
+    bundleId: ctx.bundleId ?? '',
+    name: ctx.name ?? '',
+    country: ctx.country ?? '',
+    query: ctx.query ?? '',
+  };
+
+  const replaced = trimmedUrl.replace(
+    /\{(id|bundleId|name|country|query)\}/g,
+    (_, key: string) => encodeURIComponent(values[key] ?? '')
+  );
+
+  if (!hasValidHttpProtocol(replaced)) {
     return null;
   }
+
+  return replaced;
 }
