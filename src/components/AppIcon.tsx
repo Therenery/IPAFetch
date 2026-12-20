@@ -56,6 +56,7 @@ export function AppIcon({
           src={src}
           alt={name}
           loading="lazy"
+          referrerPolicy="no-referrer"
           onError={() => setHasError(true)}
           className="h-full w-full bg-slate-100 object-cover dark:bg-zinc-800"
         />
