@@ -1,12 +1,16 @@
 import type { ExternalAppTemplate } from '../types/app';
 
-export const LEGACY_PRESET_TEMPLATE_IDS = new Set<string>(['preset-appstore']);
+export const LEGACY_PRESET_TEMPLATE_IDS = new Set<string>([
+  'preset-appstore',
+  'preset-decrypt-day',
+  'preset-decryptday',
+]);
 
 export const DEFAULT_APP_TEMPLATES: ExternalAppTemplate[] = [
   {
-    id: 'preset-decrypt-day',
-    name: 'Decrypt.day 免费砸壳站直达',
-    urlTemplate: 'https://decrypt.day/app/id{id}',
+    id: 'preset-armconverter',
+    name: 'ARMConverter 脱壳商店 · 需免费注册',
+    urlTemplate: 'https://armconverter.com/decryptedappstore/{country}/{name}',
     isPreset: true,
   },
   {

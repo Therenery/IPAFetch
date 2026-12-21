@@ -13,6 +13,7 @@ import {
   Loader2,
   RefreshCw,
   RotateCcw,
+  Search,
   Settings,
   ShieldCheck,
   Shuffle,
@@ -38,13 +39,13 @@ import { exploreGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
 import { APP_STORE_COUNTRIES, APP_STORE_GENRES, fetchAppStoreTop } from '../lib/itunes';
 import type { AppStoreGenre } from '../lib/itunes';
 import { hasNativeSettingsBridge, openNativeSettings } from '../lib/nativeBridge';
+import { loadDiscoverMode, saveDiscoverMode } from '../lib/storage';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 
 const FILTER_OPTIONS = [
   '全部',
   '随机发现',
-  'App Store 热门榜',
   'GitHub 精选',
   '软件源应用',
   '实测可用',
@@ -127,6 +128,7 @@ interface DiscoverTabProps {
   onSelectAppStoreApp: (app: AppStoreApp) => void;
   onSelectTracked: (item: TrackedRepo) => void;
   onOpenGuide: () => void;
+  onOpenAppStoreSearch: () => void;
   onToast: (msg: string) => void;
 }
 
@@ -352,8 +354,12 @@ export function DiscoverTab({
   onSelectAppStoreApp,
   onSelectTracked,
   onOpenGuide,
+  onOpenAppStoreSearch,
   onToast,
 }: DiscoverTabProps) {
+  const [discoverMode, setDiscoverMode] = useState<'store' | 'opensource'>(() =>
+    loadDiscoverMode()
+  );
   const [activeFilter, setActiveFilter] = useState<FilterOption>('全部');
   const [shuffleSeed, setShuffleSeed] = useState<number>(() => (Date.now() & 0xfffffff) || 1);
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
@@ -368,7 +374,12 @@ export function DiscoverTab({
   const [chartVisibleCount, setChartVisibleCount] = useState(BATCH_SIZE);
   const chartReqIdRef = useRef(0);
   const chartSentinelRef = useRef<HTMLDivElement>(null);
-  const isChartMode = activeFilter === 'App Store 热门榜';
+  const isChartMode = discoverMode === 'store';
+
+  const handleSwitchMode = useCallback((mode: 'store' | 'opensource') => {
+    setDiscoverMode(mode);
+    saveDiscoverMode(mode);
+  }, []);
 
   // 顶部下拉刷新状态
   const [pullDistance, setPullDistance] = useState(0);
@@ -880,6 +891,44 @@ export function DiscoverTab({
         </p>
       </header>
 
+      <div className="px-4 pb-2">
+        <div
+          role="tablist"
+          aria-label="发现模式切换"
+          className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-200/70 p-1 dark:bg-zinc-900"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isChartMode}
+            onClick={() => handleSwitchMode('store')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition active:scale-[0.98] ${
+              isChartMode
+                ? 'bg-white text-sky-700 shadow-sm dark:bg-zinc-800 dark:text-sky-300'
+                : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+            }`}
+          >
+            <Store className="h-3.5 w-3.5 shrink-0" />
+            <span>热门商店</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isChartMode}
+            onClick={() => handleSwitchMode('opensource')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition active:scale-[0.98] ${
+              !isChartMode
+                ? 'bg-white text-blue-700 shadow-sm dark:bg-zinc-800 dark:text-blue-300'
+                : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5 shrink-0" />
+            <span>开源直装</span>
+          </button>
+        </div>
+      </div>
+
+      {!isChartMode && (
       <div className="relative">
         <div
           ref={filterScrollRef}
@@ -939,10 +988,19 @@ export function DiscoverTab({
           </>
         )}
       </div>
+      )}
 
       {isChartMode ? (
         <>
           <div className="px-4 pb-2">
+            <button
+              type="button"
+              onClick={onOpenAppStoreSearch}
+              className="mb-2.5 flex w-full items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-left text-xs font-medium text-slate-400 shadow-sm ring-1 ring-slate-200/80 transition hover:ring-sky-300 active:scale-[0.99] dark:bg-zinc-900 dark:text-zinc-500 dark:ring-zinc-800 dark:hover:ring-sky-500/40"
+            >
+              <Search className="h-4 w-4 shrink-0 text-sky-500" />
+              <span>搜全量商业应用，如微信、QQ、X、Gemini</span>
+            </button>
             <div className="flex flex-wrap items-center gap-2">
               {APP_STORE_COUNTRIES.map((country) => {
                 const active = country.code === chartCountry;

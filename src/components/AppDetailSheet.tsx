@@ -17,8 +17,10 @@ import {
   Layers,
   Loader2,
   Package,
+  Pencil,
   Plus,
   RotateCcw,
+  Send,
   Star,
   Tag,
   Trash2,
@@ -42,9 +44,11 @@ import { getQuickInstallLinks, resolveDownloadAction } from '../lib/idroidScheme
 import { lookupAppStoreApp } from '../lib/itunes';
 import {
   isAndroidCompanion,
+  isIOSNativeShell,
   subscribeNativeDownload,
   triggerAndroidDownload,
 } from '../lib/nativeBridge';
+import { loadTgBotUsername, saveTgBotUsername } from '../lib/storage';
 import { renderAppTemplateUrl, validateTemplateInput } from '../lib/templates';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
@@ -164,9 +168,13 @@ export function AppDetailSheet({
   const [selectedCollisionIdx, setSelectedCollisionIdx] = useState(0);
   const [copied, setCopied] = useState(false);
   const [copiedCollisionUrl, setCopiedCollisionUrl] = useState(false);
-  const [collisionQuickInstallOpen, setCollisionQuickInstallOpen] = useState(false);
+  const iosNativeShell = isIOSNativeShell();
+  const [collisionQuickInstallOpen, setCollisionQuickInstallOpen] = useState(iosNativeShell);
   const [copiedField, setCopiedField] = useState<'id' | 'bundleId' | null>(null);
-  const [quickInstallOpen, setQuickInstallOpen] = useState(false);
+  const [quickInstallOpen, setQuickInstallOpen] = useState(iosNativeShell);
+  const [tgBotUsername, setTgBotUsername] = useState<string>(() => loadTgBotUsername());
+  const [editingTgBot, setEditingTgBot] = useState(false);
+  const [tgBotDraft, setTgBotDraft] = useState('');
 
   const [appStoreDetail, setAppStoreDetail] = useState<AppStoreApp | null>(null);
   const [enrichingAppStore, setEnrichingAppStore] = useState(false);
@@ -224,9 +232,11 @@ export function AppDetailSheet({
     setSelectedCollisionIdx(0);
     setCopied(false);
     setCopiedCollisionUrl(false);
-    setCollisionQuickInstallOpen(false);
+    setCollisionQuickInstallOpen(iosNativeShell);
     setCopiedField(null);
-    setQuickInstallOpen(false);
+    setQuickInstallOpen(iosNativeShell);
+    setEditingTgBot(false);
+    setTgBotDraft('');
     setAppStoreDetail(null);
     setEnrichingAppStore(false);
     setShowAddAppTemplate(false);
@@ -234,7 +244,7 @@ export function AppDetailSheet({
     setAppTplUrl('');
     setAppTplError(null);
     setNativeDownloadState(null);
-  }, [itemKey]);
+  }, [itemKey, iosNativeShell]);
 
   const collisionMatches: CollisionMatch[] = useMemo(() => {
     if (!item || item.kind !== 'appStore') {
@@ -478,6 +488,33 @@ export function AppDetailSheet({
       }
     };
 
+    const handleOpenTgBot = async () => {
+      const storeUrl =
+        app.storeUrl || `https://apps.apple.com/${app.country}/app/id${app.id}`;
+      await copyText(storeUrl);
+      onToast('已复制商店链接，正在打开 Telegram 机器人，粘贴发送即可获取 IPA');
+      const tgUrl = `https://t.me/${tgBotUsername}`;
+      if (
+        iosNativeShell &&
+        typeof window.webkit?.messageHandlers?.ipafetch?.postMessage === 'function'
+      ) {
+        window.webkit.messageHandlers.ipafetch.postMessage({
+          action: 'openURL',
+          url: tgUrl,
+        });
+      } else {
+        window.open(tgUrl, '_blank', 'noopener,noreferrer');
+      }
+    };
+
+    const handleSaveTgBot = (event: React.FormEvent) => {
+      event.preventDefault();
+      const saved = saveTgBotUsername(tgBotDraft);
+      setTgBotUsername(saved);
+      setEditingTgBot(false);
+      onToast(`已更新机器人为 @${saved}`);
+    };
+
     const handleSubmitAppTemplate = (event: React.FormEvent) => {
       event.preventDefault();
       const validation = validateTemplateInput(appTplName, appTplUrl);
@@ -703,6 +740,11 @@ export function AppDetailSheet({
                           </a>
                         ))}
                       </div>
+                      {iosNativeShell && (
+                        <p className="mt-2 text-[11px] leading-relaxed text-emerald-800/85 dark:text-emerald-200/85">
+                          iDroid 容器内受 iOS 沙盒限制无法直接自装，建议在安卓桌面使用 IPAFetch 伴侣 APK 一键下载并直传 iDroid。
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
@@ -822,9 +864,57 @@ export function AppDetailSheet({
             )}
 
             <div className="mt-5">
-              <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-zinc-200">
-                外部获取模板
-              </h3>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
+                  外部获取渠道
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTgBotDraft(tgBotUsername);
+                    setEditingTgBot((prev) => !prev);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-600 transition hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300"
+                >
+                  <Pencil className="h-3 w-3" />
+                  <span>{editingTgBot ? '取消修改' : '修改机器人'}</span>
+                </button>
+              </div>
+
+              <div className="mb-3 space-y-2 rounded-2xl border border-sky-200/80 bg-sky-50/75 p-3 dark:border-sky-500/25 dark:bg-sky-500/10">
+                <button
+                  type="button"
+                  onClick={() => void handleOpenTgBot()}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-sky-600/20 transition hover:bg-sky-700 active:scale-[0.99] dark:bg-sky-500 dark:hover:bg-sky-400"
+                >
+                  <Send className="h-4 w-4 shrink-0" />
+                  <span className="truncate">电报砸壳机器人 · @{tgBotUsername}</span>
+                </button>
+                <p className="text-[11px] leading-relaxed text-sky-900/80 dark:text-sky-200/85">
+                  点击自动复制当前 App Store 链接并打开 Telegram，粘贴发送即可获取未加密 IPA。
+                </p>
+
+                {editingTgBot && (
+                  <form onSubmit={handleSaveTgBot} className="flex gap-2 pt-1">
+                    <input
+                      type="text"
+                      value={tgBotDraft}
+                      onChange={(e) => setTgBotDraft(e.target.value)}
+                      placeholder="输入机器人用户名，如 eeveedecrypterbot"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      className="min-w-0 flex-1 rounded-xl border-0 bg-white px-3 py-2 text-xs text-slate-900 ring-1 ring-sky-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-sky-500/30 dark:placeholder:text-zinc-500"
+                    />
+                    <button
+                      type="submit"
+                      className="shrink-0 rounded-xl bg-sky-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sky-700 active:scale-95 dark:bg-sky-500 dark:hover:bg-sky-400"
+                    >
+                      保存
+                    </button>
+                  </form>
+                )}
+              </div>
 
               {collisionMatches.length === 0 && (
                 <button
@@ -1277,7 +1367,9 @@ export function AppDetailSheet({
                       ))}
                     </div>
                     <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
-                      仅在已安装对应侧载工具的 iOS 设备上可用；iDroid、Mac 或常规用户请直接使用上方主下载按钮。未来 iDroid 原生唤起接口已预留。
+                      {iosNativeShell
+                        ? 'iDroid 容器内受 iOS 沙盒限制无法直接自装，建议在安卓桌面使用 IPAFetch 伴侣 APK 一键下载并直传 iDroid。'
+                        : '仅在已安装对应侧载工具的 iOS 设备上可用；iDroid、Mac 或常规用户请直接使用上方主下载按钮。未来 iDroid 原生唤起接口已预留。'}
                     </p>
                   </div>
                 )}
@@ -1611,7 +1703,9 @@ export function AppDetailSheet({
                     ))}
                   </div>
                   <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
-                    仅在已安装对应侧载工具的 iOS 设备上可用；iDroid、Mac 或常规用户请直接使用上方主下载按钮。未来 iDroid 原生唤起接口已预留。
+                    {iosNativeShell
+                      ? 'iDroid 容器内受 iOS 沙盒限制无法直接自装，建议在安卓桌面使用 IPAFetch 伴侣 APK 一键下载并直传 iDroid。'
+                      : '仅在已安装对应侧载工具的 iOS 设备上可用；iDroid、Mac 或常规用户请直接使用上方主下载按钮。未来 iDroid 原生唤起接口已预留。'}
                   </p>
                 </div>
               )}

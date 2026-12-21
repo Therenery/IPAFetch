@@ -22,12 +22,14 @@ import {
   isBootstrapSeeded,
   loadAppTemplates,
   loadCustomRepos,
+  loadLastSyncAt,
   loadSearchTemplates,
   loadTrackedRepos,
   markBootstrapSeeded,
   parseAndMergeBackupJson,
   saveAppTemplates,
   saveCustomRepos,
+  saveLastSyncAt,
   saveSearchTemplates,
   saveTrackedRepos,
 } from './lib/storage';
@@ -70,6 +72,10 @@ export function App() {
   );
   const appTemplatesRef = useRef<ExternalAppTemplate[]>(appTemplates);
   const [openPackSignal, setOpenPackSignal] = useState(0);
+  const [searchModeSignal, setSearchModeSignal] = useState<{
+    mode: 'local' | 'appStore';
+    seq: number;
+  }>({ mode: 'local', seq: 0 });
 
   const [tracked, setTracked] = useState<TrackedRepo[]>(() => loadTrackedRepos());
   const [checking, setChecking] = useState(false);
@@ -277,6 +283,7 @@ export function App() {
         nextCustomRepos,
         nextDiscoveredApps
       ).length;
+      saveLastSyncAt();
       showToast(`已刷新，共聚合 ${count} 款应用`);
       return count;
     } finally {
@@ -286,7 +293,35 @@ export function App() {
   }, [fetchCatalog, fetchPresetRepos, fetchDiscoveredApps, showToast]);
 
   useEffect(() => {
-    void Promise.allSettled([fetchCatalog(), fetchPresetRepos(), fetchDiscoveredApps()]);
+    const SILENT_SYNC_INTERVAL_MS = 30 * 60 * 1000;
+    const prevSyncAt = loadLastSyncAt();
+    let cancelled = false;
+
+    void Promise.allSettled([
+      fetchCatalog(),
+      fetchPresetRepos(),
+      fetchDiscoveredApps(),
+    ]).then(() => {
+      if (cancelled) return;
+      if (prevSyncAt > 0 && Date.now() - prevSyncAt > SILENT_SYNC_INTERVAL_MS) {
+        // 距上次同步超过 30 分钟，后台静默拉取最新静态索引
+        void Promise.allSettled([
+          fetchCatalog(true),
+          fetchPresetRepos(true),
+          fetchDiscoveredApps(true),
+        ]).then(() => {
+          if (!cancelled) {
+            saveLastSyncAt();
+          }
+        });
+      } else {
+        saveLastSyncAt();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [fetchCatalog, fetchPresetRepos, fetchDiscoveredApps]);
 
   useEffect(() => {
@@ -595,6 +630,11 @@ export function App() {
     setOpenPackSignal((n) => n + 1);
   }, []);
 
+  const handleOpenAppStoreSearch = useCallback(() => {
+    setActiveTab('search');
+    setSearchModeSignal((prev) => ({ mode: 'appStore', seq: prev.seq + 1 }));
+  }, []);
+
   const handleImportConfigPack = useCallback(
     async (
       pack: IPAFetchConfigPack
@@ -868,6 +908,7 @@ export function App() {
             onSelectAppStoreApp={handleSelectAppStoreApp}
             onSelectTracked={handleSelectTracked}
             onOpenGuide={() => setGuideOpen(true)}
+            onOpenAppStoreSearch={handleOpenAppStoreSearch}
             onToast={showToast}
           />
         )}
@@ -888,6 +929,7 @@ export function App() {
             onAddTemplate={handleAddTemplate}
             onRemoveTemplate={handleRemoveTemplate}
             onToast={showToast}
+            modeSignal={searchModeSignal}
           />
         )}
 

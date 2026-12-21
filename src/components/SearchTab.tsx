@@ -49,6 +49,7 @@ interface SearchTabProps {
   onAddTemplate: (tpl: ExternalSearchTemplate) => void;
   onRemoveTemplate: (id: string) => void;
   onToast: (msg: string) => void;
+  modeSignal?: { mode: SearchMode; seq: number };
 }
 
 const SUGGESTIONS = ['模拟器', '影音阅读', '实用工具', '游戏移植'];
@@ -76,8 +77,15 @@ export function SearchTab({
   onAddTemplate,
   onRemoveTemplate,
   onToast,
+  modeSignal,
 }: SearchTabProps) {
   const [searchMode, setSearchMode] = useState<SearchMode>('local');
+
+  useEffect(() => {
+    if (modeSignal && modeSignal.seq > 0) {
+      setSearchMode(modeSignal.mode);
+    }
+  }, [modeSignal]);
   const [query, setQuery] = useState('');
   const [remoteResults, setRemoteResults] = useState<GitHubSearchRepo[]>([]);
   const [remoteLoading, setRemoteLoading] = useState(false);

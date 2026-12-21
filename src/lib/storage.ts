@@ -15,6 +15,76 @@ export const CUSTOM_REPOS_STORAGE_KEY = 'ipafetch_custom_repos_v1';
 export const SEARCH_TEMPLATES_STORAGE_KEY = 'ipafetch_search_templates_v1';
 export const APP_TEMPLATES_STORAGE_KEY = 'ipafetch_app_templates_v1';
 export const BOOTSTRAP_SEEDED_KEY = 'ipafetch_bootstrap_seeded_v1';
+export const TG_BOT_STORAGE_KEY = 'ipafetch_tg_bot_v1';
+export const DEFAULT_TG_BOT = 'eeveedecrypterbot';
+export const LAST_SYNC_AT_KEY = 'ipafetch_last_sync_at_v1';
+export const DISCOVER_MODE_STORAGE_KEY = 'ipafetch_discover_mode_v1';
+
+export function sanitizeTgBotUsername(raw: string): string {
+  const cleaned = raw.trim().replace(/^@+/, '').replace(/^https?:\/\/t\.me\//i, '').split(/[/?#]/)[0].trim();
+  if (/^[a-zA-Z0-9_]{3,64}$/.test(cleaned)) {
+    return cleaned;
+  }
+  return DEFAULT_TG_BOT;
+}
+
+export function loadTgBotUsername(): string {
+  try {
+    const raw = window.localStorage.getItem(TG_BOT_STORAGE_KEY);
+    if (!raw) {
+      return DEFAULT_TG_BOT;
+    }
+    return sanitizeTgBotUsername(raw);
+  } catch {
+    return DEFAULT_TG_BOT;
+  }
+}
+
+export function saveTgBotUsername(raw: string): string {
+  const normalized = sanitizeTgBotUsername(raw);
+  try {
+    window.localStorage.setItem(TG_BOT_STORAGE_KEY, normalized);
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+  return normalized;
+}
+
+export function loadLastSyncAt(): number {
+  try {
+    const raw = window.localStorage.getItem(LAST_SYNC_AT_KEY);
+    if (!raw) return 0;
+    const parsed = Number.parseInt(raw, 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function saveLastSyncAt(ts: number = Date.now()): void {
+  try {
+    window.localStorage.setItem(LAST_SYNC_AT_KEY, String(Math.floor(ts)));
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
+
+export function loadDiscoverMode(): 'store' | 'opensource' {
+  try {
+    const raw = window.localStorage.getItem(DISCOVER_MODE_STORAGE_KEY);
+    return raw === 'opensource' ? 'opensource' : 'store';
+  } catch {
+    return 'store';
+  }
+}
+
+export function saveDiscoverMode(mode: 'store' | 'opensource'): void {
+  try {
+    window.localStorage.setItem(DISCOVER_MODE_STORAGE_KEY, mode);
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
 
 export function isBootstrapSeeded(): boolean {
   try {
@@ -375,6 +445,9 @@ export function migrateAppTemplates(rawList: ExternalAppTemplate[]): ExternalApp
       continue;
     }
     const urlKey = item.urlTemplate.trim().toLowerCase();
+    if (urlKey.includes('decrypt.day') && LEGACY_PRESET_TEMPLATE_IDS.has(item.id)) {
+      continue;
+    }
     if (presetUrls.has(urlKey) || seenCustomUrls.has(urlKey)) {
       continue;
     }

@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-20T16:13:12.629011Z",
-  "totalCount": 163,
+  "totalCount": 158,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -930,45 +930,6 @@
           "name": "LiveContainer-SideStore-v6.0.1.ipa",
           "downloadUrl": "https://github.com/NRG-Wardog/sidestore-auto-refresh/releases/download/v6.0.1/LiveContainer-SideStore-v6.0.1.ipa",
           "size": 24409600,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-taosky-unsigned-ipa-cn",
-      "name": "unsigned-ipa-cn",
-      "repo": "Taosky/unsigned-ipa-cn",
-      "repoUrl": "https://github.com/Taosky/unsigned-ipa-cn",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "coolapk",
-        "douban",
-        "ipa",
-        "sidestore",
-        "trollstore",
-        "wechat"
-      ],
-      "platforms": [
-        "侧载",
-        "TrollStore"
-      ],
-      "description": "Trollstore / 证书签名 / 自签可安装的常见iOS应用(砸壳)收集",
-      "stars": 194,
-      "iconUrl": "https://avatars.githubusercontent.com/u/7688350?v=4",
-      "version": "esign",
-      "releaseName": "轻松签",
-      "publishedAt": "2026-02-24T14:23:41Z",
-      "releaseUrl": "https://github.com/Taosky/unsigned-ipa-cn/releases/tag/esign",
-      "releaseNotes": "轻松签，自行签名后使用\n\nfeather签名微信有时候出现验证错误等问题，用轻松签签名一般没问题",
-      "assets": [
-        {
-          "name": "esign_5.0.2.ipa",
-          "downloadUrl": "https://github.com/Taosky/unsigned-ipa-cn/releases/download/esign/esign_5.0.2.ipa",
-          "size": 7522792,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
