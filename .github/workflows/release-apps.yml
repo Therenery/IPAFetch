@@ -196,6 +196,13 @@ jobs:
             exit 1
           fi
           echo "OK: AppIcon60x60@3x.png present"
+          DEVICE_FAMILY=$(/usr/libexec/PlistBuddy -c "Print :UIDeviceFamily" "$PLIST" 2>/dev/null || true)
+          echo "UIDeviceFamily: $DEVICE_FAMILY"
+          if ! echo "$DEVICE_FAMILY" | grep -qE '(^|[^0-9])1([^0-9]|$)' || ! echo "$DEVICE_FAMILY" | grep -qE '(^|[^0-9])2([^0-9]|$)'; then
+            echo "ERROR: UIDeviceFamily must include both 1 (iPhone) and 2 (iPad)"
+            exit 1
+          fi
+          echo "OK: UIDeviceFamily includes 1 and 2"
 
       - name: Package unsigned IPA
         working-directory: ios

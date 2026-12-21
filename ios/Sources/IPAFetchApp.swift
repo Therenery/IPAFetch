@@ -42,6 +42,7 @@ struct IPAFetchApp: App {
                         updateBanner(banner)
                     }
                 )
+                .ignoresSafeArea()
 
                 if let banner = downloadBanner {
                     DownloadBannerView(banner: banner) {
@@ -192,8 +193,8 @@ private struct SettingsSheet: View {
 
     private var versionLabel: String {
         let info = Bundle.main.infoDictionary
-        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "0.5.3"
-        let buildVersion = info?["CFBundleVersion"] as? String ?? "8"
+        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "0.5.4"
+        let buildVersion = info?["CFBundleVersion"] as? String ?? "9"
         return "\(shortVersion) 构建 \(buildVersion)"
     }
 

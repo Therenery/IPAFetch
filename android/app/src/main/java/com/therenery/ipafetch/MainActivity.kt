@@ -67,6 +67,10 @@ class MainActivity : AppCompatActivity() {
     private val downloadExecutor = Executors.newSingleThreadExecutor()
     private val isDownloading = AtomicBoolean(false)
     private val activityDestroyed = AtomicBoolean(false)
+    @Volatile private var safeTopPx = 0
+    @Volatile private var safeBottomPx = 0
+    @Volatile private var safeLeftPx = 0
+    @Volatile private var safeRightPx = 0
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -96,11 +100,17 @@ class MainActivity : AppCompatActivity() {
         val rootContainer = FrameLayout(this)
         rootContainer.setBackgroundColor(surfaceColor)
 
-        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, windowInsets ->
-            val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { _, windowInsets ->
+            val bars = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
             val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
-            val bottomInset = maxOf(bars.bottom, ime.bottom)
-            view.setPadding(bars.left, bars.top, bars.right, bottomInset)
+            val density = resources.displayMetrics.density.coerceAtLeast(1f)
+            safeTopPx = (bars.top / density).toInt()
+            safeBottomPx = (maxOf(bars.bottom, ime.bottom) / density).toInt()
+            safeLeftPx = (bars.left / density).toInt()
+            safeRightPx = (bars.right / density).toInt()
+            injectSafeAreaInsets()
             WindowInsetsCompat.CONSUMED
         }
 
@@ -194,6 +204,11 @@ class MainActivity : AppCompatActivity() {
 
                 return false
             }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                injectSafeAreaInsets()
+            }
         }
 
         target.webChromeClient = object : WebChromeClient() {
@@ -281,7 +296,7 @@ class MainActivity : AppCompatActivity() {
         if (!isGithubHost) return false
 
         val path = uri.path?.lowercase(Locale.ROOT).orEmpty()
-        return path.endsWith(".ipa") || path.endsWith(".tipa")
+        return path.endsWith(".ipa") || path.endsWith(".tipa") || path.endsWith(".apk")
     }
 
     private fun isPackageFile(url: String, fileName: String): Boolean {
@@ -289,8 +304,29 @@ class MainActivity : AppCompatActivity() {
         val lowerName = fileName.lowercase(Locale.ROOT)
         return lowerName.endsWith(".ipa") ||
             lowerName.endsWith(".tipa") ||
+            lowerName.endsWith(".apk") ||
             cleanUrl.endsWith(".ipa") ||
-            cleanUrl.endsWith(".tipa")
+            cleanUrl.endsWith(".tipa") ||
+            cleanUrl.endsWith(".apk")
+    }
+
+    private fun injectSafeAreaInsets() {
+        if (activityDestroyed.get()) return
+        val script = """
+            (function(){
+              var s = document.documentElement && document.documentElement.style;
+              if (!s) return;
+              s.setProperty('--safe-top', '${safeTopPx}px');
+              s.setProperty('--safe-bottom', '${safeBottomPx}px');
+              s.setProperty('--safe-left', '${safeLeftPx}px');
+              s.setProperty('--safe-right', '${safeRightPx}px');
+            })();
+        """.trimIndent()
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                webView.evaluateJavascript(script, null)
+            }
+        }
     }
 
     private fun openExternalUrl(uri: Uri) {
@@ -603,6 +639,23 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        val isApk = file.name.lowercase(Locale.ROOT).endsWith(".apk")
+        if (isApk) {
+            // APK 更新包直接交由安卓系统安装器处理，不移交 iDroid
+            val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            try {
+                startActivity(installIntent)
+            } catch (_: ActivityNotFoundException) {
+                showToast("未找到可用的安卓安装器")
+            } catch (_: Exception) {
+                showToast("拉起安卓安装器失败")
+            }
+            return
+        }
+
         val baseIntent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/octet-stream")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -701,6 +754,16 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun downloadAndOpen(url: String, filename: String) {
             startNativeDownload(url, filename)
+        }
+
+        @JavascriptInterface
+        fun downloadAndInstallApk(url: String, filename: String) {
+            val safeName = if (filename.lowercase(Locale.ROOT).endsWith(".apk")) {
+                filename
+            } else {
+                "$filename.apk"
+            }
+            startNativeDownload(url, safeName)
         }
 
         @JavascriptInterface

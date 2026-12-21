@@ -13,6 +13,12 @@
       "size": "60x60"
     },
     {
+      "filename": "AppIcon-76@1x.png",
+      "idiom": "ipad",
+      "scale": "1x",
+      "size": "76x76"
+    },
+    {
       "filename": "AppIcon-76@2x.png",
       "idiom": "ipad",
       "scale": "2x",
