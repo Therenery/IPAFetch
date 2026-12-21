@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T03:58:53.097652Z",
+  "generatedAt": "2026-12-21T04:40:22.966836Z",
   "totalCount": 34,
   "failedRepos": [],
   "apps": [
@@ -62,7 +62,7 @@
         "侧载"
       ],
       "description": "基于自定义规则的开源番剧采集与观看应用，支持弹幕与超分辨率。",
-      "stars": 46614,
+      "stars": 46615,
       "iconUrl": "https://avatars.githubusercontent.com/u/34627277?v=4",
       "version": "2.5.0",
       "releaseName": "2.5.0",
@@ -186,7 +186,7 @@
         "侧载"
       ],
       "description": "使用 Flutter 编写的开源第三方 B 站客户端，支持弹幕、动态与离线缓存。",
-      "stars": 22378,
+      "stars": 22380,
       "iconUrl": "https://avatars.githubusercontent.com/u/114972867?v=4",
       "version": "2.2.1",
       "releaseName": "2.2.1",
@@ -384,7 +384,7 @@
         "侧载"
       ],
       "description": "基于 Flutter 开发的开源 B 站第三方客户端，界面简洁流畅。",
-      "stars": 13654,
+      "stars": 13653,
       "iconUrl": "https://avatars.githubusercontent.com/u/25545225?v=4",
       "version": "v1.0.27.0402",
       "releaseName": "v1.0.27.0402",
@@ -545,22 +545,22 @@
       "stars": 6441,
       "iconUrl": "https://avatars.githubusercontent.com/u/37421993?v=4",
       "version": "alpha",
-      "releaseName": "Provenance Alpha (f39487c)",
-      "publishedAt": "2026-12-21T01:28:45Z",
+      "releaseName": "Provenance Alpha (34231fb)",
+      "publishedAt": "2026-12-21T04:04:40Z",
       "releaseUrl": "https://github.com/Provenance-Emu/Provenance/releases/tag/alpha",
-      "releaseNotes": "## Alpha Build `f39487c`\n\n**Automated alpha build from `develop` branch**\n\n| | |\n|---|---|\n| **Commit** | [`f39487c`](https://github.com/Provenance-Emu/Provenance/commit/f39487c98b6a66a97254ca273484bd7a2e20ead4) |\n| **Built** | 2026-12-21 01:28 UTC |\n| **CI Run** | [View build log](https://github.com/Provenance-Emu/Provenance/actions/runs/50700423971) |\n| **Bundle ID** | `org.provenance-emu.provenance.alpha` |\n\n> **Note:** This alpha build uses a separate bundle ID so it can be installed alongside the stable release.\n\n### Commits since last alpha\n```\nf39487c98 chore: auto-update license manife...",
+      "releaseNotes": "## Alpha Build `34231fb`\n\n**Automated alpha build from `develop` branch**\n\n| | |\n|---|---|\n| **Commit** | [`34231fb`](https://github.com/Provenance-Emu/Provenance/commit/34231fb37b03cd5d7b347e973bdf783d084a2a9c) |\n| **Built** | 2026-12-21 04:03 UTC |\n| **CI Run** | [View build log](https://github.com/Provenance-Emu/Provenance/actions/runs/50717247483) |\n| **Bundle ID** | `org.provenance-emu.provenance.alpha` |\n\n> **Note:** This alpha build uses a separate bundle ID so it can be installed alongside the stable release.\n\n### Commits since last alpha\n```\n34231fb37 fix: include Catalyst-only cores...",
       "assets": [
         {
           "name": "Provenance-iOS-NoExtensions.ipa",
           "downloadUrl": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS-NoExtensions.ipa",
-          "size": 826919122,
+          "size": 826874361,
           "contentType": "application/octet-stream",
           "format": "ipa"
         },
         {
           "name": "Provenance-iOS.ipa",
           "downloadUrl": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS.ipa",
-          "size": 1239002172,
+          "size": 1238957454,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -741,7 +741,7 @@
         "TrollStore"
       ],
       "description": "开源 iOS App Store 应用检索、下载与安装辅助工具。",
-      "stars": 3865,
+      "stars": 3871,
       "iconUrl": "https://avatars.githubusercontent.com/u/138592982?v=4",
       "version": "v2.3.5",
       "releaseName": "iPadn v2.3.5",
@@ -901,7 +901,7 @@
         "侧载"
       ],
       "description": "在 iOS 设备端辅助部署与安装 SideStore 的轻量开源工具。",
-      "stars": 3077,
+      "stars": 3078,
       "iconUrl": "https://avatars.githubusercontent.com/u/182496942?v=4",
       "version": "v2.6.0",
       "releaseName": "v2.6.0",
@@ -1363,16 +1363,16 @@
       "description": "去中心化 IPA 追踪与软件源聚合器自身无签名客户端，支持下载接管与自定义域名。",
       "stars": 1,
       "iconUrl": "./logo.svg",
-      "version": "v0.5.3",
-      "releaseName": "IPAFetch v0.5.3",
-      "publishedAt": "2026-12-21T03:46:21Z",
-      "releaseUrl": "https://github.com/Therenery/IPAFetch/releases/tag/v0.5.3",
+      "version": "v0.5.4",
+      "releaseName": "IPAFetch v0.5.4",
+      "publishedAt": "2026-12-21T04:39:33Z",
+      "releaseUrl": "https://github.com/Therenery/IPAFetch/releases/tag/v0.5.4",
       "releaseNotes": "## IPAFetch 多端安装包\n\n本版本自动构建了三个平台的安装包，请按设备选择下载：\n\n- **安卓伴侣壳**：下载 `IPAFetch-android-*.apk`，安装后内置浏览器支持下载 IPA 并通过系统打开方式直接移交给 iDroid 导入，顶部「外壳设置」按钮可随时切换自定义服务器地址或填入 `dev.idroid.panel`。\n- **iOS 无签名壳**：下载 `IPAFetch-unsigned-*.ipa`，适合 iDroid、TrollStore 或自签名侧载工具安装，内置完整图标资源、`LaunchScreen.storyboard` 全面屏启动页、下载进度接管与分享面板。\n- **Web 纯静态包**：下载 `IPAFetch-web-*.zip`，解压即可托管到任意静态服务器。\n\n在线网页版：https://therenery.github.io/IPAFetch/",
       "assets": [
         {
-          "name": "IPAFetch-unsigned-v0.5.3.ipa",
-          "downloadUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.5.3/IPAFetch-unsigned-v0.5.3.ipa",
-          "size": 159550,
+          "name": "IPAFetch-unsigned-v0.5.4.ipa",
+          "downloadUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.5.4/IPAFetch-unsigned-v0.5.4.ipa",
+          "size": 162519,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
