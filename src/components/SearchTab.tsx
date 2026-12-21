@@ -11,7 +11,6 @@ import {
   Plus,
   Search,
   Star,
-  Store,
   Trash2,
   X,
 } from 'lucide-react';
@@ -28,7 +27,8 @@ import type {
 import { normalizeAppKey } from '../lib/feed';
 import { formatBytes, formatStars } from '../lib/format';
 import { searchGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
-import { APP_STORE_COUNTRIES, searchAppStore } from '../lib/itunes';
+import { APP_STORE_COUNTRIES, APP_STORE_GENRES, fetchAppStoreTop, searchAppStore } from '../lib/itunes';
+import type { AppStoreGenre } from '../lib/itunes';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 
@@ -93,8 +93,13 @@ export function SearchTab({
   const [searchedQuery, setSearchedQuery] = useState<string | null>(null);
   const [sniffingRepo, setSniffingRepo] = useState<string | null>(null);
 
-  // App Store 全量检索状态
+  // App Store 全量检索与榜单状态
   const [storeCountry, setStoreCountry] = useState<AppStoreCountry>('cn');
+  const [storeGenre, setStoreGenre] = useState<AppStoreGenre>('all');
+  const [chartItems, setChartItems] = useState<AppStoreApp[]>([]);
+  const [chartLoading, setChartLoading] = useState(false);
+  const [chartError, setChartError] = useState<string | null>(null);
+  const chartReqIdRef = useRef(0);
   const [storeQuery, setStoreQuery] = useState('');
   const [storeResults, setStoreResults] = useState<AppStoreApp[]>([]);
   const [storeLoading, setStoreLoading] = useState(false);
@@ -143,6 +148,30 @@ export function SearchTab({
       }
     }
   }, []);
+
+  const loadChart = useCallback(async (country: AppStoreCountry, genre: AppStoreGenre) => {
+    const reqId = ++chartReqIdRef.current;
+    setChartLoading(true);
+    setChartError(null);
+    try {
+      const list = await fetchAppStoreTop(country, 100, false, genre);
+      if (reqId !== chartReqIdRef.current) return;
+      setChartItems(list);
+    } catch (err) {
+      if (reqId !== chartReqIdRef.current) return;
+      setChartError(err instanceof Error ? err.message : '无法加载商业目录榜单');
+      setChartItems([]);
+    } finally {
+      if (reqId === chartReqIdRef.current) {
+        setChartLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (searchMode !== 'appStore' || trimmedStoreQuery) return;
+    void loadChart(storeCountry, storeGenre);
+  }, [searchMode, storeCountry, storeGenre, trimmedStoreQuery, loadChart]);
 
   useEffect(() => {
     if (searchMode !== 'appStore') return;
@@ -399,7 +428,7 @@ export function SearchTab({
                 : 'text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200'
             }`}
           >
-            App Store 全量检索
+            商业目录 · App Store
           </button>
         </div>
 
@@ -430,7 +459,7 @@ export function SearchTab({
             )}
           </div>
         ) : (
-          <div className="mt-3 grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-3 space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
               {APP_STORE_COUNTRIES.map((country) => {
                 const active = country.code === storeCountry;
@@ -500,16 +529,85 @@ export function SearchTab({
       {searchMode === 'appStore' ? (
         <div className="space-y-3 px-4 pt-2 pb-6">
           {!trimmedStoreQuery ? (
-            <div className="rounded-2xl bg-white p-5 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400">
-                <Store className="h-5 w-5" />
+            <div className="space-y-3">
+              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                {APP_STORE_GENRES.map((genre) => {
+                  const active = genre.id === storeGenre;
+                  return (
+                    <button
+                      key={genre.id}
+                      type="button"
+                      onClick={() => setStoreGenre(genre.id)}
+                      className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition active:scale-95 ${
+                        active
+                          ? 'bg-sky-500/15 text-sky-700 ring-1 ring-inset ring-sky-500/35 dark:bg-sky-400/20 dark:text-sky-200 dark:ring-sky-400/35'
+                          : 'bg-white text-slate-600 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800 dark:hover:bg-zinc-800'
+                      }`}
+                    >
+                      {genre.label}
+                    </button>
+                  );
+                })}
               </div>
-              <h2 className="mt-3 text-sm font-semibold text-slate-900 dark:text-zinc-100">
-                检索 App Store 官方元数据
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
-                支持切换国区、美区、港区与日区，输入关键词停顿片刻自动搜索，也可回车直达。
-              </p>
+
+              {chartLoading ? (
+                <div className="flex items-center justify-center gap-2 rounded-2xl bg-white py-10 text-xs font-medium text-slate-500 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
+                  <Loader2 className="h-4 w-4 animate-spin text-sky-500" />
+                  <span>正在加载商业目录榜单...</span>
+                </div>
+              ) : chartError ? (
+                <div className="rounded-2xl bg-white p-5 text-center shadow-sm ring-1 ring-red-100 dark:bg-zinc-900 dark:ring-red-500/20">
+                  <p className="text-xs text-red-600 dark:text-red-400">{chartError}</p>
+                  <button
+                    type="button"
+                    onClick={() => void loadChart(storeCountry, storeGenre)}
+                    className="mt-3 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                  >
+                    重试加载
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  <div className="px-0.5 text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                    热门榜单 · {chartItems.length} 款
+                  </div>
+                  <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+                    {chartItems.map((app, index) => (
+                      <button
+                        key={`${app.country}:${storeGenre}:${app.id}`}
+                        type="button"
+                        onClick={() => onSelectAppStoreApp(app)}
+                        className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-3.5 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="mt-3 flex h-6 min-w-[2rem] shrink-0 items-center justify-center rounded-lg bg-slate-100 px-1 font-mono text-[11px] font-bold text-slate-500 dark:bg-zinc-800 dark:text-zinc-400">
+                            #{app.rank ?? index + 1}
+                          </div>
+                          <AppIcon src={app.iconUrl} name={app.name} size="md" />
+                          <div className="min-w-0 flex-1">
+                            <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-zinc-50">
+                              {app.name}
+                            </h3>
+                            <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-zinc-400">
+                              {app.developer || '未知开发者'}
+                            </p>
+                            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-medium">
+                              {app.category && (
+                                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                                  {app.category}
+                                </span>
+                              )}
+                              <span className="rounded-md bg-slate-100/80 px-1.5 py-0.5 font-mono text-slate-500 dark:bg-zinc-800/80 dark:text-zinc-400">
+                                {app.country.toUpperCase()}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </section>
+                </div>
+              )}
             </div>
           ) : storeLoading ? (
             <div className="flex items-center justify-center gap-2 rounded-2xl bg-white py-10 text-xs font-medium text-slate-500 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">

@@ -8,6 +8,7 @@ export interface NativeDownloadEvent {
 
 interface IPAFetchAndroidBridge {
   downloadAndOpen: (url: string, filename: string) => void;
+  downloadAndInstallApk?: (url: string, filename: string) => void;
   getAppVersion?: () => string;
   openSettings?: () => void;
 }
@@ -26,6 +27,27 @@ declare global {
     };
     __ipafetchNativeDownloadCallback?: (event: NativeDownloadEvent | string) => void;
   }
+}
+
+export function isApkAsset(
+  asset: { name?: string; downloadUrl?: string; format?: string } | null | undefined
+): boolean {
+  if (!asset) {
+    return false;
+  }
+  if (asset.format === 'apk') {
+    return true;
+  }
+  const cleanName = (asset.name || '').trim().toLowerCase();
+  if (cleanName.endsWith('.apk')) {
+    return true;
+  }
+  const cleanUrl = (asset.downloadUrl || '')
+    .trim()
+    .split('?')[0]
+    .split('#')[0]
+    .toLowerCase();
+  return cleanUrl.endsWith('.apk');
 }
 
 export function isAndroidCompanion(): boolean {
@@ -123,6 +145,21 @@ export function triggerAndroidDownload(url: string, filename: string): boolean {
   }
   ensureGlobalCallback();
   const safeName = filename.trim() || 'app.ipa';
+  window.IPAFetchAndroid!.downloadAndOpen(url, safeName);
+  return true;
+}
+
+export function triggerAndroidApkInstall(url: string, filename: string): boolean {
+  if (!isAndroidCompanion()) {
+    return false;
+  }
+  ensureGlobalCallback();
+  const rawName = filename.trim() || 'app.apk';
+  const safeName = rawName.toLowerCase().endsWith('.apk') ? rawName : `${rawName}.apk`;
+  if (typeof window.IPAFetchAndroid?.downloadAndInstallApk === 'function') {
+    window.IPAFetchAndroid.downloadAndInstallApk(url, safeName);
+    return true;
+  }
   window.IPAFetchAndroid!.downloadAndOpen(url, safeName);
   return true;
 }

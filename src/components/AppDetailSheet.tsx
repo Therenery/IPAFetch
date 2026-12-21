@@ -44,14 +44,17 @@ import { getQuickInstallLinks, resolveDownloadAction } from '../lib/idroidScheme
 import { lookupAppStoreApp } from '../lib/itunes';
 import {
   isAndroidCompanion,
+  isApkAsset,
   isIOSNativeShell,
   subscribeNativeDownload,
+  triggerAndroidApkInstall,
   triggerAndroidDownload,
 } from '../lib/nativeBridge';
 import { loadTgBotUsername, saveTgBotUsername } from '../lib/storage';
 import { renderAppTemplateUrl, validateTemplateInput } from '../lib/templates';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
+import { MarkdownLite } from './MarkdownLite';
 
 export type SheetItem =
   | { kind: 'catalog'; app: AppEntry }
@@ -355,15 +358,17 @@ export function AppDetailSheet({
     }
   };
 
-  const handleAndroidDownload = (url: string, filename: string) => {
+  const handleAndroidDownload = (url: string, filename: string, asApk = false) => {
     if (!url) return;
-    const safeFilename = filename.trim() || 'app.ipa';
+    const safeFilename = filename.trim() || (asApk ? 'app.apk' : 'app.ipa');
     setNativeDownloadState({
       url,
       status: 'progress',
       progress: 0,
     });
-    const started = triggerAndroidDownload(url, safeFilename);
+    const started = asApk
+      ? triggerAndroidApkInstall(url, safeFilename)
+      : triggerAndroidDownload(url, safeFilename);
     if (!started) {
       setNativeDownloadState({
         url,
@@ -377,7 +382,8 @@ export function AppDetailSheet({
   const renderNativeDownloadStatus = (
     activeUrl: string,
     filename: string,
-    variant: 'emerald' | 'blue' = 'blue'
+    variant: 'emerald' | 'blue' = 'blue',
+    asApk = false
   ) => {
     if (!androidCompanion || !nativeDownloadState || nativeDownloadState.url !== activeUrl) {
       return null;
@@ -417,7 +423,7 @@ export function AppDetailSheet({
       return (
         <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/90 px-3 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-200">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          <span>下载完成，正在交给 iDroid 安装</span>
+          <span>{asApk ? '下载完成，正在拉起系统安装器' : '下载完成，正在交给 iDroid 安装'}</span>
         </div>
       );
     }
@@ -430,7 +436,7 @@ export function AppDetailSheet({
         </div>
         <button
           type="button"
-          onClick={() => handleAndroidDownload(activeUrl, filename)}
+          onClick={() => handleAndroidDownload(activeUrl, filename, asApk)}
           className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-red-700 ring-1 ring-red-200 transition hover:bg-red-100/70 active:scale-95 dark:bg-zinc-900 dark:text-red-300 dark:ring-red-800/70 dark:hover:bg-zinc-800"
         >
           <RotateCcw className="h-3 w-3" />
@@ -864,10 +870,10 @@ export function AppDetailSheet({
               </div>
             )}
 
-            <div className="mt-5">
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
-                  外部获取渠道
+            <div className="mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/35">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold text-slate-600 dark:text-zinc-300">
+                  第三方外部获取参考 · 非内置源
                 </h3>
                 <button
                   type="button"
@@ -875,24 +881,24 @@ export function AppDetailSheet({
                     setTgBotDraft(tgBotUsername);
                     setEditingTgBot((prev) => !prev);
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-600 transition hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 transition hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200"
                 >
                   <Pencil className="h-3 w-3" />
                   <span>{editingTgBot ? '取消修改' : '修改机器人'}</span>
                 </button>
               </div>
 
-              <div className="mb-3 space-y-2 rounded-2xl border border-sky-200/80 bg-sky-50/75 p-3 dark:border-sky-500/25 dark:bg-sky-500/10">
+              <div className="mb-2.5 space-y-2">
                 <button
                   type="button"
                   onClick={() => void handleOpenTgBot()}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-sky-600/20 transition hover:bg-sky-700 active:scale-[0.99] dark:bg-sky-500 dark:hover:bg-sky-400"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-200/90 transition hover:bg-slate-100 active:scale-[0.99] dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700/80 dark:hover:bg-zinc-800"
                 >
-                  <Send className="h-4 w-4 shrink-0" />
-                  <span className="truncate">电报砸壳机器人 · @{tgBotUsername}</span>
+                  <Send className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-zinc-400" />
+                  <span className="truncate">Telegram 机器人查询 · @{tgBotUsername}</span>
                 </button>
-                <p className="text-[11px] leading-relaxed text-sky-900/80 dark:text-sky-200/85">
-                  点击自动复制当前 App Store 链接并打开 Telegram，粘贴发送即可获取未加密 IPA。
+                <p className="text-[11px] leading-relaxed text-slate-400 dark:text-zinc-500">
+                  点击自动复制商店链接并跳转 Telegram，由外部机器人处理查询。
                 </p>
 
                 {editingTgBot && (
@@ -905,11 +911,11 @@ export function AppDetailSheet({
                       autoCapitalize="none"
                       autoCorrect="off"
                       spellCheck={false}
-                      className="min-w-0 flex-1 rounded-xl border-0 bg-white px-3 py-2 text-xs text-slate-900 ring-1 ring-sky-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-sky-500/30 dark:placeholder:text-zinc-500"
+                      className="min-w-0 flex-1 rounded-xl border-0 bg-white px-3 py-2 text-xs text-slate-900 ring-1 ring-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-zinc-700 dark:placeholder:text-zinc-500"
                     />
                     <button
                       type="submit"
-                      className="shrink-0 rounded-xl bg-sky-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sky-700 active:scale-95 dark:bg-sky-500 dark:hover:bg-sky-400"
+                      className="shrink-0 rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-900 active:scale-95 dark:bg-zinc-200 dark:text-zinc-900 dark:hover:bg-white"
                     >
                       保存
                     </button>
@@ -921,7 +927,7 @@ export function AppDetailSheet({
                 <button
                   type="button"
                   onClick={() => onOpenConfigPack?.()}
-                  className="mb-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-blue-300 bg-blue-50/70 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100/80 active:scale-[0.99] dark:border-blue-500/40 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20"
+                  className="mb-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-white/70 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-white active:scale-[0.99] dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 >
                   <FolderInput className="h-3.5 w-3.5 shrink-0" />
                   <span>导入社区配置包以解锁更多直下源</span>
@@ -929,21 +935,21 @@ export function AppDetailSheet({
               )}
 
               {renderedTemplates.length === 0 ? (
-                <p className="rounded-xl bg-slate-50 px-3.5 py-3 text-xs text-slate-400 dark:bg-zinc-800/50 dark:text-zinc-500">
+                <p className="rounded-xl bg-slate-100/70 px-3.5 py-2.5 text-xs text-slate-400 dark:bg-zinc-900/60 dark:text-zinc-500">
                   暂无外部获取模板，可在下方新增。
                 </p>
               ) : (
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   {primaryTemplate && (
                     <div className="flex items-stretch gap-1.5">
                       <a
                         href={primaryTemplate.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex w-full min-w-0 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
+                        className="flex w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-200/90 transition hover:bg-slate-100 active:scale-[0.99] dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700/80 dark:hover:bg-zinc-800"
                       >
                         <span className="truncate">{primaryTemplate.tpl.name}</span>
-                        <ExternalLink className="h-4 w-4 shrink-0 opacity-90" />
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-70" />
                       </a>
                       {!primaryTemplate.tpl.isPreset && Boolean(onRemoveAppTemplate) && (
                         <button
@@ -1265,8 +1271,8 @@ export function AppDetailSheet({
               <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-zinc-200">
                 更新说明
               </h3>
-              <div className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600 dark:bg-zinc-800/60 dark:text-zinc-300">
-                {displayNotes.trim() ? displayNotes.trim() : '暂无更新说明'}
+              <div className="max-h-48 overflow-y-auto rounded-2xl bg-slate-50 px-3.5 py-3 dark:bg-zinc-800/60">
+                <MarkdownLite text={displayNotes} />
               </div>
             </div>
           </div>
@@ -1387,6 +1393,7 @@ export function AppDetailSheet({
   const assets: ReleaseAsset[] = data.assets ?? [];
   const safeIndex = selectedIndex < assets.length ? selectedIndex : 0;
   const selectedAsset: ReleaseAsset | null = assets.length > 0 ? assets[safeIndex] : null;
+  const selectedIsApk = isApkAsset(selectedAsset);
   const downloadAction = selectedAsset ? resolveDownloadAction(selectedAsset) : null;
   const releaseHref = data.releaseUrl || data.repoUrl;
 
@@ -1561,20 +1568,70 @@ export function AppDetailSheet({
             <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-zinc-200">
               Release 更新日志摘要
             </h3>
-            <div className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600 dark:bg-zinc-800/60 dark:text-zinc-300">
-              {data.releaseNotes?.trim() ? data.releaseNotes.trim() : '暂无更新说明'}
+            <div className="max-h-48 overflow-y-auto rounded-2xl bg-slate-50 px-3.5 py-3 dark:bg-zinc-800/60">
+              <MarkdownLite text={data.releaseNotes} />
             </div>
           </div>
         </div>
 
         <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+var(--safe-bottom))] md:pb-4">
           {downloadAction && selectedAsset ? (
-            androidCompanion ? (
+            selectedIsApk ? (
+              androidCompanion ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleAndroidDownload(
+                        selectedAsset.downloadUrl,
+                        selectedAsset.name,
+                        true
+                      )
+                    }
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.99] dark:bg-emerald-500 dark:hover:bg-emerald-400"
+                  >
+                    <Download className="h-4 w-4" />
+                    <span>下载并更新安卓版 APK</span>
+                    <span className="text-xs font-normal text-emerald-100">
+                      {formatBytes(selectedAsset.size)}
+                    </span>
+                  </button>
+                  {renderNativeDownloadStatus(
+                    selectedAsset.downloadUrl,
+                    selectedAsset.name,
+                    'emerald',
+                    true
+                  )}
+                </>
+              ) : iosNativeShell ? (
+                <button
+                  type="button"
+                  disabled
+                  className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl bg-slate-200 px-4 py-3 text-sm font-semibold text-slate-500 dark:bg-zinc-800 dark:text-zinc-400"
+                >
+                  <Info className="h-4 w-4" />
+                  <span>此文件仅限安卓设备</span>
+                </button>
+              ) : (
+                <a
+                  href={downloadAction.url}
+                  target={downloadAction.mode === 'direct' ? '_blank' : undefined}
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.99] dark:bg-emerald-500 dark:hover:bg-emerald-400"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>下载安卓安装包 APK</span>
+                  <span className="text-xs font-normal text-emerald-100">
+                    {formatBytes(selectedAsset.size)}
+                  </span>
+                </a>
+              )
+            ) : androidCompanion ? (
               <>
                 <button
                   type="button"
                   onClick={() =>
-                    handleAndroidDownload(selectedAsset.downloadUrl, selectedAsset.name)
+                    handleAndroidDownload(selectedAsset.downloadUrl, selectedAsset.name, false)
                   }
                   className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] dark:bg-blue-500 dark:hover:bg-blue-400"
                 >
@@ -1587,7 +1644,8 @@ export function AppDetailSheet({
                 {renderNativeDownloadStatus(
                   selectedAsset.downloadUrl,
                   selectedAsset.name,
-                  'blue'
+                  'blue',
+                  false
                 )}
               </>
             ) : (
@@ -1672,7 +1730,7 @@ export function AppDetailSheet({
             </a>
           </div>
 
-          {selectedAsset && (
+          {selectedAsset && !selectedIsApk && (
             <div className="mt-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 dark:border-zinc-800 dark:bg-zinc-800/45">
               <button
                 type="button"

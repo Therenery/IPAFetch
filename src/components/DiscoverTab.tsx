@@ -13,13 +13,11 @@ import {
   Loader2,
   RefreshCw,
   RotateCcw,
-  Search,
   Settings,
   ShieldCheck,
   Shuffle,
   Sparkles,
   Star,
-  Store,
   Tag,
 } from 'lucide-react';
 import type {
@@ -27,25 +25,22 @@ import type {
   AltStoreRepoEntry,
   AppEntry,
   AppStoreApp,
-  AppStoreCountry,
   CompatibilityStatus,
   GitHubSearchRepo,
   TrackedRepo,
 } from '../types/app';
-import { buildUnifiedFeed, shuffleWithSeed } from '../lib/feed';
+import { buildUnifiedFeed, shuffleWithSeed, sortFeedDailyActive } from '../lib/feed';
 import type { FeedItem } from '../lib/feed';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { exploreGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
-import { APP_STORE_COUNTRIES, APP_STORE_GENRES, fetchAppStoreTop } from '../lib/itunes';
-import type { AppStoreGenre } from '../lib/itunes';
 import { hasNativeSettingsBridge, openNativeSettings } from '../lib/nativeBridge';
-import { loadDiscoverMode, saveDiscoverMode } from '../lib/storage';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 
 const FILTER_OPTIONS = [
+  '近期活跃',
+  '随机换一批',
   '全部',
-  '随机发现',
   'GitHub 精选',
   '软件源应用',
   '实测可用',
@@ -125,10 +120,10 @@ interface DiscoverTabProps {
   onRefresh: () => Promise<number | void>;
   onSelectApp: (app: AppEntry) => void;
   onSelectRepoApp: (app: AltStoreApp, repoName: string) => void;
-  onSelectAppStoreApp: (app: AppStoreApp) => void;
+  onSelectAppStoreApp?: (app: AppStoreApp) => void;
   onSelectTracked: (item: TrackedRepo) => void;
   onOpenGuide: () => void;
-  onOpenAppStoreSearch: () => void;
+  onOpenAppStoreSearch?: () => void;
   onToast: (msg: string) => void;
 }
 
@@ -172,7 +167,7 @@ function UnifiedFeedCard({
     <button
       type="button"
       onClick={onClick}
-      className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-4 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
+      className="group flex h-full w-full flex-col rounded-3xl border border-slate-200/70 bg-white/95 p-4 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
     >
       <div className="flex items-start gap-3.5">
         <AppIcon src={item.iconUrl} name={item.name} size="md" />
@@ -269,75 +264,6 @@ function UnifiedFeedCard({
   );
 }
 
-function AppStoreChartCard({
-  app,
-  rank,
-  onClick,
-}: {
-  app: AppStoreApp;
-  rank: number;
-  onClick: () => void;
-}) {
-  const rankBadgeClass =
-    rank === 1
-      ? 'bg-amber-500/15 text-amber-700 ring-amber-500/25 dark:bg-amber-400/20 dark:text-amber-300 dark:ring-amber-400/30'
-      : rank === 2
-        ? 'bg-slate-400/15 text-slate-700 ring-slate-400/30 dark:bg-zinc-400/20 dark:text-zinc-200 dark:ring-zinc-400/30'
-        : rank === 3
-          ? 'bg-orange-500/15 text-orange-700 ring-orange-500/25 dark:bg-orange-400/20 dark:text-orange-300 dark:ring-orange-400/30'
-          : 'bg-slate-100 text-slate-500 ring-slate-200/80 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700/70';
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-4 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
-    >
-      <div className="flex items-start gap-3">
-        <div
-          className={`mt-3 flex h-7 min-w-[2.1rem] shrink-0 items-center justify-center rounded-xl px-1.5 font-mono text-xs font-bold ring-1 ring-inset ${rankBadgeClass}`}
-        >
-          #{rank}
-        </div>
-
-        <AppIcon src={app.iconUrl} name={app.name} size="md" />
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="truncate text-[15px] font-semibold tracking-tight text-slate-900 dark:text-zinc-50">
-              {app.name}
-            </h3>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-500/20 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/25">
-              <Store className="h-2.5 w-2.5" />
-              App Store
-            </span>
-          </div>
-
-          <p className="mt-1 truncate text-[12px] font-medium text-slate-500 dark:text-zinc-400">
-            {app.developer || '未知开发者'}
-          </p>
-
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-zinc-400">
-            {app.category && (
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
-                {app.category}
-              </span>
-            )}
-            <span className="rounded-md bg-slate-100/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:bg-zinc-800/80 dark:text-zinc-400">
-              {app.country.toUpperCase()}
-            </span>
-            {app.priceLabel && (
-              <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
-                {app.priceLabel}
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-    </button>
-  );
-}
-
 export function DiscoverTab({
   apps,
   discoveredApps = EMPTY_DISCOVERED_APPS,
@@ -351,35 +277,14 @@ export function DiscoverTab({
   onRefresh,
   onSelectApp,
   onSelectRepoApp,
-  onSelectAppStoreApp,
   onSelectTracked,
   onOpenGuide,
   onOpenAppStoreSearch,
   onToast,
 }: DiscoverTabProps) {
-  const [discoverMode, setDiscoverMode] = useState<'store' | 'opensource'>(() =>
-    loadDiscoverMode()
-  );
-  const [activeFilter, setActiveFilter] = useState<FilterOption>('全部');
+  const [activeFilter, setActiveFilter] = useState<FilterOption>('近期活跃');
   const [shuffleSeed, setShuffleSeed] = useState<number>(() => (Date.now() & 0xfffffff) || 1);
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
-
-  // App Store 热门榜状态
-  const [chartCountry, setChartCountry] = useState<AppStoreCountry>('cn');
-  const [chartGenre, setChartGenre] = useState<AppStoreGenre>('all');
-  const [chartItems, setChartItems] = useState<AppStoreApp[]>([]);
-  const [chartLoading, setChartLoading] = useState(false);
-  const [chartRefreshing, setChartRefreshing] = useState(false);
-  const [chartError, setChartError] = useState<string | null>(null);
-  const [chartVisibleCount, setChartVisibleCount] = useState(BATCH_SIZE);
-  const chartReqIdRef = useRef(0);
-  const chartSentinelRef = useRef<HTMLDivElement>(null);
-  const isChartMode = discoverMode === 'store';
-
-  const handleSwitchMode = useCallback((mode: 'store' | 'opensource') => {
-    setDiscoverMode(mode);
-    saveDiscoverMode(mode);
-  }, []);
 
   // 顶部下拉刷新状态
   const [pullDistance, setPullDistance] = useState(0);
@@ -451,7 +356,7 @@ export function DiscoverTab({
 
   const handleFilterClick = useCallback(
     (option: FilterOption) => {
-      if (option === '随机发现' && activeFilter === '随机发现') {
+      if (option === '随机换一批' && activeFilter === '随机换一批') {
         bumpShuffleSeed();
         return;
       }
@@ -460,77 +365,16 @@ export function DiscoverTab({
     [activeFilter, bumpShuffleSeed]
   );
 
-  const loadChart = useCallback(
-    async (country: AppStoreCountry, genre: AppStoreGenre, force = false) => {
-      const reqId = ++chartReqIdRef.current;
-      if (force) {
-        setChartRefreshing(true);
-      } else {
-        setChartLoading(true);
-      }
-      setChartError(null);
-
-      try {
-        const list = await fetchAppStoreTop(country, 100, force, genre);
-        if (reqId !== chartReqIdRef.current) return;
-        setChartItems(list);
-        setChartVisibleCount(BATCH_SIZE);
-        if (force) {
-          const countryName =
-            APP_STORE_COUNTRIES.find((c) => c.code === country)?.label ?? country.toUpperCase();
-          const genreName = APP_STORE_GENRES.find((g) => g.id === genre)?.label ?? '总榜';
-          onToast(`已刷新 ${countryName} · ${genreName}热门榜`);
-        }
-      } catch (err) {
-        if (reqId !== chartReqIdRef.current) return;
-        const message = err instanceof Error ? err.message : '无法加载 App Store 热门榜';
-        setChartError(message);
-        if (force) {
-          onToast(message);
-        }
-      } finally {
-        if (reqId === chartReqIdRef.current) {
-          setChartLoading(false);
-          setChartRefreshing(false);
-        }
-      }
-    },
-    [onToast]
-  );
-
-  useEffect(() => {
-    if (!isChartMode) return;
-    void loadChart(chartCountry, chartGenre, false);
-  }, [isChartMode, chartCountry, chartGenre, loadChart]);
-
   const handleTriggerRefresh = useCallback(() => {
-    if (isChartMode) {
-      if (chartRefreshing || chartLoading) return;
-      void loadChart(chartCountry, chartGenre, true);
-      return;
-    }
     if (refreshing) return;
-    if (activeFilter === '随机发现') {
+    if (activeFilter === '随机换一批') {
       bumpShuffleSeed();
     }
     void onRefresh();
-  }, [
-    isChartMode,
-    chartRefreshing,
-    chartLoading,
-    loadChart,
-    chartCountry,
-    chartGenre,
-    refreshing,
-    activeFilter,
-    bumpShuffleSeed,
-    onRefresh,
-  ]);
-
-  const isAnyRefreshing = isChartMode ? chartRefreshing : refreshing;
+  }, [refreshing, activeFilter, bumpShuffleSeed, onRefresh]);
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    if (isAnyRefreshing || event.touches.length !== 1) return;
+    if (refreshing || event.touches.length !== 1) return;
     const scrollParent = event.currentTarget.closest('main');
     const scrollTop = scrollParent ? scrollParent.scrollTop : window.scrollY;
     if (scrollTop > 2) return;
@@ -540,7 +384,7 @@ export function DiscoverTab({
   };
 
   const handleTouchMove = (event: TouchEvent<HTMLDivElement>) => {
-    if (!pullActiveRef.current || isAnyRefreshing || event.touches.length !== 1) return;
+    if (!pullActiveRef.current || refreshing || event.touches.length !== 1) return;
     const scrollParent = event.currentTarget.closest('main');
     const scrollTop = scrollParent ? scrollParent.scrollTop : window.scrollY;
     if (scrollTop > 2) {
@@ -570,7 +414,7 @@ export function DiscoverTab({
     pullDistanceRef.current = 0;
     setIsPulling(false);
     setPullDistance(0);
-    if (finalDistance >= PULL_TRIGGER_PX && !isAnyRefreshing) {
+    if (finalDistance >= PULL_TRIGGER_PX && !refreshing) {
       handleTriggerRefresh();
     }
   };
@@ -592,11 +436,13 @@ export function DiscoverTab({
 
   const filteredItems = useMemo(() => {
     switch (activeFilter) {
+      case '近期活跃':
+        return sortFeedDailyActive(unifiedFeed);
+      case '随机换一批':
+        return shuffleWithSeed(unifiedFeed, shuffleSeed);
       case '全部':
       case '热门高星':
         return [...unifiedFeed].sort(compareByWeightStarsUpdated);
-      case '随机发现':
-        return shuffleWithSeed(unifiedFeed, shuffleSeed);
       case 'GitHub 精选':
         return unifiedFeed
           .filter((item) => item.kind === 'github' && !item.isDiscovered)
@@ -628,34 +474,10 @@ export function DiscoverTab({
   );
 
   const hasMoreLocal = visibleCount < filteredItems.length;
-  const localComplete = !isChartMode && !loading && !error && !hasMoreLocal;
-
-  const displayedChartItems = useMemo(
-    () => chartItems.slice(0, chartVisibleCount),
-    [chartItems, chartVisibleCount]
-  );
-  const hasMoreChart = chartVisibleCount < chartItems.length;
+  const localComplete = !loading && !error && !hasMoreLocal;
 
   useEffect(() => {
-    if (!isChartMode || chartLoading || chartError || !hasMoreChart) return;
-    const node = chartSentinelRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setChartVisibleCount((prev) => Math.min(prev + BATCH_SIZE, chartItems.length));
-        }
-      },
-      { rootMargin: '240px' }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [isChartMode, chartLoading, chartError, hasMoreChart, chartItems.length]);
-
-  useEffect(() => {
-    if (isChartMode || loading || error || !hasMoreLocal) return;
+    if (loading || error || !hasMoreLocal) return;
     const node = localSentinelRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') return;
 
@@ -670,7 +492,7 @@ export function DiscoverTab({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [isChartMode, loading, error, hasMoreLocal, filteredItems.length]);
+  }, [loading, error, hasMoreLocal, filteredItems.length]);
 
   const loadNextExplorePage = useCallback(async () => {
     if (
@@ -790,14 +612,8 @@ export function DiscoverTab({
     [onSelectApp, onSelectRepoApp]
   );
 
-  const activeChartCountryLabel =
-    APP_STORE_COUNTRIES.find((c) => c.code === chartCountry)?.label ??
-    chartCountry.toUpperCase();
-  const activeChartGenreLabel =
-    APP_STORE_GENRES.find((g) => g.id === chartGenre)?.label ?? '总榜';
-
-  const indicatorHeight = isAnyRefreshing ? 44 : pullDistance;
-  const pullStatusText = isAnyRefreshing
+  const indicatorHeight = refreshing ? 44 : pullDistance;
+  const pullStatusText = refreshing
     ? '正在刷新...'
     : pullDistance >= PULL_TRIGGER_PX
       ? '松开立即刷新'
@@ -818,9 +634,9 @@ export function DiscoverTab({
           isPulling ? '' : 'transition-[height] duration-200 ease-out'
         }`}
       >
-        {(isAnyRefreshing || pullDistance > 6) && (
+        {(refreshing || pullDistance > 6) && (
           <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
-            {isAnyRefreshing ? (
+            {refreshing ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500 dark:text-blue-400" />
             ) : (
               <ArrowDown
@@ -843,22 +659,23 @@ export function DiscoverTab({
             <img
               src="./logo.svg"
               alt="IPAFetch"
-              className="h-7 w-7 shrink-0 rounded-lg shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+              className="h-7 w-7 shrink-0 rounded-lg shadow-sm ring-1 ring-black/5 dark:ring-white/10 md:hidden"
             />
-            <span className="whitespace-nowrap">IPAFetch</span>
+            <span className="whitespace-nowrap md:hidden">IPAFetch</span>
+            <span className="hidden whitespace-nowrap text-[24px] md:inline">开源直装</span>
           </h1>
 
           <div data-header-actions="true" className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={handleTriggerRefresh}
-              disabled={isAnyRefreshing}
-              aria-label={isChartMode ? '刷新热门榜单' : '刷新应用列表'}
+              disabled={refreshing}
+              aria-label="刷新应用列表"
               className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 disabled:opacity-70 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 text-blue-500 dark:text-blue-400 ${
-                  isAnyRefreshing ? 'animate-spin' : ''
+                  refreshing ? 'animate-spin' : ''
                 }`}
               />
             </button>
@@ -866,7 +683,7 @@ export function DiscoverTab({
             <button
               type="button"
               onClick={onOpenGuide}
-              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white px-2.5 text-[11px] font-medium text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white px-2.5 text-[11px] font-medium text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 md:hidden"
             >
               <HelpCircle className="h-3.5 w-3.5 shrink-0 text-blue-500 dark:text-blue-400" />
               <span className="min-[360px]:hidden">指南</span>
@@ -879,7 +696,7 @@ export function DiscoverTab({
                 onClick={() => openNativeSettings()}
                 aria-label="外壳设置"
                 title="外壳设置"
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 md:hidden"
               >
                 <Settings className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
               </button>
@@ -895,44 +712,6 @@ export function DiscoverTab({
         </p>
       </header>
 
-      <div className="px-4 pb-2">
-        <div
-          role="tablist"
-          aria-label="发现模式切换"
-          className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-200/70 p-1 dark:bg-zinc-900"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={isChartMode}
-            onClick={() => handleSwitchMode('store')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition active:scale-[0.98] ${
-              isChartMode
-                ? 'bg-white text-sky-700 shadow-sm dark:bg-zinc-800 dark:text-sky-300'
-                : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200'
-            }`}
-          >
-            <Store className="h-3.5 w-3.5 shrink-0" />
-            <span>热门商店</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isChartMode}
-            onClick={() => handleSwitchMode('opensource')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition active:scale-[0.98] ${
-              !isChartMode
-                ? 'bg-white text-blue-700 shadow-sm dark:bg-zinc-800 dark:text-blue-300'
-                : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200'
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5 shrink-0" />
-            <span>开源直装</span>
-          </button>
-        </div>
-      </div>
-
-      {!isChartMode && (
       <div className="relative">
         <div
           ref={filterScrollRef}
@@ -962,7 +741,7 @@ export function DiscoverTab({
           <>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-50 via-slate-50/85 to-transparent dark:from-zinc-950 dark:via-zinc-950/85"
+              className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-50 via-slate-50/85 to-transparent dark:from-[#09090B] dark:via-[#09090B]/85"
             />
             <button
               type="button"
@@ -979,7 +758,7 @@ export function DiscoverTab({
           <>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-50 via-slate-50/85 to-transparent dark:from-zinc-950 dark:via-zinc-950/85"
+              className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-50 via-slate-50/85 to-transparent dark:from-[#09090B] dark:via-[#09090B]/85"
             />
             <button
               type="button"
@@ -992,224 +771,112 @@ export function DiscoverTab({
           </>
         )}
       </div>
-      )}
 
-      {isChartMode ? (
-        <>
-          <div className="px-4 pb-2">
-            <button
-              type="button"
-              onClick={onOpenAppStoreSearch}
-              className="mb-2.5 flex w-full items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-left text-xs font-medium text-slate-400 shadow-sm ring-1 ring-slate-200/80 transition hover:ring-sky-300 active:scale-[0.99] dark:bg-zinc-900 dark:text-zinc-500 dark:ring-zinc-800 dark:hover:ring-sky-500/40"
-            >
-              <Search className="h-4 w-4 shrink-0 text-sky-500" />
-              <span>搜全量商业应用，如微信、QQ、X、Gemini</span>
-            </button>
-            <div className="flex flex-wrap items-center gap-2">
-              {APP_STORE_COUNTRIES.map((country) => {
-                const active = country.code === chartCountry;
-                return (
-                  <button
-                    key={country.code}
-                    type="button"
-                    onClick={() => setChartCountry(country.code)}
-                    className={`rounded-full px-3 py-1 text-xs font-semibold transition active:scale-95 ${
-                      active
-                        ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/20 dark:bg-sky-500 dark:text-white'
-                        : 'bg-white text-slate-600 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800'
-                    }`}
-                  >
-                    {country.label}
-                  </button>
-                );
-              })}
+      {!loading && !error && (
+        <div className="px-4 pb-2">
+          {activeFilter === '随机换一批' ? (
+            <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-100/80 px-3 py-2 text-[11px] font-medium text-slate-600 dark:bg-zinc-900/80 dark:text-zinc-300">
+              <span>随机发现 · 共 {filteredItems.length} 款应用</span>
+              <button
+                type="button"
+                onClick={bumpShuffleSeed}
+                className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-blue-50 active:scale-95 dark:bg-zinc-800 dark:text-blue-400 dark:ring-zinc-700 dark:hover:bg-zinc-700"
+              >
+                <Shuffle className="h-3 w-3" />
+                <span>换一批</span>
+              </button>
             </div>
-            <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
-              {APP_STORE_GENRES.map((genre) => {
-                const active = genre.id === chartGenre;
-                return (
-                  <button
-                    key={genre.id}
-                    type="button"
-                    onClick={() => setChartGenre(genre.id)}
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
-                      active
-                        ? 'bg-sky-500/15 text-sky-700 ring-1 ring-inset ring-sky-500/35 dark:bg-sky-400/20 dark:text-sky-200 dark:ring-sky-400/35'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-1 dark:ring-zinc-800 dark:hover:bg-zinc-800'
-                    }`}
-                  >
-                    {genre.label}
-                  </button>
-                );
-              })}
-            </div>
-            {!chartLoading && !chartError && chartItems.length > 0 && (
-              <p className="mt-2 px-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
-                {activeChartCountryLabel} · {activeChartGenreLabel} · 共 {chartItems.length} 款
-              </p>
-            )}
-          </div>
-
-          <section className="grid grid-cols-1 gap-3.5 px-4 pt-1 pb-4 md:grid-cols-2 xl:grid-cols-3">
-            {chartLoading ? (
-              <>
-                <SkeletonCard />
-                <SkeletonCard />
-                <SkeletonCard />
-                <SkeletonCard />
-                <SkeletonCard />
-              </>
-            ) : chartError ? (
-              <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-red-100 dark:bg-zinc-900 dark:ring-red-500/20">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-500 dark:bg-red-500/15 dark:text-red-400">
-                  <AlertCircle className="h-5 w-5" />
-                </div>
-                <h2 className="mt-3 text-sm font-semibold text-slate-900 dark:text-zinc-100">
-                  热门榜单加载失败
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
-                  {chartError}
-                </p>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+              <span>
+                已聚合 {unifiedFeed.length} 款应用 ·{' '}
+                {generatedAt ? `${formatRelativeTime(generatedAt)}同步` : '同步中'}
+              </span>
+              {onOpenAppStoreSearch && (
                 <button
                   type="button"
-                  onClick={() => void loadChart(chartCountry, chartGenre, true)}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-sky-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-700 active:scale-95 dark:bg-sky-500 dark:hover:bg-sky-400"
+                  onClick={onOpenAppStoreSearch}
+                  className="text-[11px] font-medium text-slate-500 underline decoration-slate-300 underline-offset-2 transition hover:text-slate-800 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-200"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>重试加载</span>
+                  检索商业目录
                 </button>
-              </div>
-            ) : chartItems.length === 0 ? (
-              <div className="rounded-2xl bg-white p-6 text-center text-sm font-medium text-slate-500 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
-                当前地区暂无榜单数据
-              </div>
-            ) : (
-              <>
-                {displayedChartItems.map((app, index) => (
-                  <AppStoreChartCard
-                    key={`${app.country}:${chartGenre}:${app.id}`}
-                    app={app}
-                    rank={app.rank ?? index + 1}
-                    onClick={() => onSelectAppStoreApp(app)}
-                  />
-                ))}
-
-                {hasMoreChart && (
-                  <div ref={chartSentinelRef} className="pt-1 pb-2 text-center">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setChartVisibleCount((prev) =>
-                          Math.min(prev + BATCH_SIZE, chartItems.length)
-                        )
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800"
-                    >
-                      <span>展开更多，剩余 {chartItems.length - chartVisibleCount} 款</span>
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-          </section>
-        </>
-      ) : (
-        <>
-          {!loading && !error && (
-            <div className="px-4 pb-2">
-              {activeFilter === '随机发现' ? (
-                <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-100/80 px-3 py-2 text-[11px] font-medium text-slate-600 dark:bg-zinc-900/80 dark:text-zinc-300">
-                  <span>随机发现 · 共 {filteredItems.length} 款应用</span>
-                  <button
-                    type="button"
-                    onClick={bumpShuffleSeed}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-blue-50 active:scale-95 dark:bg-zinc-800 dark:text-blue-400 dark:ring-zinc-700 dark:hover:bg-zinc-700"
-                  >
-                    <Shuffle className="h-3 w-3" />
-                    <span>换一批</span>
-                  </button>
-                </div>
-              ) : (
-                <p className="px-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
-                  已聚合 {unifiedFeed.length} 款应用 ·{' '}
-                  {generatedAt ? `${formatRelativeTime(generatedAt)}同步` : '同步中'}
-                </p>
               )}
             </div>
           )}
+        </div>
+      )}
 
-          <section className="grid grid-cols-1 gap-3.5 px-4 pt-1 pb-4 md:grid-cols-2 xl:grid-cols-3">
-            {loading ? (
-              <>
-                <SkeletonCard />
-                <SkeletonCard />
-                <SkeletonCard />
-                <SkeletonCard />
-                <SkeletonCard />
-              </>
-            ) : error ? (
-              <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-red-100 dark:bg-zinc-900 dark:ring-red-500/20">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-500 dark:bg-red-500/15 dark:text-red-400">
-                  <AlertCircle className="h-5 w-5" />
-                </div>
-                <h2 className="mt-3 text-sm font-semibold text-slate-900 dark:text-zinc-100">
-                  索引加载失败
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
-                  {error}
-                </p>
+      <section className="grid grid-cols-1 gap-3.5 px-4 pt-1 pb-4 md:grid-cols-2 xl:grid-cols-3">
+        {loading ? (
+          <>
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </>
+        ) : error ? (
+          <div className="col-span-full rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-red-100 dark:bg-zinc-900 dark:ring-red-500/20">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-500 dark:bg-red-500/15 dark:text-red-400">
+              <AlertCircle className="h-5 w-5" />
+            </div>
+            <h2 className="mt-3 text-sm font-semibold text-slate-900 dark:text-zinc-100">
+              索引加载失败
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
+              {error}
+            </p>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 active:scale-95 dark:bg-blue-500 dark:hover:bg-blue-400"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>重新加载</span>
+            </button>
+          </div>
+        ) : filteredItems.length === 0 ? (
+          <div className="col-span-full rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
+            <p className="text-sm font-medium text-slate-600 dark:text-zinc-300">
+              当前分类暂无收录应用
+            </p>
+            {activeFilter !== '近期活跃' && (
+              <button
+                type="button"
+                onClick={() => setActiveFilter('近期活跃')}
+                className="mt-3 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+              >
+                返回近期活跃
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            {displayedItems.map((item) => (
+              <UnifiedFeedCard
+                key={item.id}
+                item={item}
+                onClick={() => handleSelectFeedItem(item)}
+              />
+            ))}
+
+            {hasMoreLocal && (
+              <div ref={localSentinelRef} className="col-span-full pt-1 pb-2 text-center">
                 <button
                   type="button"
-                  onClick={onRetry}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 active:scale-95 dark:bg-blue-500 dark:hover:bg-blue-400"
+                  onClick={() =>
+                    setVisibleCount((prev) => Math.min(prev + BATCH_SIZE, filteredItems.length))
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>重新加载</span>
+                  <span>展开更多，剩余 {filteredItems.length - visibleCount} 款</span>
                 </button>
               </div>
-            ) : filteredItems.length === 0 ? (
-              <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
-                <p className="text-sm font-medium text-slate-600 dark:text-zinc-300">
-                  当前分类暂无收录应用
-                </p>
-                {activeFilter !== '全部' && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveFilter('全部')}
-                    className="mt-3 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-                  >
-                    查看全部应用
-                  </button>
-                )}
-              </div>
-            ) : (
-              <>
-                {displayedItems.map((item) => (
-                  <UnifiedFeedCard
-                    key={item.id}
-                    item={item}
-                    onClick={() => handleSelectFeedItem(item)}
-                  />
-                ))}
-
-                {hasMoreLocal && (
-                  <div ref={localSentinelRef} className="pt-1 pb-2 text-center">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setVisibleCount((prev) => Math.min(prev + BATCH_SIZE, filteredItems.length))
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800"
-                    >
-                      <span>展开更多，剩余 {filteredItems.length - visibleCount} 款</span>
-                    </button>
-                  </div>
-                )}
-              </>
             )}
-          </section>
-        </>
-      )}
+          </>
+        )}
+      </section>
 
       {localComplete && (
         <section className="space-y-3 px-4 pt-2 pb-4">
@@ -1223,7 +890,7 @@ export function DiscoverTab({
           </div>
 
           {visibleExploreItems.length > 0 && (
-            <div className="space-y-2.5">
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
               {visibleExploreItems.map((repo) => {
                 const isSniffing = sniffingRepo === repo.fullName;
                 return (
@@ -1232,7 +899,7 @@ export function DiscoverTab({
                     type="button"
                     disabled={Boolean(sniffingRepo)}
                     onClick={() => void handleSelectExploreRepo(repo)}
-                    className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-4 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] disabled:cursor-wait disabled:opacity-80 dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
+                    className="group flex h-full w-full flex-col rounded-3xl border border-slate-200/70 bg-white/95 p-4 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] disabled:cursor-wait disabled:opacity-80 dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
                   >
                     <div className="flex items-start gap-3.5">
                       <AppIcon src={repo.avatarUrl} name={repo.name} size="md" />
@@ -1332,7 +999,7 @@ export function DiscoverTab({
         </section>
       )}
 
-      <footer className="px-5 pt-2 pb-6">
+      <footer className="px-4 pt-2 pb-6">
         <div className="flex items-start gap-2 rounded-2xl bg-slate-100/80 px-3.5 py-3 text-[11px] leading-relaxed text-slate-500 dark:bg-zinc-900/70 dark:text-zinc-400">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-zinc-500" />
           <p>

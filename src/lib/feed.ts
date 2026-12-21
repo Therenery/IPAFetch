@@ -224,3 +224,69 @@ export function shuffleWithSeed<T>(items: T[], seed: number): T[] {
   }
   return arr;
 }
+
+function hashString(input: string): number {
+  let hash = 2166136261 >>> 0;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return hash >>> 0;
+}
+
+export function getDailyDateSeed(date: Date = new Date()): number {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  return hashString(`${y}-${m}-${d}`);
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function getActivityTier(item: FeedItem, nowMs: number): number {
+  if (item.compatibility === 'issues') {
+    return 3;
+  }
+  const ts = parseTimeMs(item.updatedAt);
+  if (ts > 0) {
+    const ageDays = (nowMs - ts) / DAY_MS;
+    if (ageDays <= 30) {
+      return 0;
+    }
+    if (ageDays <= 90) {
+      return 1;
+    }
+  }
+  return 2;
+}
+
+export function sortFeedDailyActive(
+  items: FeedItem[],
+  nowMs: number = Date.now(),
+  dateSeed: number = getDailyDateSeed()
+): FeedItem[] {
+  const scored = items.map((item) => {
+    const tier = getActivityTier(item, nowMs);
+    const rotHash = hashString(`${item.id}:${dateSeed}`) / 4294967296;
+    const curatedBonus = item.kind === 'github' && !item.isDiscovered ? 0.14 : 0;
+    const verifiedBonus = item.compatibility === 'verified' ? 0.08 : 0;
+    const starBonus = item.stars > 0 ? Math.min(0.18, Math.log10(item.stars + 1) * 0.035) : 0;
+    return {
+      item,
+      tier,
+      score: rotHash + curatedBonus + verifiedBonus + starBonus,
+    };
+  });
+
+  scored.sort((a, b) => {
+    if (a.tier !== b.tier) {
+      return a.tier - b.tier;
+    }
+    if (b.score !== a.score) {
+      return b.score - a.score;
+    }
+    return a.item.name.localeCompare(b.item.name);
+  });
+
+  return scored.map((entry) => entry.item);
+}
