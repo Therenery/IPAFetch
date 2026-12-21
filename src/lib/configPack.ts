@@ -1,4 +1,4 @@
-import type { AltStoreRepoEntry, ExternalAppTemplate } from '../types/app';
+import type { AltStoreRepoEntry, ExternalAppTemplate, TelegramBotConfig } from '../types/app';
 import { DEFAULT_CORS_PROXIES } from './altstore';
 import { buildGatewayProxyUrl } from './gateway';
 import { validateTemplateInput } from './templates';
@@ -15,6 +15,7 @@ export interface IPAFetchConfigPack {
   description?: string;
   repos: string[];
   templates: ConfigPackTemplateItem[];
+  bots?: TelegramBotConfig[];
 }
 
 const HTTP_URL_PATTERN = /^https?:\/\//i;
@@ -88,8 +89,42 @@ export function parseConfigPackJson(rawText: string): IPAFetchConfigPack {
     }
   }
 
-  if (repos.length === 0 && templates.length === 0) {
-    throw new Error('配置包中未包含有效的软件源或查询模板');
+  const bots: TelegramBotConfig[] = [];
+  const seenBots = new Set<string>();
+  const rawBots = Array.isArray(obj.bots)
+    ? obj.bots
+    : Array.isArray(obj.telegramBots)
+      ? obj.telegramBots
+      : [];
+  for (const item of rawBots) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Partial<TelegramBotConfig>;
+    const username = String(rec.username || '')
+      .trim()
+      .replace(/^@+/, '')
+      .replace(/^https?:\/\/t\.me\//i, '')
+      .split(/[/?#]/)[0]
+      .trim();
+    if (!/^[A-Za-z0-9_]{3,64}$/.test(username)) continue;
+    const key = username.toLowerCase();
+    if (seenBots.has(key)) continue;
+    seenBots.add(key);
+    bots.push({
+      id: typeof rec.id === 'string' && rec.id.trim() ? rec.id.trim() : `bot-${key}`,
+      name: typeof rec.name === 'string' && rec.name.trim() ? rec.name.trim() : username,
+      username,
+      payloadTemplate:
+        typeof rec.payloadTemplate === 'string' && rec.payloadTemplate.trim()
+          ? rec.payloadTemplate.trim()
+          : '{url}',
+      ...(typeof rec.note === 'string' && rec.note.trim() ? { note: rec.note.trim() } : {}),
+      dailyCount: 0,
+      dailyCountDate: '',
+    });
+  }
+
+  if (repos.length === 0 && templates.length === 0 && bots.length === 0) {
+    throw new Error('配置包中未包含有效的软件源、查询模板或机器人配置');
   }
 
   return {
@@ -99,6 +134,7 @@ export function parseConfigPackJson(rawText: string): IPAFetchConfigPack {
     description,
     repos,
     templates,
+    ...(bots.length > 0 ? { bots } : {}),
   };
 }
 
@@ -157,7 +193,8 @@ export function buildShareableConfigPack(
   customRepos: AltStoreRepoEntry[],
   appTemplates: ExternalAppTemplate[],
   name = '我的 IPAFetch 配置包',
-  description = '包含自定义软件源与外部查询模板，可在 IPAFetch 软件源页一键导入。'
+  description = '包含自定义软件源、外部查询模板与机器人池，可在 IPAFetch 软件源页一键导入。',
+  telegramBots?: TelegramBotConfig[]
 ): IPAFetchConfigPack {
   const repos = Array.from(
     new Set(customRepos.map((r) => r.sourceUrl.trim()).filter((u) => isValidHttpUrl(u)))
@@ -165,6 +202,17 @@ export function buildShareableConfigPack(
   const templates = appTemplates
     .filter((t) => !t.isPreset && validateTemplateInput(t.name, t.urlTemplate).valid)
     .map((t) => ({ name: t.name.trim(), urlTemplate: t.urlTemplate.trim() }));
+  const bots = Array.isArray(telegramBots)
+    ? telegramBots.map((b) => ({
+        id: b.id,
+        name: b.name,
+        username: b.username,
+        payloadTemplate: b.payloadTemplate || '{url}',
+        ...(b.note ? { note: b.note } : {}),
+        dailyCount: 0,
+        dailyCountDate: '',
+      }))
+    : undefined;
 
   return {
     format: 'ipafetch-pack',
@@ -173,5 +221,6 @@ export function buildShareableConfigPack(
     description,
     repos,
     templates,
+    ...(bots && bots.length > 0 ? { bots } : {}),
   };
 }

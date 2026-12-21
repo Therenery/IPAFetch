@@ -20,12 +20,23 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { AltStoreApp, AltStoreRepoEntry, ExternalAppTemplate } from '../types/app';
+import type {
+  AltStoreApp,
+  AltStoreRepoEntry,
+  ExternalAppTemplate,
+  TelegramBotConfig,
+} from '../types/app';
 import { batchImportSources } from '../lib/altstore';
 import type { BatchImportResult } from '../lib/altstore';
 import { buildShareableConfigPack, loadConfigPackFromInput } from '../lib/configPack';
 import type { IPAFetchConfigPack } from '../lib/configPack';
 import { formatBytes, formatRelativeTime } from '../lib/format';
+import {
+  decodeSourceInput,
+  detectAndDecodeSourceInput,
+  encodeIPAFetchKey,
+  formatDecodedSummary,
+} from '../lib/sourceKey';
 import { AppIcon } from './AppIcon';
 
 interface ReposTabProps {
@@ -43,13 +54,20 @@ interface ReposTabProps {
   onSelectRepoApp: (app: AltStoreApp, repoName: string) => void;
   onToast: (msg: string) => void;
   appTemplates?: ExternalAppTemplate[];
+  telegramBots?: TelegramBotConfig[];
   onImportConfigPack?: (
     pack: IPAFetchConfigPack
-  ) => Promise<{ addedRepos: number; failedRepos: number; addedTemplates: number }>;
+  ) => Promise<{
+    addedRepos: number;
+    failedRepos: number;
+    addedTemplates: number;
+    addedBots?: number;
+  }>;
   openPackSignal?: number;
 }
 
 const EMPTY_APP_TEMPLATES: ExternalAppTemplate[] = [];
+const EMPTY_TELEGRAM_BOTS: TelegramBotConfig[] = [];
 
 function fallbackCopyText(text: string): boolean {
   try {
@@ -112,6 +130,7 @@ export function ReposTab({
   onSelectRepoApp,
   onToast,
   appTemplates = EMPTY_APP_TEMPLATES,
+  telegramBots = EMPTY_TELEGRAM_BOTS,
   onImportConfigPack,
   openPackSignal = 0,
 }: ReposTabProps) {
@@ -129,20 +148,43 @@ export function ReposTab({
   const [packError, setPackError] = useState<string | null>(null);
   const [packFeedback, setPackFeedback] = useState<string | null>(null);
   const [copiedPackJson, setCopiedPackJson] = useState(false);
+  const [copiedCompactKey, setCopiedCompactKey] = useState(false);
+
+  const detectedSource = useMemo(
+    () => detectAndDecodeSourceInput(sourceInput),
+    [sourceInput]
+  );
 
   useEffect(() => {
     if (openPackSignal > 0) {
       setSelectedRepoId(null);
       setAppQuery('');
-      setPackPanel('import');
-      setPackError(null);
-      setPackFeedback(null);
+      setPackPanel(null);
+      setInputError(null);
     }
   }, [openPackSignal]);
 
   const shareablePack = useMemo(
-    () => buildShareableConfigPack(customRepos, appTemplates),
-    [customRepos, appTemplates]
+    () =>
+      buildShareableConfigPack(
+        customRepos,
+        appTemplates,
+        undefined,
+        undefined,
+        telegramBots
+      ),
+    [customRepos, appTemplates, telegramBots]
+  );
+
+  const shareableCompactKey = useMemo(
+    () =>
+      encodeIPAFetchKey({
+        name: shareablePack.name,
+        repos: shareablePack.repos,
+        templates: shareablePack.templates,
+        bots: shareablePack.bots,
+      }),
+    [shareablePack]
   );
 
   const shareablePackJson = useMemo(
@@ -178,11 +220,22 @@ export function ReposTab({
     });
   }, [selectedRepo, appQuery]);
 
+  const handleCopyCompactKey = async () => {
+    const ok = await copyText(shareableCompactKey);
+    if (ok) {
+      setCopiedCompactKey(true);
+      onToast('已复制紧凑分享口令');
+      window.setTimeout(() => setCopiedCompactKey(false), 1800);
+    } else {
+      onToast('复制失败，请手动选中复制');
+    }
+  };
+
   const handleAddSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const raw = sourceInput.trim();
     if (!raw) {
-      setInputError('请输入至少一条 http:// 或 https:// 软件源链接或纯文本合集地址');
+      setInputError('请输入软件源链接、source[...]、IPAFETCH: 口令或配置包 JSON');
       setBatchResult(null);
       return;
     }
@@ -191,9 +244,38 @@ export function ReposTab({
     setBatchResult(null);
     setAdding(true);
     try {
-      const result = await batchImportSources(raw);
+      const decoded = decodeSourceInput(raw);
+
+      if (
+        (decoded.format === 'ipafetch-key' || decoded.format === 'ipafetch-pack') &&
+        onImportConfigPack
+      ) {
+        const res = await onImportConfigPack({
+          format: 'ipafetch-pack',
+          version: 1,
+          name: decoded.name || decoded.label,
+          description: decoded.description,
+          repos: decoded.repos,
+          templates: decoded.templates,
+          bots: decoded.bots,
+        });
+        if (res.failedRepos === 0) {
+          setSourceInput('');
+        }
+        return;
+      }
+
+      if (decoded.repos.length === 0) {
+        setInputError('未解析到有效的软件源链接');
+        return;
+      }
+
+      // 若是单条远程链接，先尝试按配置包拉取，再回退软件源批量导入
+      const inputForBatch =
+        decoded.format === 'url-list' ? raw : decoded.repos.join('\n');
+      const result = await batchImportSources(inputForBatch);
       if (result.succeeded.length === 0 && result.failed.length === 0) {
-        setInputError('未识别到有效的 http:// 或 https:// 链接，请检查输入内容');
+        setInputError('未识别到可用的软件源地址，请检查内容');
         return;
       }
 
@@ -564,16 +646,33 @@ export function ReposTab({
                 </button>
               </div>
               <p className="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
-                当前包含 {shareablePack.repos.length} 个自定义软件源、{shareablePack.templates.length} 个自定义查询模板，可直接分享给他人一键导入。
+                当前包含 {shareablePack.repos.length} 个自定义软件源、{shareablePack.templates.length} 个自定义模板、{shareablePack.bots?.length ?? 0} 个机器人配置。
               </p>
               <textarea
                 readOnly
-                rows={5}
+                rows={4}
                 value={shareablePackJson}
                 aria-label="配置包 JSON 内容"
                 className="mt-2 w-full resize-y rounded-xl border-0 bg-slate-100 px-3 py-2 font-mono text-[11px] leading-relaxed text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:text-zinc-200"
               />
-              <div className="mt-2.5 grid grid-cols-2 gap-2">
+              <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyCompactKey()}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 active:scale-95 dark:bg-emerald-500 dark:hover:bg-emerald-400"
+                >
+                  {copiedCompactKey ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      <span>已复制口令</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>复制紧凑口令</span>
+                    </>
+                  )}
+                </button>
                 <button
                   type="button"
                   onClick={() => void handleCopyPackJson()}
@@ -587,7 +686,7 @@ export function ReposTab({
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" />
-                      <span>复制配置包 JSON</span>
+                      <span>复制 JSON</span>
                     </>
                   )}
                 </button>
@@ -597,7 +696,7 @@ export function ReposTab({
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 active:scale-95 dark:bg-blue-500 dark:hover:bg-blue-400"
                 >
                   <FileDown className="h-3.5 w-3.5" />
-                  <span>下载 ipafetch-pack.json</span>
+                  <span>下载文件</span>
                 </button>
               </div>
             </div>
@@ -628,16 +727,26 @@ export function ReposTab({
               setSourceInput(e.target.value);
               if (inputError) setInputError(null);
             }}
-            placeholder="支持粘贴单条或多行 AltStore / PlayCover JSON 源地址，或纯文本合集链接"
+            placeholder="粘贴 URL、多行源、source[...]、IPAFETCH:... 紧凑口令、Base64 列表或 JSON"
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
             className="mt-2 w-full resize-y rounded-xl border-0 bg-slate-100 px-3 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:ring-blue-400"
           />
 
+          {detectedSource && (
+            <div
+              data-source-detect="true"
+              className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/25"
+            >
+              <Check className="h-3 w-3 shrink-0" />
+              <span className="truncate">{formatDecodedSummary(detectedSource)}</span>
+            </div>
+          )}
+
           <div className="mt-2.5 flex items-center justify-between gap-2">
             <p className="text-[11px] text-slate-400 dark:text-zinc-500">
-              支持换行、逗号或空格分隔多条链接
+              自动识别并去重导入
             </p>
             <button
               type="submit"
@@ -685,7 +794,7 @@ export function ReposTab({
         </form>
 
         <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-          <div className="flex items-center justify-between gap-2 px-0.5">
+          <div className="col-span-full flex items-center justify-between gap-2 px-0.5">
             <div className="flex items-center gap-2">
               <h2 className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
                 预置精选源
@@ -764,7 +873,7 @@ export function ReposTab({
         </section>
 
         <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-          <div className="flex items-center justify-between gap-2 px-0.5">
+          <div className="col-span-full flex items-center justify-between gap-2 px-0.5">
             <h2 className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
               自定义软件源
             </h2>
@@ -782,7 +891,7 @@ export function ReposTab({
           </div>
 
           {customRepos.length === 0 ? (
-            <div className="rounded-2xl bg-white px-5 py-7 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
+            <div className="col-span-full rounded-2xl bg-white px-5 py-7 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
               <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-zinc-800 dark:text-zinc-500">
                 <Globe className="h-5 w-5" />
               </div>
