@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T03:47:20.255930Z",
+  "generatedAt": "2026-12-21T03:58:53.097652Z",
   "totalCount": 34,
   "failedRepos": [],
   "apps": [
@@ -262,7 +262,7 @@
         "侧载"
       ],
       "description": "在单一容器内免安装运行多个 iOS 应用，突破免费签名数量限制。",
-      "stars": 15718,
+      "stars": 15719,
       "iconUrl": "https://avatars.githubusercontent.com/u/206676373?v=4",
       "version": "nightly",
       "releaseName": "Nightly Release @ 20261218",
@@ -345,7 +345,7 @@
         "侧载"
       ],
       "description": "经典的开源 iOS 应用侧载商店，支持自定义软件源订阅与自动续签。",
-      "stars": 15298,
+      "stars": 15299,
       "iconUrl": "https://avatars.githubusercontent.com/u/83258927?v=4",
       "version": "v2.3",
       "releaseName": "AltStore Classic 2.3",
@@ -741,7 +741,7 @@
         "TrollStore"
       ],
       "description": "开源 iOS App Store 应用检索、下载与安装辅助工具。",
-      "stars": 3862,
+      "stars": 3865,
       "iconUrl": "https://avatars.githubusercontent.com/u/138592982?v=4",
       "version": "v2.3.5",
       "releaseName": "iPadn v2.3.5",
