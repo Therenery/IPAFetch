@@ -13,7 +13,14 @@ export interface GitHubCacheEntry {
   status: number;
   body: Uint8Array;
   contentType: string;
+  etag?: string;
+  rateLimitRemaining?: string;
+  rateLimitLimit?: string;
+  rateLimitReset?: string;
 }
+
+const EXPOSED_HEADERS =
+  'ETag, X-Cache, X-RateLimit-Remaining, X-RateLimit-Limit, X-RateLimit-Reset';
 
 const GITHUB_API_BASE = 'https://api.github.com';
 const UPSTREAM_TIMEOUT_MS = 15000;
@@ -155,13 +162,53 @@ function sendEntry(
   origin: string,
   cacheStatus: 'HIT' | 'MISS'
 ): void {
-  res.writeHead(entry.status, {
+  const headers: Record<string, string> = {
     'Content-Type': entry.contentType,
     'X-Cache': cacheStatus,
     'Access-Control-Allow-Origin': origin,
+    'Access-Control-Expose-Headers': EXPOSED_HEADERS,
     Vary: 'Origin',
-  });
+  };
+  if (entry.etag) headers['ETag'] = entry.etag;
+  if (entry.rateLimitRemaining !== undefined) {
+    headers['X-RateLimit-Remaining'] = entry.rateLimitRemaining;
+  }
+  if (entry.rateLimitLimit !== undefined) {
+    headers['X-RateLimit-Limit'] = entry.rateLimitLimit;
+  }
+  if (entry.rateLimitReset !== undefined) {
+    headers['X-RateLimit-Reset'] = entry.rateLimitReset;
+  }
+  res.writeHead(entry.status, headers);
   res.end(entry.body);
+}
+
+function sendNotModified(
+  res: ServerResponse,
+  origin: string,
+  etag?: string,
+  rateLimit?: { remaining?: string; limit?: string; reset?: string },
+  cacheStatus: 'HIT' | 'MISS' = 'HIT'
+): void {
+  const headers: Record<string, string> = {
+    'X-Cache': cacheStatus,
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Expose-Headers': EXPOSED_HEADERS,
+    Vary: 'Origin',
+  };
+  if (etag) headers['ETag'] = etag;
+  if (rateLimit?.remaining !== undefined) headers['X-RateLimit-Remaining'] = rateLimit.remaining;
+  if (rateLimit?.limit !== undefined) headers['X-RateLimit-Limit'] = rateLimit.limit;
+  if (rateLimit?.reset !== undefined) headers['X-RateLimit-Reset'] = rateLimit.reset;
+  res.writeHead(304, headers);
+  res.end();
+}
+
+function etagMatches(clientHeader: string | undefined, cachedEtag: string | undefined): boolean {
+  if (!clientHeader || !cachedEtag) return false;
+  const normalize = (v: string) => v.trim().replace(/^W\//i, '');
+  const target = normalize(cachedEtag);
+  return clientHeader.split(',').some((part) => normalize(part) === target);
 }
 
 export async function handleGitHubRequest(
@@ -195,8 +242,28 @@ export async function handleGitHubRequest(
     return;
   }
 
+  const rawIfNoneMatch = req.headers['if-none-match'];
+  const clientIfNoneMatch =
+    typeof rawIfNoneMatch === 'string' && rawIfNoneMatch.trim()
+      ? rawIfNoneMatch.trim()
+      : undefined;
+
   const cached = cache.get(upstreamUrl);
   if (cached) {
+    if (etagMatches(clientIfNoneMatch, cached.etag)) {
+      sendNotModified(
+        res,
+        originCheck.origin,
+        cached.etag,
+        {
+          remaining: cached.rateLimitRemaining,
+          limit: cached.rateLimitLimit,
+          reset: cached.rateLimitReset,
+        },
+        'HIT'
+      );
+      return;
+    }
     sendEntry(res, cached, originCheck.origin, 'HIT');
     return;
   }
@@ -206,6 +273,9 @@ export async function handleGitHubRequest(
     'User-Agent': `IPAFetch-Gateway/${config.version}`,
     'X-GitHub-Api-Version': '2022-11-28',
   };
+  if (clientIfNoneMatch) {
+    headers['If-None-Match'] = clientIfNoneMatch;
+  }
   if (config.githubToken) {
     headers['Authorization'] = `Bearer ${config.githubToken}`;
   }
@@ -217,6 +287,27 @@ export async function handleGitHubRequest(
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       headers,
     });
+
+    const etag = upstream.headers.get('etag') || undefined;
+    const rateLimitRemaining = upstream.headers.get('x-ratelimit-remaining') || undefined;
+    const rateLimitLimit = upstream.headers.get('x-ratelimit-limit') || undefined;
+    const rateLimitReset = upstream.headers.get('x-ratelimit-reset') || undefined;
+
+    if (upstream.status === 304) {
+      await upstream.body?.cancel().catch(() => {});
+      sendNotModified(
+        res,
+        originCheck.origin,
+        etag || clientIfNoneMatch,
+        {
+          remaining: rateLimitRemaining,
+          limit: rateLimitLimit,
+          reset: rateLimitReset,
+        },
+        'MISS'
+      );
+      return;
+    }
 
     const contentType = upstream.headers.get('content-type') || '';
     if (!isAllowedContentType(contentType)) {
@@ -230,6 +321,10 @@ export async function handleGitHubRequest(
       status: upstream.status,
       body,
       contentType,
+      etag,
+      rateLimitRemaining,
+      rateLimitLimit,
+      rateLimitReset,
     };
 
     if (upstream.status === 200) {

@@ -29,7 +29,7 @@ struct IPAFetchApp: App {
         WindowGroup {
             ZStack(alignment: .top) {
                 Self.surfaceDark
-                    .ignoresSafeArea()
+                    .ignoresSafeArea(.all)
 
                 WebViewContainer(
                     urlString: serverURL,
@@ -42,7 +42,7 @@ struct IPAFetchApp: App {
                         updateBanner(banner)
                     }
                 )
-                .ignoresSafeArea()
+                .ignoresSafeArea(.all)
 
                 if let banner = downloadBanner {
                     DownloadBannerView(banner: banner) {
@@ -193,8 +193,8 @@ private struct SettingsSheet: View {
 
     private var versionLabel: String {
         let info = Bundle.main.infoDictionary
-        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "0.5.4"
-        let buildVersion = info?["CFBundleVersion"] as? String ?? "9"
+        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "0.5.5"
+        let buildVersion = info?["CFBundleVersion"] as? String ?? "10"
         return "\(shortVersion) 构建 \(buildVersion)"
     }
 

@@ -19,6 +19,36 @@ export const TG_BOT_STORAGE_KEY = 'ipafetch_tg_bot_v1';
 export const DEFAULT_TG_BOT = 'eeveedecrypterbot';
 export const LAST_SYNC_AT_KEY = 'ipafetch_last_sync_at_v1';
 export const DISCOVER_MODE_STORAGE_KEY = 'ipafetch_discover_mode_v1';
+export const GITHUB_PAT_STORAGE_KEY = 'ipafetch_github_pat_v1';
+
+export function loadGitHubPat(): string {
+  try {
+    return (window.localStorage.getItem(GITHUB_PAT_STORAGE_KEY) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export function saveGitHubPat(token: string): void {
+  const cleaned = token.trim();
+  try {
+    if (!cleaned) {
+      window.localStorage.removeItem(GITHUB_PAT_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(GITHUB_PAT_STORAGE_KEY, cleaned);
+    }
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
+
+export function clearGitHubPat(): void {
+  try {
+    window.localStorage.removeItem(GITHUB_PAT_STORAGE_KEY);
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
 
 export function sanitizeTgBotUsername(raw: string): string {
   const cleaned = raw.trim().replace(/^@+/, '').replace(/^https?:\/\/t\.me\//i, '').split(/[/?#]/)[0].trim();
@@ -182,6 +212,11 @@ function normalizeTrackedRepo(raw: unknown): TrackedRepo | null {
     latestVersion: typeof item.latestVersion === 'string' ? item.latestVersion : undefined,
     hasUpdate: typeof item.hasUpdate === 'boolean' ? item.hasUpdate : false,
     errorMessage: typeof item.errorMessage === 'string' ? item.errorMessage : undefined,
+    etag: typeof item.etag === 'string' && item.etag.trim() ? item.etag.trim() : undefined,
+    releasesEtag:
+      typeof item.releasesEtag === 'string' && item.releasesEtag.trim()
+        ? item.releasesEtag.trim()
+        : undefined,
   };
 }
 

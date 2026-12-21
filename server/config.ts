@@ -90,7 +90,7 @@ export function loadConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
     indexSourceBase: (process.env.INDEX_SOURCE_BASE || DEFAULT_INDEX_SOURCE_BASE)
       .trim()
       .replace(/\/+$/, ''),
-    version: '0.5.4',
+    version: '0.5.5',
   };
 
   return {

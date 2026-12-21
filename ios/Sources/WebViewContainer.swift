@@ -2,6 +2,20 @@ import SwiftUI
 import UIKit
 import WebKit
 
+final class SafeAreaAwareWebView: WKWebView {
+    var onSafeAreaChange: (() -> Void)?
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        onSafeAreaChange?()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        onSafeAreaChange?()
+    }
+}
+
 struct WebViewContainer: UIViewRepresentable {
     static let messageHandlerName = "ipafetch"
 
@@ -22,15 +36,23 @@ struct WebViewContainer: UIViewRepresentable {
         let weakHandler = WeakScriptMessageHandler(delegate: context.coordinator)
         configuration.userContentController.add(weakHandler, name: Self.messageHandlerName)
 
-        let webView = WKWebView(frame: .zero, configuration: configuration)
+        let webView = SafeAreaAwareWebView(frame: .zero, configuration: configuration)
         let surfaceDark = UIColor(red: 9.0 / 255.0, green: 9.0 / 255.0, blue: 11.0 / 255.0, alpha: 1.0)
         webView.isOpaque = false
         webView.backgroundColor = surfaceDark
         webView.scrollView.backgroundColor = surfaceDark
+        if #available(iOS 15.0, *) {
+            webView.underPageBackgroundColor = surfaceDark
+        }
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
-        webView.scrollView.contentInsetAdjustmentBehavior = .automatic
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.scrollView.bounces = false
+        webView.onSafeAreaChange = { [weak coordinator = context.coordinator, weak webView] in
+            guard let coordinator, let webView else { return }
+            coordinator.injectSafeAreaInsets(into: webView)
+        }
 
         context.coordinator.webView = webView
         context.coordinator.lastLoadedURLString = urlString
@@ -44,6 +66,7 @@ struct WebViewContainer: UIViewRepresentable {
         context.coordinator.webView = uiView
         context.coordinator.onOpenSettings = onOpenSettings
         context.coordinator.onDownloadBanner = onDownloadBanner
+        context.coordinator.injectSafeAreaInsets(into: uiView)
 
         if context.coordinator.lastLoadedURLString != urlString {
             context.coordinator.lastLoadedURLString = urlString
@@ -100,6 +123,7 @@ struct WebViewContainer: UIViewRepresentable {
         private var downloadMetas: [ObjectIdentifier: DownloadMeta] = [:]
         private var progressObservations: [ObjectIdentifier: NSKeyValueObservation] = [:]
         private var lastReportedPercent: [ObjectIdentifier: Int] = [:]
+        private var lastInjectedInsets: UIEdgeInsets?
 
         init(
             onOpenSettings: (() -> Void)? = nil,
@@ -108,6 +132,43 @@ struct WebViewContainer: UIViewRepresentable {
             self.onOpenSettings = onOpenSettings
             self.onDownloadBanner = onDownloadBanner
             super.init()
+        }
+
+        func injectSafeAreaInsets(into webView: WKWebView, force: Bool = false) {
+            let activeWindow = webView.window ?? UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .first { $0.activationState == .foregroundActive }?
+                .windows.first { $0.isKeyWindow }
+            let insets = activeWindow?.safeAreaInsets ?? webView.safeAreaInsets
+            if !force, let prev = lastInjectedInsets,
+               abs(prev.top - insets.top) < 0.5,
+               abs(prev.bottom - insets.bottom) < 0.5,
+               abs(prev.left - insets.left) < 0.5,
+               abs(prev.right - insets.right) < 0.5 {
+                return
+            }
+            lastInjectedInsets = insets
+            let top = Int(insets.top.rounded())
+            let bottom = Int(insets.bottom.rounded())
+            let left = Int(insets.left.rounded())
+            let right = Int(insets.right.rounded())
+            let script = """
+            (function(){
+              var s = document.documentElement && document.documentElement.style;
+              if (!s) return;
+              s.setProperty('--safe-top', '\(top)px');
+              s.setProperty('--safe-bottom', '\(bottom)px');
+              s.setProperty('--safe-left', '\(left)px');
+              s.setProperty('--safe-right', '\(right)px');
+            })();
+            """
+            DispatchQueue.main.async {
+                webView.evaluateJavaScript(script, completionHandler: nil)
+            }
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            injectSafeAreaInsets(into: webView, force: true)
         }
 
         func cleanupObservations() {

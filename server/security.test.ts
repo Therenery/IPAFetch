@@ -196,3 +196,32 @@ test('iTunes 国区榜单与美区搜索返回清洗数据并命中缓存', asyn
   assert.equal(genreJson.genre, '6014');
   assert.equal(genreJson.apps.length, 10);
 });
+
+test('GitHub 网关透传 ETag、X-RateLimit 并正确响应 If-None-Match 304', async (t) => {
+  const { baseUrl } = await startTestServer(t);
+  const target = `${baseUrl}/api/github/repos/Therenery/IPAFetch/releases?per_page=1`;
+
+  const first = await fetch(target, { headers: { Origin: VALID_ORIGIN } });
+  if (first.status === 403 || first.status === 429) {
+    // 若测试环境匿名配额已满，仅校验限流头已被透传
+    assert.ok(first.headers.get('x-ratelimit-limit') !== null);
+    await first.text();
+    return;
+  }
+  assert.equal(first.status, 200);
+  const etag = first.headers.get('etag');
+  assert.ok(etag && etag.length > 0, 'expected ETag header from GitHub gateway');
+  assert.ok(first.headers.get('x-ratelimit-remaining') !== null, 'expected X-RateLimit-Remaining header');
+  assert.ok(
+    (first.headers.get('access-control-expose-headers') || '').toLowerCase().includes('etag'),
+    'expected ETag in Access-Control-Expose-Headers'
+  );
+  await first.text();
+
+  const second = await fetch(target, {
+    headers: { Origin: VALID_ORIGIN, 'If-None-Match': etag },
+  });
+  assert.equal(second.status, 304);
+  assert.equal(second.headers.get('x-cache'), 'HIT');
+  assert.equal(second.headers.get('etag'), etag);
+});

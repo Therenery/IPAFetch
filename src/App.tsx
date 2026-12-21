@@ -14,7 +14,11 @@ import type {
 import { batchImportSources, fetchAltStoreSource } from './lib/altstore';
 import type { IPAFetchConfigPack } from './lib/configPack';
 import { buildUnifiedFeed } from './lib/feed';
-import { sniffGitHubRepo } from './lib/github';
+import {
+  GitHubRateLimitError,
+  checkTrackedRepoUpdate,
+  sniffGitHubRepo,
+} from './lib/github';
 import { hasNativeSettingsBridge, isAndroidCompanion, openNativeSettings } from './lib/nativeBridge';
 import { applyPwaUpdate, checkPwaUpdate, initPwaUpdater } from './lib/pwaUpdate';
 import {
@@ -79,6 +83,8 @@ export function App() {
 
   const [tracked, setTracked] = useState<TrackedRepo[]>(() => loadTrackedRepos());
   const [checking, setChecking] = useState(false);
+  const [checkingRepoId, setCheckingRepoId] = useState<string | null>(null);
+  const [checkProgress, setCheckProgress] = useState<{ current: number; total: number } | null>(null);
   const [sheetItem, setSheetItem] = useState<SheetItem | null>(null);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updateDismissed, setUpdateDismissed] = useState(false);
@@ -737,71 +743,128 @@ export function App() {
     [showToast]
   );
 
-  const handleCheckUpdates = useCallback(async () => {
-    if (checking || tracked.length === 0) return;
-    setChecking(true);
+  const handleCheckSingleTracked = useCallback(
+    async (id: string) => {
+      if (checking || checkingRepoId) return;
+      const target = tracked.find((item) => item.id === id);
+      if (!target) return;
+      setCheckingRepoId(id);
+      try {
+        const preferApk =
+          isAndroidCompanion() && target.repo.toLowerCase() === 'therenery/ipafetch';
+        const result = await checkTrackedRepoUpdate(target, { preferApk });
+        setTracked((prev) =>
+          prev.map((item) => (item.id === id ? result.repo : item))
+        );
+        if (result.status === 'updated') {
+          showToast(`${target.name} 发现新版本 ${result.repo.version}`);
+        } else if (result.status === 'not-modified') {
+          showToast(`${target.name} 无更新，命中缓存未消耗配额`);
+        } else {
+          showToast(`${target.name} 已是最新版本`);
+        }
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : '检查更新失败，请稍后重试';
+        setTracked((prev) =>
+          prev.map((item) =>
+            item.id === id
+              ? { ...item, lastCheckedAt: new Date().toISOString(), errorMessage: message }
+              : item
+          )
+        );
+        showToast(message);
+      } finally {
+        setCheckingRepoId(null);
+      }
+    },
+    [checking, checkingRepoId, tracked, showToast]
+  );
 
-    let updatedCount = 0;
-    let failedCount = 0;
-    const snapshot = [...tracked];
+  const handleCheckUpdates = useCallback(
+    async (forceAll = false) => {
+      if (checking || checkingRepoId || tracked.length === 0) return;
 
-    try {
-      const batchSize = 4;
-      const results = new Map<string, TrackedRepo>();
+      const COOLDOWN_MS = 15 * 60 * 1000;
+      const now = Date.now();
+      const queue = forceAll
+        ? [...tracked]
+        : tracked.filter((item) => {
+            const lastMs = Date.parse(item.lastCheckedAt || '');
+            return !Number.isFinite(lastMs) || now - lastMs >= COOLDOWN_MS;
+          });
 
-      for (let i = 0; i < snapshot.length; i += batchSize) {
-        const batch = snapshot.slice(i, i + batchSize);
-        await Promise.all(
-          batch.map(async (existing) => {
-            try {
-              const preferApk =
-                isAndroidCompanion() && existing.repo.toLowerCase() === 'therenery/ipafetch';
-              const latest = await sniffGitHubRepo(existing.repo, { preferApk });
-              const changed =
-                Boolean(latest.version) && latest.version !== existing.version;
-              if (changed) {
-                updatedCount += 1;
-              }
-              results.set(existing.id, {
-                ...existing,
-                ...latest,
-                id: existing.id,
-                addedAt: existing.addedAt,
-                lastCheckedAt: new Date().toISOString(),
-                hasUpdate: changed ? true : existing.hasUpdate,
-                latestVersion: changed ? latest.version : existing.latestVersion,
-                errorMessage: undefined,
-              });
-            } catch (err) {
-              failedCount += 1;
-              const message = err instanceof Error ? err.message : '网络异常';
-              results.set(existing.id, {
-                ...existing,
-                lastCheckedAt: new Date().toISOString(),
-                errorMessage: message,
-              });
+      if (queue.length === 0) {
+        showToast('全部订阅在 15 分钟内已检查过，可点击强制全查');
+        return;
+      }
+
+      setChecking(true);
+      setCheckProgress({ current: 0, total: queue.length });
+
+      let updatedCount = 0;
+      let notModifiedCount = 0;
+      let failedCount = 0;
+      let rateLimitedMsg: string | null = null;
+      const skippedCount = tracked.length - queue.length;
+
+      try {
+        for (let i = 0; i < queue.length; i += 1) {
+          const existing = queue[i];
+          setCheckProgress({ current: i + 1, total: queue.length });
+          try {
+            const preferApk =
+              isAndroidCompanion() && existing.repo.toLowerCase() === 'therenery/ipafetch';
+            const result = await checkTrackedRepoUpdate(existing, { preferApk });
+            if (result.status === 'updated') {
+              updatedCount += 1;
+            } else if (result.status === 'not-modified') {
+              notModifiedCount += 1;
             }
-          })
-        );
-      }
+            setTracked((prev) =>
+              prev.map((item) => (item.id === existing.id ? result.repo : item))
+            );
+          } catch (err) {
+            if (err instanceof GitHubRateLimitError) {
+              rateLimitedMsg = err.message;
+              setTracked((prev) =>
+                prev.map((item) =>
+                  item.id === existing.id
+                    ? { ...item, lastCheckedAt: new Date().toISOString(), errorMessage: err.message }
+                    : item
+                )
+              );
+              break;
+            }
+            failedCount += 1;
+            const message = err instanceof Error ? err.message : '网络异常';
+            setTracked((prev) =>
+              prev.map((item) =>
+                item.id === existing.id
+                  ? { ...item, lastCheckedAt: new Date().toISOString(), errorMessage: message }
+                  : item
+              )
+            );
+          }
+        }
 
-      setTracked((prev) => prev.map((item) => results.get(item.id) ?? item));
-
-      if (updatedCount > 0) {
-        showToast(
-          failedCount > 0
-            ? `发现 ${updatedCount} 个新版本，${failedCount} 项检查失败`
-            : `发现 ${updatedCount} 个新版本`
-        );
-      } else if (failedCount > 0) {
-        showToast(`检查完成，${failedCount} 项检查失败`);
-      } else {
-        showToast('全部订阅已是最新版本');
+        if (rateLimitedMsg) {
+          showToast(`已中止后续检查：${rateLimitedMsg}`);
+        } else {
+          const parts: string[] = [];
+          if (updatedCount > 0) parts.push(`发现 ${updatedCount} 个新版本`);
+          if (notModifiedCount > 0) parts.push(`${notModifiedCount} 项命中缓存`);
+          if (skippedCount > 0) parts.push(`跳过 ${skippedCount} 项冷却中`);
+          if (failedCount > 0) parts.push(`${failedCount} 项失败`);
+          showToast(parts.length > 0 ? parts.join('，') : '全部订阅已是最新版本');
+        }
+      } finally {
+        setChecking(false);
+        setCheckProgress(null);
       }
-    } finally {
-      setChecking(false);
-    }
-  }, [checking, tracked, showToast]);
+    },
+    [checking, checkingRepoId, tracked, showToast]
+  );
 
   const handleExportBackup = useCallback(() => {
     const json = exportBackupJson(tracked, customRepos, searchTemplates, appTemplates);
@@ -881,7 +944,7 @@ export function App() {
   );
 
   return (
-    <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 dark:bg-[#09090B] dark:text-zinc-50 md:flex-row">
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-slate-50 text-slate-900 dark:bg-[#09090B] dark:text-zinc-50 md:flex-row">
       {toast && (
         <div
           style={{ top: 'calc(0.75rem + var(--safe-top))' }}
@@ -970,7 +1033,10 @@ export function App() {
             onAdd={handleAddTracked}
             onRemove={handleRemoveTracked}
             onCheckUpdates={handleCheckUpdates}
+            onCheckSingle={handleCheckSingleTracked}
             checking={checking}
+            checkingRepoId={checkingRepoId}
+            checkProgress={checkProgress}
             onSelectTracked={handleSelectTracked}
             onExportBackup={handleExportBackup}
             onImportBackup={handleImportBackup}

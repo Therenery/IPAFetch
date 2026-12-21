@@ -84,6 +84,25 @@ export interface TrackedRepo {
   latestVersion?: string;
   hasUpdate?: boolean;
   errorMessage?: string;
+  etag?: string;
+  releasesEtag?: string;
+}
+
+export interface GitHubRateLimitInfo {
+  remaining: number;
+  limit: number;
+  resetAt: number | null;
+  source: 'direct' | 'gateway';
+}
+
+export interface TelegramBotConfig {
+  id: string;
+  name: string;
+  username: string;
+  payloadTemplate: string;
+  note?: string;
+  dailyCount: number;
+  dailyCountDate: string;
 }
 
 export interface GitHubSearchRepo {
@@ -192,4 +211,5 @@ export interface IPAFetchBackup {
   customRepos: AltStoreRepoEntry[];
   searchTemplates: ExternalSearchTemplate[];
   appTemplates?: ExternalAppTemplate[];
+  telegramBots?: TelegramBotConfig[];
 }

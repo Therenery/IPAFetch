@@ -213,14 +213,14 @@ export function TabBar({
         </div>
       </aside>
 
-      {/* 手机竖屏：底部 4 标签 flex 子项 */}
+      {/* 手机竖屏：底部 4 标签 flex 子项，背景色延伸至物理最底边 */}
       <nav
         data-nav-mode="mobile"
         aria-label="主导航"
-        style={{ paddingBottom: 'var(--safe-bottom)' }}
-        className="order-last shrink-0 border-t border-slate-200/75 bg-white/95 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/95 md:hidden"
+        style={{ paddingBottom: 'max(var(--safe-bottom), 8px)' }}
+        className="order-last shrink-0 border-t border-slate-200/75 bg-white/95 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-[#09090B]/95 md:hidden"
       >
-        <div className="mx-auto grid h-16 max-w-xl grid-cols-4 items-center px-1.5">
+        <div className="mx-auto grid h-14 max-w-xl grid-cols-4 items-center px-1.5">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
