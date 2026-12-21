@@ -105,7 +105,7 @@ export function TrackerTab({
         </p>
       </header>
 
-      <div className="space-y-4 px-4 pt-1 pb-28">
+      <div className="space-y-4 px-4 pt-1 pb-6">
         <form
           onSubmit={handleSubmit}
           className="rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:ring-zinc-800"
@@ -213,7 +213,7 @@ export function TrackerTab({
             </button>
           </div>
         ) : (
-          <section className="space-y-2.5">
+          <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
             {tracked.map((item) => (
               <div
                 key={item.id}

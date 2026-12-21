@@ -373,7 +373,7 @@ export function ReposTab({
           </div>
         </header>
 
-        <section className="space-y-2.5 px-4 pt-2 pb-6">
+        <section className="grid grid-cols-1 gap-3.5 px-4 pt-2 pb-6 md:grid-cols-2 xl:grid-cols-3">
           {filteredRepoApps.length === 0 ? (
             <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
               <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-zinc-800 dark:text-zinc-500">
@@ -684,7 +684,7 @@ export function ReposTab({
           )}
         </form>
 
-        <section className="space-y-2.5">
+        <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
           <div className="flex items-center justify-between gap-2 px-0.5">
             <div className="flex items-center gap-2">
               <h2 className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
@@ -763,7 +763,7 @@ export function ReposTab({
           )}
         </section>
 
-        <section className="space-y-2.5">
+        <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
           <div className="flex items-center justify-between gap-2 px-0.5">
             <h2 className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
               自定义软件源

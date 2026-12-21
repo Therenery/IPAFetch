@@ -531,7 +531,9 @@ export function DiscoverTab({
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     if (isAnyRefreshing || event.touches.length !== 1) return;
-    if (window.scrollY > 2) return;
+    const scrollParent = event.currentTarget.closest('main');
+    const scrollTop = scrollParent ? scrollParent.scrollTop : window.scrollY;
+    if (scrollTop > 2) return;
     pullStartYRef.current = event.touches[0].clientY;
     pullActiveRef.current = true;
     pullDistanceRef.current = 0;
@@ -539,7 +541,9 @@ export function DiscoverTab({
 
   const handleTouchMove = (event: TouchEvent<HTMLDivElement>) => {
     if (!pullActiveRef.current || isAnyRefreshing || event.touches.length !== 1) return;
-    if (window.scrollY > 2) {
+    const scrollParent = event.currentTarget.closest('main');
+    const scrollTop = scrollParent ? scrollParent.scrollTop : window.scrollY;
+    if (scrollTop > 2) {
       pullActiveRef.current = false;
       pullDistanceRef.current = 0;
       setPullDistance(0);
@@ -1046,7 +1050,7 @@ export function DiscoverTab({
             )}
           </div>
 
-          <section className="space-y-2.5 px-4 pt-1 pb-4">
+          <section className="grid grid-cols-1 gap-3.5 px-4 pt-1 pb-4 md:grid-cols-2 xl:grid-cols-3">
             {chartLoading ? (
               <>
                 <SkeletonCard />
@@ -1134,7 +1138,7 @@ export function DiscoverTab({
             </div>
           )}
 
-          <section className="space-y-2.5 px-4 pt-1 pb-4">
+          <section className="grid grid-cols-1 gap-3.5 px-4 pt-1 pb-4 md:grid-cols-2 xl:grid-cols-3">
             {loading ? (
               <>
                 <SkeletonCard />

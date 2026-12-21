@@ -430,7 +430,7 @@ export function SearchTab({
             )}
           </div>
         ) : (
-          <div className="mt-3 space-y-2.5">
+          <div className="mt-3 grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
             <div className="flex flex-wrap items-center gap-2">
               {APP_STORE_COUNTRIES.map((country) => {
                 const active = country.code === storeCountry;
@@ -532,7 +532,7 @@ export function SearchTab({
               当前地区未找到「{storeSearchedTerm}」相关应用，可切换地区或更换关键词重试。
             </div>
           ) : (
-            <section className="space-y-2.5">
+            <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
               {storeResults.length > 0 && (
                 <div className="flex items-center justify-between px-0.5">
                   <h2 className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
@@ -614,7 +614,7 @@ export function SearchTab({
         ) : (
           <>
             {totalLocalCount > 0 ? (
-              <section className="space-y-2.5">
+              <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
                 <div className="flex items-center justify-between px-0.5">
                   <h2 className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
                     本地与软件源结果 · {totalLocalCount} 项
@@ -818,7 +818,7 @@ export function SearchTab({
             )}
 
             {(remoteLoading || remoteError || searchedQuery !== null) && (
-              <section className="space-y-2.5 pt-1">
+              <section className="grid grid-cols-1 gap-3.5 pt-1 md:grid-cols-2 xl:grid-cols-3">
                 <div className="flex items-center justify-between px-0.5">
                   <h2 className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
                     GitHub 实时结果

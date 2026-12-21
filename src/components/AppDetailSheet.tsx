@@ -538,7 +538,7 @@ export function AppDetailSheet({
 
     return (
       <div
-        className="fixed inset-0 z-50 flex items-end justify-center"
+        className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6"
         role="dialog"
         aria-modal="true"
         aria-label={`${app.name} 详情`}
@@ -550,10 +550,11 @@ export function AppDetailSheet({
         />
 
         <div
-          className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl ring-1 ring-slate-900/5 dark:bg-zinc-900 dark:ring-white/10"
+          data-detail-modal="true"
+        className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl ring-1 ring-slate-900/5 dark:bg-zinc-900 dark:ring-white/10 md:max-h-[85dvh] md:w-[92%] md:max-w-2xl md:rounded-2xl"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex shrink-0 flex-col items-center pt-2.5 pb-1">
+          <div className="flex shrink-0 flex-col items-center pt-2.5 pb-1 md:hidden">
             <span className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-zinc-700" />
           </div>
 
@@ -1081,7 +1082,7 @@ export function AppDetailSheet({
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-2.5 text-center backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(0.9rem+env(safe-area-inset-bottom))]">
+          <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-2.5 text-center backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(0.9rem+var(--safe-bottom))] md:pb-3.5">
             <a
               href={app.storeUrl || `https://apps.apple.com/${app.country}/app/id${app.id}`}
               target="_blank"
@@ -1110,7 +1111,7 @@ export function AppDetailSheet({
 
     return (
       <div
-        className="fixed inset-0 z-50 flex items-end justify-center"
+        className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6"
         role="dialog"
         aria-modal="true"
         aria-label={`${title} 详情`}
@@ -1122,10 +1123,11 @@ export function AppDetailSheet({
         />
 
         <div
-          className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl ring-1 ring-slate-900/5 dark:bg-zinc-900 dark:ring-white/10"
+          data-detail-modal="true"
+        className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl ring-1 ring-slate-900/5 dark:bg-zinc-900 dark:ring-white/10 md:max-h-[85dvh] md:w-[92%] md:max-w-2xl md:rounded-2xl"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex shrink-0 flex-col items-center pt-2.5 pb-1">
+          <div className="flex shrink-0 flex-col items-center pt-2.5 pb-1 md:hidden">
             <span className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-zinc-700" />
           </div>
 
@@ -1269,7 +1271,7 @@ export function AppDetailSheet({
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+var(--safe-bottom))] md:pb-4">
             {downloadAction && selectedAsset ? (
               androidCompanion ? (
                 <>
@@ -1390,7 +1392,7 @@ export function AppDetailSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center"
+      className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`${data.name} 详情`}
@@ -1402,7 +1404,8 @@ export function AppDetailSheet({
       />
 
       <div
-        className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl ring-1 ring-slate-900/5 dark:bg-zinc-900 dark:ring-white/10"
+        data-detail-modal="true"
+        className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl ring-1 ring-slate-900/5 dark:bg-zinc-900 dark:ring-white/10 md:max-h-[85dvh] md:w-[92%] md:max-w-2xl md:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 flex-col items-center pt-2.5 pb-1">
@@ -1564,7 +1567,7 @@ export function AppDetailSheet({
           </div>
         </div>
 
-        <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+var(--safe-bottom))] md:pb-4">
           {downloadAction && selectedAsset ? (
             androidCompanion ? (
               <>

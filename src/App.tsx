@@ -15,7 +15,7 @@ import { batchImportSources, fetchAltStoreSource } from './lib/altstore';
 import type { IPAFetchConfigPack } from './lib/configPack';
 import { buildUnifiedFeed } from './lib/feed';
 import { sniffGitHubRepo } from './lib/github';
-import { isAndroidCompanion } from './lib/nativeBridge';
+import { hasNativeSettingsBridge, isAndroidCompanion, openNativeSettings } from './lib/nativeBridge';
 import { applyPwaUpdate, checkPwaUpdate, initPwaUpdater } from './lib/pwaUpdate';
 import {
   exportBackupJson,
@@ -881,16 +881,26 @@ export function App() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-50">
+    <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-50 text-slate-900 dark:bg-[#09090B] dark:text-zinc-50 md:flex-row">
       {toast && (
-        <div className="pointer-events-none fixed left-1/2 top-[calc(0.75rem+env(safe-area-inset-top))] z-[60] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2">
+        <div
+          style={{ top: 'calc(0.75rem + var(--safe-top))' }}
+          className="pointer-events-none fixed left-1/2 z-[60] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2"
+        >
           <div className="rounded-full bg-slate-900/90 px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-md dark:bg-zinc-100/95 dark:text-zinc-900">
             {toast}
           </div>
         </div>
       )}
 
-      <main className="mx-auto min-h-screen w-full max-w-lg pt-[env(safe-area-inset-top)] pb-[calc(5.75rem+env(safe-area-inset-bottom))]">
+      <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+        <div
+          style={{
+            paddingTop: 'var(--safe-top)',
+            paddingRight: 'var(--safe-right)',
+          }}
+          className="mx-auto w-full max-w-6xl pb-6 md:px-2"
+        >
         {activeTab === 'discover' && (
           <DiscoverTab
             apps={apps}
@@ -967,13 +977,15 @@ export function App() {
             onToast={showToast}
           />
         )}
+        </div>
       </main>
 
       {updateAvailable && !updateDismissed && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 px-3"
+          style={{ bottom: 'calc(4.5rem + var(--safe-bottom))' }}
+          className="fixed inset-x-0 z-40 px-3 md:inset-x-auto md:right-5 md:bottom-5 md:max-w-sm md:px-0"
         >
           <div className="mx-auto flex max-w-lg items-center justify-between gap-2.5 rounded-2xl bg-slate-900/95 px-3.5 py-2.5 text-white shadow-lg ring-1 ring-white/10 backdrop-blur-md dark:bg-zinc-100/95 dark:text-zinc-900 dark:ring-zinc-900/10">
             <div className="flex min-w-0 items-center gap-2 text-xs font-medium">
@@ -1001,7 +1013,14 @@ export function App() {
         </div>
       )}
 
-      <TabBar activeTab={activeTab} onChange={setActiveTab} hasUpdates={hasUpdates} />
+      <TabBar
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        hasUpdates={hasUpdates}
+        onOpenGuide={() => setGuideOpen(true)}
+        hasNativeSettings={hasNativeSettingsBridge()}
+        onOpenNativeSettings={() => openNativeSettings()}
+      />
 
       <AppDetailSheet
         item={sheetItem}
