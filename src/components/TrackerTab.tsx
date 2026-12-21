@@ -228,7 +228,15 @@ export function TrackerTab({
                 }}
                 className="flex cursor-pointer items-center gap-3 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200/70 transition hover:ring-blue-200 active:scale-[0.99] dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-blue-500/40"
               >
-                <AppIcon src={item.iconUrl} name={item.name} size="md" />
+                <AppIcon
+                  src={
+                    item.repo.toLowerCase() === 'therenery/ipafetch'
+                      ? './logo.svg'
+                      : item.iconUrl
+                  }
+                  name={item.name}
+                  size="md"
+                />
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">

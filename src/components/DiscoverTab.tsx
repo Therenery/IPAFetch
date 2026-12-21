@@ -820,33 +820,26 @@ export function DiscoverTab({
       </div>
 
       <header className="px-4 pt-3 pb-2">
-        <div className="flex items-start justify-between gap-2.5">
-          <div className="min-w-0">
-            <h1 className="flex items-center gap-2 text-[28px] font-bold leading-tight tracking-tight text-slate-900 dark:text-zinc-50">
-              <img
-                src="./logo.svg"
-                alt="IPAFetch"
-                className="h-7 w-7 shrink-0 rounded-lg shadow-sm ring-1 ring-black/5 dark:ring-white/10"
-              />
-              <span>IPAFetch</span>
-            </h1>
-            <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
-              去中心化 IPA 追踪与软件源聚合
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-2">
+          <h1
+            data-header-brand="true"
+            className="flex shrink-0 items-center gap-2 text-[22px] font-bold leading-none tracking-tight text-slate-900 dark:text-zinc-50"
+          >
+            <img
+              src="./logo.svg"
+              alt="IPAFetch"
+              className="h-7 w-7 shrink-0 rounded-lg shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+            />
+            <span className="whitespace-nowrap">IPAFetch</span>
+          </h1>
 
-          <div className="mt-1 flex shrink-0 items-center gap-1.5">
-            <div className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-slate-500 shadow-sm ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
-              <Clock className="h-3 w-3 text-blue-500 dark:text-blue-400" />
-              <span>{generatedAt ? formatRelativeTime(generatedAt) : '同步中'}</span>
-            </div>
-
+          <div data-header-actions="true" className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={handleTriggerRefresh}
               disabled={isAnyRefreshing}
               aria-label={isChartMode ? '刷新热门榜单' : '刷新应用列表'}
-              className="inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 disabled:opacity-70 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 disabled:opacity-70 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 text-blue-500 dark:text-blue-400 ${
@@ -858,10 +851,11 @@ export function DiscoverTab({
             <button
               type="button"
               onClick={onOpenGuide}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white px-2.5 text-[11px] font-medium text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
             >
-              <HelpCircle className="h-3 w-3 text-blue-500 dark:text-blue-400" />
-              <span>使用指南</span>
+              <HelpCircle className="h-3.5 w-3.5 shrink-0 text-blue-500 dark:text-blue-400" />
+              <span className="min-[360px]:hidden">指南</span>
+              <span className="hidden min-[360px]:inline">使用指南</span>
             </button>
 
             {hasNativeSettingsBridge() && (
@@ -870,13 +864,20 @@ export function DiscoverTab({
                 onClick={() => openNativeSettings()}
                 aria-label="外壳设置"
                 title="外壳设置"
-                className="inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
               >
                 <Settings className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
               </button>
             )}
           </div>
         </div>
+
+        <p
+          data-header-subtitle="true"
+          className="mt-1.5 w-full truncate text-xs font-medium text-slate-500 dark:text-zinc-400"
+        >
+          去中心化 IPA 追踪与软件源聚合
+        </p>
       </header>
 
       <div className="relative">
@@ -1068,7 +1069,8 @@ export function DiscoverTab({
                 </div>
               ) : (
                 <p className="px-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
-                  已聚合 {unifiedFeed.length} 款应用，来源涵盖 GitHub 精选、自动收录与 AltStore 软件源
+                  已聚合 {unifiedFeed.length} 款应用 ·{' '}
+                  {generatedAt ? `${formatRelativeTime(generatedAt)}同步` : '同步中'}
                 </p>
               )}
             </div>

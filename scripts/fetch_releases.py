@@ -187,8 +187,9 @@ def fetch_single_source(
     if chosen_release is None:
         raise RuntimeError(f"最近 {RELEASE_LOOKBACK} 个 Release 中未找到匹配的 IPA/TIPA 文件")
 
+    custom_icon = str(source.get("customIconUrl") or "").strip()
     owner = repo_data.get("owner") or {}
-    avatar = owner.get("avatar_url") or fallback_icon_url(repo)
+    avatar = custom_icon or owner.get("avatar_url") or fallback_icon_url(repo)
     tag = str(chosen_release.get("tag_name") or "unknown")
     release_name = str(chosen_release.get("name") or tag).strip() or tag
 
@@ -232,7 +233,7 @@ def make_error_entry(source: dict[str, Any], reason: str) -> dict[str, Any]:
         "platforms": list(source.get("platforms") or []),
         "description": choose_description(source, None),
         "stars": 0,
-        "iconUrl": fallback_icon_url(repo),
+        "iconUrl": str(source.get("customIconUrl") or "").strip() or fallback_icon_url(repo),
         "version": "未知",
         "releaseName": "暂未获取",
         "publishedAt": None,
@@ -259,6 +260,8 @@ def merge_cached_entry(cached: dict[str, Any], source: dict[str, Any], reason: s
     if source.get("customDescription"):
         merged["customDescription"] = str(source["customDescription"]).strip()
         merged["description"] = str(source["customDescription"]).strip()
+    if source.get("customIconUrl"):
+        merged["iconUrl"] = str(source["customIconUrl"]).strip()
     merged["fetchStatus"] = "cached"
     merged["errorMessage"] = reason
     return merged

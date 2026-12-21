@@ -1328,7 +1328,15 @@ export function AppDetailSheet({
 
         <div className="flex-1 overflow-y-auto px-5 pb-4 pt-2">
           <div className="flex items-start gap-4 pr-10">
-            <AppIcon src={data.iconUrl} name={data.name} size="lg" />
+            <AppIcon
+              src={
+                data.repo.toLowerCase() === 'therenery/ipafetch'
+                  ? './logo.svg'
+                  : data.iconUrl
+              }
+              name={data.name}
+              size="lg"
+            />
             <div className="min-w-0 flex-1 pt-0.5">
               <h2 className="break-words text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
                 {data.name}

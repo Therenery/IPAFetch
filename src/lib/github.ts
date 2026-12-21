@@ -225,7 +225,7 @@ export async function sniffGitHubRepo(
     repoUrl: repoData.html_url || `https://github.com/${fullRepo}`,
     description: repoData.description?.trim() || '暂无项目简介',
     stars: repoData.stargazers_count ?? 0,
-    iconUrl: repoData.owner?.avatar_url ?? '',
+    iconUrl: fullRepo.toLowerCase() === 'therenery/ipafetch' ? './logo.svg' : repoData.owner?.avatar_url ?? '',
     version,
     releaseName: matchedRelease.name?.trim() || version,
     publishedAt: matchedRelease.published_at ?? null,

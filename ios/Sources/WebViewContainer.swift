@@ -8,9 +8,10 @@ struct WebViewContainer: UIViewRepresentable {
     let urlString: String
     let reloadTrigger: Int
     var onOpenSettings: (() -> Void)? = nil
+    var onDownloadBanner: ((DownloadBannerState?) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onOpenSettings: onOpenSettings)
+        Coordinator(onOpenSettings: onOpenSettings, onDownloadBanner: onDownloadBanner)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -22,14 +23,16 @@ struct WebViewContainer: UIViewRepresentable {
         configuration.userContentController.add(weakHandler, name: Self.messageHandlerName)
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
+        let surfaceDark = UIColor(red: 9.0 / 255.0, green: 9.0 / 255.0, blue: 11.0 / 255.0, alpha: 1.0)
         webView.isOpaque = false
-        webView.backgroundColor = UIColor(red: 9.0 / 255.0, green: 9.0 / 255.0, blue: 11.0 / 255.0, alpha: 1.0)
-        webView.scrollView.backgroundColor = webView.backgroundColor
+        webView.backgroundColor = surfaceDark
+        webView.scrollView.backgroundColor = surfaceDark
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
         webView.scrollView.contentInsetAdjustmentBehavior = .automatic
 
+        context.coordinator.webView = webView
         context.coordinator.lastLoadedURLString = urlString
         context.coordinator.lastReloadTrigger = reloadTrigger
         loadURL(urlString, in: webView)
@@ -38,7 +41,10 @@ struct WebViewContainer: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
+        context.coordinator.webView = uiView
         context.coordinator.onOpenSettings = onOpenSettings
+        context.coordinator.onDownloadBanner = onDownloadBanner
+
         if context.coordinator.lastLoadedURLString != urlString {
             context.coordinator.lastLoadedURLString = urlString
             context.coordinator.lastReloadTrigger = reloadTrigger
@@ -62,6 +68,7 @@ struct WebViewContainer: UIViewRepresentable {
         )
         uiView.navigationDelegate = nil
         uiView.uiDelegate = nil
+        coordinator.cleanupObservations()
     }
 
     private func loadURL(_ rawString: String, in webView: WKWebView) {
@@ -77,15 +84,39 @@ struct WebViewContainer: UIViewRepresentable {
         webView.load(URLRequest(url: url))
     }
 
+    private struct DownloadMeta {
+        let destination: URL
+        let filename: String
+        let sourceURL: String
+    }
+
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
+        weak var webView: WKWebView?
         var lastLoadedURLString: String?
         var lastReloadTrigger: Int = 0
         var onOpenSettings: (() -> Void)?
-        private var downloadDestinations: [ObjectIdentifier: URL] = [:]
+        var onDownloadBanner: ((DownloadBannerState?) -> Void)?
 
-        init(onOpenSettings: (() -> Void)? = nil) {
+        private var downloadMetas: [ObjectIdentifier: DownloadMeta] = [:]
+        private var progressObservations: [ObjectIdentifier: NSKeyValueObservation] = [:]
+        private var lastReportedPercent: [ObjectIdentifier: Int] = [:]
+
+        init(
+            onOpenSettings: (() -> Void)? = nil,
+            onDownloadBanner: ((DownloadBannerState?) -> Void)? = nil
+        ) {
             self.onOpenSettings = onOpenSettings
+            self.onDownloadBanner = onDownloadBanner
             super.init()
+        }
+
+        func cleanupObservations() {
+            for (_, observation) in progressObservations {
+                observation.invalidate()
+            }
+            progressObservations.removeAll()
+            lastReportedPercent.removeAll()
+            downloadMetas.removeAll()
         }
 
         func userContentController(
@@ -136,8 +167,15 @@ struct WebViewContainer: UIViewRepresentable {
                 return
             }
 
-            // 非 http 与 https 协议转交系统打开，覆盖 apple-magnifier、sidestore、altstore 与 idroid
+            // 非 http 与 https 协议转交系统打开，覆盖 tg、apple-magnifier、sidestore、altstore 与 idroid
             if scheme != "http" && scheme != "https" {
+                openExternalURL(url)
+                decisionHandler(.cancel)
+                return
+            }
+
+            // Telegram 网页链接直接交由系统打开，便于唤起 Telegram 客户端
+            if isTelegramWebURL(url) {
                 openExternalURL(url)
                 decisionHandler(.cancel)
                 return
@@ -178,7 +216,7 @@ struct WebViewContainer: UIViewRepresentable {
             navigationAction: WKNavigationAction,
             didBecome download: WKDownload
         ) {
-            download.delegate = self
+            attachDownload(download)
         }
 
         func webView(
@@ -186,7 +224,7 @@ struct WebViewContainer: UIViewRepresentable {
             navigationResponse: WKNavigationResponse,
             didBecome download: WKDownload
         ) {
-            download.delegate = self
+            attachDownload(download)
         }
 
         func webView(
@@ -197,7 +235,7 @@ struct WebViewContainer: UIViewRepresentable {
         ) -> WKWebView? {
             if navigationAction.targetFrame == nil, let url = navigationAction.request.url {
                 let scheme = url.scheme?.lowercased() ?? ""
-                if !scheme.isEmpty && scheme != "http" && scheme != "https" {
+                if (!scheme.isEmpty && scheme != "http" && scheme != "https") || isTelegramWebURL(url) {
                     openExternalURL(url)
                 } else {
                     webView.load(navigationAction.request)
@@ -208,10 +246,20 @@ struct WebViewContainer: UIViewRepresentable {
 
         func download(
             _ download: WKDownload,
+            willPerformHTTPRedirection response: HTTPURLResponse,
+            newRequest request: URLRequest,
+            decisionHandler: @escaping (WKDownload.RedirectPolicy) -> Void
+        ) {
+            decisionHandler(.allow)
+        }
+
+        func download(
+            _ download: WKDownload,
             decideDestinationUsing response: URLResponse,
             suggestedFilename: String,
             completionHandler: @escaping (URL?) -> Void
         ) {
+            let key = ObjectIdentifier(download)
             let safeName = sanitizeFilename(suggestedFilename)
             let destination = FileManager.default.temporaryDirectory.appendingPathComponent(safeName)
 
@@ -219,17 +267,63 @@ struct WebViewContainer: UIViewRepresentable {
                 try? FileManager.default.removeItem(at: destination)
             }
 
-            downloadDestinations[ObjectIdentifier(download)] = destination
+            let sourceURL = download.originalRequest?.url?.absoluteString
+                ?? response.url?.absoluteString
+                ?? ""
+            downloadMetas[key] = DownloadMeta(
+                destination: destination,
+                filename: safeName,
+                sourceURL: sourceURL
+            )
+            lastReportedPercent[key] = 0
+
+            notifyDownloadProgress(
+                status: "progress",
+                progress: 0,
+                filename: safeName,
+                url: sourceURL,
+                message: nil
+            )
+            DispatchQueue.main.async { [weak self] in
+                self?.onDownloadBanner?(
+                    DownloadBannerState(
+                        phase: .downloading,
+                        filename: safeName,
+                        progress: 0,
+                        message: "正在连接下载源"
+                    )
+                )
+            }
+
             completionHandler(destination)
         }
 
         func downloadDidFinish(_ download: WKDownload) {
-            guard let destinationURL = downloadDestinations.removeValue(forKey: ObjectIdentifier(download)) else {
+            let key = ObjectIdentifier(download)
+            progressObservations.removeValue(forKey: key)?.invalidate()
+            lastReportedPercent.removeValue(forKey: key)
+
+            guard let meta = downloadMetas.removeValue(forKey: key) else {
                 return
             }
 
+            notifyDownloadProgress(
+                status: "done",
+                progress: 100,
+                filename: meta.filename,
+                url: meta.sourceURL,
+                message: nil
+            )
             DispatchQueue.main.async { [weak self] in
-                self?.presentShareSheet(for: destinationURL)
+                self?.onDownloadBanner?(
+                    DownloadBannerState(
+                        phase: .saved,
+                        filename: meta.filename,
+                        progress: 100,
+                        message: "已准备就绪，请选择保存或分享位置"
+                    )
+                )
+                self?.presentShareSheet(for: meta.destination)
             }
         }
 
@@ -238,18 +332,115 @@ struct WebViewContainer: UIViewRepresentable {
             didFailWithError error: Error,
             resumeData: Data?
         ) {
-            if let destinationURL = downloadDestinations.removeValue(forKey: ObjectIdentifier(download)) {
-                try? FileManager.default.removeItem(at: destinationURL)
+            let key = ObjectIdentifier(download)
+            progressObservations.removeValue(forKey: key)?.invalidate()
+            lastReportedPercent.removeValue(forKey: key)
+
+            let meta = downloadMetas.removeValue(forKey: key)
+            if let meta {
+                try? FileManager.default.removeItem(at: meta.destination)
             }
 
+            let filename = meta?.filename ?? "app.ipa"
+            let sourceURL = meta?.sourceURL ?? download.originalRequest?.url?.absoluteString ?? ""
+            let errMessage = error.localizedDescription
+
+            notifyDownloadProgress(
+                status: "error",
+                progress: 0,
+                filename: filename,
+                url: sourceURL,
+                message: errMessage
+            )
             DispatchQueue.main.async { [weak self] in
-                self?.presentErrorAlert(message: error.localizedDescription)
+                self?.onDownloadBanner?(
+                    DownloadBannerState(
+                        phase: .failed,
+                        filename: filename,
+                        progress: 0,
+                        message: errMessage
+                    )
+                )
+                self?.presentErrorAlert(message: errMessage)
+            }
+        }
+
+        private func attachDownload(_ download: WKDownload) {
+            let key = ObjectIdentifier(download)
+            download.delegate = self
+            progressObservations.removeValue(forKey: key)?.invalidate()
+            lastReportedPercent[key] = -1
+
+            progressObservations[key] = download.progress.observe(\.fractionCompleted, options: [.new]) { [weak self] progress, _ in
+                guard let self else { return }
+                let percent = max(0, min(100, Int((progress.fractionCompleted * 100.0).rounded())))
+                let prev = self.lastReportedPercent[key] ?? -1
+                if percent == prev && percent < 100 {
+                    return
+                }
+                self.lastReportedPercent[key] = percent
+
+                let meta = self.downloadMetas[key]
+                let filename = meta?.filename ?? "app.ipa"
+                let sourceURL = meta?.sourceURL ?? download.originalRequest?.url?.absoluteString ?? ""
+
+                self.notifyDownloadProgress(
+                    status: "progress",
+                    progress: percent,
+                    filename: filename,
+                    url: sourceURL,
+                    message: nil
+                )
+                DispatchQueue.main.async { [weak self] in
+                    self?.onDownloadBanner?(
+                        DownloadBannerState(
+                            phase: .downloading,
+                            filename: filename,
+                            progress: percent,
+                            message: progress.localizedDescription
+                        )
+                    )
+                }
+            }
+        }
+
+        private func notifyDownloadProgress(
+            status: String,
+            progress: Int,
+            filename: String,
+            url: String,
+            message: String?
+        ) {
+            var payload: [String: Any] = [
+                "status": status,
+                "progress": progress,
+                "filename": filename,
+                "url": url,
+            ]
+            if let message, !message.isEmpty {
+                payload["message"] = message
+            }
+            guard
+                let data = try? JSONSerialization.data(withJSONObject: payload),
+                let jsonString = String(data: data, encoding: .utf8)
+            else {
+                return
+            }
+
+            let script = "window.__ipafetchNativeDownloadCallback && window.__ipafetchNativeDownloadCallback(\(jsonString));"
+            DispatchQueue.main.async { [weak self] in
+                self?.webView?.evaluateJavaScript(script, completionHandler: nil)
             }
         }
 
         private func isPackageFile(url: URL) -> Bool {
             let ext = url.pathExtension.lowercased()
             return ext == "ipa" || ext == "tipa"
+        }
+
+        private func isTelegramWebURL(_ url: URL) -> Bool {
+            let host = url.host?.lowercased() ?? ""
+            return host == "t.me" || host == "telegram.me"
         }
 
         private func sanitizeFilename(_ rawName: String) -> String {

@@ -154,6 +154,49 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             clean build
 
+      - name: Verify iOS bundle icons and LaunchScreen
+        working-directory: ios
+        run: |
+          APP_DIR="build/Build/Products/Release-iphoneos/IPAFetch.app"
+          if [ ! -d "$APP_DIR" ]; then
+            echo "ERROR: Built IPAFetch.app not found"
+            exit 1
+          fi
+          echo "=== Inspecting $APP_DIR ==="
+          ls -la "$APP_DIR"
+          PLIST="$APP_DIR/Info.plist"
+          STORYBOARD_NAME=$(/usr/libexec/PlistBuddy -c "Print :UILaunchStoryboardName" "$PLIST" 2>/dev/null || true)
+          if [ -z "$STORYBOARD_NAME" ]; then
+            echo "ERROR: Missing UILaunchStoryboardName in Info.plist"
+            exit 1
+          fi
+          echo "OK: UILaunchStoryboardName=$STORYBOARD_NAME"
+          if ! /usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles" "$PLIST" >/dev/null 2>&1; then
+            echo "ERROR: Missing CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles in Info.plist"
+            exit 1
+          fi
+          echo "OK: CFBundleIcons present"
+          if [ ! -d "$APP_DIR/LaunchScreen.storyboardc" ] && [ ! -e "$APP_DIR/LaunchScreen.storyboardc" ]; then
+            echo "ERROR: Missing compiled LaunchScreen.storyboardc in IPAFetch.app"
+            exit 1
+          fi
+          echo "OK: LaunchScreen.storyboardc present"
+          if [ ! -f "$APP_DIR/Assets.car" ]; then
+            echo "ERROR: Missing Assets.car in IPAFetch.app"
+            exit 1
+          fi
+          echo "OK: Assets.car present"
+          if [ ! -f "$APP_DIR/AppIcon60x60@2x.png" ]; then
+            echo "ERROR: Missing AppIcon60x60@2x.png in IPAFetch.app"
+            exit 1
+          fi
+          echo "OK: AppIcon60x60@2x.png present"
+          if [ ! -f "$APP_DIR/AppIcon60x60@3x.png" ]; then
+            echo "ERROR: Missing AppIcon60x60@3x.png in IPAFetch.app"
+            exit 1
+          fi
+          echo "OK: AppIcon60x60@3x.png present"
+
       - name: Package unsigned IPA
         working-directory: ios
         run: |
@@ -206,8 +249,8 @@ jobs:
 
           本版本自动构建了三个平台的安装包，请按设备选择下载：
 
-          - **安卓伴侣壳**：下载 `IPAFetch-android-*.apk`，安装后内置浏览器支持下载 IPA 并通过系统打开方式直接移交给 iDroid 导入，右上角齿轮图标可随时切换自定义服务器地址。
-          - **iOS 无签名壳**：下载 `IPAFetch-unsigned-*.ipa`，适合 iDroid、TrollStore 或自签名侧载工具安装，内置下载接管与分享面板。
+          - **安卓伴侣壳**：下载 `IPAFetch-android-*.apk`，安装后内置浏览器支持下载 IPA 并通过系统打开方式直接移交给 iDroid 导入，顶部「外壳设置」按钮可随时切换自定义服务器地址或填入 `dev.idroid.panel`。
+          - **iOS 无签名壳**：下载 `IPAFetch-unsigned-*.ipa`，适合 iDroid、TrollStore 或自签名侧载工具安装，内置完整图标资源、`LaunchScreen.storyboard` 全面屏启动页、下载进度接管与分享面板。
           - **Web 纯静态包**：下载 `IPAFetch-web-*.zip`，解压即可托管到任意静态服务器。
 
           在线网页版：https://therenery.github.io/IPAFetch/

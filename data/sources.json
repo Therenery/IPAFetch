@@ -3,6 +3,7 @@
     "id": "ipafetch",
     "name": "IPAFetch",
     "repo": "Therenery/IPAFetch",
+    "customIconUrl": "./logo.svg",
     "category": "实用工具",
     "compatibility": "verified",
     "compatNotes": "本项目自身无签名壳，适合在 iDroid 或巨魔环境中直接安装并自举更新。",

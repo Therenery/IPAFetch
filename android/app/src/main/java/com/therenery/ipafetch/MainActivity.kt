@@ -181,6 +181,12 @@ class MainActivity : AppCompatActivity() {
                     return true
                 }
 
+                val host = uri.host?.lowercase(Locale.ROOT).orEmpty()
+                if (host == "t.me" || host == "telegram.me") {
+                    openExternalUrl(uri)
+                    return true
+                }
+
                 if (request.isForMainFrame && !request.isRedirect && shouldOpenInExternalBrowser(uri)) {
                     openExternalUrl(uri)
                     return true
