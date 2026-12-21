@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T03:41:37.570041Z",
+  "generatedAt": "2026-12-21T03:47:20.255930Z",
   "totalCount": 34,
   "failedRepos": [],
   "apps": [
@@ -23,7 +23,7 @@
         "侧载"
       ],
       "description": "免费开源的跨平台音乐流媒体播放器，无广告且支持歌词同步。",
-      "stars": 51457,
+      "stars": 51458,
       "iconUrl": "https://avatars.githubusercontent.com/u/263316120?v=4",
       "version": "v6.2.0",
       "releaseName": "Spotube v6.2.0",
@@ -741,7 +741,7 @@
         "TrollStore"
       ],
       "description": "开源 iOS App Store 应用检索、下载与安装辅助工具。",
-      "stars": 3860,
+      "stars": 3862,
       "iconUrl": "https://avatars.githubusercontent.com/u/138592982?v=4",
       "version": "v2.3.5",
       "releaseName": "iPadn v2.3.5",
@@ -1363,16 +1363,16 @@
       "description": "去中心化 IPA 追踪与软件源聚合器自身无签名客户端，支持下载接管与自定义域名。",
       "stars": 1,
       "iconUrl": "./logo.svg",
-      "version": "v0.5.2",
-      "releaseName": "IPAFetch v0.5.2",
-      "publishedAt": "2026-12-20T16:18:08Z",
-      "releaseUrl": "https://github.com/Therenery/IPAFetch/releases/tag/v0.5.2",
-      "releaseNotes": "## IPAFetch 多端安装包\n\n本版本自动构建了三个平台的安装包，请按设备选择下载：\n\n- **安卓伴侣壳**：下载 `IPAFetch-android-*.apk`，安装后内置浏览器支持下载 IPA 并通过系统打开方式直接移交给 iDroid 导入，右上角齿轮图标可随时切换自定义服务器地址。\n- **iOS 无签名壳**：下载 `IPAFetch-unsigned-*.ipa`，适合 iDroid、TrollStore 或自签名侧载工具安装，内置下载接管与分享面板。\n- **Web 纯静态包**：下载 `IPAFetch-web-*.zip`，解压即可托管到任意静态服务器。\n\n在线网页版：https://therenery.github.io/IPAFetch/",
+      "version": "v0.5.3",
+      "releaseName": "IPAFetch v0.5.3",
+      "publishedAt": "2026-12-21T03:46:21Z",
+      "releaseUrl": "https://github.com/Therenery/IPAFetch/releases/tag/v0.5.3",
+      "releaseNotes": "## IPAFetch 多端安装包\n\n本版本自动构建了三个平台的安装包，请按设备选择下载：\n\n- **安卓伴侣壳**：下载 `IPAFetch-android-*.apk`，安装后内置浏览器支持下载 IPA 并通过系统打开方式直接移交给 iDroid 导入，顶部「外壳设置」按钮可随时切换自定义服务器地址或填入 `dev.idroid.panel`。\n- **iOS 无签名壳**：下载 `IPAFetch-unsigned-*.ipa`，适合 iDroid、TrollStore 或自签名侧载工具安装，内置完整图标资源、`LaunchScreen.storyboard` 全面屏启动页、下载进度接管与分享面板。\n- **Web 纯静态包**：下载 `IPAFetch-web-*.zip`，解压即可托管到任意静态服务器。\n\n在线网页版：https://therenery.github.io/IPAFetch/",
       "assets": [
         {
-          "name": "IPAFetch-unsigned-v0.5.2.ipa",
-          "downloadUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.5.2/IPAFetch-unsigned-v0.5.2.ipa",
-          "size": 96998,
+          "name": "IPAFetch-unsigned-v0.5.3.ipa",
+          "downloadUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.5.3/IPAFetch-unsigned-v0.5.3.ipa",
+          "size": 159550,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
