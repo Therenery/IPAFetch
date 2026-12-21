@@ -9,6 +9,7 @@ import type {
   ExternalAppTemplate,
   ExternalSearchTemplate,
   RepoAppsIndex,
+  TelegramBotConfig,
   TrackedRepo,
 } from './types/app';
 import { batchImportSources, fetchAltStoreSource } from './lib/altstore';
@@ -23,18 +24,25 @@ import { hasNativeSettingsBridge, isAndroidCompanion, openNativeSettings } from 
 import { applyPwaUpdate, checkPwaUpdate, initPwaUpdater } from './lib/pwaUpdate';
 import {
   exportBackupJson,
+  getLocalDateKey,
+  incrementBotDailyCount,
   isBootstrapSeeded,
+  loadActiveTgBotId,
   loadAppTemplates,
   loadCustomRepos,
   loadLastSyncAt,
   loadSearchTemplates,
+  loadTelegramBots,
   loadTrackedRepos,
   markBootstrapSeeded,
+  normalizeTelegramBot,
   parseAndMergeBackupJson,
+  saveActiveTgBotId,
   saveAppTemplates,
   saveCustomRepos,
   saveLastSyncAt,
   saveSearchTemplates,
+  saveTelegramBots,
   saveTrackedRepos,
 } from './lib/storage';
 import { DiscoverTab } from './components/DiscoverTab';
@@ -75,6 +83,13 @@ export function App() {
     loadAppTemplates()
   );
   const appTemplatesRef = useRef<ExternalAppTemplate[]>(appTemplates);
+  const [telegramBots, setTelegramBots] = useState<TelegramBotConfig[]>(() =>
+    loadTelegramBots()
+  );
+  const telegramBotsRef = useRef<TelegramBotConfig[]>(telegramBots);
+  const [activeTgBotId, setActiveTgBotId] = useState<string>(() =>
+    loadActiveTgBotId(loadTelegramBots())
+  );
   const [openPackSignal, setOpenPackSignal] = useState(0);
   const [searchModeSignal, setSearchModeSignal] = useState<{
     mode: 'local' | 'appStore';
@@ -141,6 +156,15 @@ export function App() {
     saveAppTemplates(appTemplates);
     appTemplatesRef.current = appTemplates;
   }, [appTemplates]);
+
+  useEffect(() => {
+    saveTelegramBots(telegramBots);
+    telegramBotsRef.current = telegramBots;
+  }, [telegramBots]);
+
+  useEffect(() => {
+    saveActiveTgBotId(activeTgBotId);
+  }, [activeTgBotId]);
 
   const fetchCatalog = useCallback(async (bustCache = false): Promise<AppEntry[]> => {
     if (!bustCache) {
@@ -641,10 +665,90 @@ export function App() {
     setSearchModeSignal((prev) => ({ mode: 'appStore', seq: prev.seq + 1 }));
   }, []);
 
+  const handleSelectTgBot = useCallback((id: string) => {
+    setActiveTgBotId(id);
+  }, []);
+
+  const handleAddTgBot = useCallback(
+    (bot: Omit<TelegramBotConfig, 'dailyCount' | 'dailyCountDate'>) => {
+      const normalized = normalizeTelegramBot(bot, getLocalDateKey());
+      if (!normalized) {
+        showToast('机器人用户名格式无效');
+        return;
+      }
+      setTelegramBots((prev) => {
+        const key = normalized.username.toLowerCase();
+        const existing = prev.find((b) => b.username.toLowerCase() === key);
+        if (existing) {
+          return prev.map((b) =>
+            b.id === existing.id
+              ? { ...existing, name: normalized.name, payloadTemplate: normalized.payloadTemplate, note: normalized.note }
+              : b
+          );
+        }
+        return [...prev, normalized];
+      });
+      setActiveTgBotId(normalized.id);
+      showToast(`已保存机器人 ${normalized.name}`);
+    },
+    [showToast]
+  );
+
+  const handleUpdateTgBot = useCallback(
+    (bot: TelegramBotConfig) => {
+      const normalized = normalizeTelegramBot(bot, getLocalDateKey());
+      if (!normalized) {
+        showToast('机器人用户名格式无效');
+        return;
+      }
+      setTelegramBots((prev) =>
+        prev.map((item) =>
+          item.id === bot.id
+            ? {
+                ...normalized,
+                id: bot.id,
+                dailyCount: item.dailyCount,
+                dailyCountDate: item.dailyCountDate,
+              }
+            : item
+        )
+      );
+      showToast(`已更新机器人 ${normalized.name}`);
+    },
+    [showToast]
+  );
+
+  const handleRemoveTgBot = useCallback(
+    (id: string) => {
+      setTelegramBots((prev) => {
+        if (prev.length <= 1) {
+          showToast('至少保留一个机器人配置');
+          return prev;
+        }
+        const next = prev.filter((item) => item.id !== id);
+        if (activeTgBotId === id && next[0]) {
+          setActiveTgBotId(next[0].id);
+        }
+        showToast('已删除机器人');
+        return next;
+      });
+    },
+    [activeTgBotId, showToast]
+  );
+
+  const handleIncrementTgBotCount = useCallback((id: string) => {
+    setTelegramBots((prev) => incrementBotDailyCount(prev, id, getLocalDateKey()));
+  }, []);
+
   const handleImportConfigPack = useCallback(
     async (
       pack: IPAFetchConfigPack
-    ): Promise<{ addedRepos: number; failedRepos: number; addedTemplates: number }> => {
+    ): Promise<{
+      addedRepos: number;
+      failedRepos: number;
+      addedTemplates: number;
+      addedBots: number;
+    }> => {
       let addedRepos = 0;
       let failedRepos = 0;
 
@@ -701,11 +805,37 @@ export function App() {
         }
       }
 
+      let addedBots = 0;
+      if (Array.isArray(pack.bots) && pack.bots.length > 0) {
+        const todayKey = getLocalDateKey();
+        const existingUsers = new Set(
+          telegramBotsRef.current.map((item) => item.username.toLowerCase())
+        );
+        const additions: TelegramBotConfig[] = [];
+        for (const rawBot of pack.bots) {
+          const normalized = normalizeTelegramBot(rawBot, todayKey);
+          if (!normalized) continue;
+          const key = normalized.username.toLowerCase();
+          if (existingUsers.has(key)) continue;
+          existingUsers.add(key);
+          additions.push(normalized);
+        }
+        addedBots = additions.length;
+        if (additions.length > 0) {
+          setTelegramBots((prev) => {
+            const seen = new Set(prev.map((item) => item.username.toLowerCase()));
+            const merged = additions.filter((item) => !seen.has(item.username.toLowerCase()));
+            return merged.length > 0 ? [...prev, ...merged] : prev;
+          });
+        }
+      }
+
       const failSuffix = failedRepos > 0 ? `，${failedRepos} 个源导入失败` : '';
+      const botSuffix = addedBots > 0 ? `、${addedBots} 个机器人` : '';
       showToast(
-        `配置包导入完成：新增 ${addedRepos} 个软件源、${addedTemplates} 个查询模板${failSuffix}`
+        `配置包导入完成：新增 ${addedRepos} 个软件源、${addedTemplates} 个查询模板${botSuffix}${failSuffix}`
       );
-      return { addedRepos, failedRepos, addedTemplates };
+      return { addedRepos, failedRepos, addedTemplates, addedBots };
     },
     [handleAddCustomRepos, showToast]
   );
@@ -867,7 +997,13 @@ export function App() {
   );
 
   const handleExportBackup = useCallback(() => {
-    const json = exportBackupJson(tracked, customRepos, searchTemplates, appTemplates);
+    const json = exportBackupJson(
+      tracked,
+      customRepos,
+      searchTemplates,
+      appTemplates,
+      telegramBots
+    );
     const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -888,12 +1024,14 @@ export function App() {
           tracked,
           customRepos,
           searchTemplates,
-          appTemplates
+          appTemplates,
+          telegramBots
         );
         setTracked(result.tracked);
         setCustomRepos(result.customRepos);
         setSearchTemplates(result.searchTemplates);
         setAppTemplates(result.appTemplates);
+        setTelegramBots(result.telegramBots);
 
         const parts: string[] = [];
         if (result.addedTracked > 0) {
@@ -908,6 +1046,9 @@ export function App() {
         if (result.addedAppTemplates > 0) {
           parts.push(`新增 ${result.addedAppTemplates} 个外部模板`);
         }
+        if (result.addedBots > 0) {
+          parts.push(`新增 ${result.addedBots} 个机器人`);
+        }
 
         if (parts.length > 0) {
           showToast(`导入成功：${parts.join('、')}`);
@@ -919,7 +1060,7 @@ export function App() {
         showToast(message);
       }
     },
-    [tracked, customRepos, searchTemplates, appTemplates, showToast]
+    [tracked, customRepos, searchTemplates, appTemplates, telegramBots, showToast]
   );
 
   const handleSelectTracked = useCallback((item: TrackedRepo) => {
@@ -1022,6 +1163,7 @@ export function App() {
             onSelectRepoApp={handleSelectRepoApp}
             onToast={showToast}
             appTemplates={appTemplates}
+            telegramBots={telegramBots}
             onImportConfigPack={handleImportConfigPack}
             openPackSignal={openPackSignal}
           />
@@ -1101,6 +1243,13 @@ export function App() {
         appTemplates={appTemplates}
         onAddAppTemplate={handleAddAppTemplate}
         onRemoveAppTemplate={handleRemoveAppTemplate}
+        telegramBots={telegramBots}
+        activeTgBotId={activeTgBotId}
+        onSelectTgBot={handleSelectTgBot}
+        onAddTgBot={handleAddTgBot}
+        onUpdateTgBot={handleUpdateTgBot}
+        onRemoveTgBot={handleRemoveTgBot}
+        onIncrementTgBotCount={handleIncrementTgBotCount}
         catalogApps={apps}
         discoveredApps={discoveredApps}
         presetRepos={presetRepos}

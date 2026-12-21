@@ -38,13 +38,13 @@ import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 
 const FILTER_OPTIONS = [
-  '近期活跃',
-  '随机换一批',
+  '最近更新',
+  '探索',
   '全部',
   'GitHub 精选',
   '软件源应用',
   '实测可用',
-  '近期更新',
+  '按时间排序',
   '热门高星',
   '模拟器',
   '实用工具',
@@ -282,7 +282,7 @@ export function DiscoverTab({
   onOpenAppStoreSearch,
   onToast,
 }: DiscoverTabProps) {
-  const [activeFilter, setActiveFilter] = useState<FilterOption>('近期活跃');
+  const [activeFilter, setActiveFilter] = useState<FilterOption>('最近更新');
   const [shuffleSeed, setShuffleSeed] = useState<number>(() => (Date.now() & 0xfffffff) || 1);
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
 
@@ -356,7 +356,7 @@ export function DiscoverTab({
 
   const handleFilterClick = useCallback(
     (option: FilterOption) => {
-      if (option === '随机换一批' && activeFilter === '随机换一批') {
+      if (option === '探索' && activeFilter === '探索') {
         bumpShuffleSeed();
         return;
       }
@@ -367,7 +367,7 @@ export function DiscoverTab({
 
   const handleTriggerRefresh = useCallback(() => {
     if (refreshing) return;
-    if (activeFilter === '随机换一批') {
+    if (activeFilter === '探索') {
       bumpShuffleSeed();
     }
     void onRefresh();
@@ -436,9 +436,9 @@ export function DiscoverTab({
 
   const filteredItems = useMemo(() => {
     switch (activeFilter) {
-      case '近期活跃':
+      case '最近更新':
         return sortFeedDailyActive(unifiedFeed);
-      case '随机换一批':
+      case '探索':
         return shuffleWithSeed(unifiedFeed, shuffleSeed);
       case '全部':
       case '热门高星':
@@ -455,7 +455,7 @@ export function DiscoverTab({
         return unifiedFeed
           .filter((item) => item.compatibility === 'verified')
           .sort(compareByWeightStarsUpdated);
-      case '近期更新':
+      case '按时间排序':
         return [...unifiedFeed].sort(compareByUpdated);
       default:
         return unifiedFeed
@@ -774,16 +774,16 @@ export function DiscoverTab({
 
       {!loading && !error && (
         <div className="px-4 pb-2">
-          {activeFilter === '随机换一批' ? (
+          {activeFilter === '探索' ? (
             <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-100/80 px-3 py-2 text-[11px] font-medium text-slate-600 dark:bg-zinc-900/80 dark:text-zinc-300">
-              <span>随机发现 · 共 {filteredItems.length} 款应用</span>
+              <span>探索 · 共 {filteredItems.length} 款应用</span>
               <button
                 type="button"
                 onClick={bumpShuffleSeed}
                 className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-blue-50 active:scale-95 dark:bg-zinc-800 dark:text-blue-400 dark:ring-zinc-700 dark:hover:bg-zinc-700"
               >
                 <Shuffle className="h-3 w-3" />
-                <span>换一批</span>
+                <span>刷新列表</span>
               </button>
             </div>
           ) : (
@@ -841,13 +841,13 @@ export function DiscoverTab({
             <p className="text-sm font-medium text-slate-600 dark:text-zinc-300">
               当前分类暂无收录应用
             </p>
-            {activeFilter !== '近期活跃' && (
+            {activeFilter !== '最近更新' && (
               <button
                 type="button"
-                onClick={() => setActiveFilter('近期活跃')}
+                onClick={() => setActiveFilter('最近更新')}
                 className="mt-3 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
               >
-                返回近期活跃
+                返回最近更新
               </button>
             )}
           </div>
@@ -911,7 +911,7 @@ export function DiscoverTab({
                           {isSniffing ? (
                             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:bg-blue-400/15 dark:text-blue-300">
                               <Loader2 className="h-3 w-3 animate-spin" />
-                              嗅探中
+                              解析中
                             </span>
                           ) : (
                             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">

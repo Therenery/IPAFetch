@@ -35,6 +35,7 @@ import type {
   AssetFormat,
   ExternalAppTemplate,
   ReleaseAsset,
+  TelegramBotConfig,
   TrackedRepo,
 } from '../types/app';
 import { findCollisionMatches } from '../lib/collision';
@@ -50,8 +51,13 @@ import {
   triggerAndroidApkInstall,
   triggerAndroidDownload,
 } from '../lib/nativeBridge';
-import { loadTgBotUsername, saveTgBotUsername } from '../lib/storage';
-import { renderAppTemplateUrl, validateTemplateInput } from '../lib/templates';
+import { getLocalDateKey, sanitizeTgBotUsername } from '../lib/storage';
+import {
+  DEFAULT_TELEGRAM_BOTS,
+  renderAppTemplateUrl,
+  renderBotPayload,
+  validateTemplateInput,
+} from '../lib/templates';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 import { MarkdownLite } from './MarkdownLite';
@@ -71,6 +77,13 @@ interface AppDetailSheetProps {
   appTemplates?: ExternalAppTemplate[];
   onAddAppTemplate?: (tpl: ExternalAppTemplate) => void;
   onRemoveAppTemplate?: (id: string) => void;
+  telegramBots?: TelegramBotConfig[];
+  activeTgBotId?: string;
+  onSelectTgBot?: (id: string) => void;
+  onAddTgBot?: (bot: Omit<TelegramBotConfig, 'dailyCount' | 'dailyCountDate'>) => void;
+  onUpdateTgBot?: (bot: TelegramBotConfig) => void;
+  onRemoveTgBot?: (id: string) => void;
+  onIncrementTgBotCount?: (id: string) => void;
   catalogApps?: AppEntry[];
   discoveredApps?: AppEntry[];
   presetRepos?: AltStoreRepoEntry[];
@@ -161,6 +174,13 @@ export function AppDetailSheet({
   appTemplates = [],
   onAddAppTemplate,
   onRemoveAppTemplate,
+  telegramBots = DEFAULT_TELEGRAM_BOTS,
+  activeTgBotId,
+  onSelectTgBot,
+  onAddTgBot,
+  onUpdateTgBot,
+  onRemoveTgBot,
+  onIncrementTgBotCount,
   catalogApps = EMPTY_CATALOG_APPS,
   discoveredApps = EMPTY_CATALOG_APPS,
   presetRepos = EMPTY_REPOS,
@@ -175,9 +195,12 @@ export function AppDetailSheet({
   const [collisionQuickInstallOpen, setCollisionQuickInstallOpen] = useState(iosNativeShell);
   const [copiedField, setCopiedField] = useState<'id' | 'bundleId' | null>(null);
   const [quickInstallOpen, setQuickInstallOpen] = useState(iosNativeShell);
-  const [tgBotUsername, setTgBotUsername] = useState<string>(() => loadTgBotUsername());
-  const [editingTgBot, setEditingTgBot] = useState(false);
-  const [tgBotDraft, setTgBotDraft] = useState('');
+  const [showBotManager, setShowBotManager] = useState(false);
+  const [editingBotId, setEditingBotId] = useState<string | null>(null);
+  const [botNameDraft, setBotNameDraft] = useState('');
+  const [botUserDraft, setBotUserDraft] = useState('');
+  const [botTplDraft, setBotTplDraft] = useState('{url}');
+  const [botNoteDraft, setBotNoteDraft] = useState('');
 
   const [appStoreDetail, setAppStoreDetail] = useState<AppStoreApp | null>(null);
   const [enrichingAppStore, setEnrichingAppStore] = useState(false);
@@ -238,8 +261,12 @@ export function AppDetailSheet({
     setCollisionQuickInstallOpen(iosNativeShell);
     setCopiedField(null);
     setQuickInstallOpen(iosNativeShell);
-    setEditingTgBot(false);
-    setTgBotDraft('');
+    setShowBotManager(false);
+    setEditingBotId(null);
+    setBotNameDraft('');
+    setBotUserDraft('');
+    setBotTplDraft('{url}');
+    setBotNoteDraft('');
     setAppStoreDetail(null);
     setEnrichingAppStore(false);
     setShowAddAppTemplate(false);
@@ -494,12 +521,27 @@ export function AppDetailSheet({
       }
     };
 
-    const handleOpenTgBot = async () => {
+    const todayKey = getLocalDateKey();
+    const safeBots = telegramBots.length > 0 ? telegramBots : DEFAULT_TELEGRAM_BOTS;
+    const activeBot =
+      safeBots.find((b) => b.id === activeTgBotId) ?? safeBots[0];
+
+    const getBotTodayCount = (bot: TelegramBotConfig) =>
+      bot.dailyCountDate === todayKey ? bot.dailyCount : 0;
+
+    const handleLaunchTgBot = async (bot: TelegramBotConfig) => {
       const storeUrl =
         app.storeUrl || `https://apps.apple.com/${app.country}/app/id${app.id}`;
-      await copyText(storeUrl);
-      onToast('已复制商店链接，正在打开 Telegram 机器人，粘贴发送即可获取 IPA');
-      const tgUrl = `https://t.me/${tgBotUsername}`;
+      const payload = renderBotPayload(bot.payloadTemplate, {
+        url: storeUrl,
+        id: app.id,
+        bundleId: app.bundleId,
+        name: app.name,
+      });
+      await copyText(payload);
+      onIncrementTgBotCount?.(bot.id);
+      onToast(`已复制查询指令，正在打开 @${bot.username}`);
+      const tgUrl = `https://t.me/${bot.username}`;
       if (
         iosNativeShell &&
         typeof window.webkit?.messageHandlers?.ipafetch?.postMessage === 'function'
@@ -513,12 +555,59 @@ export function AppDetailSheet({
       }
     };
 
-    const handleSaveTgBot = (event: React.FormEvent) => {
+    const startEditBot = (bot: TelegramBotConfig) => {
+      setEditingBotId(bot.id);
+      setBotNameDraft(bot.name);
+      setBotUserDraft(bot.username);
+      setBotTplDraft(bot.payloadTemplate || '{url}');
+      setBotNoteDraft(bot.note || '');
+      setShowBotManager(true);
+    };
+
+    const resetBotForm = () => {
+      setEditingBotId(null);
+      setBotNameDraft('');
+      setBotUserDraft('');
+      setBotTplDraft('{url}');
+      setBotNoteDraft('');
+    };
+
+    const handleSaveBotForm = (event: React.FormEvent) => {
       event.preventDefault();
-      const saved = saveTgBotUsername(tgBotDraft);
-      setTgBotUsername(saved);
-      setEditingTgBot(false);
-      onToast(`已更新机器人为 @${saved}`);
+      const rawUser = botUserDraft
+        .trim()
+        .replace(/^@+/, '')
+        .replace(/^https?:\/\/t\.me\//i, '')
+        .split(/[/?#]/)[0]
+        .trim();
+      if (!/^[a-zA-Z0-9_]{3,64}$/.test(rawUser)) {
+        onToast('请输入有效的机器人用户名');
+        return;
+      }
+      const cleanName = botNameDraft.trim() || rawUser;
+      const cleanTpl = botTplDraft.trim() || '{url}';
+      const cleanNote = botNoteDraft.trim() || undefined;
+      if (editingBotId) {
+        const target = safeBots.find((b) => b.id === editingBotId);
+        if (target) {
+          onUpdateTgBot?.({
+            ...target,
+            name: cleanName,
+            username: sanitizeTgBotUsername(rawUser),
+            payloadTemplate: cleanTpl,
+            note: cleanNote,
+          });
+        }
+      } else {
+        onAddTgBot?.({
+          id: `bot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: cleanName,
+          username: sanitizeTgBotUsername(rawUser),
+          payloadTemplate: cleanTpl,
+          note: cleanNote,
+        });
+      }
+      resetBotForm();
     };
 
     const handleSubmitAppTemplate = (event: React.FormEvent) => {
@@ -878,48 +967,164 @@ export function AppDetailSheet({
                 <button
                   type="button"
                   onClick={() => {
-                    setTgBotDraft(tgBotUsername);
-                    setEditingTgBot((prev) => !prev);
+                    if (showBotManager) {
+                      resetBotForm();
+                    }
+                    setShowBotManager((prev) => !prev);
                   }}
                   className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 transition hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200"
                 >
                   <Pencil className="h-3 w-3" />
-                  <span>{editingTgBot ? '取消修改' : '修改机器人'}</span>
+                  <span>{showBotManager ? '收起管理' : '管理机器人池'}</span>
                 </button>
               </div>
 
               <div className="mb-2.5 space-y-2">
                 <button
                   type="button"
-                  onClick={() => void handleOpenTgBot()}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-200/90 transition hover:bg-slate-100 active:scale-[0.99] dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700/80 dark:hover:bg-zinc-800"
+                  onClick={() => void handleLaunchTgBot(activeBot)}
+                  className="flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3.5 py-2.5 text-left text-xs font-semibold text-slate-700 ring-1 ring-slate-200/90 transition hover:bg-slate-100 active:scale-[0.99] dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700/80 dark:hover:bg-zinc-800"
                 >
-                  <Send className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-zinc-400" />
-                  <span className="truncate">Telegram 机器人查询 · @{tgBotUsername}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Send className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-zinc-400" />
+                    <span className="truncate">
+                      {activeBot.name} · @{activeBot.username}
+                    </span>
+                  </span>
+                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-zinc-800 dark:text-zinc-400">
+                    今日已用 {getBotTodayCount(activeBot)} 次
+                  </span>
                 </button>
-                <p className="text-[11px] leading-relaxed text-slate-400 dark:text-zinc-500">
-                  点击自动复制商店链接并跳转 Telegram，由外部机器人处理查询。
-                </p>
+                {activeBot.note && (
+                  <p className="text-[11px] leading-relaxed text-slate-400 dark:text-zinc-500">
+                    {activeBot.note}。点击自动复制指令并跳转 Telegram。
+                  </p>
+                )}
 
-                {editingTgBot && (
-                  <form onSubmit={handleSaveTgBot} className="flex gap-2 pt-1">
-                    <input
-                      type="text"
-                      value={tgBotDraft}
-                      onChange={(e) => setTgBotDraft(e.target.value)}
-                      placeholder="输入机器人用户名，如 eeveedecrypterbot"
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      className="min-w-0 flex-1 rounded-xl border-0 bg-white px-3 py-2 text-xs text-slate-900 ring-1 ring-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-zinc-700 dark:placeholder:text-zinc-500"
-                    />
-                    <button
-                      type="submit"
-                      className="shrink-0 rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-900 active:scale-95 dark:bg-zinc-200 dark:text-zinc-900 dark:hover:bg-white"
-                    >
-                      保存
-                    </button>
-                  </form>
+                {showBotManager && (
+                  <div className="space-y-2 rounded-xl border border-slate-200/80 bg-white/80 p-2.5 dark:border-zinc-700/70 dark:bg-zinc-900/60">
+                    <div className="space-y-1.5">
+                      {safeBots.map((bot) => {
+                        const isActive = bot.id === activeBot.id;
+                        return (
+                          <div
+                            key={bot.id}
+                            className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[11px] ${
+                              isActive
+                                ? 'bg-blue-50 text-blue-800 ring-1 ring-blue-200 dark:bg-blue-500/15 dark:text-blue-200 dark:ring-blue-500/30'
+                                : 'bg-slate-50 text-slate-700 dark:bg-zinc-800/80 dark:text-zinc-200'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => onSelectTgBot?.(bot.id)}
+                              className="min-w-0 flex-1 text-left"
+                            >
+                              <div className="flex items-center gap-1.5">
+                                <span className="truncate font-semibold">{bot.name}</span>
+                                <span className="truncate font-mono text-[10px] opacity-70">
+                                  @{bot.username}
+                                </span>
+                              </div>
+                              <div className="mt-0.5 text-[10px] opacity-75">
+                                今日已用 {getBotTodayCount(bot)} 次
+                                {bot.note ? ` · ${bot.note}` : ''}
+                              </div>
+                            </button>
+                            <div className="flex shrink-0 items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => void handleLaunchTgBot(bot)}
+                                aria-label={`使用 ${bot.name}`}
+                                className="rounded-md bg-white px-2 py-1 text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700"
+                              >
+                                调用
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => startEditBot(bot)}
+                                aria-label={`编辑 ${bot.name}`}
+                                className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
+                              >
+                                <Pencil className="h-3 w-3" />
+                              </button>
+                              {safeBots.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() => onRemoveTgBot?.(bot.id)}
+                                  aria-label={`删除 ${bot.name}`}
+                                  className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <form onSubmit={handleSaveBotForm} className="space-y-1.5 border-t border-slate-200/70 pt-2 dark:border-zinc-700/70">
+                      <div className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
+                        {editingBotId ? '编辑机器人' : '添加备用机器人'}
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <input
+                          type="text"
+                          value={botNameDraft}
+                          onChange={(e) => setBotNameDraft(e.target.value)}
+                          placeholder="显示名称"
+                          className="rounded-lg border-0 bg-slate-100 px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder:text-zinc-500"
+                        />
+                        <input
+                          type="text"
+                          value={botUserDraft}
+                          onChange={(e) => setBotUserDraft(e.target.value)}
+                          placeholder="用户名，不含 @"
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          className="rounded-lg border-0 bg-slate-100 px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder:text-zinc-500"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <input
+                          type="text"
+                          value={botTplDraft}
+                          onChange={(e) => setBotTplDraft(e.target.value)}
+                          placeholder="指令模板，默认 {url}"
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          className="rounded-lg border-0 bg-slate-100 px-2.5 py-1.5 font-mono text-[11px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder:text-zinc-500"
+                        />
+                        <input
+                          type="text"
+                          value={botNoteDraft}
+                          onChange={(e) => setBotNoteDraft(e.target.value)}
+                          placeholder="备注，如限额说明"
+                          className="rounded-lg border-0 bg-slate-100 px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder:text-zinc-500"
+                        />
+                      </div>
+                      <div className="flex items-center justify-end gap-1.5">
+                        {editingBotId && (
+                          <button
+                            type="button"
+                            onClick={resetBotForm}
+                            className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 dark:bg-zinc-800 dark:text-zinc-300"
+                          >
+                            取消
+                          </button>
+                        )}
+                        <button
+                          type="submit"
+                          className="rounded-lg bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-slate-900 active:scale-95 dark:bg-zinc-200 dark:text-zinc-900 dark:hover:bg-white"
+                        >
+                          {editingBotId ? '保存修改' : '添加机器人'}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
                 )}
               </div>
 
@@ -1376,7 +1581,7 @@ export function AppDetailSheet({
                     </div>
                     <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
                       {iosNativeShell
-                        ? 'iDroid 容器内受 iOS 沙盒限制无法直接自装，建议在安卓桌面使用 IPAFetch 伴侣 APK 一键下载并直传 iDroid。'
+                        ? '受 iOS 沙盒限制，下载后将唤起系统分享面板保存或转发；iDroid 用户请使用安卓伴侣版直传安装。'
                         : '仅在已安装对应侧载工具的 iOS 设备上可用；iDroid、Mac 或常规用户请直接使用上方主下载按钮。未来 iDroid 原生唤起接口已预留。'}
                     </p>
                   </div>
@@ -1765,7 +1970,7 @@ export function AppDetailSheet({
                   </div>
                   <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
                     {iosNativeShell
-                      ? 'iDroid 容器内受 iOS 沙盒限制无法直接自装，建议在安卓桌面使用 IPAFetch 伴侣 APK 一键下载并直传 iDroid。'
+                      ? '受 iOS 沙盒限制，下载后将唤起系统分享面板保存或转发；iDroid 用户请使用安卓伴侣版直传安装。'
                       : '仅在已安装对应侧载工具的 iOS 设备上可用；iDroid、Mac 或常规用户请直接使用上方主下载按钮。未来 iDroid 原生唤起接口已预留。'}
                   </p>
                 </div>

@@ -6,9 +6,14 @@ import type {
   ExternalSearchTemplate,
   IPAFetchBackup,
   ReleaseAsset,
+  TelegramBotConfig,
   TrackedRepo,
 } from '../types/app';
-import { DEFAULT_APP_TEMPLATES, LEGACY_PRESET_TEMPLATE_IDS } from './templates';
+import {
+  DEFAULT_APP_TEMPLATES,
+  DEFAULT_TELEGRAM_BOTS,
+  LEGACY_PRESET_TEMPLATE_IDS,
+} from './templates';
 
 export const TRACKED_STORAGE_KEY = 'idroidhub_tracked_v1';
 export const CUSTOM_REPOS_STORAGE_KEY = 'ipafetch_custom_repos_v1';
@@ -16,7 +21,165 @@ export const SEARCH_TEMPLATES_STORAGE_KEY = 'ipafetch_search_templates_v1';
 export const APP_TEMPLATES_STORAGE_KEY = 'ipafetch_app_templates_v1';
 export const BOOTSTRAP_SEEDED_KEY = 'ipafetch_bootstrap_seeded_v1';
 export const TG_BOT_STORAGE_KEY = 'ipafetch_tg_bot_v1';
+export const TELEGRAM_BOTS_STORAGE_KEY = 'ipafetch_tg_bots_v2';
+export const ACTIVE_TG_BOT_ID_KEY = 'ipafetch_active_tg_bot_v1';
 export const DEFAULT_TG_BOT = 'eeveedecrypterbot';
+
+export function getLocalDateKey(date: Date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function normalizeTelegramBot(
+  raw: unknown,
+  todayKey: string = getLocalDateKey()
+): TelegramBotConfig | null {
+  if (!raw || typeof raw !== 'object') {
+    return null;
+  }
+  const rec = raw as Partial<TelegramBotConfig>;
+  const cleanedUser = sanitizeTgBotUsername(String(rec.username || ''));
+  const rawTrimmed = String(rec.username || '')
+    .trim()
+    .replace(/^@+/, '')
+    .replace(/^https?:\/\/t\.me\//i, '')
+    .split(/[/?#]/)[0]
+    .trim();
+  if (!/^[a-zA-Z0-9_]{3,64}$/.test(rawTrimmed)) {
+    return null;
+  }
+  const username = rawTrimmed || cleanedUser;
+  const name =
+    typeof rec.name === 'string' && rec.name.trim() ? rec.name.trim() : username;
+  const payloadTemplate =
+    typeof rec.payloadTemplate === 'string' && rec.payloadTemplate.trim()
+      ? rec.payloadTemplate.trim()
+      : '{url}';
+  const id =
+    typeof rec.id === 'string' && rec.id.trim()
+      ? rec.id.trim()
+      : `bot-${username.toLowerCase()}`;
+  const isToday = rec.dailyCountDate === todayKey;
+  const dailyCount =
+    isToday && typeof rec.dailyCount === 'number' && Number.isFinite(rec.dailyCount) && rec.dailyCount >= 0
+      ? Math.floor(rec.dailyCount)
+      : 0;
+
+  return {
+    id,
+    name,
+    username,
+    payloadTemplate,
+    ...(typeof rec.note === 'string' && rec.note.trim() ? { note: rec.note.trim() } : {}),
+    dailyCount,
+    dailyCountDate: todayKey,
+  };
+}
+
+export function loadTelegramBots(todayKey: string = getLocalDateKey()): TelegramBotConfig[] {
+  try {
+    const raw = window.localStorage.getItem(TELEGRAM_BOTS_STORAGE_KEY);
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const normalized = parsed
+          .map((item) => normalizeTelegramBot(item, todayKey))
+          .filter((item): item is TelegramBotConfig => item !== null);
+        if (normalized.length > 0) {
+          return normalized;
+        }
+      }
+    }
+
+    // 平滑迁移旧版单机器人配置
+    const defaults = DEFAULT_TELEGRAM_BOTS.map((bot) => ({
+      ...bot,
+      dailyCount: 0,
+      dailyCountDate: todayKey,
+    }));
+    const legacyRaw = window.localStorage.getItem(TG_BOT_STORAGE_KEY);
+    if (legacyRaw && legacyRaw.trim()) {
+      const legacyUser = sanitizeTgBotUsername(legacyRaw);
+      if (legacyUser.toLowerCase() !== DEFAULT_TG_BOT.toLowerCase()) {
+        return [
+          ...defaults,
+          {
+            id: `bot-legacy-${legacyUser.toLowerCase()}`,
+            name: `@${legacyUser}`,
+            username: legacyUser,
+            payloadTemplate: '{url}',
+            note: '由旧版配置自动迁移',
+            dailyCount: 0,
+            dailyCountDate: todayKey,
+          },
+        ];
+      }
+    }
+    return defaults;
+  } catch {
+    return DEFAULT_TELEGRAM_BOTS.map((bot) => ({
+      ...bot,
+      dailyCount: 0,
+      dailyCountDate: todayKey,
+    }));
+  }
+}
+
+export function saveTelegramBots(bots: TelegramBotConfig[]): void {
+  try {
+    window.localStorage.setItem(TELEGRAM_BOTS_STORAGE_KEY, JSON.stringify(bots));
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
+
+export function loadActiveTgBotId(bots: TelegramBotConfig[]): string {
+  try {
+    const stored = window.localStorage.getItem(ACTIVE_TG_BOT_ID_KEY);
+    if (stored && bots.some((b) => b.id === stored)) {
+      return stored;
+    }
+    const legacyRaw = window.localStorage.getItem(TG_BOT_STORAGE_KEY);
+    if (legacyRaw && legacyRaw.trim()) {
+      const legacyUser = sanitizeTgBotUsername(legacyRaw).toLowerCase();
+      const matched = bots.find((b) => b.username.toLowerCase() === legacyUser);
+      if (matched) {
+        return matched.id;
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return bots[0]?.id ?? DEFAULT_TELEGRAM_BOTS[0].id;
+}
+
+export function saveActiveTgBotId(id: string): void {
+  try {
+    window.localStorage.setItem(ACTIVE_TG_BOT_ID_KEY, id);
+  } catch {
+    // ignore
+  }
+}
+
+export function incrementBotDailyCount(
+  bots: TelegramBotConfig[],
+  botId: string,
+  todayKey: string = getLocalDateKey()
+): TelegramBotConfig[] {
+  return bots.map((bot) => {
+    if (bot.id !== botId) {
+      return bot;
+    }
+    const baseCount = bot.dailyCountDate === todayKey ? bot.dailyCount : 0;
+    return {
+      ...bot,
+      dailyCount: baseCount + 1,
+      dailyCountDate: todayKey,
+    };
+  });
+}
 export const LAST_SYNC_AT_KEY = 'ipafetch_last_sync_at_v1';
 export const DISCOVER_MODE_STORAGE_KEY = 'ipafetch_discover_mode_v1';
 export const GITHUB_PAT_STORAGE_KEY = 'ipafetch_github_pat_v1';
@@ -543,7 +706,8 @@ export function exportBackupJson(
   tracked: TrackedRepo[],
   customRepos: AltStoreRepoEntry[],
   searchTemplates: ExternalSearchTemplate[],
-  appTemplates?: ExternalAppTemplate[]
+  appTemplates?: ExternalAppTemplate[],
+  telegramBots?: TelegramBotConfig[]
 ): string {
   const payload: IPAFetchBackup = {
     version: 2,
@@ -552,6 +716,7 @@ export function exportBackupJson(
     customRepos,
     searchTemplates,
     ...(Array.isArray(appTemplates) ? { appTemplates } : {}),
+    ...(Array.isArray(telegramBots) ? { telegramBots } : {}),
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -638,16 +803,19 @@ export function parseAndMergeBackupJson(
   existingTracked: TrackedRepo[],
   existingRepos: AltStoreRepoEntry[],
   existingTemplates: ExternalSearchTemplate[],
-  existingAppTemplates: ExternalAppTemplate[] = []
+  existingAppTemplates: ExternalAppTemplate[] = [],
+  existingBots: TelegramBotConfig[] = []
 ): {
   tracked: TrackedRepo[];
   customRepos: AltStoreRepoEntry[];
   searchTemplates: ExternalSearchTemplate[];
   appTemplates: ExternalAppTemplate[];
+  telegramBots: TelegramBotConfig[];
   addedTracked: number;
   addedRepos: number;
   addedTemplates: number;
   addedAppTemplates: number;
+  addedBots: number;
 } {
   let parsed: unknown;
   try {
@@ -676,10 +844,16 @@ export function parseAndMergeBackupJson(
     appTemplateMap.set(item.urlTemplate.trim(), item);
   }
 
+  const botMap = new Map<string, TelegramBotConfig>();
+  for (const bot of existingBots) {
+    botMap.set(bot.username.toLowerCase(), bot);
+  }
+
   let addedTracked = 0;
   let addedRepos = 0;
   let addedTemplates = 0;
   let addedAppTemplates = 0;
+  let addedBots = 0;
   let recognizedAnySection = false;
   let validCount = 0;
 
@@ -776,6 +950,22 @@ export function parseAndMergeBackupJson(
           }
         }
       }
+      if (Array.isArray(obj.telegramBots)) {
+        recognizedAnySection = true;
+        const todayKey = getLocalDateKey();
+        for (const rawBot of obj.telegramBots) {
+          const normalized = normalizeTelegramBot(rawBot, todayKey);
+          if (!normalized) {
+            continue;
+          }
+          validCount += 1;
+          const key = normalized.username.toLowerCase();
+          if (!botMap.has(key)) {
+            botMap.set(key, normalized);
+            addedBots += 1;
+          }
+        }
+      }
     } else if (Array.isArray(obj.repos)) {
       mergeTrackedList(obj.repos);
     }
@@ -791,10 +981,12 @@ export function parseAndMergeBackupJson(
       customRepos: Array.from(repoMap.values()),
       searchTemplates: Array.from(templateMap.values()),
       appTemplates: Array.from(appTemplateMap.values()),
+      telegramBots: Array.from(botMap.values()),
       addedTracked: 0,
       addedRepos: 0,
       addedTemplates: 0,
       addedAppTemplates: 0,
+      addedBots: 0,
     };
   }
 
@@ -803,9 +995,11 @@ export function parseAndMergeBackupJson(
     customRepos: Array.from(repoMap.values()),
     searchTemplates: Array.from(templateMap.values()),
     appTemplates: Array.from(appTemplateMap.values()),
+    telegramBots: Array.from(botMap.values()),
     addedTracked,
     addedRepos,
     addedTemplates,
     addedAppTemplates,
+    addedBots,
   };
 }

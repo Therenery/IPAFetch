@@ -1,4 +1,28 @@
-import type { ExternalAppTemplate } from '../types/app';
+import type { ExternalAppTemplate, TelegramBotConfig } from '../types/app';
+
+export const DEFAULT_TELEGRAM_BOTS: TelegramBotConfig[] = [
+  {
+    id: 'preset-eevee',
+    name: 'Eevee Decrypter',
+    username: 'eeveedecrypterbot',
+    payloadTemplate: '{url}',
+    note: '免费常用，单包约 500MB 上限',
+    dailyCount: 0,
+    dailyCountDate: '',
+  },
+];
+
+export function renderBotPayload(
+  template: string,
+  ctx: { url?: string; id?: string; bundleId?: string; name?: string }
+): string {
+  const safeTemplate = template.trim() || '{url}';
+  return safeTemplate
+    .replace(/\{url\}/g, ctx.url ?? '')
+    .replace(/\{id\}/g, ctx.id ?? '')
+    .replace(/\{bundleId\}/g, ctx.bundleId ?? '')
+    .replace(/\{name\}/g, ctx.name ?? '');
+}
 
 export const LEGACY_PRESET_TEMPLATE_IDS = new Set<string>([
   'preset-appstore',
