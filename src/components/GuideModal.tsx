@@ -17,6 +17,7 @@ interface GuideModalProps {
   onClose: () => void;
   onCheckUpdate: () => Promise<void>;
   checkingUpdate: boolean;
+  onOpenOnboarding?: () => void;
 }
 
 const TAB_GUIDES = [
@@ -101,6 +102,7 @@ export function GuideModal({
   onClose,
   onCheckUpdate,
   checkingUpdate,
+  onOpenOnboarding,
 }: GuideModalProps) {
   useEffect(() => {
     if (!open) return;
@@ -284,6 +286,20 @@ export function GuideModal({
                   <span>关于与开源仓库</span>
                 </a>
               </div>
+
+              {onOpenOnboarding && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenOnboarding();
+                  }}
+                  className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-200/90 transition hover:bg-slate-100 active:scale-[0.98] dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-800"
+                >
+                  <Compass className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
+                  <span>重新运行环境向导</span>
+                </button>
+              )}
             </div>
           </section>
         </div>

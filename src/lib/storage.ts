@@ -20,6 +20,127 @@ export const CUSTOM_REPOS_STORAGE_KEY = 'ipafetch_custom_repos_v1';
 export const SEARCH_TEMPLATES_STORAGE_KEY = 'ipafetch_search_templates_v1';
 export const APP_TEMPLATES_STORAGE_KEY = 'ipafetch_app_templates_v1';
 export const BOOTSTRAP_SEEDED_KEY = 'ipafetch_bootstrap_seeded_v1';
+export const ONBOARDING_DONE_KEY = 'ipafetch_onboarding_v1';
+export const DEVICE_PROFILE_KEY = 'ipafetch_device_profile';
+export const ENABLED_CHANNELS_KEY = 'ipafetch_enabled_channels_v1';
+
+export type DeviceProfile = 'idroid' | 'ios' | 'browser';
+export type OpenSourceChannelId = 'emulators-games' | 'media-reading' | 'tools-dev';
+
+export const OPEN_SOURCE_CHANNELS: Array<{
+  id: OpenSourceChannelId;
+  label: string;
+  description: string;
+  categories: string[];
+}> = [
+  {
+    id: 'emulators-games',
+    label: '开源模拟器与游戏移植',
+    description: '掌机与主机模拟器、开源游戏客户端与移植版。',
+    categories: ['模拟器', '游戏移植'],
+  },
+  {
+    id: 'media-reading',
+    label: '影音阅读与社区',
+    description: '开源播放器、漫画阅读、流媒体与社区客户端。',
+    categories: ['影音阅读'],
+  },
+  {
+    id: 'tools-dev',
+    label: '效率与开发工具',
+    description: '文件管理、终端、笔记、系统工具与其他实用项目。',
+    categories: ['实用工具'],
+  },
+];
+
+export const ALL_OPEN_SOURCE_CHANNEL_IDS: OpenSourceChannelId[] = OPEN_SOURCE_CHANNELS.map(
+  (item) => item.id
+);
+
+export function loadDeviceProfile(): DeviceProfile | null {
+  try {
+    const raw = window.localStorage.getItem(DEVICE_PROFILE_KEY);
+    if (raw === 'idroid' || raw === 'ios' || raw === 'browser') {
+      return raw;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveDeviceProfile(profile: DeviceProfile): void {
+  try {
+    window.localStorage.setItem(DEVICE_PROFILE_KEY, profile);
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
+
+export function loadEnabledChannels(): OpenSourceChannelId[] {
+  try {
+    const raw = window.localStorage.getItem(ENABLED_CHANNELS_KEY);
+    if (!raw) {
+      return [...ALL_OPEN_SOURCE_CHANNEL_IDS];
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [...ALL_OPEN_SOURCE_CHANNEL_IDS];
+    }
+    const valid = parsed.filter(
+      (item): item is OpenSourceChannelId =>
+        item === 'emulators-games' || item === 'media-reading' || item === 'tools-dev'
+    );
+    return valid.length > 0 ? Array.from(new Set(valid)) : [...ALL_OPEN_SOURCE_CHANNEL_IDS];
+  } catch {
+    return [...ALL_OPEN_SOURCE_CHANNEL_IDS];
+  }
+}
+
+export function saveEnabledChannels(channels: OpenSourceChannelId[]): void {
+  const safe =
+    channels.length > 0 ? Array.from(new Set(channels)) : [...ALL_OPEN_SOURCE_CHANNEL_IDS];
+  try {
+    window.localStorage.setItem(ENABLED_CHANNELS_KEY, JSON.stringify(safe));
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
+
+export function isOnboardingCompleted(): boolean {
+  try {
+    return window.localStorage.getItem(ONBOARDING_DONE_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+export function markOnboardingCompleted(): void {
+  try {
+    window.localStorage.setItem(ONBOARDING_DONE_KEY, '1');
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
+
+export function shouldShowOnboarding(
+  customRepos: AltStoreRepoEntry[],
+  trackedRepos: TrackedRepo[]
+): boolean {
+  if (isOnboardingCompleted()) {
+    return false;
+  }
+  const hasCustomRepos = customRepos.length > 0;
+  const hasUserTrackedRepos = trackedRepos.some(
+    (item) => item.repo.toLowerCase() !== 'therenery/ipafetch'
+  );
+  if (hasCustomRepos || hasUserTrackedRepos) {
+    // 老用户免打扰，自动标记为已完成
+    markOnboardingCompleted();
+    return false;
+  }
+  return true;
+}
 export const TG_BOT_STORAGE_KEY = 'ipafetch_tg_bot_v1';
 export const TELEGRAM_BOTS_STORAGE_KEY = 'ipafetch_tg_bots_v2';
 export const ACTIVE_TG_BOT_ID_KEY = 'ipafetch_active_tg_bot_v1';

@@ -34,6 +34,8 @@ import type { FeedItem } from '../lib/feed';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { exploreGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
 import { hasNativeSettingsBridge, openNativeSettings } from '../lib/nativeBridge';
+import { ALL_OPEN_SOURCE_CHANNEL_IDS, OPEN_SOURCE_CHANNELS } from '../lib/storage';
+import type { OpenSourceChannelId } from '../lib/storage';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 
@@ -124,6 +126,9 @@ interface DiscoverTabProps {
   onSelectTracked: (item: TrackedRepo) => void;
   onOpenGuide: () => void;
   onOpenAppStoreSearch?: () => void;
+  onOpenRepos?: () => void;
+  enabledChannels?: OpenSourceChannelId[];
+  onResetChannels?: () => void;
   onToast: (msg: string) => void;
 }
 
@@ -280,6 +285,9 @@ export function DiscoverTab({
   onSelectTracked,
   onOpenGuide,
   onOpenAppStoreSearch,
+  onOpenRepos,
+  enabledChannels = ALL_OPEN_SOURCE_CHANNEL_IDS,
+  onResetChannels,
   onToast,
 }: DiscoverTabProps) {
   const [activeFilter, setActiveFilter] = useState<FilterOption>('最近更新');
@@ -424,6 +432,33 @@ export function DiscoverTab({
     [apps, presetRepos, customRepos, discoveredApps]
   );
 
+  const isPartialChannels =
+    enabledChannels.length > 0 && enabledChannels.length < OPEN_SOURCE_CHANNELS.length;
+
+  const channelAllowedCategories = useMemo(() => {
+    const allowed = new Set<string>();
+    for (const channel of OPEN_SOURCE_CHANNELS) {
+      if (enabledChannels.includes(channel.id)) {
+        for (const cat of channel.categories) {
+          allowed.add(cat);
+        }
+      }
+    }
+    return allowed;
+  }, [enabledChannels]);
+
+  const channelFilteredFeed = useMemo(() => {
+    if (!isPartialChannels) {
+      return unifiedFeed;
+    }
+    return unifiedFeed.filter((item) => {
+      if (item.kind !== 'github') {
+        return true;
+      }
+      return item.category ? channelAllowedCategories.has(item.category) : true;
+    });
+  }, [unifiedFeed, isPartialChannels, channelAllowedCategories]);
+
   const existingRepoSet = useMemo(() => {
     const set = new Set(apps.map((app) => app.repo.toLowerCase()));
     for (const app of discoveredApps) {
@@ -437,32 +472,32 @@ export function DiscoverTab({
   const filteredItems = useMemo(() => {
     switch (activeFilter) {
       case '最近更新':
-        return sortFeedDailyActive(unifiedFeed);
+        return sortFeedDailyActive(channelFilteredFeed);
       case '探索':
-        return shuffleWithSeed(unifiedFeed, shuffleSeed);
+        return shuffleWithSeed(channelFilteredFeed, shuffleSeed);
       case '全部':
       case '热门高星':
-        return [...unifiedFeed].sort(compareByWeightStarsUpdated);
+        return [...channelFilteredFeed].sort(compareByWeightStarsUpdated);
       case 'GitHub 精选':
-        return unifiedFeed
+        return channelFilteredFeed
           .filter((item) => item.kind === 'github' && !item.isDiscovered)
           .sort(compareByWeightStarsUpdated);
       case '软件源应用':
-        return unifiedFeed
+        return channelFilteredFeed
           .filter((item) => item.kind === 'repoApp')
           .sort(compareByUpdated);
       case '实测可用':
-        return unifiedFeed
+        return channelFilteredFeed
           .filter((item) => item.compatibility === 'verified')
           .sort(compareByWeightStarsUpdated);
       case '按时间排序':
-        return [...unifiedFeed].sort(compareByUpdated);
+        return [...channelFilteredFeed].sort(compareByUpdated);
       default:
-        return unifiedFeed
+        return channelFilteredFeed
           .filter((item) => item.category === activeFilter)
           .sort(compareByWeightStarsUpdated);
     }
-  }, [unifiedFeed, activeFilter, shuffleSeed]);
+  }, [channelFilteredFeed, activeFilter, shuffleSeed]);
 
   useEffect(() => {
     setVisibleCount(BATCH_SIZE);
@@ -776,7 +811,7 @@ export function DiscoverTab({
         <div className="px-4 pb-2">
           {activeFilter === '探索' ? (
             <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-100/80 px-3 py-2 text-[11px] font-medium text-slate-600 dark:bg-zinc-900/80 dark:text-zinc-300">
-              <span>探索 · 共 {filteredItems.length} 款应用</span>
+              <span>{generatedAt ? `同步于 ${formatRelativeTime(generatedAt)}` : '开源探索流'}</span>
               <button
                 type="button"
                 onClick={bumpShuffleSeed}
@@ -788,19 +823,40 @@ export function DiscoverTab({
             </div>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
-              <span>
-                已聚合 {unifiedFeed.length} 款应用 ·{' '}
-                {generatedAt ? `${formatRelativeTime(generatedAt)}同步` : '同步中'}
-              </span>
-              {onOpenAppStoreSearch && (
-                <button
-                  type="button"
-                  onClick={onOpenAppStoreSearch}
-                  className="text-[11px] font-medium text-slate-500 underline decoration-slate-300 underline-offset-2 transition hover:text-slate-800 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-200"
-                >
-                  检索商业目录
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <span>
+                  {generatedAt ? `同步于 ${formatRelativeTime(generatedAt)}` : '同步中'}
+                </span>
+                {isPartialChannels && (
+                  <button
+                    type="button"
+                    onClick={onResetChannels}
+                    className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                  >
+                    已筛选频道 · 恢复全选
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-3">
+                {onOpenAppStoreSearch && (
+                  <button
+                    type="button"
+                    onClick={onOpenAppStoreSearch}
+                    className="text-[11px] font-medium text-slate-500 underline decoration-slate-300 underline-offset-2 transition hover:text-slate-800 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-200"
+                  >
+                    检索商业目录
+                  </button>
+                )}
+                {onOpenRepos && (
+                  <button
+                    type="button"
+                    onClick={onOpenRepos}
+                    className="text-[11px] font-medium text-slate-500 underline decoration-slate-300 underline-offset-2 transition hover:text-slate-800 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-200"
+                  >
+                    扩展软件源
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </div>

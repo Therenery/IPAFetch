@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   BookmarkCheck,
   BookmarkPlus,
   Check,
@@ -50,8 +51,11 @@ import {
   subscribeNativeDownload,
   triggerAndroidApkInstall,
   triggerAndroidDownload,
+  triggerAndroidPublicDownload,
 } from '../lib/nativeBridge';
 import { getLocalDateKey, sanitizeTgBotUsername } from '../lib/storage';
+import type { DeviceProfile } from '../lib/storage';
+import { detectSandboxPrivilegeRisk } from '../lib/sandboxWarning';
 import {
   DEFAULT_TELEGRAM_BOTS,
   renderAppTemplateUrl,
@@ -89,6 +93,7 @@ interface AppDetailSheetProps {
   presetRepos?: AltStoreRepoEntry[];
   customRepos?: AltStoreRepoEntry[];
   onOpenConfigPack?: () => void;
+  deviceProfile?: DeviceProfile | null;
 }
 
 const EMPTY_CATALOG_APPS: AppEntry[] = [];
@@ -186,6 +191,7 @@ export function AppDetailSheet({
   presetRepos = EMPTY_REPOS,
   customRepos = EMPTY_REPOS,
   onOpenConfigPack,
+  deviceProfile = null,
 }: AppDetailSheetProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [selectedCollisionIdx, setSelectedCollisionIdx] = useState(0);
@@ -213,9 +219,38 @@ export function AppDetailSheet({
     status: 'progress' | 'done' | 'error';
     progress: number;
     message?: string;
+    channel?: 'handoff' | 'public';
+    savedPath?: string;
   } | null>(null);
 
   const androidCompanion = isAndroidCompanion();
+  const isIDroidMode = deviceProfile === 'idroid' || androidCompanion;
+
+  const renderSandboxWarningBanner = (input: {
+    name?: string;
+    description?: string;
+    tags?: string[];
+    bundleId?: string;
+    repo?: string;
+    assets?: Array<{ name?: string; format?: string }>;
+  }) => {
+    if (!isIDroidMode) {
+      return null;
+    }
+    const risk = detectSandboxPrivilegeRisk(input);
+    if (!risk.risky || !risk.reason) {
+      return null;
+    }
+    return (
+      <div
+        data-sandbox-warning="true"
+        className="mb-2.5 flex items-start gap-2 rounded-xl border border-amber-300/90 bg-amber-50/90 px-3 py-2.5 text-[11px] leading-relaxed text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/12 dark:text-amber-200"
+      >
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+        <span>{risk.reason}</span>
+      </div>
+    );
+  };
 
   useEffect(() => {
     return subscribeNativeDownload((event) => {
@@ -238,6 +273,8 @@ export function AppDetailSheet({
           status: event.status,
           progress: nextProgress,
           message: event.message,
+          channel: event.channel || prev?.channel || 'handoff',
+          savedPath: event.savedPath || prev?.savedPath,
         };
       });
     });
@@ -392,6 +429,7 @@ export function AppDetailSheet({
       url,
       status: 'progress',
       progress: 0,
+      channel: 'handoff',
     });
     const started = asApk
       ? triggerAndroidApkInstall(url, safeFilename)
@@ -402,6 +440,28 @@ export function AppDetailSheet({
         status: 'error',
         progress: 0,
         message: '未检测到安卓伴侣壳下载接口',
+        channel: 'handoff',
+      });
+    }
+  };
+
+  const handleAndroidPublicDownload = (url: string, filename: string) => {
+    if (!url) return;
+    const safeFilename = filename.trim() || 'app.ipa';
+    setNativeDownloadState({
+      url,
+      status: 'progress',
+      progress: 0,
+      channel: 'public',
+    });
+    const started = triggerAndroidPublicDownload(url, safeFilename);
+    if (!started) {
+      setNativeDownloadState({
+        url,
+        status: 'error',
+        progress: 0,
+        message: '当前安卓壳版本暂不支持保存至下载目录',
+        channel: 'public',
       });
     }
   };
@@ -447,10 +507,18 @@ export function AppDetailSheet({
     }
 
     if (nativeDownloadState.status === 'done') {
+      const doneText =
+        nativeDownloadState.channel === 'public'
+          ? nativeDownloadState.savedPath
+            ? `已保存至 ${nativeDownloadState.savedPath}`
+            : nativeDownloadState.message || '已保存至系统下载目录'
+          : asApk
+            ? '下载完成，正在拉起系统安装器'
+            : '下载完成，正在交给 iDroid 安装';
       return (
         <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/90 px-3 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-200">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          <span>{asApk ? '下载完成，正在拉起系统安装器' : '下载完成，正在交给 iDroid 安装'}</span>
+          <span className="break-all">{doneText}</span>
         </div>
       );
     }
@@ -463,7 +531,11 @@ export function AppDetailSheet({
         </div>
         <button
           type="button"
-          onClick={() => handleAndroidDownload(activeUrl, filename, asApk)}
+          onClick={() =>
+            nativeDownloadState.channel === 'public'
+              ? handleAndroidPublicDownload(activeUrl, filename)
+              : handleAndroidDownload(activeUrl, filename, asApk)
+          }
           className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-red-700 ring-1 ring-red-200 transition hover:bg-red-100/70 active:scale-95 dark:bg-zinc-900 dark:text-red-300 dark:ring-red-800/70 dark:hover:bg-zinc-800"
         >
           <RotateCcw className="h-3 w-3" />
@@ -802,6 +874,18 @@ export function AppDetailSheet({
                   activeMatch.downloadUrl,
                   activeMatch.assetName,
                   'emerald'
+                )}
+                {androidCompanion && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleAndroidPublicDownload(activeMatch.downloadUrl, activeMatch.assetName)
+                    }
+                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/90 px-3 py-2 text-xs font-semibold text-emerald-900 ring-1 ring-emerald-300/80 transition hover:bg-emerald-100/70 active:scale-[0.98] dark:bg-zinc-900/70 dark:text-emerald-200 dark:ring-emerald-700/70 dark:hover:bg-zinc-800"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>保存至下载目录</span>
+                  </button>
                 )}
 
                 <div className="mt-2.5 rounded-xl border border-emerald-200/80 bg-white/75 dark:border-emerald-800/60 dark:bg-zinc-900/50">
@@ -1483,6 +1567,12 @@ export function AppDetailSheet({
           </div>
 
           <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+var(--safe-bottom))] md:pb-4">
+            {renderSandboxWarningBanner({
+              name: app.name,
+              description: app.localizedDescription,
+              bundleId: app.bundleIdentifier,
+              assets: selectedAsset ? [selectedAsset] : undefined,
+            })}
             {downloadAction && selectedAsset ? (
               androidCompanion ? (
                 <>
@@ -1504,6 +1594,16 @@ export function AppDetailSheet({
                     selectedAsset.name,
                     'blue'
                   )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleAndroidPublicDownload(selectedAsset.downloadUrl, selectedAsset.name)
+                    }
+                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-[0.98] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>保存至下载目录</span>
+                  </button>
                 </>
               ) : (
                 <a
@@ -1780,6 +1880,14 @@ export function AppDetailSheet({
         </div>
 
         <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+var(--safe-bottom))] md:pb-4">
+          {!selectedIsApk &&
+            renderSandboxWarningBanner({
+              name: data.name,
+              description: data.description,
+              tags: item.kind === 'catalog' ? item.app.tags : undefined,
+              repo: data.repo,
+              assets,
+            })}
           {downloadAction && selectedAsset ? (
             selectedIsApk ? (
               androidCompanion ? (
@@ -1852,6 +1960,16 @@ export function AppDetailSheet({
                   'blue',
                   false
                 )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleAndroidPublicDownload(selectedAsset.downloadUrl, selectedAsset.name)
+                  }
+                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-[0.98] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>保存至下载目录</span>
+                </button>
               </>
             ) : (
               <a

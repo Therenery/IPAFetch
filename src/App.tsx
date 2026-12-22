@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshCw, X } from 'lucide-react';
+import { ClipboardPaste, RefreshCw, X } from 'lucide-react';
 import type {
   AltStoreApp,
   AltStoreRepoEntry,
@@ -13,7 +13,17 @@ import type {
   TrackedRepo,
 } from './types/app';
 import { batchImportSources, fetchAltStoreSource } from './lib/altstore';
+import { loadConfigPackFromInput } from './lib/configPack';
 import type { IPAFetchConfigPack } from './lib/configPack';
+import {
+  extractWebQueryDeepLink,
+  getDeepLinkFingerprint,
+  parseClipboardSourceCandidate,
+  parseDeepLinkUrl,
+  stripDeepLinkQueryParams,
+} from './lib/deepLink';
+import type { ParsedDeepLink } from './lib/deepLink';
+import { decodeSourceInput } from './lib/sourceKey';
 import { buildUnifiedFeed } from './lib/feed';
 import {
   GitHubRateLimitError,
@@ -23,6 +33,7 @@ import {
 import { hasNativeSettingsBridge, isAndroidCompanion, openNativeSettings } from './lib/nativeBridge';
 import { applyPwaUpdate, checkPwaUpdate, initPwaUpdater } from './lib/pwaUpdate';
 import {
+  ALL_OPEN_SOURCE_CHANNEL_IDS,
   exportBackupJson,
   getLocalDateKey,
   incrementBotDailyCount,
@@ -30,21 +41,28 @@ import {
   loadActiveTgBotId,
   loadAppTemplates,
   loadCustomRepos,
+  loadDeviceProfile,
+  loadEnabledChannels,
   loadLastSyncAt,
   loadSearchTemplates,
   loadTelegramBots,
   loadTrackedRepos,
   markBootstrapSeeded,
+  markOnboardingCompleted,
   normalizeTelegramBot,
   parseAndMergeBackupJson,
   saveActiveTgBotId,
   saveAppTemplates,
   saveCustomRepos,
+  saveDeviceProfile,
+  saveEnabledChannels,
   saveLastSyncAt,
   saveSearchTemplates,
   saveTelegramBots,
   saveTrackedRepos,
+  shouldShowOnboarding,
 } from './lib/storage';
+import type { DeviceProfile, OpenSourceChannelId } from './lib/storage';
 import { DiscoverTab } from './components/DiscoverTab';
 import { SearchTab } from './components/SearchTab';
 import { ReposTab } from './components/ReposTab';
@@ -54,6 +72,8 @@ import type { TabId } from './components/TabBar';
 import { AppDetailSheet } from './components/AppDetailSheet';
 import type { SheetItem } from './components/AppDetailSheet';
 import { GuideModal } from './components/GuideModal';
+import { ImportConfirmModal } from './components/ImportConfirmModal';
+import { OnboardingModal } from './components/OnboardingModal';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('discover');
@@ -105,6 +125,20 @@ export function App() {
   const [updateDismissed, setUpdateDismissed] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [deviceProfile, setDeviceProfile] = useState<DeviceProfile | null>(() =>
+    loadDeviceProfile()
+  );
+  const [enabledChannels, setEnabledChannels] = useState<OpenSourceChannelId[]>(() =>
+    loadEnabledChannels()
+  );
+  const [onboardingOpen, setOnboardingOpen] = useState<boolean>(() =>
+    shouldShowOnboarding(loadCustomRepos(), loadTrackedRepos())
+  );
+  const [pendingImport, setPendingImport] = useState<ParsedDeepLink | null>(null);
+  const [confirmImporting, setConfirmImporting] = useState(false);
+  const [confirmImportError, setConfirmImportError] = useState<string | null>(null);
+  const [clipboardCandidate, setClipboardCandidate] = useState<ParsedDeepLink | null>(null);
+  const dismissedClipboardRef = useRef<Set<string>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -419,6 +453,93 @@ export function App() {
     });
   }, []);
 
+  const openImportConfirm = useCallback((link: ParsedDeepLink) => {
+    setConfirmImportError(null);
+    setPendingImport(link);
+  }, []);
+
+  const handleRequestClipboardImport = useCallback(
+    (link: ParsedDeepLink) => {
+      setClipboardCandidate(null);
+      openImportConfirm(link);
+    },
+    [openImportConfirm]
+  );
+
+  const isSourceAlreadyPresent = useCallback(
+    (link: ParsedDeepLink): boolean => {
+      if ((link.kind === 'add-repo' || link.kind === 'subscribe') && link.targetUrl) {
+        const key = link.targetUrl.trim().toLowerCase();
+        return customReposRef.current.some(
+          (repo) => repo.sourceUrl.trim().toLowerCase() === key
+        );
+      }
+      if (link.kind === 'import' && link.decodedPreview && link.decodedPreview.repos.length > 0) {
+        const existingSet = new Set(
+          customReposRef.current.map((repo) => repo.sourceUrl.trim().toLowerCase())
+        );
+        return (
+          link.decodedPreview.templates.length === 0 &&
+          link.decodedPreview.bots.length === 0 &&
+          link.decodedPreview.repos.every((url) => existingSet.has(url.trim().toLowerCase()))
+        );
+      }
+      return false;
+    },
+    []
+  );
+
+  useEffect(() => {
+    const queryLink = extractWebQueryDeepLink(window.location.search);
+    if (queryLink) {
+      const cleaned = stripDeepLinkQueryParams(window.location.href);
+      if (cleaned !== null) {
+        window.history.replaceState({}, '', cleaned);
+      }
+      openImportConfirm(queryLink);
+    }
+
+    const pendingNative = window.__IPAFETCH_PENDING_DEEPLINK__;
+    if (typeof pendingNative === 'string' && pendingNative.trim()) {
+      window.__IPAFETCH_PENDING_DEEPLINK__ = null;
+      const parsed = parseDeepLinkUrl(pendingNative, 'deeplink');
+      if (parsed) {
+        openImportConfirm(parsed);
+      }
+    }
+
+    const handleNativeDeepLink = (event: Event) => {
+      const custom = event as CustomEvent<string>;
+      const raw = typeof custom.detail === 'string' ? custom.detail : '';
+      if (!raw) return;
+      window.__IPAFETCH_PENDING_DEEPLINK__ = null;
+      const parsed = parseDeepLinkUrl(raw, 'deeplink');
+      if (parsed) {
+        openImportConfirm(parsed);
+      }
+    };
+
+    const handleClipboardCandidate = (event: Event) => {
+      const custom = event as CustomEvent<string>;
+      const raw = typeof custom.detail === 'string' ? custom.detail : '';
+      if (!raw) return;
+      const parsed = parseClipboardSourceCandidate(raw);
+      if (!parsed) return;
+      const fp = getDeepLinkFingerprint(parsed);
+      if (dismissedClipboardRef.current.has(fp) || isSourceAlreadyPresent(parsed)) {
+        return;
+      }
+      setClipboardCandidate(parsed);
+    };
+
+    window.addEventListener('ipafetch-deeplink', handleNativeDeepLink);
+    window.addEventListener('ipafetch-clipboard-candidate', handleClipboardCandidate);
+    return () => {
+      window.removeEventListener('ipafetch-deeplink', handleNativeDeepLink);
+      window.removeEventListener('ipafetch-clipboard-candidate', handleClipboardCandidate);
+    };
+  }, [openImportConfirm, isSourceAlreadyPresent]);
+
   const handleCheckUpdate = useCallback(async () => {
     if (checkingUpdate) return;
     setCheckingUpdate(true);
@@ -665,6 +786,34 @@ export function App() {
     setSearchModeSignal((prev) => ({ mode: 'appStore', seq: prev.seq + 1 }));
   }, []);
 
+  const handleOpenReposTab = useCallback(() => {
+    setActiveTab('repos');
+  }, []);
+
+  const handleCompleteOnboarding = useCallback(
+    (profile: DeviceProfile, channels: OpenSourceChannelId[]) => {
+      setDeviceProfile(profile);
+      setEnabledChannels(channels);
+      saveDeviceProfile(profile);
+      saveEnabledChannels(channels);
+      markOnboardingCompleted();
+      setOnboardingOpen(false);
+      showToast('环境偏好已保存');
+    },
+    [showToast]
+  );
+
+  const handleSkipOnboarding = useCallback(() => {
+    markOnboardingCompleted();
+    setOnboardingOpen(false);
+  }, []);
+
+  const handleResetChannels = useCallback(() => {
+    setEnabledChannels([...ALL_OPEN_SOURCE_CHANNEL_IDS]);
+    saveEnabledChannels([...ALL_OPEN_SOURCE_CHANNEL_IDS]);
+    showToast('已恢复全部开源频道');
+  }, [showToast]);
+
   const handleSelectTgBot = useCallback((id: string) => {
     setActiveTgBotId(id);
   }, []);
@@ -839,6 +988,51 @@ export function App() {
     },
     [handleAddCustomRepos, showToast]
   );
+
+  const handleConfirmPendingImport = useCallback(async () => {
+    if (!pendingImport || confirmImporting) return;
+    setConfirmImporting(true);
+    setConfirmImportError(null);
+    const current = pendingImport;
+
+    try {
+      if (current.kind === 'subscribe' && current.targetUrl) {
+        const pack = await loadConfigPackFromInput(current.targetUrl);
+        await handleImportConfigPack(pack);
+        dismissedClipboardRef.current.add(getDeepLinkFingerprint(current));
+        setPendingImport(null);
+        return;
+      }
+
+      if (current.kind === 'add-repo' && current.targetUrl) {
+        const repo = await fetchAltStoreSource(current.targetUrl);
+        handleAddCustomRepo(repo);
+        dismissedClipboardRef.current.add(getDeepLinkFingerprint(current));
+        setPendingImport(null);
+        return;
+      }
+
+      if (current.kind === 'import' && current.sourceKey) {
+        const decoded = decodeSourceInput(current.sourceKey);
+        await handleImportConfigPack({
+          format: 'ipafetch-pack',
+          version: 1,
+          name: decoded.name || decoded.label,
+          description: decoded.description,
+          repos: decoded.repos,
+          templates: decoded.templates,
+          bots: decoded.bots,
+        });
+        dismissedClipboardRef.current.add(getDeepLinkFingerprint(current));
+        setPendingImport(null);
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '导入失败，请确认链接可访问且格式有效';
+      setConfirmImportError(message);
+    } finally {
+      setConfirmImporting(false);
+    }
+  }, [pendingImport, confirmImporting, handleImportConfigPack, handleAddCustomRepo]);
 
   const handleAddTracked = useCallback((repo: TrackedRepo) => {
     setTracked((prev) => {
@@ -1105,6 +1299,38 @@ export function App() {
           }}
           className="mx-auto w-full max-w-6xl pb-6 md:px-2"
         >
+        {clipboardCandidate && (
+          <div
+            role="status"
+            data-clipboard-banner="true"
+            className="mx-4 mt-3 mb-1 flex items-center justify-between gap-2.5 rounded-2xl border border-blue-200/90 bg-blue-50/95 px-3.5 py-2.5 text-xs text-blue-900 shadow-sm dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-100"
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <ClipboardPaste className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+              <span className="truncate font-medium">检测到剪贴板中的软件源口令</span>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleRequestClipboardImport(clipboardCandidate)}
+                className="rounded-full bg-blue-600 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-blue-700 active:scale-95 dark:bg-blue-500 dark:hover:bg-blue-400"
+              >
+                查看并导入
+              </button>
+              <button
+                type="button"
+                aria-label="忽略剪贴板提示"
+                onClick={() => {
+                  dismissedClipboardRef.current.add(getDeepLinkFingerprint(clipboardCandidate));
+                  setClipboardCandidate(null);
+                }}
+                className="flex h-6 w-6 items-center justify-center rounded-full text-blue-600/80 transition hover:bg-blue-100 dark:text-blue-300 dark:hover:bg-blue-500/20"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
         {activeTab === 'discover' && (
           <DiscoverTab
             apps={apps}
@@ -1123,6 +1349,9 @@ export function App() {
             onSelectTracked={handleSelectTracked}
             onOpenGuide={() => setGuideOpen(true)}
             onOpenAppStoreSearch={handleOpenAppStoreSearch}
+            onOpenRepos={handleOpenReposTab}
+            enabledChannels={enabledChannels}
+            onResetChannels={handleResetChannels}
             onToast={showToast}
           />
         )}
@@ -1166,6 +1395,7 @@ export function App() {
             telegramBots={telegramBots}
             onImportConfigPack={handleImportConfigPack}
             openPackSignal={openPackSignal}
+            onRequestConfirmImport={openImportConfirm}
           />
         )}
 
@@ -1255,6 +1485,7 @@ export function App() {
         presetRepos={presetRepos}
         customRepos={customRepos}
         onOpenConfigPack={handleOpenConfigPack}
+        deviceProfile={deviceProfile}
       />
 
       <GuideModal
@@ -1262,6 +1493,28 @@ export function App() {
         onClose={() => setGuideOpen(false)}
         onCheckUpdate={handleCheckUpdate}
         checkingUpdate={checkingUpdate}
+        onOpenOnboarding={() => setOnboardingOpen(true)}
+      />
+
+      <OnboardingModal
+        open={onboardingOpen}
+        initialProfile={deviceProfile ?? undefined}
+        initialChannels={enabledChannels}
+        onComplete={handleCompleteOnboarding}
+        onSkip={handleSkipOnboarding}
+      />
+
+      <ImportConfirmModal
+        pending={pendingImport}
+        importing={confirmImporting}
+        error={confirmImportError}
+        onConfirm={() => void handleConfirmPendingImport()}
+        onCancel={() => {
+          if (!confirmImporting) {
+            setPendingImport(null);
+            setConfirmImportError(null);
+          }
+        }}
       />
     </div>
   );
