@@ -79,6 +79,7 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var pendingDeepLink: String? = null
     private var webPageReady = false
     private var lastClipboardCandidate: String? = null
+    private var lastBackPressAt = 0L
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -138,11 +139,32 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack()
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
+                if (!::webView.isInitialized) {
+                    finish()
+                    return
+                }
+                val script =
+                    "(function(){ try { return typeof window.__IPAFETCH_HANDLE_BACK__ === 'function' ? Boolean(window.__IPAFETCH_HANDLE_BACK__()) : false; } catch(e) { return false; } })()"
+                webView.evaluateJavascript(script) { raw ->
+                    val handled = raw?.trim()?.equals("true", ignoreCase = true) == true
+                    if (handled) {
+                        return@evaluateJavascript
+                    }
+                    if (webView.canGoBack()) {
+                        val currentUrl = webView.url.orEmpty()
+                        val configuredUrl = getServerUrl()
+                        if (currentUrl.isNotEmpty() && !currentUrl.startsWith(configuredUrl.substringBefore("?"))) {
+                            webView.goBack()
+                            return@evaluateJavascript
+                        }
+                    }
+                    val now = System.currentTimeMillis()
+                    if (now - lastBackPressAt <= 2_000L) {
+                        finish()
+                    } else {
+                        lastBackPressAt = now
+                        showToast("再按一次退出 IPAFetch")
+                    }
                 }
             }
         })

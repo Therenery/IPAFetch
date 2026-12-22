@@ -24,12 +24,13 @@ import {
 } from './lib/deepLink';
 import type { ParsedDeepLink } from './lib/deepLink';
 import { decodeSourceInput } from './lib/sourceKey';
-import { buildUnifiedFeed } from './lib/feed';
+import { buildUnifiedFeed, normalizeAppKey } from './lib/feed';
 import {
   GitHubRateLimitError,
   checkTrackedRepoUpdate,
   sniffGitHubRepo,
 } from './lib/github';
+import { lookupAppStoreApp } from './lib/itunes';
 import { hasNativeSettingsBridge, isAndroidCompanion, openNativeSettings } from './lib/nativeBridge';
 import { applyPwaUpdate, checkPwaUpdate, initPwaUpdater } from './lib/pwaUpdate';
 import {
@@ -92,6 +93,8 @@ export function App() {
   const [refreshingDiscover, setRefreshingDiscover] = useState(false);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const refreshingDiscoverRef = useRef(false);
+  const reposBackHandlerRef = useRef<(() => boolean) | null>(null);
+  const trackerBackHandlerRef = useRef<(() => boolean) | null>(null);
   const appsRef = useRef<AppEntry[]>([]);
   const discoveredAppsRef = useRef<AppEntry[]>([]);
   const presetReposRef = useRef<AltStoreRepoEntry[]>([]);
@@ -1280,6 +1283,280 @@ export function App() {
     [handleAddTracked, showToast]
   );
 
+  const handleTrackGithubRepoSlug = useCallback(
+    async (slug: string) => {
+      try {
+        const preferApk =
+          isAndroidCompanion() && slug.toLowerCase() === 'therenery/ipafetch';
+        const repo = await sniffGitHubRepo(slug, { preferApk });
+        handleAddTracked(repo);
+        showToast(`已加入追踪 ${repo.name}`);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '嗅探 GitHub 仓库失败';
+        showToast(msg);
+      }
+    },
+    [handleAddTracked, showToast]
+  );
+
+  const handleRefreshSheetItem = useCallback(
+    async (target: SheetItem) => {
+      if (target.kind === 'catalog' || target.kind === 'tracked') {
+        const repoName = target.kind === 'catalog' ? target.app.repo : target.item.repo;
+        const preferApk =
+          isAndroidCompanion() && repoName.toLowerCase() === 'therenery/ipafetch';
+        const existingTracked = tracked.find(
+          (entry) => entry.repo.toLowerCase() === repoName.toLowerCase()
+        );
+        try {
+          if (existingTracked) {
+            const result = await checkTrackedRepoUpdate(existingTracked, { preferApk });
+            setTracked((prev) =>
+              prev.map((entry) => (entry.id === existingTracked.id ? result.repo : entry))
+            );
+            if (target.kind === 'tracked') {
+              setSheetItem({ kind: 'tracked', item: result.repo });
+            } else {
+              const refreshedCatalog: AppEntry = {
+                ...target.app,
+                version: result.repo.version,
+                releaseName: result.repo.releaseName,
+                publishedAt: result.repo.publishedAt,
+                releaseUrl: result.repo.releaseUrl,
+                releaseNotes: result.repo.releaseNotes,
+                stars: result.repo.stars,
+                assets: result.repo.assets,
+              };
+              setApps((prev) =>
+                prev.map((entry) => (entry.id === target.app.id ? refreshedCatalog : entry))
+              );
+              setSheetItem({ kind: 'catalog', app: refreshedCatalog });
+            }
+            if (result.status === 'not-modified') {
+              showToast('当前已是最新版本');
+            } else if (result.status === 'updated') {
+              showToast(`发现新版本 ${result.repo.version}`);
+            } else {
+              showToast('已获取最新发行版');
+            }
+            return;
+          }
+
+          const fresh = await sniffGitHubRepo(repoName, { preferApk });
+          if (target.kind === 'tracked') {
+            setSheetItem({ kind: 'tracked', item: fresh });
+          } else {
+            const refreshedCatalog: AppEntry = {
+              ...target.app,
+              version: fresh.version,
+              releaseName: fresh.releaseName,
+              publishedAt: fresh.publishedAt,
+              releaseUrl: fresh.releaseUrl,
+              releaseNotes: fresh.releaseNotes,
+              stars: fresh.stars,
+              assets: fresh.assets,
+            };
+            setApps((prev) =>
+              prev.map((entry) => (entry.id === target.app.id ? refreshedCatalog : entry))
+            );
+            setSheetItem({ kind: 'catalog', app: refreshedCatalog });
+          }
+          showToast(
+            fresh.version !== (target.kind === 'catalog' ? target.app.version : target.item.version)
+              ? `发现新版本 ${fresh.version}`
+              : '当前已是最新版本'
+          );
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : '检查更新失败，请稍后重试');
+        }
+        return;
+      }
+
+      if (target.kind === 'repoApp') {
+        const ownerRepo = [...customReposRef.current, ...presetReposRef.current].find(
+          (repo) => repo.name === target.repoName
+        );
+        if (!ownerRepo) {
+          showToast('未找到所属软件源地址');
+          return;
+        }
+        try {
+          const refreshedRepo = await fetchAltStoreSource(ownerRepo.sourceUrl);
+          if (ownerRepo.isPreset) {
+            setPresetRepos((prev) =>
+              prev.map((entry) =>
+                entry.id === ownerRepo.id
+                  ? { ...entry, ...refreshedRepo, id: entry.id, isPreset: true }
+                  : entry
+              )
+            );
+          } else {
+            setCustomRepos((prev) =>
+              prev.map((entry) =>
+                entry.id === ownerRepo.id
+                  ? { ...entry, ...refreshedRepo, id: entry.id, isPreset: false }
+                  : entry
+              )
+            );
+          }
+          const bid = (target.app.bundleIdentifier || '').trim().toLowerCase();
+          const nameKey = normalizeAppKey(target.app.name);
+          const updatedApp = refreshedRepo.apps.find(
+            (a) =>
+              (bid && (a.bundleIdentifier || '').trim().toLowerCase() === bid) ||
+              normalizeAppKey(a.name) === nameKey
+          );
+          if (updatedApp) {
+            setSheetItem({ kind: 'repoApp', app: updatedApp, repoName: target.repoName });
+            showToast(
+              updatedApp.version !== target.app.version
+                ? `发现新版本 ${updatedApp.version}`
+                : '当前已是最新版本'
+            );
+          } else {
+            showToast('源已刷新，未匹配到同名条目');
+          }
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : '刷新软件源失败');
+        }
+        return;
+      }
+
+      if (target.kind === 'appStore') {
+        try {
+          const detail = await lookupAppStoreApp(target.app.id, target.app.country);
+          if (detail) {
+            const merged = { ...target.app, ...detail };
+            setSheetItem({ kind: 'appStore', app: merged });
+            showToast(
+              detail.version && detail.version !== target.app.version
+                ? `已更新至版本 ${detail.version}`
+                : '当前已是最新版本'
+            );
+          } else {
+            showToast('未获取到更多官方信息');
+          }
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : '刷新官方信息失败');
+        }
+      }
+    },
+    [tracked, showToast]
+  );
+
+  // 统一返回栈协调器（供 Android 返回键与移动端侧滑手势共用）
+  const backStateRef = useRef({
+    pendingImport,
+    confirmImporting,
+    onboardingOpen,
+    guideOpen,
+    sheetItem,
+    activeTab,
+  });
+  backStateRef.current = {
+    pendingImport,
+    confirmImporting,
+    onboardingOpen,
+    guideOpen,
+    sheetItem,
+    activeTab,
+  };
+
+  useEffect(() => {
+    const handleBack = (): boolean => {
+      const s = backStateRef.current;
+      if (s.pendingImport) {
+        if (!s.confirmImporting) {
+          setPendingImport(null);
+          setConfirmImportError(null);
+        }
+        return true;
+      }
+      if (s.onboardingOpen) {
+        markOnboardingCompleted();
+        setOnboardingOpen(false);
+        return true;
+      }
+      if (s.guideOpen) {
+        setGuideOpen(false);
+        return true;
+      }
+      if (trackerBackHandlerRef.current && trackerBackHandlerRef.current()) {
+        return true;
+      }
+      if (s.sheetItem) {
+        setSheetItem(null);
+        return true;
+      }
+      if (reposBackHandlerRef.current && reposBackHandlerRef.current()) {
+        return true;
+      }
+      if (s.activeTab !== 'discover') {
+        setActiveTab('discover');
+        return true;
+      }
+      return false;
+    };
+
+    window.__IPAFETCH_HANDLE_BACK__ = handleBack;
+    return () => {
+      if (window.__IPAFETCH_HANDLE_BACK__ === handleBack) {
+        delete window.__IPAFETCH_HANDLE_BACK__;
+      }
+    };
+  }, []);
+
+  // 纯浏览器 / PWA 环境下使用轻量 history 哨兵兼容系统返回键
+  const hasAnyLayer = Boolean(
+    pendingImport || onboardingOpen || guideOpen || sheetItem || activeTab !== 'discover'
+  );
+  const pushedHistoryRef = useRef(false);
+
+  useEffect(() => {
+    if (isAndroidCompanion()) {
+      return;
+    }
+    if (hasAnyLayer && !pushedHistoryRef.current) {
+      try {
+        window.history.pushState({ ipafetchLayer: true }, '');
+        pushedHistoryRef.current = true;
+      } catch {
+        // 忽略受限历史栈异常
+      }
+    }
+  }, [hasAnyLayer]);
+
+  useEffect(() => {
+    if (isAndroidCompanion()) {
+      return;
+    }
+    const onPopState = () => {
+      const handler = window.__IPAFETCH_HANDLE_BACK__;
+      if (handler && handler()) {
+        pushedHistoryRef.current = false;
+        const stillLayered = Boolean(
+          backStateRef.current.pendingImport ||
+            backStateRef.current.onboardingOpen ||
+            backStateRef.current.guideOpen ||
+            backStateRef.current.sheetItem ||
+            backStateRef.current.activeTab !== 'discover'
+        );
+        if (stillLayered) {
+          try {
+            window.history.pushState({ ipafetchLayer: true }, '');
+            pushedHistoryRef.current = true;
+          } catch {
+            // ignore
+          }
+        }
+      } else {
+        pushedHistoryRef.current = false;
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden bg-slate-50 text-slate-900 dark:bg-[#09090B] dark:text-zinc-50 md:flex-row">
       {toast && (
@@ -1399,6 +1676,8 @@ export function App() {
             onImportConfigPack={handleImportConfigPack}
             openPackSignal={openPackSignal}
             onRequestConfirmImport={openImportConfirm}
+            onTrackGithubRepo={handleTrackGithubRepoSlug}
+            backHandlerRef={reposBackHandlerRef}
           />
         )}
 
@@ -1416,6 +1695,7 @@ export function App() {
             onExportBackup={handleExportBackup}
             onImportBackup={handleImportBackup}
             onToast={showToast}
+            backHandlerRef={trackerBackHandlerRef}
           />
         )}
         </div>
@@ -1489,6 +1769,7 @@ export function App() {
         customRepos={customRepos}
         onOpenConfigPack={handleOpenConfigPack}
         deviceProfile={deviceProfile}
+        onRefreshItem={handleRefreshSheetItem}
       />
 
       <GuideModal

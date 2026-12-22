@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import type { ChangeEvent, FormEvent, MutableRefObject } from 'react';
 import {
   ArrowUpCircle,
   Download,
@@ -36,6 +36,7 @@ interface TrackerTabProps {
   onExportBackup: () => void;
   onImportBackup: (rawJson: string) => void;
   onToast: (msg: string) => void;
+  backHandlerRef?: MutableRefObject<(() => boolean) | null>;
 }
 
 const EXAMPLE_REPO = 'SideStore/SideStore';
@@ -54,6 +55,7 @@ export function TrackerTab({
   onExportBackup,
   onImportBackup,
   onToast,
+  backHandlerRef,
 }: TrackerTabProps) {
   const [repoInput, setRepoInput] = useState('');
   const [adding, setAdding] = useState(false);
@@ -71,6 +73,20 @@ export function TrackerTab({
   useEffect(() => {
     return subscribeRateLimit((info) => setRateLimit(info));
   }, []);
+
+  useEffect(() => {
+    if (!backHandlerRef) return;
+    backHandlerRef.current = () => {
+      if (tokenPanelOpen) {
+        setTokenPanelOpen(false);
+        return true;
+      }
+      return false;
+    };
+    return () => {
+      backHandlerRef.current = null;
+    };
+  }, [backHandlerRef, tokenPanelOpen]);
 
   const hasCoolingDown = tracked.some((item) => {
     const ms = Date.parse(item.lastCheckedAt || '');

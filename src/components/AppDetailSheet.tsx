@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { TouchEvent } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowDown,
   BookmarkCheck,
   BookmarkPlus,
   Check,
@@ -20,6 +22,7 @@ import {
   Package,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Send,
   Star,
@@ -94,6 +97,7 @@ interface AppDetailSheetProps {
   customRepos?: AltStoreRepoEntry[];
   onOpenConfigPack?: () => void;
   deviceProfile?: DeviceProfile | null;
+  onRefreshItem?: (item: SheetItem) => Promise<void>;
 }
 
 const EMPTY_CATALOG_APPS: AppEntry[] = [];
@@ -192,6 +196,7 @@ export function AppDetailSheet({
   customRepos = EMPTY_REPOS,
   onOpenConfigPack,
   deviceProfile = null,
+  onRefreshItem,
 }: AppDetailSheetProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [selectedCollisionIdx, setSelectedCollisionIdx] = useState(0);
@@ -214,6 +219,13 @@ export function AppDetailSheet({
   const [appTplName, setAppTplName] = useState('');
   const [appTplUrl, setAppTplUrl] = useState('');
   const [appTplError, setAppTplError] = useState<string | null>(null);
+  const [refreshingItem, setRefreshingItem] = useState(false);
+  const [pullDist, setPullDist] = useState(0);
+  const [isPulling, setIsPulling] = useState(false);
+  const touchStartYRef = useRef(0);
+  const touchStartXRef = useRef(0);
+  const pullingRef = useRef(false);
+  const pullDistRef = useRef(0);
   const [nativeDownloadState, setNativeDownloadState] = useState<{
     url: string;
     status: 'progress' | 'done' | 'error';
@@ -310,6 +322,11 @@ export function AppDetailSheet({
     setAppTplName('');
     setAppTplUrl('');
     setAppTplError(null);
+    setRefreshingItem(false);
+    setPullDist(0);
+    setIsPulling(false);
+    pullingRef.current = false;
+    pullDistRef.current = 0;
     setNativeDownloadState(null);
   }, [itemKey, iosNativeShell]);
 
@@ -394,6 +411,124 @@ export function AppDetailSheet({
         : item.kind === 'appStore'
           ? item.app.name
           : item.item.name;
+
+  const triggerRefreshItem = () => {
+    if (!item || !onRefreshItem || refreshingItem) return;
+    setRefreshingItem(true);
+    void onRefreshItem(item).finally(() => {
+      setRefreshingItem(false);
+    });
+  };
+
+  const handleSheetTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    if (!onRefreshItem || refreshingItem || event.touches.length !== 1) return;
+    if (event.currentTarget.scrollTop > 2) return;
+    touchStartYRef.current = event.touches[0].clientY;
+    touchStartXRef.current = event.touches[0].clientX;
+    pullingRef.current = true;
+    pullDistRef.current = 0;
+  };
+
+  const handleSheetTouchMove = (event: TouchEvent<HTMLDivElement>) => {
+    if (!pullingRef.current || refreshingItem || event.touches.length !== 1) return;
+    if (event.currentTarget.scrollTop > 2) {
+      pullingRef.current = false;
+      pullDistRef.current = 0;
+      setPullDist(0);
+      setIsPulling(false);
+      return;
+    }
+    const dy = event.touches[0].clientY - touchStartYRef.current;
+    const dx = Math.abs(event.touches[0].clientX - touchStartXRef.current);
+    if (dy <= 0 || dx > dy * 0.8) {
+      if (dy <= 0) {
+        pullDistRef.current = 0;
+        setPullDist(0);
+        setIsPulling(false);
+      }
+      return;
+    }
+    const damped = Math.min(82, dy * 0.55);
+    pullDistRef.current = damped;
+    setPullDist(damped);
+    setIsPulling(true);
+  };
+
+  const handleSheetTouchEnd = () => {
+    if (!pullingRef.current) return;
+    const finalDist = pullDistRef.current;
+    pullingRef.current = false;
+    pullDistRef.current = 0;
+    setPullDist(0);
+    setIsPulling(false);
+    if (finalDist >= 56 && !refreshingItem) {
+      triggerRefreshItem();
+    }
+  };
+
+  const renderPullIndicator = () => {
+    if (!onRefreshItem) return null;
+    const h = refreshingItem ? 36 : pullDist;
+    const label = refreshingItem
+      ? '正在获取最新版本...'
+      : pullDist >= 56
+        ? '释放立即检查'
+        : '下拉检查新版';
+    return (
+      <div
+        aria-live="polite"
+        style={{ height: `${h}px` }}
+        className={`flex items-center justify-center overflow-hidden text-xs font-medium text-slate-500 dark:text-zinc-400 ${
+          isPulling ? '' : 'transition-[height] duration-200 ease-out'
+        }`}
+      >
+        {(refreshingItem || pullDist > 8) && (
+          <span className="inline-flex items-center gap-1.5">
+            {refreshingItem ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500 dark:text-blue-400" />
+            ) : (
+              <ArrowDown
+                className={`h-3.5 w-3.5 text-blue-500 transition-transform duration-150 dark:text-blue-400 ${
+                  pullDist >= 56 ? 'rotate-180' : ''
+                }`}
+              />
+            )}
+            <span>{label}</span>
+          </span>
+        )}
+      </div>
+    );
+  };
+
+  const renderHeaderButtons = () => (
+    <div className="absolute right-4 top-4 flex items-center gap-1.5">
+      {onRefreshItem && (
+        <button
+          type="button"
+          onClick={triggerRefreshItem}
+          disabled={refreshingItem}
+          aria-label="刷新新版"
+          title="检查新版"
+          data-sheet-refresh="true"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700 active:scale-95 disabled:opacity-65 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+        >
+          <RefreshCw
+            className={`h-3.5 w-3.5 text-blue-500 dark:text-blue-400 ${
+              refreshingItem ? 'animate-spin' : ''
+            }`}
+          />
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="关闭详情"
+        className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700 active:scale-95 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  );
 
   const handleCopyUrl = async (url: string) => {
     if (!url) return;
@@ -725,17 +860,17 @@ export function AppDetailSheet({
             <span className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-zinc-700" />
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="关闭详情"
-            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700 active:scale-95 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          {renderHeaderButtons()}
 
-          <div className="flex-1 overflow-y-auto px-5 pb-6 pt-2">
-            <div className="mb-3 flex flex-wrap items-center gap-2 pr-10">
+          <div
+            className="flex-1 overflow-y-auto px-5 pb-6 pt-2"
+            onTouchStart={handleSheetTouchStart}
+            onTouchMove={handleSheetTouchMove}
+            onTouchEnd={handleSheetTouchEnd}
+            onTouchCancel={handleSheetTouchEnd}
+          >
+            {renderPullIndicator()}
+            <div className="mb-3 flex flex-wrap items-center gap-2 pr-20">
               <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-500/20 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/25">
                 App Store 官方目录 · 仅元数据
               </span>
@@ -1426,17 +1561,17 @@ export function AppDetailSheet({
             <span className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-zinc-700" />
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="关闭详情"
-            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700 active:scale-95 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          {renderHeaderButtons()}
 
-          <div className="flex-1 overflow-y-auto px-5 pb-4 pt-2">
-            <div className="flex items-start gap-4 pr-10">
+          <div
+            className="flex-1 overflow-y-auto px-5 pb-4 pt-2"
+            onTouchStart={handleSheetTouchStart}
+            onTouchMove={handleSheetTouchMove}
+            onTouchEnd={handleSheetTouchEnd}
+            onTouchCancel={handleSheetTouchEnd}
+          >
+            {renderPullIndicator()}
+            <div className="flex items-start gap-4 pr-20">
               <AppIcon src={app.iconURL} name={app.name} size="lg" />
               <div className="min-w-0 flex-1 pt-0.5">
                 <h2 className="break-words text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
@@ -1724,17 +1859,17 @@ export function AppDetailSheet({
           <span className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-zinc-700" />
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="关闭详情"
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-700 active:scale-95 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        {renderHeaderButtons()}
 
-        <div className="flex-1 overflow-y-auto px-5 pb-4 pt-2">
-          <div className="flex items-start gap-4 pr-10">
+        <div
+          className="flex-1 overflow-y-auto px-5 pb-4 pt-2"
+          onTouchStart={handleSheetTouchStart}
+          onTouchMove={handleSheetTouchMove}
+          onTouchEnd={handleSheetTouchEnd}
+          onTouchCancel={handleSheetTouchEnd}
+        >
+          {renderPullIndicator()}
+          <div className="flex items-start gap-4 pr-20">
             <AppIcon
               src={
                 data.repo.toLowerCase() === 'therenery/ipafetch'
