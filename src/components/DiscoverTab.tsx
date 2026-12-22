@@ -29,7 +29,7 @@ import type {
   GitHubSearchRepo,
   TrackedRepo,
 } from '../types/app';
-import { buildUnifiedFeed, shuffleWithSeed, sortFeedDailyActive } from '../lib/feed';
+import { buildUnifiedFeed, getDailyDateSeed, shuffleWithSeed, sortFeedDailyActive } from '../lib/feed';
 import type { FeedItem } from '../lib/feed';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { exploreGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
@@ -115,6 +115,7 @@ interface DiscoverTabProps {
   presetRepos: AltStoreRepoEntry[];
   customRepos: AltStoreRepoEntry[];
   generatedAt: string | null;
+  refreshNonce?: number;
   loading: boolean;
   refreshing: boolean;
   error: string | null;
@@ -275,6 +276,7 @@ export function DiscoverTab({
   presetRepos,
   customRepos,
   generatedAt,
+  refreshNonce = 0,
   loading,
   refreshing,
   error,
@@ -472,7 +474,7 @@ export function DiscoverTab({
   const filteredItems = useMemo(() => {
     switch (activeFilter) {
       case '最近更新':
-        return sortFeedDailyActive(channelFilteredFeed);
+        return sortFeedDailyActive(channelFilteredFeed, Date.now(), getDailyDateSeed(), refreshNonce);
       case '探索':
         return shuffleWithSeed(channelFilteredFeed, shuffleSeed);
       case '全部':
@@ -497,7 +499,7 @@ export function DiscoverTab({
           .filter((item) => item.category === activeFilter)
           .sort(compareByWeightStarsUpdated);
     }
-  }, [channelFilteredFeed, activeFilter, shuffleSeed]);
+  }, [channelFilteredFeed, activeFilter, shuffleSeed, refreshNonce]);
 
   useEffect(() => {
     setVisibleCount(BATCH_SIZE);

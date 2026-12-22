@@ -205,8 +205,8 @@ private struct SettingsSheet: View {
 
     private var versionLabel: String {
         let info = Bundle.main.infoDictionary
-        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "0.6.0"
-        let buildVersion = info?["CFBundleVersion"] as? String ?? "11"
+        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "0.6.1"
+        let buildVersion = info?["CFBundleVersion"] as? String ?? "12"
         return "\(shortVersion) 构建 \(buildVersion)"
     }
 

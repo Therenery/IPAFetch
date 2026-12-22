@@ -5,14 +5,14 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   base: './',
   define: {
-    __APP_VERSION__: JSON.stringify('0.6.0'),
+    __APP_VERSION__: JSON.stringify('0.6.1'),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     __REPO_URL__: JSON.stringify('https://github.com/Therenery/IPAFetch'),
   },
   plugins: [
     react(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       includeAssets: [
         'favicon.svg',
         'icons/icon-192.png',
@@ -45,6 +45,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,json}'],
         runtimeCaching: [
           {

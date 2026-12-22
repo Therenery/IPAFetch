@@ -90,6 +90,7 @@ export function App() {
   const [customRepos, setCustomRepos] = useState<AltStoreRepoEntry[]>(() => loadCustomRepos());
   const [refreshingRepos, setRefreshingRepos] = useState(false);
   const [refreshingDiscover, setRefreshingDiscover] = useState(false);
+  const [refreshNonce, setRefreshNonce] = useState(0);
   const refreshingDiscoverRef = useRef(false);
   const appsRef = useRef<AppEntry[]>([]);
   const discoveredAppsRef = useRef<AppEntry[]>([]);
@@ -348,7 +349,8 @@ export function App() {
         nextDiscoveredApps
       ).length;
       saveLastSyncAt();
-      showToast(`已刷新，共聚合 ${count} 款应用`);
+      setRefreshNonce((prev) => prev + 1);
+      showToast('列表已更新');
       return count;
     } finally {
       refreshingDiscoverRef.current = false;
@@ -1338,6 +1340,7 @@ export function App() {
             presetRepos={presetRepos}
             customRepos={customRepos}
             generatedAt={generatedAt}
+            refreshNonce={refreshNonce}
             loading={loading}
             refreshing={refreshingDiscover}
             error={error}

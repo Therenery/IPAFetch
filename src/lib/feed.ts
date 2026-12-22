@@ -263,11 +263,13 @@ function getActivityTier(item: FeedItem, nowMs: number): number {
 export function sortFeedDailyActive(
   items: FeedItem[],
   nowMs: number = Date.now(),
-  dateSeed: number = getDailyDateSeed()
+  dateSeed: number = getDailyDateSeed(),
+  refreshNonce: number = 0
 ): FeedItem[] {
+  const nonceSuffix = refreshNonce > 0 ? `:r${refreshNonce}` : '';
   const scored = items.map((item) => {
     const tier = getActivityTier(item, nowMs);
-    const rotHash = hashString(`${item.id}:${dateSeed}`) / 4294967296;
+    const rotHash = hashString(`${item.id}:${dateSeed}${nonceSuffix}`) / 4294967296;
     const curatedBonus = item.kind === 'github' && !item.isDiscovered ? 0.14 : 0;
     const verifiedBonus = item.compatibility === 'verified' ? 0.08 : 0;
     const starBonus = item.stars > 0 ? Math.min(0.18, Math.log10(item.stars + 1) * 0.035) : 0;
