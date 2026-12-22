@@ -25,8 +25,8 @@ OUTPUT_PATH = ROOT_DIR / "public" / "data" / "discovered_apps.json"
 GITHUB_API = "https://api.github.com"
 REQUEST_TIMEOUT = 9
 MAX_NOTES_LENGTH = 500
-MAX_CANDIDATES = 520
-TARGET_MAX_APPS = 280
+MAX_CANDIDATES = 1800
+TARGET_MAX_APPS = 520
 MIN_STARS = 5
 ACTIVE_DAYS = 1095  # 3 年内活跃更新
 
@@ -105,22 +105,54 @@ BANNED_KEYWORDS = (
 )
 
 SEARCH_QUERIES = [
-    ("topic:trollstore stars:>5", "stars", 2),
-    ("topic:sideload stars:>5", "stars", 1),
+    # 分段 Star 区间：TrollStore 与 TIPA
+    ("topic:trollstore stars:>500", "stars", 1),
+    ("topic:trollstore stars:100..500", "stars", 1),
+    ("topic:trollstore stars:20..100", "stars", 2),
+    ("topic:trollstore stars:5..20", "updated", 2),
+    ("trollstore in:name,description stars:20..500", "updated", 2),
+    ("topic:tipa stars:>5", "stars", 1),
+    ("tipa in:name,description stars:5..500", "updated", 1),
+    # AltStore / SideStore / PlayCover 生态
+    ("topic:altstore stars:>20", "stars", 1),
+    ("topic:altstore stars:5..20", "updated", 1),
+    ("topic:sideload stars:>100", "stars", 1),
+    ("topic:sideload stars:5..100", "updated", 2),
     ("topic:sideloading stars:>5", "stars", 1),
-    ("topic:altstore stars:>5", "stars", 1),
-    ("topic:ipa stars:>5", "stars", 2),
-    ("topic:tipa stars:>3", "stars", 1),
     ("topic:playcover stars:>3", "stars", 1),
     ("topic:ios-emulator stars:>3", "stars", 1),
-    ("trollstore in:name,description stars:>5", "stars", 2),
-    ("tipa in:name,description stars:>3", "stars", 1),
-    ("unsigned ipa in:description stars:>5", "stars", 1),
-    ("ios ipa in:description stars:>5", "stars", 2),
+    # 分段 Star 区间：IPA / iOS App
+    ("topic:ipa stars:>100", "stars", 1),
+    ("topic:ipa stars:20..100", "updated", 2),
+    ("topic:ipa stars:5..20", "updated", 2),
+    ("topic:ios-app stars:>500 ipa", "stars", 1),
+    ("topic:ios-app stars:20..500 ipa", "updated", 1),
+    ("ios ipa in:description stars:>500", "stars", 1),
+    ("ios ipa in:description stars:100..500", "updated", 1),
+    ("ios ipa in:description stars:20..100", "updated", 2),
+    ("ios ipa in:description stars:5..20", "updated", 2),
+    ("unsigned ipa in:description stars:>5", "updated", 1),
     ("emulator ios ipa stars:>5", "stars", 1),
-    ("flutter ios ipa stars:>15", "stars", 1),
-    ("swiftui ios ipa stars:>10", "stars", 1),
-    ("ios ipa updated stars:>10", "updated", 1),
+    ("swiftui ios ipa stars:>10", "updated", 1),
+    ("flutter ios ipa stars:>15", "updated", 1),
+    ("ios reader manga ipa stars:>5", "stars", 1),
+    ("ios video player ipa stars:>5", "stars", 1),
+    # 扩展生态查询：跨框架与垂直分类开源应用（实检 Releases 含 .ipa/.tipa 才收录）
+    ("language:Dart flutter ios stars:>200", "updated", 2),
+    ("language:Dart flutter ios stars:30..200", "updated", 2),
+    ("topic:flutter ios app stars:>50", "updated", 2),
+    ("topic:swiftui ios app stars:>30", "updated", 2),
+    ("topic:ios-app language:Swift stars:>100", "updated", 2),
+    ("topic:ios-app language:Swift stars:15..100", "updated", 2),
+    ("topic:emulator ios stars:>10", "stars", 1),
+    ("topic:bilibili ios stars:>5", "stars", 1),
+    ("topic:manga ios stars:>5", "stars", 1),
+    ("topic:jellyfin ios stars:>5", "stars", 1),
+    ("topic:video-player ios stars:>10", "stars", 1),
+    ("topic:music-player ios stars:>10", "stars", 1),
+    ("topic:ios-game stars:>15", "stars", 1),
+    ("ios altstore json stars:>5", "updated", 1),
+    ("ios sidestore stars:>5", "updated", 1),
 ]
 
 CATEGORY_RULES = [
@@ -154,7 +186,7 @@ def build_session(token: str) -> requests.Session:
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "IPAFetch-Discoverer/0.5.2",
+        "User-Agent": "IPAFetch-Discoverer/0.6.0",
         "Connection": "close",
     }
     if token:
@@ -251,8 +283,16 @@ def search_candidates(
                     timeout=REQUEST_TIMEOUT,
                 )
                 if resp.status_code in (403, 429):
-                    print(f"[WARN] 搜索触发限流 HTTP {resp.status_code}，等待 8 秒后继续下一组", file=sys.stderr)
-                    time.sleep(8)
+                    retry_after_raw = resp.headers.get("Retry-After", "").strip()
+                    reset_raw = resp.headers.get("X-RateLimit-Reset", "").strip()
+                    wait_sec = 10.0
+                    if retry_after_raw.isdigit():
+                        wait_sec = min(65.0, max(5.0, float(retry_after_raw) + 1.0))
+                    elif reset_raw.isdigit():
+                        delta = int(reset_raw) - int(time.time()) + 2
+                        wait_sec = min(65.0, max(5.0, float(delta)))
+                    print(f"[WARN] 搜索触发限流 HTTP {resp.status_code}，等待 {wait_sec:.0f} 秒后继续下一组", file=sys.stderr)
+                    time.sleep(wait_sec)
                     break
                 if resp.status_code != 200:
                     print(f"[WARN] 搜索 {query!r} p{page} HTTP {resp.status_code}", file=sys.stderr)
@@ -285,7 +325,17 @@ def search_candidates(
                         continue
                     seen.add(key)
                     candidates.append(item)
-                time.sleep(1.2)
+                remaining_raw = resp.headers.get("X-RateLimit-Remaining", "").strip()
+                if remaining_raw.isdigit() and int(remaining_raw) <= 2:
+                    reset_raw = resp.headers.get("X-RateLimit-Reset", "").strip()
+                    if reset_raw.isdigit():
+                        sleep_for = min(65.0, max(3.0, float(int(reset_raw) - int(time.time()) + 2)))
+                        print(f"[INFO] 搜索配额接近耗尽，休眠 {sleep_for:.0f} 秒等待窗口重置")
+                        time.sleep(sleep_for)
+                    else:
+                        time.sleep(15.0)
+                else:
+                    time.sleep(2.1)
             except Exception as exc:
                 print(f"[WARN] 搜索异常 {query!r} p{page}: {exc}", file=sys.stderr)
                 break
@@ -391,26 +441,54 @@ def main() -> int:
             curated_raw = []
     curated_repos = {str(x.get("repo") or "").strip().lower() for x in curated_raw if isinstance(x, dict)}
 
-    print(f"[INFO] 启动 GitHub 自动 IPA 发现，鉴权模式: {'TOKEN' if token else '匿名'}，已排除精选源 {len(curated_repos)} 个")
+    # 载入已有通过校验的发现结果用于增量合并，避免重复扫描或网络抖动丢失记录
+    existing_by_repo: dict[str, dict[str, Any]] = {}
+    if OUTPUT_PATH.exists():
+        try:
+            old_data = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
+            for entry in old_data.get("apps") or []:
+                if not isinstance(entry, dict):
+                    continue
+                r = str(entry.get("repo") or "").strip().lower()
+                if not r or r in curated_repos:
+                    continue
+                if is_banned(r, str(entry.get("description") or ""), [str(t) for t in (entry.get("tags") or [])]):
+                    continue
+                if entry.get("assets"):
+                    existing_by_repo[r] = entry
+        except Exception:
+            existing_by_repo = {}
+
+    excluded_repos = set(curated_repos) | set(existing_by_repo.keys())
+    print(
+        f"[INFO] 启动 GitHub 自动 IPA 发现，鉴权模式: {'TOKEN' if token else '匿名'}，"
+        f"排除精选源 {len(curated_repos)} 个，保留已有发现 {len(existing_by_repo)} 个",
+        flush=True,
+    )
     session = build_session(token)
     try:
-        candidates = search_candidates(session, curated_repos)
+        candidates = search_candidates(session, excluded_repos)
     finally:
         session.close()
-    print(f"[INFO] 共收集候选仓库 {len(candidates)} 个，开始并发校验 Releases...")
+    print(f"[INFO] 共收集新候选仓库 {len(candidates)} 个，开始并发校验 Releases...", flush=True)
 
-    discovered: list[dict[str, Any]] = []
+    discovered_map: dict[str, dict[str, Any]] = dict(existing_by_repo)
     workers = 16 if token else 4
+    new_count = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
         for res in ex.map(lambda c: inspect_candidate(token, c), candidates):
             if res is not None:
-                discovered.append(res)
+                key = str(res.get("repo") or "").strip().lower()
+                if key and key not in discovered_map:
+                    discovered_map[key] = res
+                    new_count += 1
 
+    discovered = list(discovered_map.values())
     discovered.sort(key=lambda x: (-int(x.get("stars") or 0), str(x.get("name") or "").lower()))
     discovered = discovered[:TARGET_MAX_APPS]
 
     if not discovered and OUTPUT_PATH.exists():
-        print("[WARN] 本轮未发现新仓库，保留已有 discovered_apps.json", file=sys.stderr)
+        print("[WARN] 本轮未发现新仓库，保留已有 discovered_apps.json", file=sys.stderr, flush=True)
         return 0
 
     output = {
@@ -420,7 +498,7 @@ def main() -> int:
     }
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[DONE] 已生成 {OUTPUT_PATH}，自动收录 {len(discovered)} 款合规开源 IPA 项目")
+    print(f"[DONE] 已生成 {OUTPUT_PATH}，本轮新增 {new_count} 款，自动收录合计 {len(discovered)} 款合规开源 IPA 项目", flush=True)
     return 0
 
 
