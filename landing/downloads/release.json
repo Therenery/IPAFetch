@@ -1,0 +1,22 @@
+{
+  "version": "0.6.2",
+  "tag": "v0.6.2",
+  "releaseDate": "2026-12-22",
+  "notes": "统一无锁死下拉刷新与追踪订阅页整体下拉检查，清除全站未更新红点角标，聚焦外部源聚合与 iDroid 双通道安装。",
+  "android": {
+    "filename": "IPAFetch-android-v0.6.2.apk",
+    "size": 0,
+    "sha256": "",
+    "url": "/downloads/IPAFetch-android-v0.6.2.apk",
+    "fallbackUrl": "https://github.com/Therenery/IPAFetch/releases/latest",
+    "minOS": "Android 7.0 及以上"
+  },
+  "ios": {
+    "filename": "IPAFetch-unsigned-v0.6.2.ipa",
+    "size": 0,
+    "sha256": "",
+    "url": "/downloads/IPAFetch-unsigned-v0.6.2.ipa",
+    "fallbackUrl": "https://github.com/Therenery/IPAFetch/releases/latest",
+    "minOS": "iOS 15.0 / iPadOS 15.0 及以上"
+  }
+}

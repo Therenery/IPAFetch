@@ -4,4 +4,8 @@ services:
     container_name: ipafetch-landing
     restart: unless-stopped
     ports:
-      - "8088:80"
+      - "${PORT:-8080}:80"
+    volumes:
+      - ./downloads:/usr/share/nginx/html/downloads:ro
+      - ./site.config.json:/usr/share/nginx/html/site.config.json:ro
+      - ./assets/screenshots:/usr/share/nginx/html/assets/screenshots:ro

@@ -12,7 +12,7 @@
       name="keywords"
       content="IPAFetch,IPA,iDroid,TrollStore,AltStore,SideStore,PlayCover,Obtainium,开源iOS,侧载工具,软件源聚合"
     />
-    <!-- 部署到自有域名后，将下方 canonical / og:url 替换为实际域名 -->
+    <!-- 上线自有域名后替换 canonical 与 og:url -->
     <link rel="canonical" href="https://therenery.github.io/IPAFetch/" />
     <meta name="theme-color" content="#09090B" />
     <link rel="icon" type="image/svg+xml" href="./logo.svg" />
@@ -57,17 +57,28 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <div id="inapp-browser-tip" class="inapp-tip" hidden role="alert">
+      <span>当前为微信或 QQ 内置浏览器，请点右上角选择在浏览器中打开下载。</span>
+    </div>
+
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="#top" aria-label="IPAFetch 首页">
           <img src="./logo.svg" alt="IPAFetch 图标" width="32" height="32" />
-          <span>IPAFetch</span>
+          <span data-site-name>IPAFetch</span>
         </a>
         <nav class="header-nav" aria-label="主导航">
+          <a href="#downloads">下载中心</a>
+          <a href="#screenshots">界面预览</a>
           <a href="#features">核心特性</a>
-          <a href="#quickstart">快速上手</a>
           <a href="#compliance">能力边界</a>
-          <a class="nav-cta" href="https://therenery.github.io/IPAFetch/" target="_blank" rel="noopener noreferrer">
+          <a
+            class="nav-cta"
+            data-webapp-link
+            href="https://therenery.github.io/IPAFetch/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             打开网页版
           </a>
         </nav>
@@ -83,9 +94,11 @@
             <p class="hero-lead">
               为 iDroid、TrollStore、SideStore 与 PlayCover 用户打造的统一入口。自动追踪 GitHub 开源发行版，支持全生态软件源免跨域直连与本地优先数据管理。
             </p>
-            <div class="hero-actions">
+            <div id="hero-actions" class="hero-actions">
               <a
                 class="btn btn-primary"
+                data-hero-action="web"
+                data-webapp-link
                 href="https://therenery.github.io/IPAFetch/"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -94,34 +107,34 @@
               </a>
               <a
                 class="btn btn-secondary"
-                href="https://github.com/Therenery/IPAFetch/releases/download/v0.6.1/IPAFetch-android-v0.6.1.apk"
-                target="_blank"
-                rel="noopener noreferrer"
+                data-hero-action="android"
+                href="#downloads"
               >
                 下载安卓伴侣 APK
               </a>
               <a
                 class="btn btn-secondary"
-                href="https://github.com/Therenery/IPAFetch/releases/download/v0.6.1/IPAFetch-unsigned-v0.6.1.ipa"
-                target="_blank"
-                rel="noopener noreferrer"
+                data-hero-action="ios"
+                href="#downloads"
               >
                 下载 iOS 无签名 IPA
               </a>
             </div>
             <p class="hero-meta">
-              当前网页版 <code>v0.6.2</code> · 仅索引未加密开源包直链 · 全部配置本地保存
+              当前版本 <code id="hero-version">v0.6.2</code>
+              <span id="hero-date-sep" hidden> · </span>
+              <span id="hero-date"></span>
+              <span> · 仅索引未加密开源包直链 · 全部配置本地保存</span>
             </p>
           </div>
 
-          <div class="hero-preview" aria-label="界面预览区域">
-            <!-- 截图占位符：后续可将实机截图保存至 ./screenshot-mobile.png 与 ./screenshot-desktop.png 后替换下方卡片 -->
+          <div class="hero-preview" aria-label="应用概览">
             <div class="preview-card">
               <div class="preview-bar">
                 <span class="dot"></span>
                 <span class="dot"></span>
                 <span class="dot"></span>
-                <span class="preview-title">IPAFetch v0.6.2</span>
+                <span class="preview-title" id="preview-version-label">IPAFetch v0.6.2</span>
               </div>
               <div class="preview-body">
                 <img class="preview-icon" src="./icon-512.png" alt="IPAFetch 应用图标" width="76" height="76" />
@@ -139,7 +152,203 @@
         </div>
       </section>
 
-      <section id="features" class="section">
+      <section id="downloads" class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <h2>高速下载中心</h2>
+            <p id="release-summary">
+              优先提供本站高速直链，同时保留 GitHub Releases 备用地址与 SHA-256 校验值。
+            </p>
+          </div>
+
+          <div class="download-grid">
+            <article class="download-card" id="card-android">
+              <div class="download-top">
+                <div>
+                  <h3>安卓伴侣 APK</h3>
+                  <p class="download-sub" id="android-minos">Android 7.0 及以上 · 推荐 iDroid 用户</p>
+                </div>
+                <span class="pkg-badge" id="android-version">v0.6.2</span>
+              </div>
+
+              <div class="download-meta">
+                <span>文件名：<code id="android-filename">IPAFetch-android-v0.6.2.apk</code></span>
+                <span>大小：<strong id="android-size">待同步</strong></span>
+              </div>
+
+              <div class="sha-box" id="android-sha-box" hidden>
+                <div class="sha-row">
+                  <span class="sha-label">SHA-256</span>
+                  <button type="button" class="sha-copy" data-copy-target="android-sha">复制</button>
+                </div>
+                <code id="android-sha"></code>
+              </div>
+
+              <div class="download-btns">
+                <a
+                  id="android-primary-btn"
+                  class="btn btn-primary"
+                  href="./downloads/IPAFetch-android-v0.6.2.apk"
+                  download
+                >
+                  本站高速下载
+                </a>
+                <a
+                  id="android-fallback-btn"
+                  class="btn btn-secondary"
+                  href="https://github.com/Therenery/IPAFetch/releases/latest"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub 备用链接
+                </a>
+              </div>
+            </article>
+
+            <article class="download-card" id="card-ios">
+              <div class="download-top">
+                <div>
+                  <h3>iOS / iPadOS 无签名 IPA</h3>
+                  <p class="download-sub" id="ios-minos">iOS 15.0 / iPadOS 15.0 及以上</p>
+                </div>
+                <span class="pkg-badge" id="ios-version">v0.6.2</span>
+              </div>
+
+              <div class="download-meta">
+                <span>文件名：<code id="ios-filename">IPAFetch-unsigned-v0.6.2.ipa</code></span>
+                <span>大小：<strong id="ios-size">待同步</strong></span>
+              </div>
+
+              <div class="sha-box" id="ios-sha-box" hidden>
+                <div class="sha-row">
+                  <span class="sha-label">SHA-256</span>
+                  <button type="button" class="sha-copy" data-copy-target="ios-sha">复制</button>
+                </div>
+                <code id="ios-sha"></code>
+              </div>
+
+              <div class="download-btns">
+                <a
+                  id="ios-primary-btn"
+                  class="btn btn-primary"
+                  href="./downloads/IPAFetch-unsigned-v0.6.2.ipa"
+                  download
+                >
+                  本站高速下载
+                </a>
+                <a
+                  id="ios-fallback-btn"
+                  class="btn btn-secondary"
+                  href="https://github.com/Therenery/IPAFetch/releases/latest"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub 备用链接
+                </a>
+              </div>
+            </article>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card">
+              <span class="step-num">1</span>
+              <h3>网页版 PWA</h3>
+              <p>手机浏览器打开网页版并添加到主屏幕，零安装即可浏览开源目录、搜索与追踪更新。</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">2</span>
+              <h3>安卓伴侣壳</h3>
+              <p>安装 APK 后内置免跨域通道，下载 IPA 可直接移交 dev.idroid.panel 或保存至下载目录。</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">3</span>
+              <h3>iOS 无签名壳</h3>
+              <p>使用自签名工具或 SideStore、AltStore 侧载 IPA，享受原生免跨域拉取与全面屏界面。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screenshots" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>界面预览</h2>
+            <p>实机截图放置于 <code>assets/screenshots/</code> 后自动加载，点击可放大查看。</p>
+          </div>
+
+          <div class="shot-grid">
+            <figure class="shot-card" data-shot-card>
+              <button type="button" class="shot-trigger" data-shot-trigger aria-label="放大查看发现页截图">
+                <img
+                  src="./assets/screenshots/01-discover.png"
+                  alt="发现页与开源直装流"
+                  loading="lazy"
+                  data-shot-img
+                />
+                <div class="shot-placeholder" data-shot-placeholder hidden>
+                  <span class="shot-badge">待放置截图</span>
+                  <strong>发现页与开源直装流</strong>
+                  <small>assets/screenshots/01-discover.png</small>
+                </div>
+              </button>
+              <figcaption>发现页与动态轮换</figcaption>
+            </figure>
+
+            <figure class="shot-card" data-shot-card>
+              <button type="button" class="shot-trigger" data-shot-trigger aria-label="放大查看软件源截图">
+                <img
+                  src="./assets/screenshots/02-repos.png"
+                  alt="软件源聚合与整段文本识别"
+                  loading="lazy"
+                  data-shot-img
+                />
+                <div class="shot-placeholder" data-shot-placeholder hidden>
+                  <span class="shot-badge">待放置截图</span>
+                  <strong>软件源聚合与文本识别</strong>
+                  <small>assets/screenshots/02-repos.png</small>
+                </div>
+              </button>
+              <figcaption>全生态源导入与识别</figcaption>
+            </figure>
+
+            <figure class="shot-card" data-shot-card>
+              <button type="button" class="shot-trigger" data-shot-trigger aria-label="放大查看应用详情截图">
+                <img
+                  src="./assets/screenshots/03-detail.png"
+                  alt="应用详情与双通道下载"
+                  loading="lazy"
+                  data-shot-img
+                />
+                <div class="shot-placeholder" data-shot-placeholder hidden>
+                  <span class="shot-badge">待放置截图</span>
+                  <strong>应用详情与双通道下载</strong>
+                  <small>assets/screenshots/03-detail.png</small>
+                </div>
+              </button>
+              <figcaption>详情下拉查新与安装</figcaption>
+            </figure>
+
+            <figure class="shot-card" data-shot-card>
+              <button type="button" class="shot-trigger" data-shot-trigger aria-label="放大查看桌面端截图">
+                <img
+                  src="./assets/screenshots/04-desktop.png"
+                  alt="平板与桌面端响应式多列布局"
+                  loading="lazy"
+                  data-shot-img
+                />
+                <div class="shot-placeholder" data-shot-placeholder hidden>
+                  <span class="shot-badge">待放置截图</span>
+                  <strong>平板与桌面端多列布局</strong>
+                  <small>assets/screenshots/04-desktop.png</small>
+                </div>
+              </button>
+              <figcaption>跨端响应式自适应</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section section-alt">
         <div class="container">
           <div class="section-head">
             <h2>核心能力</h2>
@@ -155,7 +364,7 @@
             <article class="feature-card">
               <h3>Obtainium 式防限流追踪</h3>
               <p>
-                粘贴 GitHub 仓库链接即可追踪发行版更新。支持 ETag 304 条件请求、单条查新、15 分钟冷却队列与可选本地 PAT 令牌，详情页支持下拉实时检查新版。
+                粘贴 GitHub 仓库链接即可追踪发行版更新。支持 ETag 304 条件请求、单条查新、追踪页整体下拉强制检查与可选本地 PAT 令牌，详情页同样支持连续下拉查新。
               </p>
             </article>
             <article class="feature-card">
@@ -186,33 +395,6 @@
         </div>
       </section>
 
-      <section id="quickstart" class="section section-alt">
-        <div class="container">
-          <div class="section-head">
-            <h2>快速上手</h2>
-            <p>将你信任的外部软件源与开源仓库集中接入 IPAFetch，按需追踪与安装。</p>
-          </div>
-
-          <div class="steps-grid">
-            <div class="step-card">
-              <span class="step-num">1</span>
-              <h3>选择运行入口</h3>
-              <p>浏览器用户直接访问网页版并添加到主屏幕；iDroid 用户推荐安装安卓伴侣 APK。</p>
-            </div>
-            <div class="step-card">
-              <span class="step-num">2</span>
-              <h3>接入外部软件源</h3>
-              <p>在软件源页粘贴任意公开 JSON 源地址、口令或整段分享文本，确认预览后即并入发现与搜索。</p>
-            </div>
-            <div class="step-card">
-              <span class="step-num">3</span>
-              <h3>下拉查新与直装</h3>
-              <p>在发现页、追踪页或详情弹窗下拉实时刷新，按设备选择移交 iDroid、侧载或保存本地。</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section id="compliance" class="section">
         <div class="container">
           <div class="compliance-box">
@@ -221,7 +403,11 @@
               <li>IPAFetch 仅作为去中心化的元数据索引、更新追踪与客户端工具，不托管任何商业安装包文件。</li>
               <li>内置目录与宣传站保持纯开源合规，不预置任何商业砸壳源、盗版修改源或网络代理工具。</li>
               <li>第三方软件源、配置包口令与外部检索模板均由用户自行按需导入，所有外部深链操作前均须用户主动确认。</li>
-              <li>项目源代码遵循开源协议发布，欢迎前往 <a href="https://github.com/Therenery/IPAFetch" target="_blank" rel="noopener noreferrer">GitHub 仓库</a> 查阅与反馈。</li>
+              <li>
+                项目源代码遵循开源协议发布，欢迎前往
+                <a data-repo-link href="https://github.com/Therenery/IPAFetch" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+                查阅与反馈。
+              </li>
             </ul>
           </div>
         </div>
@@ -232,18 +418,19 @@
       <div class="container footer-inner">
         <div class="footer-brand">
           <img src="./logo.svg" alt="IPAFetch" width="24" height="24" />
-          <span>IPAFetch</span>
+          <span data-site-name>IPAFetch</span>
           <span class="sep">·</span>
-          <a href="https://github.com/Therenery/IPAFetch" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a data-repo-link href="https://github.com/Therenery/IPAFetch" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
-        <div class="footer-records">
-          <!-- 上线国内服务器后，请将下方占位文本替换为真实域名、ICP 备案号与公安备案号 -->
-          <span>域名：example.com</span>
-          <span>ICP 备案：京ICP备XXXXXXXX号-1</span>
-          <span>公安备案：京公网安备 XXXXXXXXXXXXXX 号</span>
-        </div>
+        <div class="footer-records" id="footer-records"></div>
       </div>
     </footer>
+
+    <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="截图放大预览">
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="关闭预览">×</button>
+      <img id="lightbox-img" alt="" />
+      <p id="lightbox-caption"></p>
+    </div>
 
     <script src="./app.js" defer></script>
   </body>
