@@ -13,6 +13,7 @@ import type {
   TrackedRepo,
 } from './types/app';
 import { batchImportSources, fetchAltStoreSource } from './lib/altstore';
+import { loadCustomReposAsync, saveCustomReposAsync } from './lib/sourceStorage';
 import { loadConfigPackFromInput } from './lib/configPack';
 import type { IPAFetchConfigPack } from './lib/configPack';
 import {
@@ -54,7 +55,6 @@ import {
   parseAndMergeBackupJson,
   saveActiveTgBotId,
   saveAppTemplates,
-  saveCustomRepos,
   saveDeviceProfile,
   saveEnabledChannels,
   saveLastSyncAt,
@@ -99,6 +99,7 @@ export function App() {
   const discoveredAppsRef = useRef<AppEntry[]>([]);
   const presetReposRef = useRef<AltStoreRepoEntry[]>([]);
   const customReposRef = useRef<AltStoreRepoEntry[]>(customRepos);
+  const customReposHydratedRef = useRef(false);
 
   const [searchTemplates, setSearchTemplates] = useState<ExternalSearchTemplate[]>(() =>
     loadSearchTemplates()
@@ -170,8 +171,27 @@ export function App() {
   }, [tracked]);
 
   useEffect(() => {
-    saveCustomRepos(customRepos);
+    let cancelled = false;
+    void loadCustomReposAsync().then((loaded) => {
+      if (cancelled) return;
+      customReposHydratedRef.current = true;
+      if (loaded.length > 0) {
+        setCustomRepos(loaded);
+        customReposRef.current = loaded;
+        setOnboardingOpen(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     customReposRef.current = customRepos;
+    if (!customReposHydratedRef.current) {
+      return;
+    }
+    void saveCustomReposAsync(customRepos);
   }, [customRepos]);
 
   useEffect(() => {
@@ -1569,6 +1589,12 @@ export function App() {
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden bg-slate-50 text-slate-900 dark:bg-[#09090B] dark:text-zinc-50 md:flex-row">
+      <div
+        aria-hidden="true"
+        data-status-bar-mask="true"
+        style={{ height: 'var(--safe-top)' }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-40 bg-slate-50 dark:bg-[#09090B]"
+      />
       {toast && (
         <div
           style={{ top: 'calc(0.75rem + var(--safe-top))' }}

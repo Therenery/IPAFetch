@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import type { FormEvent, MutableRefObject } from 'react';
 import {
   AlertCircle,
@@ -150,6 +150,9 @@ export function ReposTab({
   const [batchResult, setBatchResult] = useState<BatchImportResult | null>(null);
   const [selectedRepoId, setSelectedRepoId] = useState<string | null>(null);
   const [appQuery, setAppQuery] = useState('');
+  const REPO_APPS_BATCH_SIZE = 48;
+  const [visibleAppCount, setVisibleAppCount] = useState(REPO_APPS_BATCH_SIZE);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [refreshingUrl, setRefreshingUrl] = useState<string | null>(null);
 
   const [packPanel, setPackPanel] = useState<'import' | 'export' | null>(null);
@@ -248,6 +251,31 @@ export function ReposTab({
       return tokens.every((token) => haystack.includes(token));
     });
   }, [selectedRepo, appQuery]);
+
+  useEffect(() => {
+    setVisibleAppCount(REPO_APPS_BATCH_SIZE);
+  }, [selectedRepoId, appQuery]);
+
+  const visibleRepoApps = useMemo(
+    () => filteredRepoApps.slice(0, visibleAppCount),
+    [filteredRepoApps, visibleAppCount]
+  );
+  const hasMoreRepoApps = visibleAppCount < filteredRepoApps.length;
+
+  useEffect(() => {
+    const node = loadMoreRef.current;
+    if (!node || !hasMoreRepoApps || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleAppCount((prev) => Math.min(prev + REPO_APPS_BATCH_SIZE, filteredRepoApps.length));
+        }
+      },
+      { rootMargin: '240px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMoreRepoApps, filteredRepoApps.length]);
 
   const handleCopyCompactKey = async () => {
     const ok = await copyText(shareableCompactKey);
@@ -531,7 +559,7 @@ export function ReposTab({
               </p>
             </div>
           ) : (
-            filteredRepoApps.map((app) => (
+            visibleRepoApps.map((app) => (
               <button
                 key={`${app.bundleIdentifier}-${app.name}`}
                 type="button"
@@ -574,6 +602,21 @@ export function ReposTab({
                 </div>
               </button>
             ))
+          )}
+          {hasMoreRepoApps && (
+            <div ref={loadMoreRef} className="col-span-full flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setVisibleAppCount((prev) =>
+                    Math.min(prev + REPO_APPS_BATCH_SIZE, filteredRepoApps.length)
+                  )
+                }
+                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              >
+                加载更多（剩余 {filteredRepoApps.length - visibleAppCount} 款）
+              </button>
+            </div>
           )}
         </section>
       </div>

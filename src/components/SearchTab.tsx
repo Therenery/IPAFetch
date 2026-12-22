@@ -305,6 +305,18 @@ export function SearchTab({
     };
   }, [apps, discoveredApps, allRepos, tracked, trimmedQuery]);
 
+  const REPO_MATCH_BATCH = 48;
+  const [visibleRepoMatchCount, setVisibleRepoMatchCount] = useState(REPO_MATCH_BATCH);
+
+  useEffect(() => {
+    setVisibleRepoMatchCount(REPO_MATCH_BATCH);
+  }, [trimmedQuery]);
+
+  const visibleRepoMatches = useMemo(
+    () => repoMatches.slice(0, visibleRepoMatchCount),
+    [repoMatches, visibleRepoMatchCount]
+  );
+
   const totalLocalCount =
     catalogMatches.length +
     discoveredMatches.length +
@@ -796,7 +808,7 @@ export function SearchTab({
                   </button>
                 ))}
 
-                {repoMatches.map(({ key, repoName, app }) => (
+                {visibleRepoMatches.map(({ key, repoName, app }) => (
                   <button
                     key={key}
                     type="button"
@@ -834,6 +846,21 @@ export function SearchTab({
                     </div>
                   </button>
                 ))}
+                {visibleRepoMatchCount < repoMatches.length && (
+                  <div className="col-span-full flex justify-center pt-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setVisibleRepoMatchCount((prev) =>
+                          Math.min(prev + REPO_MATCH_BATCH, repoMatches.length)
+                        )
+                      }
+                      className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    >
+                      显示更多软件源结果（剩余 {repoMatches.length - visibleRepoMatchCount} 款）
+                    </button>
+                  </div>
+                )}
 
                 {trackedMatches.map((item) => (
                   <button

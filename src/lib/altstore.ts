@@ -338,6 +338,126 @@ function buildRepoId(identifier: string, sourceUrl: string, overrideId?: string)
   return slug ? `alt-${slug.slice(0, 80)}` : `alt-${Date.now()}`;
 }
 
+
+function parseVersionSegments(ver: string): number[] {
+  const cleaned = ver.trim().replace(/^v/i, '');
+  const parts = cleaned.match(/\d+/g);
+  return parts ? parts.map((n) => Number.parseInt(n, 10)) : [];
+}
+
+function compareVersionsDesc(a: AltStoreVersion, b: AltStoreVersion): number {
+  const segA = parseVersionSegments(a.version || '');
+  const segB = parseVersionSegments(b.version || '');
+  const len = Math.max(segA.length, segB.length);
+  for (let i = 0; i < len; i++) {
+    const va = segA[i] ?? 0;
+    const vb = segB[i] ?? 0;
+    if (va !== vb) {
+      return vb - va;
+    }
+  }
+  const timeA = a.date ? Date.parse(a.date) : 0;
+  const timeB = b.date ? Date.parse(b.date) : 0;
+  if (Number.isFinite(timeA) && Number.isFinite(timeB) && timeA !== timeB) {
+    return timeB - timeA;
+  }
+  return (b.version || '').localeCompare(a.version || '');
+}
+
+export function foldRepoAppsByBundleId(apps: AltStoreApp[]): AltStoreApp[] {
+  if (apps.length <= 1) {
+    return apps;
+  }
+  const groups = new Map<string, AltStoreApp[]>();
+  for (const app of apps) {
+    const rawBundle = (app.bundleIdentifier || '').trim().toLowerCase();
+    const key =
+      rawBundle && !rawBundle.startsWith('unknown.')
+        ? `bundle::${rawBundle}`
+        : `name::${(app.name || '').trim().toLowerCase()}`;
+    const list = groups.get(key);
+    if (list) {
+      list.push(app);
+    } else {
+      groups.set(key, [app]);
+    }
+  }
+
+  const folded: AltStoreApp[] = [];
+  for (const list of groups.values()) {
+    if (list.length === 1) {
+      const single = list[0];
+      const sorted = single.versions.length > 1
+        ? [...single.versions].sort(compareVersionsDesc)
+        : single.versions;
+      folded.push(sorted === single.versions ? single : { ...single, versions: sorted });
+      continue;
+    }
+
+    const versionMap = new Map<string, AltStoreVersion>();
+    let bestIcon = '';
+    let bestDesc = '';
+    let bestDev = '';
+    let bestTint: string | undefined;
+    let bestName = '';
+    let bestBundle = '';
+
+    for (const item of list) {
+      if (!bestName && item.name) bestName = item.name;
+      if (!bestBundle && item.bundleIdentifier) bestBundle = item.bundleIdentifier;
+      if (!bestIcon && item.iconURL) bestIcon = item.iconURL;
+      if (item.localizedDescription && item.localizedDescription.length > bestDesc.length) {
+        bestDesc = item.localizedDescription;
+      }
+      if ((!bestDev || bestDev === '未知开发者') && item.developerName) {
+        bestDev = item.developerName;
+      }
+      if (!bestTint && item.tintColor) bestTint = item.tintColor;
+
+      const entries: AltStoreVersion[] =
+        item.versions && item.versions.length > 0
+          ? item.versions
+          : [
+              {
+                version: item.version,
+                date: item.versionDate,
+                localizedDescription: item.versionDescription || item.localizedDescription,
+                downloadURL: item.downloadURL,
+                size: item.size,
+              },
+            ];
+
+      for (const v of entries) {
+        if (!v.downloadURL) continue;
+        const vKey = `${(v.version || '').trim().toLowerCase()}|${v.downloadURL.trim().toLowerCase()}`;
+        const existing = versionMap.get(vKey);
+        if (!existing || (v.size > existing.size) || (!existing.date && v.date)) {
+          versionMap.set(vKey, v);
+        }
+      }
+    }
+
+    const mergedVersions = Array.from(versionMap.values()).sort(compareVersionsDesc);
+    const newest = mergedVersions[0];
+    const base = list[0];
+    folded.push({
+      bundleIdentifier: bestBundle || base.bundleIdentifier,
+      name: bestName || base.name,
+      developerName: bestDev || base.developerName || '未知开发者',
+      localizedDescription: bestDesc || base.localizedDescription,
+      iconURL: bestIcon || base.iconURL,
+      tintColor: bestTint ?? base.tintColor,
+      version: newest?.version || base.version,
+      versionDate: newest?.date ?? base.versionDate,
+      versionDescription: newest?.localizedDescription || base.versionDescription,
+      downloadURL: newest?.downloadURL || base.downloadURL,
+      size: newest?.size ?? base.size,
+      versions: mergedVersions.length > 0 ? mergedVersions : base.versions,
+    });
+  }
+  return folded;
+}
+
 export function normalizeAltStoreJson(
   raw: unknown,
   sourceUrl: string,
@@ -346,9 +466,11 @@ export function normalizeAltStoreJson(
   const cleanedSourceUrl = sourceUrl.trim();
 
   if (Array.isArray(raw)) {
-    const apps = raw
-      .map((entry) => normalizePlayCoverItem(entry) ?? normalizeAppItem(entry))
-      .filter((entry): entry is AltStoreApp => entry !== null);
+    const apps = foldRepoAppsByBundleId(
+      raw
+        .map((entry) => normalizePlayCoverItem(entry) ?? normalizeAppItem(entry))
+        .filter((entry): entry is AltStoreApp => entry !== null)
+    );
 
     if (apps.length === 0) {
       throw new Error('列表格式源数据中未找到包含有效下载链接的应用');
@@ -394,6 +516,7 @@ export function normalizeAltStoreJson(
       }
     }
     if (scarletApps.length > 0) {
+      const foldedScarlet = foldRepoAppsByBundleId(scarletApps);
       const repoName =
         cleanString(meta?.name) ||
         cleanString(scarletMeta.repoName, cleanString(scarletMeta.name, deriveSourceDisplayName(cleanedSourceUrl, 'Scarlet 软件源')));
@@ -411,8 +534,8 @@ export function normalizeAltStoreJson(
         website: isHttpUrl(scarletMeta.website) ? scarletMeta.website.trim() : undefined,
         isPreset: meta?.isPreset ?? false,
         updatedAt: new Date().toISOString(),
-        appsCount: scarletApps.length,
-        apps: scarletApps,
+        appsCount: foldedScarlet.length,
+        apps: foldedScarlet,
         fetchStatus: 'ok',
       };
     }
@@ -433,9 +556,11 @@ export function normalizeAltStoreJson(
   }
 
   const usesAlternateList = !Array.isArray(obj.apps);
-  const apps = rawList
-    .map((entry) => (usesAlternateList ? normalizePlayCoverItem(entry) ?? normalizeAppItem(entry) : normalizeAnyAppItem(entry)))
-    .filter((entry): entry is AltStoreApp => entry !== null);
+  const apps = foldRepoAppsByBundleId(
+    rawList
+      .map((entry) => (usesAlternateList ? normalizePlayCoverItem(entry) ?? normalizeAppItem(entry) : normalizeAnyAppItem(entry)))
+      .filter((entry): entry is AltStoreApp => entry !== null)
+  );
 
   if (apps.length === 0) {
     throw new Error('该软件源中未找到包含有效下载链接的应用');
