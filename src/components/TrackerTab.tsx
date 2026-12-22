@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, MutableRefObject } from 'react';
 import {
-  ArrowUpCircle,
+  ArrowDown,
   Download,
   KeyRound,
   Loader2,
@@ -21,6 +21,7 @@ import {
   subscribeRateLimit,
 } from '../lib/github';
 import { clearGitHubPat, loadGitHubPat, saveGitHubPat } from '../lib/storage';
+import { usePullToRefresh } from '../lib/usePullToRefresh';
 import { AppIcon } from './AppIcon';
 
 interface TrackerTabProps {
@@ -162,8 +163,60 @@ export function TrackerTab({
     inputRef.current?.focus();
   };
 
+  const pull = usePullToRefresh({
+    onRefresh: async () => {
+      if (tracked.length === 0 || checkingRepoId) {
+        return;
+      }
+      await onCheckUpdates(true);
+    },
+    externalRefreshing: checking,
+    disabled: Boolean(checkingRepoId),
+    thresholdPx: 52,
+    maxPullPx: 76,
+    damping: 0.52,
+  });
+
+  const indicatorHeight = pull.isRefreshing ? 44 : pull.pullDistance;
+  const pullStatusText = pull.isRefreshing
+    ? checkProgress
+      ? `正在检查 ${checkProgress.current}/${checkProgress.total}...`
+      : '正在检查更新...'
+    : pull.hasTriggeredThreshold
+      ? '释放立即检查'
+      : '下拉检查全部订阅';
+
   return (
-    <div className="flex flex-col">
+    <div
+      className="flex flex-col"
+      data-tracker-root="true"
+      data-pull-state={pull.isRefreshing ? 'refreshing' : pull.isPulling ? 'pulling' : 'idle'}
+      {...pull.bindTouch}
+    >
+      <div
+        aria-live="polite"
+        data-tracker-pull-indicator="true"
+        style={{ height: `${indicatorHeight}px` }}
+        className={`flex items-center justify-center overflow-hidden ${
+          pull.isPulling ? '' : 'transition-[height] duration-200 ease-out'
+        }`}
+      >
+        {(pull.isRefreshing || pull.pullDistance > 6) && (
+          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
+            {pull.isRefreshing ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500 dark:text-blue-400" />
+            ) : (
+              <ArrowDown
+                className={`h-3.5 w-3.5 text-blue-500 transition-transform duration-150 dark:text-blue-400 ${
+                  pull.hasTriggeredThreshold ? 'rotate-180' : ''
+                }`}
+              />
+            )}
+            <span>{pullStatusText}</span>
+          </div>
+        )}
+      </div>
+
       <header className="px-4 pt-3 pb-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -414,12 +467,6 @@ export function TrackerTab({
                       <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-zinc-50">
                         {item.name}
                       </h3>
-                      {item.hasUpdate && (
-                        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
-                          <ArrowUpCircle className="h-3 w-3" />
-                          有新版本
-                        </span>
-                      )}
                     </div>
 
                     <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500 dark:text-zinc-400">
@@ -428,7 +475,9 @@ export function TrackerTab({
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-400 dark:text-zinc-500">
                       <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {item.version || '未知版本'}
+                        {item.hasUpdate && item.latestVersion
+                          ? `${item.version || '未知版本'} → ${item.latestVersion}`
+                          : item.version || '未知版本'}
                       </span>
                       <span>上次检查 {formatRelativeTime(item.lastCheckedAt)}</span>
                       <span>

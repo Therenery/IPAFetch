@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { TouchEvent } from 'react';
 import {
   AlertCircle,
   ArrowDown,
@@ -34,6 +33,7 @@ import type { FeedItem } from '../lib/feed';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { exploreGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
 import { hasNativeSettingsBridge, openNativeSettings } from '../lib/nativeBridge';
+import { usePullToRefresh } from '../lib/usePullToRefresh';
 import { ALL_OPEN_SOURCE_CHANNEL_IDS, OPEN_SOURCE_CHANNELS } from '../lib/storage';
 import type { OpenSourceChannelId } from '../lib/storage';
 import { AppIcon } from './AppIcon';
@@ -64,9 +64,6 @@ const COMPAT_WEIGHT: Record<CompatibilityStatus, number> = {
 };
 
 const BATCH_SIZE = 12;
-const PULL_DAMPING = 0.5;
-const PULL_MAX_PX = 72;
-const PULL_TRIGGER_PX = 54;
 const EXPLORE_MAX_PAGE = 10;
 
 const EMPTY_DISCOVERED_APPS: AppEntry[] = [];
@@ -296,13 +293,6 @@ export function DiscoverTab({
   const [shuffleSeed, setShuffleSeed] = useState<number>(() => (Date.now() & 0xfffffff) || 1);
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
 
-  // 顶部下拉刷新状态
-  const [pullDistance, setPullDistance] = useState(0);
-  const [isPulling, setIsPulling] = useState(false);
-  const pullStartYRef = useRef(0);
-  const pullActiveRef = useRef(false);
-  const pullDistanceRef = useRef(0);
-
   // 横向筛选栏滚动状态
   const filterScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -375,59 +365,25 @@ export function DiscoverTab({
     [activeFilter, bumpShuffleSeed]
   );
 
-  const handleTriggerRefresh = useCallback(() => {
-    if (refreshing) return;
+  const performDiscoverRefresh = useCallback(async () => {
     if (activeFilter === '探索') {
       bumpShuffleSeed();
     }
-    void onRefresh();
-  }, [refreshing, activeFilter, bumpShuffleSeed, onRefresh]);
+    await Promise.resolve(onRefresh());
+  }, [activeFilter, bumpShuffleSeed, onRefresh]);
 
-  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    if (refreshing || event.touches.length !== 1) return;
-    const scrollParent = event.currentTarget.closest('main');
-    const scrollTop = scrollParent ? scrollParent.scrollTop : window.scrollY;
-    if (scrollTop > 2) return;
-    pullStartYRef.current = event.touches[0].clientY;
-    pullActiveRef.current = true;
-    pullDistanceRef.current = 0;
-  };
+  const pull = usePullToRefresh({
+    onRefresh: performDiscoverRefresh,
+    externalRefreshing: refreshing,
+    thresholdPx: 52,
+    maxPullPx: 76,
+    damping: 0.52,
+  });
 
-  const handleTouchMove = (event: TouchEvent<HTMLDivElement>) => {
-    if (!pullActiveRef.current || refreshing || event.touches.length !== 1) return;
-    const scrollParent = event.currentTarget.closest('main');
-    const scrollTop = scrollParent ? scrollParent.scrollTop : window.scrollY;
-    if (scrollTop > 2) {
-      pullActiveRef.current = false;
-      pullDistanceRef.current = 0;
-      setPullDistance(0);
-      setIsPulling(false);
-      return;
-    }
-    const delta = event.touches[0].clientY - pullStartYRef.current;
-    if (delta <= 0) {
-      pullDistanceRef.current = 0;
-      setPullDistance(0);
-      setIsPulling(false);
-      return;
-    }
-    const damped = Math.min(PULL_MAX_PX, delta * PULL_DAMPING);
-    pullDistanceRef.current = damped;
-    setPullDistance(damped);
-    setIsPulling(true);
-  };
-
-  const finishPullGesture = () => {
-    if (!pullActiveRef.current) return;
-    const finalDistance = pullDistanceRef.current;
-    pullActiveRef.current = false;
-    pullDistanceRef.current = 0;
-    setIsPulling(false);
-    setPullDistance(0);
-    if (finalDistance >= PULL_TRIGGER_PX && !refreshing) {
-      handleTriggerRefresh();
-    }
-  };
+  const handleTriggerRefresh = useCallback(() => {
+    if (pull.isRefreshing) return;
+    void pull.triggerRefresh();
+  }, [pull]);
 
   const unifiedFeed = useMemo(
     () => buildUnifiedFeed(apps, presetRepos, customRepos, discoveredApps),
@@ -680,36 +636,36 @@ export function DiscoverTab({
     [onSelectApp, onSelectRepoApp]
   );
 
-  const indicatorHeight = refreshing ? 44 : pullDistance;
-  const pullStatusText = refreshing
+  const indicatorHeight = pull.isRefreshing ? 44 : pull.pullDistance;
+  const pullStatusText = pull.isRefreshing
     ? '正在刷新...'
-    : pullDistance >= PULL_TRIGGER_PX
+    : pull.hasTriggeredThreshold
       ? '松开立即刷新'
       : '下拉刷新';
 
   return (
     <div
       className="flex flex-col"
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={finishPullGesture}
-      onTouchCancel={finishPullGesture}
+      data-discover-root="true"
+      data-pull-state={pull.isRefreshing ? 'refreshing' : pull.isPulling ? 'pulling' : 'idle'}
+      {...pull.bindTouch}
     >
       <div
         aria-live="polite"
+        data-discover-pull-indicator="true"
         style={{ height: `${indicatorHeight}px` }}
         className={`flex items-center justify-center overflow-hidden ${
-          isPulling ? '' : 'transition-[height] duration-200 ease-out'
+          pull.isPulling ? '' : 'transition-[height] duration-200 ease-out'
         }`}
       >
-        {(refreshing || pullDistance > 6) && (
+        {(pull.isRefreshing || pull.pullDistance > 6) && (
           <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
-            {refreshing ? (
+            {pull.isRefreshing ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500 dark:text-blue-400" />
             ) : (
               <ArrowDown
                 className={`h-3.5 w-3.5 text-blue-500 transition-transform duration-150 dark:text-blue-400 ${
-                  pullDistance >= PULL_TRIGGER_PX ? 'rotate-180' : ''
+                  pull.hasTriggeredThreshold ? 'rotate-180' : ''
                 }`}
               />
             )}

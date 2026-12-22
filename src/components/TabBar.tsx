@@ -26,7 +26,6 @@ const TABS: TabItem[] = [
 interface TabBarProps {
   activeTab: TabId;
   onChange: (tab: TabId) => void;
-  hasUpdates?: boolean;
   onOpenGuide?: () => void;
   hasNativeSettings?: boolean;
   onOpenNativeSettings?: () => void;
@@ -36,7 +35,6 @@ interface TabBarProps {
 export function TabBar({
   activeTab,
   onChange,
-  hasUpdates = false,
   onOpenGuide,
   hasNativeSettings = false,
   onOpenNativeSettings,
@@ -66,7 +64,6 @@ export function TabBar({
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
-              const showDot = tab.id === 'tracker' && hasUpdates;
 
               return (
                 <button
@@ -80,15 +77,7 @@ export function TabBar({
                       : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >
-                  <span className="relative">
-                    <Icon className="h-[21px] w-[21px]" strokeWidth={isActive ? 2.4 : 1.9} />
-                    {showDot && (
-                      <span
-                        className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-zinc-950"
-                        aria-label="有新版本更新"
-                      />
-                    )}
-                  </span>
+                  <Icon className="h-[21px] w-[21px]" strokeWidth={isActive ? 2.4 : 1.9} />
                   <span className={`text-[11px] leading-none ${isActive ? 'font-semibold' : 'font-medium'}`}>
                     {tab.label}
                   </span>
@@ -156,7 +145,6 @@ export function TabBar({
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
-              const showDot = tab.id === 'tracker' && hasUpdates;
 
               return (
                 <button
@@ -170,15 +158,7 @@ export function TabBar({
                       : 'font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
-                  <span className="relative shrink-0">
-                    <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.4 : 1.9} />
-                    {showDot && (
-                      <span
-                        className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-zinc-950"
-                        aria-label="有新版本更新"
-                      />
-                    )}
-                  </span>
+                  <Icon className="h-[19px] w-[19px] shrink-0" strokeWidth={isActive ? 2.4 : 1.9} />
                   <span className="truncate">{tab.label}</span>
                 </button>
               );
@@ -224,7 +204,6 @@ export function TabBar({
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
-            const showDot = tab.id === 'tracker' && hasUpdates;
 
             return (
               <button
@@ -238,15 +217,7 @@ export function TabBar({
                     : 'text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200'
                 }`}
               >
-                <span className="relative">
-                  <Icon className="h-[21px] w-[21px]" strokeWidth={isActive ? 2.4 : 1.9} />
-                  {showDot && (
-                    <span
-                      className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-zinc-950"
-                      aria-label="有新版本更新"
-                    />
-                  )}
-                </span>
+                <Icon className="h-[21px] w-[21px]" strokeWidth={isActive ? 2.4 : 1.9} />
                 <span className={`text-[11px] leading-none ${isActive ? 'font-semibold' : 'font-medium'}`}>
                   {tab.label}
                 </span>

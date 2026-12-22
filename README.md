@@ -5,7 +5,6 @@
 ## 在线地址与下载
 
 - 在线网页版：`https://therenery.github.io/IPAFetch/`
-- 官方标准软件源：`https://therenery.github.io/IPAFetch/source.json`
 - 最新 Release：`https://github.com/Therenery/IPAFetch/releases/latest`
 - 安卓伴侣壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.1/IPAFetch-android-v0.6.1.apk`
 - iOS 与 iPadOS 无签名壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.1/IPAFetch-unsigned-v0.6.1.ipa`
@@ -18,10 +17,10 @@
 - **万能整段文本提取**：可从夹杂中文说明与换行的分享文本中提取 `altstore://`、`sidestore://`、`trollapps://`、`feather://`、`scarlet://`、`esign://`、`ksign://`、`gbox://`、`ipafetch://` 协议链接、`source[...]` 口令、`IPAFETCH:` 紧凑口令、Base64 源列表及裸露 GitHub 仓库地址。
 - **`ipafetch://` 一键深链与安全确认**：支持 `ipafetch://subscribe?url=...`、`ipafetch://import?key=...`、`ipafetch://add-repo?url=...` 与同名网页查询参数；所有深链与剪贴板导入在写入本地前均会弹出确认框。
 - **Obtainium 式防限流追踪**：支持单条查新、15 分钟冷却队列、`ETag` 304 条件请求与可选本地 GitHub Token。
-- **详情页下拉实时查新**：从发现、搜索、软件源或追踪页打开详情弹窗后，均可下拉或点击右上角刷新图标实时检查最新版本。
+- **详情页与追踪页下拉刷新**：发现页、追踪订阅页以及应用与更新详情弹窗均统一使用无锁死阻尼下拉刷新，支持连续多次触发；追踪页下拉会强制检查全部订阅并复用 `ETag` 304 条件请求与限流保护。
 - **逐级返回栈与双击防误退**：前端统一协调关闭弹窗、返回子视图与切换首页；安卓端拦截系统返回键并在首页根部启用 2 秒内双击退出提示。
 - **iDroid 双通道落盘与沙盒预警**：安卓伴侣壳优先尝试移交 `dev.idroid.panel` 导入，异常时降级至共享与选择器，同时提供保存至系统 `Downloads/IPAFetch/` 的次级按钮；对依赖系统级权限或注入的工具在 iDroid 环境下给出琥珀色预警。
-- **自动更新与自身标准源**：PWA 启用 `autoUpdate` 与新版自动接管；仓库每日自动同步更新 `public/source.json`，可直接在 TrollApps、AltStore、SideStore、Feather 或 ESign 中订阅更新。
+- **PWA 自动更新**：前端启用 `autoUpdate` 与新版 Service Worker 自动接管重载，确保网页版及时同步最新版本。
 
 ## 目录结构
 

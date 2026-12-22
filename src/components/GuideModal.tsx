@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import {
   BookmarkCheck,
-  Check,
   Compass,
-  Copy,
   ExternalLink,
   GitBranch,
   Layers,
@@ -13,8 +11,6 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-
-const OFFICIAL_SOURCE_URL = 'https://therenery.github.io/IPAFetch/source.json';
 
 interface GuideModalProps {
   open: boolean;
@@ -108,38 +104,6 @@ export function GuideModal({
   checkingUpdate,
   onOpenOnboarding,
 }: GuideModalProps) {
-  const [copiedSource, setCopiedSource] = useState(false);
-
-  const handleCopyOfficialSource = async () => {
-    let ok = false;
-    if (navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(OFFICIAL_SOURCE_URL);
-        ok = true;
-      } catch {
-        ok = false;
-      }
-    }
-    if (!ok) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = OFFICIAL_SOURCE_URL;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-      } catch {
-        ok = false;
-      }
-    }
-    if (ok) {
-      setCopiedSource(true);
-      window.setTimeout(() => setCopiedSource(false), 1800);
-    }
-  };
-
   useEffect(() => {
     if (!open) return;
 
@@ -278,41 +242,6 @@ export function GuideModal({
                 <p className="mt-1">
                   切换到追踪标签页，粘贴 GitHub 仓库链接或所有者加仓库名格式，应用会自动抓取最新 Release 并记录版本状态。之后点一次检查更新就能获知哪些项目发布了新包，数据保存在本地浏览器，可随时导出 JSON 备份。
                 </p>
-              </div>
-            </div>
-          </section>
-
-          <section>
-            <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-slate-500 dark:text-zinc-400">
-              <Layers className="h-3.5 w-3.5" />
-              订阅 IPAFetch 官方软件源
-            </h3>
-            <div className="rounded-2xl bg-slate-50 p-3.5 ring-1 ring-slate-200/70 dark:bg-zinc-800/60 dark:ring-zinc-800">
-              <p className="text-xs leading-relaxed text-slate-600 dark:text-zinc-300">
-                在 TrollApps、AltStore、SideStore、Feather 或 ESign 中粘贴以下地址，即可自动接收 IPAFetch 更新。
-              </p>
-              <div className="mt-2.5 flex items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200/90 dark:bg-zinc-900 dark:ring-zinc-700">
-                <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-slate-700 dark:text-zinc-200">
-                  {OFFICIAL_SOURCE_URL}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void handleCopyOfficialSource()}
-                  data-copy-official-source="true"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-700 active:scale-95 dark:bg-blue-500 dark:hover:bg-blue-400"
-                >
-                  {copiedSource ? (
-                    <>
-                      <Check className="h-3 w-3" />
-                      <span>已复制</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3 w-3" />
-                      <span>复制源地址</span>
-                    </>
-                  )}
-                </button>
               </div>
             </div>
           </section>

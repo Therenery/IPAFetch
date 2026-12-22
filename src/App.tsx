@@ -297,6 +297,20 @@ export function App() {
     }
   }, []);
 
+  const hasTimeout = <T,>(promise: Promise<T>, ms: number, fallback: T): Promise<T> =>
+    new Promise<T>((resolve) => {
+      const timer = window.setTimeout(() => resolve(fallback), ms);
+      promise
+        .then((val) => {
+          window.clearTimeout(timer);
+          resolve(val);
+        })
+        .catch(() => {
+          window.clearTimeout(timer);
+          resolve(fallback);
+        });
+    });
+
   const handleRefreshDiscover = useCallback(async (): Promise<number> => {
     if (refreshingDiscoverRef.current) {
       return buildUnifiedFeed(
@@ -339,10 +353,10 @@ export function App() {
       };
 
       const [nextApps, nextPresetRepos, nextCustomRepos, nextDiscoveredApps] = await Promise.all([
-        fetchCatalog(true),
-        fetchPresetRepos(true),
-        refreshCustomSilent(),
-        fetchDiscoveredApps(true),
+        hasTimeout(fetchCatalog(true), 12_000, appsRef.current),
+        hasTimeout(fetchPresetRepos(true), 12_000, presetReposRef.current),
+        hasTimeout(refreshCustomSilent(), 12_000, customSnapshot),
+        hasTimeout(fetchDiscoveredApps(true), 12_000, discoveredAppsRef.current),
       ]);
 
       const count = buildUnifiedFeed(
@@ -572,10 +586,6 @@ export function App() {
 
   const trackedRepoNames = useMemo(() => {
     return new Set(tracked.map((item) => item.repo.toLowerCase()));
-  }, [tracked]);
-
-  const hasUpdates = useMemo(() => {
-    return tracked.some((item) => Boolean(item.hasUpdate));
   }, [tracked]);
 
   const handleSelectRepoApp = useCallback((app: AltStoreApp, repoName: string) => {
@@ -1737,7 +1747,6 @@ export function App() {
       <TabBar
         activeTab={activeTab}
         onChange={setActiveTab}
-        hasUpdates={hasUpdates}
         onOpenGuide={() => setGuideOpen(true)}
         hasNativeSettings={hasNativeSettingsBridge()}
         onOpenNativeSettings={() => openNativeSettings()}
