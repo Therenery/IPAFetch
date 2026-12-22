@@ -3,6 +3,8 @@ package com.therenery.ipafetch
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
+import android.content.ClipboardManager
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,6 +12,8 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.text.InputType
 import android.util.TypedValue
 import android.view.ViewGroup
@@ -71,6 +75,9 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var safeBottomPx = 0
     @Volatile private var safeLeftPx = 0
     @Volatile private var safeRightPx = 0
+    @Volatile private var pendingDeepLink: String? = null
+    private var webPageReady = false
+    private var lastClipboardCandidate: String? = null
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -139,7 +146,23 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
+        captureDeepLink(intent)
         webView.loadUrl(getServerUrl())
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureDeepLink(intent)
+        dispatchPendingDeepLink()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        dispatchPendingDeepLink()
+        if (webPageReady) {
+            window.decorView.postDelayed({ checkClipboardForSourceCandidate() }, 250L)
+        }
     }
 
     override fun onDestroy() {
@@ -207,7 +230,9 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                webPageReady = true
                 injectSafeAreaInsets()
+                dispatchPendingDeepLink()
             }
         }
 
@@ -308,6 +333,219 @@ class MainActivity : AppCompatActivity() {
             cleanUrl.endsWith(".ipa") ||
             cleanUrl.endsWith(".tipa") ||
             cleanUrl.endsWith(".apk")
+    }
+
+    private fun captureDeepLink(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme?.equals("ipafetch", ignoreCase = true) == true) {
+            pendingDeepLink = data.toString()
+        }
+    }
+
+    private fun dispatchPendingDeepLink() {
+        val deepLink = pendingDeepLink ?: return
+        if (!webPageReady || activityDestroyed.get() || !::webView.isInitialized) return
+        val jsonLiteral = JSONObject.quote(deepLink)
+        val script = """
+            (function(){
+              var link = $jsonLiteral;
+              window.__IPAFETCH_PENDING_DEEPLINK__ = link;
+              window.dispatchEvent(new CustomEvent('ipafetch-deeplink', { detail: link }));
+            })();
+        """.trimIndent()
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                pendingDeepLink = null
+                webView.evaluateJavascript(script, null)
+            }
+        }
+    }
+
+    private fun readClipboardTextInternal(): String {
+        return try {
+            val manager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            val clip = manager?.primaryClip ?: return ""
+            if (clip.itemCount <= 0) return ""
+            clip.getItemAt(0)?.coerceToText(this)?.toString()?.trim().orEmpty()
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    private fun isClipboardSourceCandidate(text: String): Boolean {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty() || trimmed.length > 50_000) return false
+        val lower = trimmed.lowercase(Locale.ROOT)
+        if (lower.startsWith("ipafetch://")) return true
+        if (lower.startsWith("ipafetch:")) return true
+        if (lower.startsWith("source[") && trimmed.endsWith("]")) return true
+        if (!trimmed.contains(Regex("\\s")) && (lower.startsWith("http://") || lower.startsWith("https://"))) {
+            val clean = lower.substringBefore('?').substringBefore('#')
+            if (clean.endsWith(".json") ||
+                lower.contains("altstore") ||
+                lower.contains("sidestore") ||
+                lower.contains("trollapps") ||
+                lower.contains("playcover")
+            ) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun checkClipboardForSourceCandidate() {
+        if (activityDestroyed.get() || isFinishing || isDestroyed || !::webView.isInitialized) return
+        val text = readClipboardTextInternal()
+        if (!isClipboardSourceCandidate(text)) return
+        if (text == lastClipboardCandidate) return
+        lastClipboardCandidate = text
+        val jsonLiteral = JSONObject.quote(text)
+        val script = """
+            (function(){
+              window.dispatchEvent(new CustomEvent('ipafetch-clipboard-candidate', { detail: $jsonLiteral }));
+            })();
+        """.trimIndent()
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                webView.evaluateJavascript(script, null)
+            }
+        }
+    }
+
+    private fun startPublicDownload(url: String, rawFilename: String) {
+        val safeName = sanitizeFileName(rawFilename)
+        val lowerUrl = url.lowercase(Locale.ROOT)
+        if (!lowerUrl.startsWith("http://") && !lowerUrl.startsWith("https://")) {
+            emitDownloadEvent("error", null, "下载地址协议不受支持", url, safeName, "public", null)
+            return
+        }
+
+        if (!isDownloading.compareAndSet(false, true)) {
+            showToast("当前已有下载任务进行中")
+            return
+        }
+
+        downloadExecutor.execute {
+            var connection: HttpURLConnection? = null
+            var mediaStoreUri: Uri? = null
+            try {
+                emitDownloadEvent("progress", 0, "正在连接下载地址", url, safeName, "public", null)
+                connection = openConnectionWithRedirects(url)
+
+                val code = connection.responseCode
+                if (code !in 200..299) {
+                    throw IllegalStateException("服务器返回状态码 $code")
+                }
+
+                val totalBytes = connection.contentLengthLong
+                val relativeDisplayPath = "Downloads/IPAFetch/$safeName"
+                var savedDisplayPath = relativeDisplayPath
+                var downloadedBytes = 0L
+                var lastReportTime = 0L
+                var lastReportPercent = -1
+
+                val outputStream = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val values = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                        put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
+                        put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/IPAFetch")
+                        put(MediaStore.Downloads.IS_PENDING, 1)
+                    }
+                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                        ?: throw IllegalStateException("无法创建下载目录文件")
+                    mediaStoreUri = uri
+                    contentResolver.openOutputStream(uri)
+                        ?: throw IllegalStateException("无法写入下载目录文件")
+                } else {
+                    val publicBase = try {
+                        @Suppress("DEPRECATION")
+                        File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "IPAFetch")
+                    } catch (_: Exception) {
+                        File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "IPAFetch")
+                    }
+                    val targetDir = if (publicBase.exists() || publicBase.mkdirs()) {
+                        publicBase
+                    } else {
+                        val fallback = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "IPAFetch")
+                        fallback.mkdirs()
+                        savedDisplayPath = fallback.absolutePath + "/$safeName"
+                        fallback
+                    }
+                    val targetFile = File(targetDir, safeName)
+                    FileOutputStream(targetFile)
+                }
+
+                BufferedInputStream(connection.inputStream, BUFFER_SIZE).use { input ->
+                    outputStream.use { output ->
+                        val buffer = ByteArray(BUFFER_SIZE)
+                        while (true) {
+                            if (activityDestroyed.get() || Thread.currentThread().isInterrupted) {
+                                throw InterruptedException("下载已取消")
+                            }
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            output.write(buffer, 0, read)
+                            downloadedBytes += read
+
+                            val now = System.currentTimeMillis()
+                            val percent = if (totalBytes > 0L) {
+                                ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(0, 100)
+                            } else {
+                                null
+                            }
+                            val timeDue = now - lastReportTime >= PROGRESS_INTERVAL_MS
+                            val stepDue = percent != null && percent - lastReportPercent >= PROGRESS_STEP_PERCENT
+                            if (timeDue || stepDue) {
+                                val msg = if (percent != null) {
+                                    "正在保存 $percent%"
+                                } else {
+                                    "已保存 ${formatBytes(downloadedBytes)}"
+                                }
+                                emitDownloadEvent("progress", percent, msg, url, safeName, "public", null)
+                                lastReportTime = now
+                                if (percent != null) {
+                                    lastReportPercent = percent
+                                }
+                            }
+                        }
+                        output.flush()
+                    }
+                }
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && mediaStoreUri != null) {
+                    val completeValues = ContentValues().apply {
+                        put(MediaStore.Downloads.IS_PENDING, 0)
+                    }
+                    contentResolver.update(mediaStoreUri, completeValues, null, null)
+                }
+
+                emitDownloadEvent(
+                    "done",
+                    100,
+                    "已保存至 $savedDisplayPath",
+                    url,
+                    safeName,
+                    "public",
+                    savedDisplayPath
+                )
+                showToast("已保存至 $savedDisplayPath")
+            } catch (e: Exception) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && mediaStoreUri != null) {
+                    try {
+                        contentResolver.delete(mediaStoreUri, null, null)
+                    } catch (_: Exception) {
+                    }
+                }
+                if (!activityDestroyed.get()) {
+                    val reason = e.message?.takeIf { it.isNotBlank() } ?: "保存失败"
+                    emitDownloadEvent("error", null, reason, url, safeName, "public", null)
+                    showToast("保存失败：$reason")
+                }
+            } finally {
+                connection?.disconnect()
+                isDownloading.set(false)
+            }
+        }
     }
 
     private fun injectSafeAreaInsets() {
@@ -663,11 +901,28 @@ class MainActivity : AppCompatActivity() {
 
         val targetPackage = getTargetPackageName()
         if (targetPackage.isNotEmpty()) {
-            val directIntent = Intent(baseIntent).apply {
+            val directViewIntent = Intent(baseIntent).apply {
                 setPackage(targetPackage)
             }
             try {
-                startActivity(directIntent)
+                startActivity(directViewIntent)
+                return
+            } catch (_: ActivityNotFoundException) {
+                // 降级尝试 ACTION_SEND 移交
+            } catch (_: SecurityException) {
+                // 降级尝试 ACTION_SEND 移交
+            } catch (_: Exception) {
+                // 降级尝试 ACTION_SEND 移交
+            }
+
+            val directSendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/octet-stream"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                setPackage(targetPackage)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            try {
+                startActivity(directSendIntent)
                 return
             } catch (_: ActivityNotFoundException) {
                 showToast("未找到指定包名，切换为系统选择")
@@ -693,7 +948,9 @@ class MainActivity : AppCompatActivity() {
         progress: Int?,
         message: String?,
         url: String,
-        filename: String
+        filename: String,
+        channel: String = "handoff",
+        savedPath: String? = null
     ) {
         if (activityDestroyed.get()) return
         val payload = JSONObject().apply {
@@ -702,6 +959,8 @@ class MainActivity : AppCompatActivity() {
             if (!message.isNullOrBlank()) put("message", message)
             put("url", url)
             put("filename", filename)
+            put("channel", channel)
+            if (!savedPath.isNullOrBlank()) put("savedPath", savedPath)
         }
         val safeJson = payload.toString()
             .replace("\u2028", "\\u2028")
@@ -764,6 +1023,16 @@ class MainActivity : AppCompatActivity() {
                 "$filename.apk"
             }
             startNativeDownload(url, safeName)
+        }
+
+        @JavascriptInterface
+        fun downloadToPublicDownloads(url: String, filename: String) {
+            startPublicDownload(url, filename)
+        }
+
+        @JavascriptInterface
+        fun readClipboardText(): String {
+            return readClipboardTextInternal()
         }
 
         @JavascriptInterface

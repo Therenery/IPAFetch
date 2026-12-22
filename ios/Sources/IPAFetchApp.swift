@@ -24,6 +24,8 @@ struct IPAFetchApp: App {
     @State private var reloadTrigger = 0
     @State private var downloadBanner: DownloadBannerState?
     @State private var dismissWorkItem: DispatchWorkItem?
+    @State private var pendingDeepLink: String?
+    @State private var deepLinkSeq = 0
 
     var body: some Scene {
         WindowGroup {
@@ -34,6 +36,11 @@ struct IPAFetchApp: App {
                 WebViewContainer(
                     urlString: serverURL,
                     reloadTrigger: reloadTrigger,
+                    pendingDeepLink: pendingDeepLink,
+                    deepLinkSeq: deepLinkSeq,
+                    onDeepLinkDispatched: {
+                        pendingDeepLink = nil
+                    },
                     onOpenSettings: {
                         draftURL = serverURL
                         showSettings = true
@@ -55,6 +62,11 @@ struct IPAFetchApp: App {
             }
             .animation(.easeInOut(duration: 0.2), value: downloadBanner)
             .preferredColorScheme(.dark)
+            .onOpenURL { url in
+                guard url.scheme?.lowercased() == "ipafetch" else { return }
+                pendingDeepLink = url.absoluteString
+                deepLinkSeq &+= 1
+            }
             .sheet(isPresented: $showSettings) {
                 SettingsSheet(
                     draftURL: $draftURL,
@@ -193,8 +205,8 @@ private struct SettingsSheet: View {
 
     private var versionLabel: String {
         let info = Bundle.main.infoDictionary
-        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "0.5.5"
-        let buildVersion = info?["CFBundleVersion"] as? String ?? "10"
+        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "0.6.0"
+        let buildVersion = info?["CFBundleVersion"] as? String ?? "11"
         return "\(shortVersion) 构建 \(buildVersion)"
     }
 

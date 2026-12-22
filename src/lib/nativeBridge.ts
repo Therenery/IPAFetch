@@ -4,11 +4,15 @@ export interface NativeDownloadEvent {
   message?: string;
   url?: string;
   filename?: string;
+  channel?: 'handoff' | 'public';
+  savedPath?: string;
 }
 
 interface IPAFetchAndroidBridge {
   downloadAndOpen: (url: string, filename: string) => void;
   downloadAndInstallApk?: (url: string, filename: string) => void;
+  downloadToPublicDownloads?: (url: string, filename: string) => void;
+  readClipboardText?: () => string;
   getAppVersion?: () => string;
   openSettings?: () => void;
 }
@@ -26,6 +30,7 @@ declare global {
       };
     };
     __ipafetchNativeDownloadCallback?: (event: NativeDownloadEvent | string) => void;
+    __IPAFETCH_PENDING_DEEPLINK__?: string | null;
   }
 }
 
@@ -162,4 +167,38 @@ export function triggerAndroidApkInstall(url: string, filename: string): boolean
   }
   window.IPAFetchAndroid!.downloadAndOpen(url, safeName);
   return true;
+}
+
+export function triggerAndroidPublicDownload(url: string, filename: string): boolean {
+  if (!isAndroidCompanion()) {
+    return false;
+  }
+  if (typeof window.IPAFetchAndroid?.downloadToPublicDownloads !== 'function') {
+    return false;
+  }
+  ensureGlobalCallback();
+  const safeName = filename.trim() || 'app.ipa';
+  window.IPAFetchAndroid.downloadToPublicDownloads(url, safeName);
+  return true;
+}
+
+export async function readClipboardTextSafe(): Promise<string> {
+  if (typeof window === 'undefined') {
+    return '';
+  }
+  if (typeof window.IPAFetchAndroid?.readClipboardText === 'function') {
+    try {
+      return (window.IPAFetchAndroid.readClipboardText() || '').trim();
+    } catch {
+      // 回退到浏览器剪贴板接口
+    }
+  }
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.readText) {
+    try {
+      return (await navigator.clipboard.readText()).trim();
+    } catch {
+      return '';
+    }
+  }
+  return '';
 }

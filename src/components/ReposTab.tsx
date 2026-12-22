@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
+  ClipboardPaste,
   Copy,
   Download,
   FileDown,
@@ -30,7 +31,10 @@ import { batchImportSources } from '../lib/altstore';
 import type { BatchImportResult } from '../lib/altstore';
 import { buildShareableConfigPack, loadConfigPackFromInput } from '../lib/configPack';
 import type { IPAFetchConfigPack } from '../lib/configPack';
+import { parseClipboardSourceCandidate } from '../lib/deepLink';
+import type { ParsedDeepLink } from '../lib/deepLink';
 import { formatBytes, formatRelativeTime } from '../lib/format';
+import { readClipboardTextSafe } from '../lib/nativeBridge';
 import {
   decodeSourceInput,
   detectAndDecodeSourceInput,
@@ -64,6 +68,7 @@ interface ReposTabProps {
     addedBots?: number;
   }>;
   openPackSignal?: number;
+  onRequestConfirmImport?: (link: ParsedDeepLink) => void;
 }
 
 const EMPTY_APP_TEMPLATES: ExternalAppTemplate[] = [];
@@ -133,6 +138,7 @@ export function ReposTab({
   telegramBots = EMPTY_TELEGRAM_BOTS,
   onImportConfigPack,
   openPackSignal = 0,
+  onRequestConfirmImport,
 }: ReposTabProps) {
   const [sourceInput, setSourceInput] = useState('');
   const [adding, setAdding] = useState(false);
@@ -228,6 +234,26 @@ export function ReposTab({
       window.setTimeout(() => setCopiedCompactKey(false), 1800);
     } else {
       onToast('复制失败，请手动选中复制');
+    }
+  };
+
+  const handleReadClipboardImport = async () => {
+    const text = await readClipboardTextSafe();
+    if (!text) {
+      onToast('剪贴板为空或当前浏览器禁止自动读取，请直接粘贴');
+      return;
+    }
+    const candidate = parseClipboardSourceCandidate(text);
+    if (candidate && onRequestConfirmImport) {
+      onRequestConfirmImport(candidate);
+      return;
+    }
+    setSourceInput(text);
+    const decoded = detectAndDecodeSourceInput(text);
+    if (decoded) {
+      onToast(formatDecodedSummary(decoded));
+    } else {
+      onToast('已粘贴剪贴板内容，未识别到标准源格式');
     }
   };
 
@@ -744,10 +770,15 @@ export function ReposTab({
             </div>
           )}
 
-          <div className="mt-2.5 flex items-center justify-between gap-2">
-            <p className="text-[11px] text-slate-400 dark:text-zinc-500">
-              自动识别并去重导入
-            </p>
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => void handleReadClipboardImport()}
+              className="inline-flex shrink-0 items-center justify-center gap-1 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            >
+              <ClipboardPaste className="h-3.5 w-3.5" />
+              <span>从剪贴板导入</span>
+            </button>
             <button
               type="submit"
               disabled={adding}

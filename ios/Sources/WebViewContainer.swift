@@ -21,11 +21,18 @@ struct WebViewContainer: UIViewRepresentable {
 
     let urlString: String
     let reloadTrigger: Int
+    var pendingDeepLink: String? = nil
+    var deepLinkSeq: Int = 0
+    var onDeepLinkDispatched: (() -> Void)? = nil
     var onOpenSettings: (() -> Void)? = nil
     var onDownloadBanner: ((DownloadBannerState?) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onOpenSettings: onOpenSettings, onDownloadBanner: onDownloadBanner)
+        Coordinator(
+            onOpenSettings: onOpenSettings,
+            onDownloadBanner: onDownloadBanner,
+            onDeepLinkDispatched: onDeepLinkDispatched
+        )
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -66,7 +73,13 @@ struct WebViewContainer: UIViewRepresentable {
         context.coordinator.webView = uiView
         context.coordinator.onOpenSettings = onOpenSettings
         context.coordinator.onDownloadBanner = onDownloadBanner
+        context.coordinator.onDeepLinkDispatched = onDeepLinkDispatched
         context.coordinator.injectSafeAreaInsets(into: uiView)
+
+        if let link = pendingDeepLink, deepLinkSeq != context.coordinator.lastDeepLinkSeq {
+            context.coordinator.lastDeepLinkSeq = deepLinkSeq
+            context.coordinator.queueDeepLink(link, into: uiView)
+        }
 
         if context.coordinator.lastLoadedURLString != urlString {
             context.coordinator.lastLoadedURLString = urlString
@@ -117,9 +130,13 @@ struct WebViewContainer: UIViewRepresentable {
         weak var webView: WKWebView?
         var lastLoadedURLString: String?
         var lastReloadTrigger: Int = 0
+        var lastDeepLinkSeq: Int = 0
         var onOpenSettings: (() -> Void)?
         var onDownloadBanner: ((DownloadBannerState?) -> Void)?
+        var onDeepLinkDispatched: (() -> Void)?
 
+        private var pendingDeepLink: String?
+        private var pageLoaded = false
         private var downloadMetas: [ObjectIdentifier: DownloadMeta] = [:]
         private var progressObservations: [ObjectIdentifier: NSKeyValueObservation] = [:]
         private var lastReportedPercent: [ObjectIdentifier: Int] = [:]
@@ -127,11 +144,42 @@ struct WebViewContainer: UIViewRepresentable {
 
         init(
             onOpenSettings: (() -> Void)? = nil,
-            onDownloadBanner: ((DownloadBannerState?) -> Void)? = nil
+            onDownloadBanner: ((DownloadBannerState?) -> Void)? = nil,
+            onDeepLinkDispatched: (() -> Void)? = nil
         ) {
             self.onOpenSettings = onOpenSettings
             self.onDownloadBanner = onDownloadBanner
+            self.onDeepLinkDispatched = onDeepLinkDispatched
             super.init()
+        }
+
+        func queueDeepLink(_ rawURL: String, into webView: WKWebView) {
+            pendingDeepLink = rawURL
+            if pageLoaded {
+                dispatchPendingDeepLink(into: webView)
+            }
+        }
+
+        func dispatchPendingDeepLink(into webView: WKWebView) {
+            guard let link = pendingDeepLink else { return }
+            guard
+                let data = try? JSONSerialization.data(withJSONObject: [link]),
+                let arrJson = String(data: data, encoding: .utf8)
+            else {
+                return
+            }
+            let script = """
+            (function(){
+              var link = (\(arrJson))[0];
+              window.__IPAFETCH_PENDING_DEEPLINK__ = link;
+              window.dispatchEvent(new CustomEvent('ipafetch-deeplink', { detail: link }));
+            })();
+            """
+            DispatchQueue.main.async { [weak self] in
+                self?.pendingDeepLink = nil
+                webView.evaluateJavaScript(script, completionHandler: nil)
+                self?.onDeepLinkDispatched?()
+            }
         }
 
         func injectSafeAreaInsets(into webView: WKWebView, force: Bool = false) {
@@ -168,7 +216,9 @@ struct WebViewContainer: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            pageLoaded = true
             injectSafeAreaInsets(into: webView, force: true)
+            dispatchPendingDeepLink(into: webView)
         }
 
         func cleanupObservations() {
