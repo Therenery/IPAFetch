@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-21T03:59:55.972191Z",
-  "totalCount": 158,
+  "generatedAt": "2026-12-22T05:37:22.408166Z",
+  "totalCount": 159,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -22,7 +22,7 @@
         "侧载"
       ],
       "description": "Turn any webpage/HTML/Vue/React and so on into desktop and mobile app under 5M with easy in few minutes. 轻松将任意网站/HTML/Vue/React等项目构建为轻量级(小于5M)多端桌面应用和手机应用仅需几分钟. https://ppofficial.netlify.app",
-      "stars": 11017,
+      "stars": 11025,
       "iconUrl": "https://avatars.githubusercontent.com/u/48399687?v=4",
       "version": "PakePlus",
       "releaseName": "PakePlus v0.0.1",
@@ -60,7 +60,7 @@
         "侧载"
       ],
       "description": "Free on-device iOS/iPadOS application manager/installer, using certificates part of the Apple Developer Program.",
-      "stars": 5450,
+      "stars": 5459,
       "iconUrl": "https://avatars.githubusercontent.com/u/97859147?v=4",
       "version": "v2.10.1",
       "releaseName": "Feather v2.10.1",
@@ -98,7 +98,7 @@
         "侧载"
       ],
       "description": "iOS / iPadOS 国行 Apple 智能、eSIM 与 MobileGestalt 系统配置工具箱（中英双语 · 防白苹果安全加固版） | Bootloop-Safe iOS / iPadOS MobileGestalt, Apple Intelligence & eSIM Toolbox (EN/ZH)",
-      "stars": 3731,
+      "stars": 3743,
       "iconUrl": "https://avatars.githubusercontent.com/u/354704145?v=4",
       "version": "v1.0.11",
       "releaseName": "Erosion-CN v1.0.11 (Build 36)",
@@ -136,7 +136,7 @@
         "TrollStore"
       ],
       "description": "In-place tweak injection with insert_dylib and ChOma.",
-      "stars": 3731,
+      "stars": 3733,
       "iconUrl": "https://avatars.githubusercontent.com/u/5410705?v=4",
       "version": "v4.4-257",
       "releaseName": "v4.4-257",
@@ -174,18 +174,18 @@
         "侧载"
       ],
       "description": "One-click app installer for Samsung TVs, projectors and smart monitors (Tizen) -Jellyfin, Moonlight, and the whole community catalog.",
-      "stars": 3015,
+      "stars": 3022,
       "iconUrl": "https://avatars.githubusercontent.com/u/253723308?v=4",
       "version": "v3.3.3-beta",
       "releaseName": "v3.3.3-beta",
       "publishedAt": "2026-11-19T17:45:00Z",
       "releaseUrl": "https://github.com/Apps2Samsung/Apps2Samsung/releases/tag/v3.3.3-beta",
-      "releaseNotes": "## 📦 v3.3.3-beta: 2026-12-15\n\n### 🚀 New features\n- Core: typed install failures, so a head can localize them (#1146) (#1151)\n- Desktop: every install signs, the stock Jellyfin build with the shipped certificate (#1148) (#1152)\n- Core: the desktop's recovery paths in PackageInstaller (#1147) (#1154)\n- Desktop: install through Core PackageInstaller, the duplicate flow is gone (#1149) (#1156)\n- Pick up a newer catalog while the app is open (#1157) (#1159)\n- Core: read the end dates of the shipped a...",
+      "releaseNotes": "## 📦 v3.3.3-beta: 2026-12-21\n\n### 🚀 New features\n- Core: typed install failures, so a head can localize them (#1146) (#1151)\n- Desktop: every install signs, the stock Jellyfin build with the shipped certificate (#1148) (#1152)\n- Core: the desktop's recovery paths in PackageInstaller (#1147) (#1154)\n- Desktop: install through Core PackageInstaller, the duplicate flow is gone (#1149) (#1156)\n- Pick up a newer catalog while the app is open (#1157) (#1159)\n- Core: read the end dates of the shipped a...",
       "assets": [
         {
           "name": "Apps2Samsung-v3.3.3-beta-ios-unsigned.ipa",
           "downloadUrl": "https://github.com/Apps2Samsung/Apps2Samsung/releases/download/v3.3.3-beta/Apps2Samsung-v3.3.3-beta-ios-unsigned.ipa",
-          "size": 45544650,
+          "size": 45547296,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -223,6 +223,48 @@
           "name": "TRApp_4.8.2-3712.tipa",
           "downloadUrl": "https://github.com/owngoal-dev/TrollRecorder/releases/download/v4.8.2-3712/TRApp_4.8.2-3712.tipa",
           "size": 16443461,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-huami1314-facet",
+      "name": "Facet",
+      "repo": "huami1314/Facet",
+      "repoUrl": "https://github.com/huami1314/Facet",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "实用工具",
+        "开源"
+      ],
+      "platforms": [
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "iOS Wallet card face, status bar & system customization utility (iOS 26.0–27.4 beta & TrollStore)",
+      "stars": 1708,
+      "iconUrl": "https://avatars.githubusercontent.com/u/99124359?v=4",
+      "version": "v0.2.6",
+      "releaseName": "Facet v0.2.6",
+      "publishedAt": "2026-12-20T17:15:54Z",
+      "releaseUrl": "https://github.com/huami1314/Facet/releases/tag/v0.2.6",
+      "releaseNotes": "English | [简体中文](https://github.com/huami1314/Facet/blob/main/CHANGELOG_ZH-CN.md)\n\n### Switch Operation & Verification Guide (PDF)\n\n- **English**: [`Facet_Switches_Verification_Guide_EN.pdf`](https://github.com/huami1314/Facet/releases/download/v0.2.6/Facet_Switches_Verification_Guide_EN.pdf)\n- **简体中文**: [`Facet_Switches_Verification_Guide_ZH.pdf`](https://github.com/huami1314/Facet/releases/download/v0.2.6/Facet_Switches_Verification_Guide_ZH.pdf)\n\n### Added\n\n- **AirDrop Permanent “Everyone” Mo...",
+      "assets": [
+        {
+          "name": "Facet_0.2.6.ipa",
+          "downloadUrl": "https://github.com/huami1314/Facet/releases/download/v0.2.6/Facet_0.2.6.ipa",
+          "size": 2621336,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "Facet_0.2.6.tipa",
+          "downloadUrl": "https://github.com/huami1314/Facet/releases/download/v0.2.6/Facet_0.2.6.tipa",
+          "size": 2760930,
           "contentType": "application/octet-stream",
           "format": "tipa"
         }
@@ -317,7 +359,7 @@
         "TrollStore"
       ],
       "description": "LocSim, Daemon Manager, Cleaner, ScreenTime Remover and Superviser for TrollStore",
-      "stars": 760,
+      "stars": 761,
       "iconUrl": "https://avatars.githubusercontent.com/u/102235607?v=4",
       "version": "1.1.4",
       "releaseName": "Release 1.1.4",
@@ -394,7 +436,7 @@
         "侧载"
       ],
       "description": "轻哩 LiLite 是面向 iPhone 和 iPad 的哔哩哔哩（B站）第三方客户端。SwiftUI 原生界面，支持 iOS 17+、Liquid Glass 和 mpv / AVPlayer。Native third-party Bilibili client for iOS, on TestFlight.",
-      "stars": 563,
+      "stars": 573,
       "iconUrl": "https://avatars.githubusercontent.com/u/355601557?v=4",
       "version": "v1.0.80",
       "releaseName": "LiLite 1.0.80",
@@ -428,7 +470,7 @@
         "侧载"
       ],
       "description": "Filza Jailed Darksword, support iOS 17.0-26.0.1. This repo open source the tweak inject into the Filza iPA (4.0.0 and back, 4.0.2 seems crash something)",
-      "stars": 551,
+      "stars": 552,
       "iconUrl": "https://avatars.githubusercontent.com/u/79745143?v=4",
       "version": "2.2",
       "releaseName": "FilzaJailedDS 2.2",
@@ -466,7 +508,7 @@
         "侧载"
       ],
       "description": "小浣熊阅读｜免费开源的 iOS / iPadOS 小说与电子书阅读器（Legado / 开源阅读 iOS 版），兼容阅读书源，支持快速搜书、本地 TXT / EPUB、离线听书与多人朗读、有声书、漫画与 WebDAV 同步，支持 TestFlight / IPA / 巨魔安装。Open-source iOS novel & ebook reader compatible with Legado book sources.",
-      "stars": 485,
+      "stars": 489,
       "iconUrl": "https://avatars.githubusercontent.com/u/27661225?v=4",
       "version": "v0.1.26",
       "releaseName": "小浣熊阅读 v0.1.26（构建 41）",
@@ -504,7 +546,7 @@
         "侧载"
       ],
       "description": "LiveContainer 3.8.14 + 补丁版 SideStore 0.7.0 + 内置 StikDebug 3.2.2 / StikJIT 2.0.1 三合一增强版（系统游戏模式、三项内存权限保留、本机无线自配对、零额外 App ID）",
-      "stars": 452,
+      "stars": 467,
       "iconUrl": "https://avatars.githubusercontent.com/u/121560658?v=4",
       "version": "v3.8.15.6-ultimate",
       "releaseName": "LiveContainer 3.8.15 Ultimate (v3.8.15.6-ultimate)",
@@ -584,7 +626,7 @@
         "侧载"
       ],
       "description": "雷鸟 iO / RayNeo iO 非官方 SDK：原生鸿蒙 HarmonyOS SDK/客户端、iOS 客户端及 iOS/Android 官方 App 扩展。自有模型、联网搜索、眼镜导航、录音研究、Codex 与 Web 预览，各平台能力以文档为准。面向开发者，仅供非商业学习研究；只提供源码，不提供 IPA/APK/HAP 或签名包。",
-      "stars": 385,
+      "stars": 386,
       "iconUrl": "https://avatars.githubusercontent.com/u/3039850?v=4",
       "version": "strix-10715-crown2",
       "releaseName": "Strix OS 1.0.7.15 · CROWN2 / iOS 1.0.30（523）",
@@ -596,44 +638,6 @@
           "name": "RayNeo_AI_1.0.30_523_decrypted_unsigned_original.ipa",
           "downloadUrl": "https://github.com/Turbo1123/Turbo-IO/releases/download/strix-10715-crown2/RayNeo_AI_1.0.30_523_decrypted_unsigned_original.ipa",
           "size": 439520445,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-mirazbakis-altload",
-      "name": "AltLoad",
-      "repo": "mirazbakis/AltLoad",
-      "repoUrl": "https://github.com/mirazbakis/AltLoad",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "altserver",
-        "altstore",
-        "exploit",
-        "ios",
-        "ios27",
-        "ipa"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "AltLoad is an app that installs AltStore and SideStore completely on-device.",
-      "stars": 314,
-      "iconUrl": "https://avatars.githubusercontent.com/u/307711826?v=4",
-      "version": "v2.8.0",
-      "releaseName": "AltLoad v2.8.0",
-      "publishedAt": "2026-12-20T10:53:07Z",
-      "releaseUrl": "https://github.com/mirazbakis/AltLoad/releases/tag/v2.8.0",
-      "releaseNotes": "## AltLoad 2.8.0\n\nSigning in to Apple is now more reliable, along with 4 more languages.\n\n### New\n- **Hindi, Bengali, Tamil and Greek.** AltLoad is now in 18 languages. Pick yours in Settings › Language.\n- **Choose when to check for updates.** Settings › Updates turns the automatic check on or off, and has a Check Now button. AltLoad also says when the release you have was updated since you installed it.\n\n### Fixed\n- **503 when signing in.** Apple's sign-in server sometimes answers 503 at random...",
-      "assets": [
-        {
-          "name": "AltLoad.ipa",
-          "downloadUrl": "https://github.com/mirazbakis/AltLoad/releases/download/v2.8.0/AltLoad.ipa",
-          "size": 14289219,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -660,7 +664,7 @@
         "侧载"
       ],
       "description": "TVBox 类空壳聚合播放器 | Flutter 跨平台：Android TV / 电视盒子 / iOS / iPadOS / macOS | 支持羊壳(PeekPro)订阅、M3U/TXT/JSON 直播源、遥控器 D-pad 适配 | 提供 APK / IPA / DMG 下载",
-      "stars": 313,
+      "stars": 319,
       "iconUrl": "https://avatars.githubusercontent.com/u/93894656?v=4",
       "version": "v1.2.10",
       "releaseName": "TVS 1.2.10",
@@ -672,6 +676,82 @@
           "name": "tvs-selfsign-1.2.10.ipa",
           "downloadUrl": "https://github.com/yuluoos/TVBox-tvs/releases/download/v1.2.10/tvs-selfsign-1.2.10.ipa",
           "size": 35825052,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-mirazbakis-altload",
+      "name": "AltLoad",
+      "repo": "mirazbakis/AltLoad",
+      "repoUrl": "https://github.com/mirazbakis/AltLoad",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "altserver",
+        "altstore",
+        "exploit",
+        "ios",
+        "ios27",
+        "ipa"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "AltLoad is an app that installs AltStore and SideStore completely on-device.",
+      "stars": 316,
+      "iconUrl": "https://avatars.githubusercontent.com/u/307711826?v=4",
+      "version": "v2.9.0",
+      "releaseName": "AltLoad v2.9.0",
+      "publishedAt": "2026-12-21T14:14:29Z",
+      "releaseUrl": "https://github.com/mirazbakis/AltLoad/releases/tag/v2.9.0",
+      "releaseNotes": "## AltLoad 2.9.0\n\nChange IPAs before you install them, and use AltLoad in 7 more languages.\n\n### New\n- **Customize an IPA.** Before installing an IPA you added, change its name, icon, bundle ID, version, minimum iOS and appearance, edit its Info.plist and entitlements, take out parts you don't need, and turn Liquid Glass on or off.\n- **Tweaks.** Add `.dylib`, `.deb` and `.zip` tweaks to an IPA. AltLoad points them at the right place inside the app and adds ElleKit when a tweak needs Substrate.\n-...",
+      "assets": [
+        {
+          "name": "AltLoad.ipa",
+          "downloadUrl": "https://github.com/mirazbakis/AltLoad/releases/download/v2.9.0/AltLoad.ipa",
+          "size": 15765806,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-mikasa-san-samae",
+      "name": "Samae",
+      "repo": "Mikasa-san/Samae",
+      "repoUrl": "https://github.com/Mikasa-san/Samae",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "customization",
+        "hotd0g",
+        "ios",
+        "ios26",
+        "ios27",
+        "ipados"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "a no‑jailbreak customization toolbox for iPhone/iPad on iOS 26–27.3. Icon themes, wallpapers, status bar, resolution, badges, dialer & passcode themes, cleaner, Wallet card art, and Liquid Glass",
+      "stars": 313,
+      "iconUrl": "https://avatars.githubusercontent.com/u/54586069?v=4",
+      "version": "2.7",
+      "releaseName": "2.7",
+      "publishedAt": "2026-12-22T03:37:58Z",
+      "releaseUrl": "https://github.com/Mikasa-san/Samae/releases/tag/2.7",
+      "releaseNotes": "暂无更新说明。",
+      "assets": [
+        {
+          "name": "Samae-v2.7.ipa",
+          "downloadUrl": "https://github.com/Mikasa-san/Samae/releases/download/2.7/Samae-v2.7.ipa",
+          "size": 8624989,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -698,7 +778,7 @@
         "侧载"
       ],
       "description": "BandPilot（频段领航）1.3.2：无开屏广告；频段排行页修复；root 授权自动识别；MediaTek AT+EPBSE/AT+EPBSEH + rild-atci 强锁；Android APK + iOS 16+ 未签名 IPA。",
-      "stars": 304,
+      "stars": 305,
       "iconUrl": "https://avatars.githubusercontent.com/u/265556192?v=4",
       "version": "v1.3.2",
       "releaseName": "BandPilot 1.3.2 — 去广告 · 频段页恢复 · root 授权自动生效",
@@ -732,7 +812,7 @@
         "侧载"
       ],
       "description": "派生自 Minireel/HGhub (Fork) · HGhub 跨平台桌面与移动端社区移植增强版 - 支持 macOS (Apple Silicon/Intel)、Windows (WoA/ARM64)、Linux (x86_64/ARM64) 与 iOS (IPA)",
-      "stars": 297,
+      "stars": 300,
       "iconUrl": "https://avatars.githubusercontent.com/u/142372309?v=4",
       "version": "v1.3.0",
       "releaseName": "HGhub v1.3.0（新增剧集下载与离线缓存播放 · 全平台体验优化）",
@@ -842,56 +922,18 @@
         "侧载"
       ],
       "description": "🎵 插件化、无广告的免费音乐播放器 flutter 版本",
-      "stars": 232,
+      "stars": 233,
       "iconUrl": "https://avatars.githubusercontent.com/u/288701258?v=4",
-      "version": "v2.13.16",
-      "releaseName": "Release v2.13.16",
-      "publishedAt": "2026-12-20T11:40:41Z",
-      "releaseUrl": "https://github.com/songloft-org/songloft-player-flutter/releases/tag/v2.13.16",
-      "releaseNotes": "安装与选包 / Installation: [中文](https://github.com/songloft-org/songloft-player/blob/main/README.md#下载安装) · [English](https://github.com/songloft-org/songloft-player/blob/main/README.en.md#download)\n\n## 更新记录 / Changelog\n\n### :sparkles: New Features\n- [`663fa7b`](https://github.com/songloft-org/songloft-player-flutter/commit/663fa7b2d4b0ed49a9b21cd0231896e6e3e0dd99) - **player**: 从播放页和曲库直达歌手与专辑 *(commit by @hanxi)*\n- [`6cb3a12`](https://github.com/songloft-org/songloft-player-flutter/commit/6cb3a12442...",
+      "version": "dev",
+      "releaseName": "Dev Build (main)",
+      "publishedAt": "2026-12-21T13:46:00Z",
+      "releaseUrl": "https://github.com/songloft-org/songloft-player-flutter/releases/tag/dev",
+      "releaseNotes": "安装与选包 / Installation: [中文](https://github.com/songloft-org/songloft-player/blob/main/README.md#下载安装) · [English](https://github.com/songloft-org/songloft-player/blob/main/README.en.md#download)\n\n## 更新记录 / Changelog\n\n### :sparkles: New Features\n- [`4a2f696`](https://github.com/songloft-org/songloft-player-flutter/commit/4a2f696e16b101962601a8bc6a725be7254408bd) - **jsplugin**: 接入后台插件安装与进度查询 *(commit by @hanxi)*\n- [`f3c06f9`](https://github.com/songloft-org/songloft-player-flutter/commit/f3c06f9cb...",
       "assets": [
         {
           "name": "songloft-ios-nosign.ipa",
-          "downloadUrl": "https://github.com/songloft-org/songloft-player-flutter/releases/download/v2.13.16/songloft-ios-nosign.ipa",
-          "size": 31683475,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-mikasa-san-samae",
-      "name": "Samae",
-      "repo": "Mikasa-san/Samae",
-      "repoUrl": "https://github.com/Mikasa-san/Samae",
-      "category": "模拟器",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "customization",
-        "hotd0g",
-        "ios",
-        "ios26",
-        "ios27",
-        "ipados"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "a no‑jailbreak customization toolbox for iPhone/iPad on iOS 26–27.3. Icon themes, wallpapers, status bar, resolution, badges, dialer & passcode themes, cleaner, Wallet card art, and Liquid Glass",
-      "stars": 223,
-      "iconUrl": "https://avatars.githubusercontent.com/u/54586069?v=4",
-      "version": "2.6.2",
-      "releaseName": "2.6.2",
-      "publishedAt": "2026-12-20T16:20:07Z",
-      "releaseUrl": "https://github.com/Mikasa-san/Samae/releases/tag/2.6.2",
-      "releaseNotes": "# 🩹 Samae 2.6.2\n\n## 🖼️ PosterBoard — stuck-on-apply fixed\n- Applying a wallpaper no longer freezes PosterBoard or stops it from opening. Collections wallpapers now install to a **single** provider — the active one (the extension that has `ProviderInfo.plist`) — instead of being written to both the legacy and the modern Posters extension. The duplicate UUID across both folders was making PosterBoard trap in `+[PFPosterCollection postersByUUID:]`.\n- Falls back to the modern `Posters.CollectionsPos...",
-      "assets": [
-        {
-          "name": "Samae-v2.6.2.ipa",
-          "downloadUrl": "https://github.com/Mikasa-san/Samae/releases/download/2.6.2/Samae-v2.6.2.ipa",
-          "size": 8206274,
+          "downloadUrl": "https://github.com/songloft-org/songloft-player-flutter/releases/download/dev/songloft-ios-nosign.ipa",
+          "size": 31694990,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -994,7 +1036,7 @@
         "侧载"
       ],
       "description": "Feather but better",
-      "stars": 193,
+      "stars": 194,
       "iconUrl": "https://avatars.githubusercontent.com/u/51106560?v=4",
       "version": "v4.5.0",
       "releaseName": "RyukSign 4.5.0",
@@ -1008,6 +1050,54 @@
           "size": 22798634,
           "contentType": "application/octet-stream",
           "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-developcubelab-cellularinfo",
+      "name": "CellularInfo",
+      "repo": "DevelopCubeLab/CellularInfo",
+      "repoUrl": "https://github.com/DevelopCubeLab/CellularInfo",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "实用工具",
+        "开源"
+      ],
+      "platforms": [
+        "TrollStore"
+      ],
+      "description": "iOS TrollStore App Cellular information. All your device Cellular Information",
+      "stars": 189,
+      "iconUrl": "https://avatars.githubusercontent.com/u/38208636?v=4",
+      "version": "1.1.3",
+      "releaseName": "1.1.3",
+      "publishedAt": "2026-11-30T12:52:55Z",
+      "releaseUrl": "https://github.com/DevelopCubeLab/CellularInfo/releases/tag/1.1.3",
+      "releaseNotes": "1. Fixed the issue causing `CommCenter` to crash on iOS 26 and iOS 27 jailbroken devices without EID (eSIM) support\n**This version does not include any new feature updates, users with lower version systems can skip updating to this version**\n\n**Full Changelog**: https://github.com/DevelopCubeLab/CellularInfo/compare/1.1.2...1.1.3\n\nCalling the `- (void)getDeviceInfo:(void (^)(NSDictionary *info, NSError *error))completion API_AVAILABLE(ios(15.0));` API in iOS 26.0 or above can cause the baseband...",
+      "assets": [
+        {
+          "name": "CellularInfo_1.1.3_min_iOS_12.0.tipa",
+          "downloadUrl": "https://github.com/DevelopCubeLab/CellularInfo/releases/download/1.1.3/CellularInfo_1.1.3_min_iOS_12.0.tipa",
+          "size": 17839654,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
+        },
+        {
+          "name": "CellularInfo_1.1.3_min_iOS_12.2.tipa",
+          "downloadUrl": "https://github.com/DevelopCubeLab/CellularInfo/releases/download/1.1.3/CellularInfo_1.1.3_min_iOS_12.2.tipa",
+          "size": 2041855,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
+        },
+        {
+          "name": "CellularInfo_1.1.3_min_iOS_15.0.tipa",
+          "downloadUrl": "https://github.com/DevelopCubeLab/CellularInfo/releases/download/1.1.3/CellularInfo_1.1.3_min_iOS_15.0.tipa",
+          "size": 1861168,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
         }
       ],
       "fetchStatus": "ok"
@@ -1041,54 +1131,6 @@
           "downloadUrl": "https://github.com/DevelopCubeLab/ExtractApp/releases/download/1.2.3/ExtractApp_1.2.3.tipa",
           "size": 134960,
           "contentType": "application/zip",
-          "format": "tipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-developcubelab-cellularinfo",
-      "name": "CellularInfo",
-      "repo": "DevelopCubeLab/CellularInfo",
-      "repoUrl": "https://github.com/DevelopCubeLab/CellularInfo",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "实用工具",
-        "开源"
-      ],
-      "platforms": [
-        "TrollStore"
-      ],
-      "description": "iOS TrollStore App Cellular information. All your device Cellular Information",
-      "stars": 187,
-      "iconUrl": "https://avatars.githubusercontent.com/u/38208636?v=4",
-      "version": "1.1.3",
-      "releaseName": "1.1.3",
-      "publishedAt": "2026-11-30T12:52:55Z",
-      "releaseUrl": "https://github.com/DevelopCubeLab/CellularInfo/releases/tag/1.1.3",
-      "releaseNotes": "1. Fixed the issue causing `CommCenter` to crash on iOS 26 and iOS 27 jailbroken devices without EID (eSIM) support\n**This version does not include any new feature updates, users with lower version systems can skip updating to this version**\n\n**Full Changelog**: https://github.com/DevelopCubeLab/CellularInfo/compare/1.1.2...1.1.3\n\nCalling the `- (void)getDeviceInfo:(void (^)(NSDictionary *info, NSError *error))completion API_AVAILABLE(ios(15.0));` API in iOS 26.0 or above can cause the baseband...",
-      "assets": [
-        {
-          "name": "CellularInfo_1.1.3_min_iOS_12.0.tipa",
-          "downloadUrl": "https://github.com/DevelopCubeLab/CellularInfo/releases/download/1.1.3/CellularInfo_1.1.3_min_iOS_12.0.tipa",
-          "size": 17839654,
-          "contentType": "application/octet-stream",
-          "format": "tipa"
-        },
-        {
-          "name": "CellularInfo_1.1.3_min_iOS_12.2.tipa",
-          "downloadUrl": "https://github.com/DevelopCubeLab/CellularInfo/releases/download/1.1.3/CellularInfo_1.1.3_min_iOS_12.2.tipa",
-          "size": 2041855,
-          "contentType": "application/octet-stream",
-          "format": "tipa"
-        },
-        {
-          "name": "CellularInfo_1.1.3_min_iOS_15.0.tipa",
-          "downloadUrl": "https://github.com/DevelopCubeLab/CellularInfo/releases/download/1.1.3/CellularInfo_1.1.3_min_iOS_15.0.tipa",
-          "size": 1861168,
-          "contentType": "application/octet-stream",
           "format": "tipa"
         }
       ],
@@ -1193,7 +1235,7 @@
         "侧载"
       ],
       "description": "All-in-one App Store downloader & downgrader (Rust TUI, CLI & no-jailbreak, no-JIT iOS app) — multi-account switching, purchased & delisted library, version history, .ipa & macOS .pkg.",
-      "stars": 163,
+      "stars": 167,
       "iconUrl": "https://avatars.githubusercontent.com/u/30976463?v=4",
       "version": "v0.5.1",
       "releaseName": "0.5.1 - 2026-12-16",
@@ -1280,44 +1322,6 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-chongyangzhang92-hub-codex-go",
-      "name": "codex-go",
-      "repo": "chongyangzhang92-hub/codex-go",
-      "repoUrl": "https://github.com/chongyangzhang92-hub/codex-go",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "accessibility",
-        "ai-agent",
-        "android",
-        "android-assistant",
-        "byok",
-        "codex"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "Codex CLI on Android (Skydive virtual screens + Dot + self-compiling APK), plus native iOS (.ipa) & HarmonyOS NEXT (no virtual-screen tasks yet). Built-in free trial credit (~709ms TTFT, up to 268.6 tok/s, no concurrency limit) + BYOK.",
-      "stars": 145,
-      "iconUrl": "https://avatars.githubusercontent.com/u/267009198?v=4",
-      "version": "v0.3.8-build.1085",
-      "releaseName": "codex go 0.3.8 · 全协议满血低延迟引擎、手机端极限网络栈与 iOS/鸿蒙多端扩展 · Build 1085",
-      "publishedAt": "2026-12-21T00:21:10Z",
-      "releaseUrl": "https://github.com/chongyangzhang92-hub/codex-go/releases/tag/v0.3.8-build.1085",
-      "releaseNotes": "## codex go v0.3.8 · Build 1085（全协议满血低延迟 · 手机端极限网络栈 · 内置免费体验额度 · Android / iOS / 鸿蒙多端发布）\n\n### 核心更新（中文）\n\n- **内置免费体验额度 · 极低延迟与极速吞吐 · 不设并发限制**：\n  - 安装登录即享**内置免费体验额度**，开箱即用，无需先四处配置 Key（同时支持通过 CC Switch 自由接入自有端点）。\n  - 全链路延迟与流式输出深度优化：实测首字延迟（TTFT）低至 **709ms – 777ms**，流式输出速度高达 **268.6 tok/s**（连续多笔实测 216–268.6 tok/s），**不设并发限制**。\n- **全协议满血低延迟引擎**：\n  - **OpenAI Responses / Chat Completions**：支持 `stream_options` 精准用量与缓存统计、`prompt_cache_key` 透传、DeepSeek `64K` 满血输出与多轮 `reasoning_content` 续传，以及 5 分钟按路由能力缓存消除重复...",
-      "assets": [
-        {
-          "name": "CodexGo-v0.3.8-build.1085-iOS.ipa",
-          "downloadUrl": "https://github.com/chongyangzhang92-hub/codex-go/releases/download/v0.3.8-build.1085/CodexGo-v0.3.8-build.1085-iOS.ipa",
-          "size": 338699,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
       "id": "disc-andrewnakas-skate3-ios-setup",
       "name": "skate3-ios-setup",
       "repo": "andrewnakas/skate3-ios-setup",
@@ -1386,6 +1390,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-rohanbhattacharyya-osbm",
+      "name": "oSBM",
+      "repo": "RohanBhattacharyya/oSBM",
+      "repoUrl": "https://github.com/RohanBhattacharyya/oSBM",
+      "category": "游戏移植",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android",
+        "apk",
+        "game",
+        "ios",
+        "ipa",
+        "mobile-port"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "An OpenStarbound port to mobile devices.",
+      "stars": 120,
+      "iconUrl": "https://avatars.githubusercontent.com/u/73246001?v=4",
+      "version": "v1.1",
+      "releaseName": "v1.1 oSBM Release (OpenStarbound Mobile)",
+      "publishedAt": "2026-07-24T02:06:27Z",
+      "releaseUrl": "https://github.com/RohanBhattacharyya/oSBM/releases/tag/v1.1",
+      "releaseNotes": "<img width=\"2560\" height=\"1438\" alt=\"Screenshot_20260719_194143\" src=\"https://github.com/user-attachments/assets/bbb4f93c-6024-4a45-a169-365f7d7d0dce\" />\n<img width=\"2560\" height=\"1438\" alt=\"Screenshot_20260719_194135\" src=\"https://github.com/user-attachments/assets/8573bdbd-9921-41d5-bff5-77f82346fb0d\" />\nScreenshots captured on the Nintendo Switch, ~60FPS gameplay, with ~50 FPS in complex areas, all without overclocking. Mod support (not big mods b/c of limited memory) and multiplayer work!\n\nY...",
+      "assets": [
+        {
+          "name": "oSBM-1.1-ios.ipa",
+          "downloadUrl": "https://github.com/RohanBhattacharyya/oSBM/releases/download/v1.1/oSBM-1.1-ios.ipa",
+          "size": 22772894,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-mongoosemonke504-onsidetv",
       "name": "OnsideTV",
       "repo": "mongoosemonke504/OnsideTV",
@@ -1424,37 +1466,37 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-rohanbhattacharyya-osbm",
-      "name": "oSBM",
-      "repo": "RohanBhattacharyya/oSBM",
-      "repoUrl": "https://github.com/RohanBhattacharyya/oSBM",
-      "category": "游戏移植",
+      "id": "disc-cc158999-ensign",
+      "name": "EnSign",
+      "repo": "cc158999/EnSign",
+      "repoUrl": "https://github.com/cc158999/EnSign",
+      "category": "实用工具",
       "compatibility": "untested",
       "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
       "tags": [
-        "android",
-        "apk",
-        "game",
+        "altstore",
+        "code-signing",
+        "ensign",
+        "esign",
         "ios",
-        "ipa",
-        "mobile-port"
+        "ipa"
       ],
       "platforms": [
         "侧载"
       ],
-      "description": "An OpenStarbound port to mobile devices.",
-      "stars": 119,
-      "iconUrl": "https://avatars.githubusercontent.com/u/73246001?v=4",
-      "version": "v1.1",
-      "releaseName": "v1.1 oSBM Release (OpenStarbound Mobile)",
-      "publishedAt": "2026-07-24T02:06:27Z",
-      "releaseUrl": "https://github.com/RohanBhattacharyya/oSBM/releases/tag/v1.1",
-      "releaseNotes": "<img width=\"2560\" height=\"1438\" alt=\"Screenshot_20260719_194143\" src=\"https://github.com/user-attachments/assets/bbb4f93c-6024-4a45-a169-365f7d7d0dce\" />\n<img width=\"2560\" height=\"1438\" alt=\"Screenshot_20260719_194135\" src=\"https://github.com/user-attachments/assets/8573bdbd-9921-41d5-bff5-77f82346fb0d\" />\nScreenshots captured on the Nintendo Switch, ~60FPS gameplay, with ~50 FPS in complex areas, all without overclocking. Mod support (not big mods b/c of limited memory) and multiplayer work!\n\nY...",
+      "description": "易能签 EnSIgn —— iPhone/iPad 上的一体化签名工具，支持一键自动更新、插件注入、软件源与文件管理，无需电脑与越狱 | All-in-one on-device iOS signing app with one-tap auto update",
+      "stars": 118,
+      "iconUrl": "https://avatars.githubusercontent.com/u/109609680?v=4",
+      "version": "2.1.5",
+      "releaseName": "EnSIgn 2.1.",
+      "publishedAt": "2026-08-09T15:48:20Z",
+      "releaseUrl": "https://github.com/cc158999/EnSign/releases/tag/2.1.5",
+      "releaseNotes": "## 更新内容 / What's New\n\n- 新增「钥匙串隔离」功能，防止多开应用的数据共享。  \n  Added Keychain Isolation to prevent cloned apps from sharing data.\n\n- 优化灵动岛与锁屏实时活动，任务完成后可快速安装或继续签名。  \n  Improved Dynamic Island and Lock Screen Live Activities, with quick install or sign actions after task completion.\n\n- 修复灵动岛完成按钮无响应及页面无法正常打开的问题。  \n  Fixed unresponsive Live Activity completion buttons and pages failing to open correctly.\n\n- 提升后台下载的稳定性。  \n  Improved the reliability of background downloads.\n\n- 优化软件源入口、页面布局和操作流程。  \n  Refined sou...",
       "assets": [
         {
-          "name": "oSBM-1.1-ios.ipa",
-          "downloadUrl": "https://github.com/RohanBhattacharyya/oSBM/releases/download/v1.1/oSBM-1.1-ios.ipa",
-          "size": 22772894,
+          "name": "ESign-2.1.5.1.ipa",
+          "downloadUrl": "https://github.com/cc158999/EnSign/releases/download/2.1.5/ESign-2.1.5.1.ipa",
+          "size": 15576147,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -1493,44 +1535,6 @@
           "name": "IPAID-2.0.ipa",
           "downloadUrl": "https://github.com/shplash/IPAID/releases/download/v2.0/IPAID-2.0.ipa",
           "size": 4845812,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-cc158999-ensign",
-      "name": "EnSign",
-      "repo": "cc158999/EnSign",
-      "repoUrl": "https://github.com/cc158999/EnSign",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "altstore",
-        "code-signing",
-        "ensign",
-        "esign",
-        "ios",
-        "ipa"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "易能签 EnSIgn —— iPhone/iPad 上的一体化签名工具，支持一键自动更新、插件注入、软件源与文件管理，无需电脑与越狱 | All-in-one on-device iOS signing app with one-tap auto update",
-      "stars": 117,
-      "iconUrl": "https://avatars.githubusercontent.com/u/109609680?v=4",
-      "version": "2.1.5",
-      "releaseName": "EnSIgn 2.1.",
-      "publishedAt": "2026-08-09T15:48:20Z",
-      "releaseUrl": "https://github.com/cc158999/EnSign/releases/tag/2.1.5",
-      "releaseNotes": "## 更新内容 / What's New\n\n- 新增「钥匙串隔离」功能，防止多开应用的数据共享。  \n  Added Keychain Isolation to prevent cloned apps from sharing data.\n\n- 优化灵动岛与锁屏实时活动，任务完成后可快速安装或继续签名。  \n  Improved Dynamic Island and Lock Screen Live Activities, with quick install or sign actions after task completion.\n\n- 修复灵动岛完成按钮无响应及页面无法正常打开的问题。  \n  Fixed unresponsive Live Activity completion buttons and pages failing to open correctly.\n\n- 提升后台下载的稳定性。  \n  Improved the reliability of background downloads.\n\n- 优化软件源入口、页面布局和操作流程。  \n  Refined sou...",
-      "assets": [
-        {
-          "name": "ESign-2.1.5.1.ipa",
-          "downloadUrl": "https://github.com/cc158999/EnSign/releases/download/2.1.5/ESign-2.1.5.1.ipa",
-          "size": 15576147,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -1677,6 +1681,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-alzaden-prisimbrowser",
+      "name": "PrisimBrowser",
+      "repo": "Alzaden/PrisimBrowser",
+      "repoUrl": "https://github.com/Alzaden/PrisimBrowser",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "adblocker",
+        "altstore",
+        "ios",
+        "privacy",
+        "safari-extensions",
+        "sideload"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Prisim Browser for iOS — Safari looks, real privacy, 107k+ adblock rules, WebExtensions (iOS 18.4+), Task Manager & Sparkle AI.",
+      "stars": 103,
+      "iconUrl": "https://avatars.githubusercontent.com/u/365524170?v=4",
+      "version": "v1.0.5",
+      "releaseName": "Prisim v1.0.5",
+      "publishedAt": "2026-12-22T02:13:24Z",
+      "releaseUrl": "https://github.com/Alzaden/PrisimBrowser/releases/tag/v1.0.5",
+      "releaseNotes": "# Prisim v1.0.5 (Build 7)\n\n> **iOS 15.0+ Supported** *(iOS 15 support is Beta — iOS 16+ is stable)*\n>\n> Unsigned IPA attached below (install via **Feather**, **ESign**, **Scarlet**, **AltStore**, or **SideStore**):\n> - **`Prisim-v1.0.5.ipa`** — Native iOS 26 Safari Liquid Glass UI + customizable Frosted Glass fallback on iOS 15–25\n\n---\n\n### What's New Since v1.0.4.1\n\n#### 🫧 Disappearing Tabs & Privacy Isolation\n- **Disappearing Tabs**: Open ephemeral tabs with per-tab non-persistent storage that...",
+      "assets": [
+        {
+          "name": "Prisim-v1.0.5.ipa",
+          "downloadUrl": "https://github.com/Alzaden/PrisimBrowser/releases/download/v1.0.5/Prisim-v1.0.5.ipa",
+          "size": 7426078,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-markussela-iw4-pocket",
       "name": "IW4-Pocket",
       "repo": "MarkusSela/IW4-Pocket",
@@ -1708,51 +1750,6 @@
           "name": "IW4.Pocket.ipa",
           "downloadUrl": "https://github.com/MarkusSela/IW4-Pocket/releases/download/v0.4.0/IW4.Pocket.ipa",
           "size": 39061205,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-alzaden-prisimbrowser",
-      "name": "PrisimBrowser",
-      "repo": "Alzaden/PrisimBrowser",
-      "repoUrl": "https://github.com/Alzaden/PrisimBrowser",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "adblocker",
-        "altstore",
-        "ios",
-        "privacy",
-        "safari-extensions",
-        "sideload"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "Prisim Browser for iOS — Safari looks, real privacy, 107k+ adblock rules, WebExtensions (iOS 18.4+), Task Manager & Sparkle AI.",
-      "stars": 101,
-      "iconUrl": "https://avatars.githubusercontent.com/u/365524170?v=4",
-      "version": "v1.0.4.1",
-      "releaseName": "Prisim v1.0.4.1",
-      "publishedAt": "2026-12-17T05:57:33Z",
-      "releaseUrl": "https://github.com/Alzaden/PrisimBrowser/releases/tag/v1.0.4.1",
-      "releaseNotes": "# Prisim v1.0.4.1 (Build 6)\n\n> **iOS 15.0+ Supported** *(iOS 15 support is Beta — iOS 16+ is stable)*\n>\n> Two unsigned IPA builds are attached below (install via **Feather**, **ESign**, **Scarlet**, **AltStore**, or **SideStore**):\n> - **`Prisim-v1.0.4.1-Liquid-Glass.ipa`** — Liquid Glass UI (iOS 26 Safari Liquid Glass + customizable Frosted Glass fallback on iOS 15–25, Start Page, Tab Groups, animated searchbar tab-swipe)\n> - **`Prisim-v1.0.4.1-Old-UI.ipa`** — Old UI (Classic non-Liquid-Glass l...",
-      "assets": [
-        {
-          "name": "Prisim-v1.0.4.1-Liquid-Glass.ipa",
-          "downloadUrl": "https://github.com/Alzaden/PrisimBrowser/releases/download/v1.0.4.1/Prisim-v1.0.4.1-Liquid-Glass.ipa",
-          "size": 6676059,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        },
-        {
-          "name": "Prisim-v1.0.4.1-Old-UI.ipa",
-          "downloadUrl": "https://github.com/Alzaden/PrisimBrowser/releases/download/v1.0.4.1/Prisim-v1.0.4.1-Old-UI.ipa",
-          "size": 5945305,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -1820,7 +1817,7 @@
         "侧载"
       ],
       "description": "Andarium Root IPA Builder (v5.1): Customizable Magisk v31.1 rooted Android 17 for iOS with Hardened StikDebug JIT Engine, Native iOS Pre-Boot Studio v2, RE Workbench, Device/120FPS Spoofer & Control Panel v5",
-      "stars": 96,
+      "stars": 97,
       "iconUrl": "https://avatars.githubusercontent.com/u/257064519?v=4",
       "version": "root-andarium-1.3",
       "releaseName": "Andarium Root v5.1 (andarium-1.3)",
@@ -1839,40 +1836,6 @@
           "name": "Andarium-Root-Lite-1.3-20.ipa",
           "downloadUrl": "https://github.com/TotallyNotSantaKlaus/Andarium-Root-IPA/releases/download/root-andarium-1.3/Andarium-Root-Lite-1.3-20.ipa",
           "size": 1468717546,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-asuka4scape-team-sayosign",
-      "name": "SayoSign",
-      "repo": "Asuka4scape-team/SayoSign",
-      "repoUrl": "https://github.com/Asuka4scape-team/SayoSign",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "实用工具",
-        "开源"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "🎀 On-device IPA signer for iOS: sign with .p12 or Apple ID, inject tweaks with its own hooking engine, install offline.",
-      "stars": 95,
-      "iconUrl": "https://avatars.githubusercontent.com/u/368620550?v=4",
-      "version": "1.3.1",
-      "releaseName": "1.3.1",
-      "publishedAt": "2026-11-29T20:33:37Z",
-      "releaseUrl": "https://github.com/Asuka4scape-team/SayoSign/releases/tag/1.3.1",
-      "releaseNotes": "# SayoSign 1.3.1 — Liquid Glass + App Groups\n\nUnsigned build. Sign it before installing.\n\n- Internal version: **1.3.1 (4)**\n- Architecture: **arm64**\n\n## App Group Entitlements (new)\n\n- Reads `com.apple.security.application-groups` from the `.mobileprovision` Entitlements dictionary, including CMS-wrapped profiles.\n- Shows authorized groups in the signing screen and lets you include/exclude them, add identifiers manually, remove them, and see the selected count.\n- Validates the `group.com.exampl...",
-      "assets": [
-        {
-          "name": "SayoSiign.ipa",
-          "downloadUrl": "https://github.com/Asuka4scape-team/SayoSign/releases/download/1.3.1/SayoSiign.ipa",
-          "size": 6041991,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -1907,6 +1870,85 @@
           "name": "shazarr-unsigned.ipa",
           "downloadUrl": "https://github.com/cstaelen/shazarr/releases/download/v0.3.10/shazarr-unsigned.ipa",
           "size": 1529091,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-asuka4scape-team-sayosign",
+      "name": "SayoSign",
+      "repo": "Asuka4scape-team/SayoSign",
+      "repoUrl": "https://github.com/Asuka4scape-team/SayoSign",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "实用工具",
+        "开源"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "🎀 On-device IPA signer for iOS: sign with .p12 or Apple ID, inject tweaks with its own hooking engine, install offline.",
+      "stars": 94,
+      "iconUrl": "https://avatars.githubusercontent.com/u/368620550?v=4",
+      "version": "1.3.1",
+      "releaseName": "1.3.1",
+      "publishedAt": "2026-11-29T20:33:37Z",
+      "releaseUrl": "https://github.com/Asuka4scape-team/SayoSign/releases/tag/1.3.1",
+      "releaseNotes": "# SayoSign 1.3.1 — Liquid Glass + App Groups\n\nUnsigned build. Sign it before installing.\n\n- Internal version: **1.3.1 (4)**\n- Architecture: **arm64**\n\n## App Group Entitlements (new)\n\n- Reads `com.apple.security.application-groups` from the `.mobileprovision` Entitlements dictionary, including CMS-wrapped profiles.\n- Shows authorized groups in the signing screen and lets you include/exclude them, add identifiers manually, remove them, and see the selected count.\n- Validates the `group.com.exampl...",
+      "assets": [
+        {
+          "name": "SayoSiign.ipa",
+          "downloadUrl": "https://github.com/Asuka4scape-team/SayoSign/releases/download/1.3.1/SayoSiign.ipa",
+          "size": 6041991,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-upchr-meow",
+      "name": "meow",
+      "repo": "upchr/meow",
+      "repoUrl": "https://github.com/upchr/meow",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android-tv",
+        "catvod",
+        "cross-platform",
+        "danmaku",
+        "fongmi-tv",
+        "ipa"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "猫窝 Meow TV｜跨端影视客户端：手机、电脑、电视、NAS 同源同进度，支持弹幕、直播与个人片库；内容源由用户自行导入；cross-platform (Web/PC/TV/NAS) IPTV & VOD player with danmaku, TVBox/CatVod/Fongmi sources",
+      "stars": 87,
+      "iconUrl": "https://avatars.githubusercontent.com/u/39663493?v=4",
+      "version": "release-v1.6.7",
+      "releaseName": "release-v1.6.7",
+      "publishedAt": "2026-12-21T12:44:05Z",
+      "releaseUrl": "https://github.com/upchr/meow/releases/tag/release-v1.6.7",
+      "releaseNotes": "> **只装一个。** 普通用户只需要下面 5 个主程序里的一个；其余都是插件/清单，\n> 插件在应用内下载安装，**不要手动装**。\n>\n> | 你的设备 | 装这个 |\n> |---|---|\n> | 电视 / 盒子 / 投影 | `MeowTV_02_tv_<版本>.apk` |\n> | Windows | `MeowTV_04_win_setup_<版本>.exe` |\n> | Apple 芯片 Mac | `MeowTV_05_macos_arm64_<版本>.dmg` |\n> | Intel Mac | `MeowTV_05_macos_x64_<版本>.dmg` |\n> | iPhone / iPad | `Meow-unsigned.ipa` |\n> | 飞牛 NAS | `MeowTV_01_fnos_<arch>_<版本>.fpk` |\n>\n> 带 `node` / `python` / `drpy` / `danmu_api` / `ffmpeg` / `pyrt` / `apiserver`\n> 字样的都是**插件**：正常在应用「设置」里一键下载安装。\n> *...",
+      "assets": [
+        {
+          "name": "Meow-unsigned.ipa",
+          "downloadUrl": "https://github.com/upchr/meow/releases/download/release-v1.6.7/Meow-unsigned.ipa",
+          "size": 110038487,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "MeowTV_03_ios_1.6.7.ipa",
+          "downloadUrl": "https://github.com/upchr/meow/releases/download/release-v1.6.7/MeowTV_03_ios_1.6.7.ipa",
+          "size": 110038487,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -1973,7 +2015,7 @@
         "侧载"
       ],
       "description": "BuildBox for iPhone — compile Swift source into unsigned IPAs, sign and install, all from your iPhone.",
-      "stars": 80,
+      "stars": 81,
       "iconUrl": "https://avatars.githubusercontent.com/u/26064871?v=4",
       "version": "v2.2.0",
       "releaseName": "BuildBox 2.2.0",
@@ -1985,51 +2027,6 @@
           "name": "BuildBox-2.2.0.ipa",
           "downloadUrl": "https://github.com/mikevillarroel/buildbox-ios/releases/download/v2.2.0/BuildBox-2.2.0.ipa",
           "size": 28376493,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-upchr-meow",
-      "name": "meow",
-      "repo": "upchr/meow",
-      "repoUrl": "https://github.com/upchr/meow",
-      "category": "影音阅读",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "android-tv",
-        "catvod",
-        "cross-platform",
-        "danmaku",
-        "fongmi-tv",
-        "ipa"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "猫窝 Meow TV｜跨端影视客户端：手机、电脑、电视、NAS 同源同进度，支持弹幕、直播与个人片库；内容源由用户自行导入；cross-platform (Web/PC/TV/NAS) IPTV & VOD player with danmaku, TVBox/CatVod/Fongmi sources",
-      "stars": 79,
-      "iconUrl": "https://avatars.githubusercontent.com/u/39663493?v=4",
-      "version": "release-v1.6.4",
-      "releaseName": "release-v1.6.4",
-      "publishedAt": "2026-12-20T09:51:36Z",
-      "releaseUrl": "https://github.com/upchr/meow/releases/tag/release-v1.6.4",
-      "releaseNotes": "> **只装一个。** 普通用户只需要下面 5 个主程序里的一个；其余都是插件/清单，\n> 插件在应用内下载安装，**不要手动装**。\n>\n> | 你的设备 | 装这个 |\n> |---|---|\n> | 电视 / 盒子 / 投影 | `MeowTV_02_tv_<版本>.apk` |\n> | Windows | `MeowTV_04_win_setup_<版本>.exe` |\n> | Apple 芯片 Mac | `MeowTV_05_macos_arm64_<版本>.dmg` |\n> | Intel Mac | `MeowTV_05_macos_x64_<版本>.dmg` |\n> | iPhone / iPad | `Meow-unsigned.ipa` |\n> | 飞牛 NAS | `MeowTV_01_fnos_<arch>_<版本>.fpk` |\n>\n> 带 `node` / `python` / `drpy` / `danmu_api` / `ffmpeg` / `pyrt` / `apiserver`\n> 字样的都是**插件**：正常在应用「设置」里一键下载安装。\n> *...",
-      "assets": [
-        {
-          "name": "Meow-unsigned.ipa",
-          "downloadUrl": "https://github.com/upchr/meow/releases/download/release-v1.6.4/Meow-unsigned.ipa",
-          "size": 109973816,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        },
-        {
-          "name": "MeowTV_03_ios_1.6.4.ipa",
-          "downloadUrl": "https://github.com/upchr/meow/releases/download/release-v1.6.4/MeowTV_03_ios_1.6.4.ipa",
-          "size": 109973816,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -2056,7 +2053,7 @@
         "侧载"
       ],
       "description": "专为 Apple 打造的原生 iOS 第三方 Pixiv 客户端，支持 iPhone、iPad 与 Mac，采用 Liquid Glass 设计",
-      "stars": 76,
+      "stars": 78,
       "iconUrl": "https://avatars.githubusercontent.com/u/35391960?v=4",
       "version": "v2.4.4",
       "releaseName": "PixAP 2.4.4",
@@ -2175,6 +2172,40 @@
           "downloadUrl": "https://github.com/AmirBayat0/iOS_iPA/releases/download/v1.0/FlutterIpaExport.ipa",
           "size": 71781454,
           "contentType": "binary/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-sngxpro3-getipa",
+      "name": "Getipa",
+      "repo": "sngxpro3/Getipa",
+      "repoUrl": "https://github.com/sngxpro3/Getipa",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "实用工具",
+        "开源"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Getipa — iOS IPA 商店客户端：浏览 GitHub Release 中的 IPA，一键转入 LCSign 签名安装，监控版本更新。开发者：公众号少年歌行pro",
+      "stars": 70,
+      "iconUrl": "https://avatars.githubusercontent.com/u/89952226?v=4",
+      "version": "v1.5.7",
+      "releaseName": "Getipa v1.5.7",
+      "publishedAt": "2026-12-20T16:22:45Z",
+      "releaseUrl": "https://github.com/sngxpro3/Getipa/releases/tag/v1.5.7",
+      "releaseNotes": "Getipa v1.5.7 未签名 IPA。\n\n本 .ipa 为未签名包：请在 iPhone 上用 LCSign 以你自己的开发者证书（.p12 + .mobileprovision）签名后安装，并在「设置 > 通用 > VPN 与设备管理」中信任开发者 App。\n\n开发者：公众号少年歌行pro",
+      "assets": [
+        {
+          "name": "Getipa-unsigned.ipa",
+          "downloadUrl": "https://github.com/sngxpro3/Getipa/releases/download/v1.5.7/Getipa-unsigned.ipa",
+          "size": 3251108,
+          "contentType": "application/octet-stream",
           "format": "ipa"
         }
       ],
@@ -2380,35 +2411,44 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-sngxpro3-getipa",
-      "name": "Getipa",
-      "repo": "sngxpro3/Getipa",
-      "repoUrl": "https://github.com/sngxpro3/Getipa",
+      "id": "disc-owngoal-dev-autorun",
+      "name": "AutoRun",
+      "repo": "owngoal-dev/AutoRun",
+      "repoUrl": "https://github.com/owngoal-dev/AutoRun",
       "category": "实用工具",
       "compatibility": "untested",
       "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
       "tags": [
-        "实用工具",
-        "开源"
+        "ios",
+        "jailbreak",
+        "trollstore"
       ],
       "platforms": [
-        "侧载"
+        "侧载",
+        "TrollStore"
       ],
-      "description": "Getipa — iOS IPA 商店客户端：浏览 GitHub Release 中的 IPA，一键转入 LCSign 签名安装，监控版本更新。开发者：公众号少年歌行pro",
-      "stars": 67,
-      "iconUrl": "https://avatars.githubusercontent.com/u/89952226?v=4",
-      "version": "v1.5.7",
-      "releaseName": "Getipa v1.5.7",
-      "publishedAt": "2026-12-20T16:22:45Z",
-      "releaseUrl": "https://github.com/sngxpro3/Getipa/releases/tag/v1.5.7",
-      "releaseNotes": "Getipa v1.5.7 未签名 IPA。\n\n本 .ipa 为未签名包：请在 iPhone 上用 LCSign 以你自己的开发者证书（.p12 + .mobileprovision）签名后安装，并在「设置 > 通用 > VPN 与设备管理」中信任开发者 App。\n\n开发者：公众号少年歌行pro",
+      "description": "Keep your everyday apps ready.",
+      "stars": 66,
+      "iconUrl": "https://avatars.githubusercontent.com/u/176883745?v=4",
+      "version": "v0.3.1",
+      "releaseName": "AutoRun 0.3.1",
+      "publishedAt": "2026-12-20T00:24:36Z",
+      "releaseUrl": "https://github.com/owngoal-dev/AutoRun/releases/tag/v0.3.1",
+      "releaseNotes": "## New\n\n- **Update checks.** Opening Settings checks GitHub for updates in the background. When a new version is available, tap the version row to open the release page.\n\n## Fixes\n\n- **AutoRun Lite:** Fixed cases where installed apps, app icons, or shortcuts failed to appear on some iOS versions.\n- **AutoRun Lite:** Adding a shortcut on iOS 16–18 now notes that iOS 26 or later is required.\n\n---\n\n## 新功能\n\n- **检查更新。** 打开“设置”会在后台检查 GitHub 上的新版本；有更新时，轻点版本行即可前往发布页面。\n\n## 修复\n\n- **AutoRun Lite：** 修复部分系统版...",
       "assets": [
         {
-          "name": "Getipa-unsigned.ipa",
-          "downloadUrl": "https://github.com/sngxpro3/Getipa/releases/download/v1.5.7/Getipa-unsigned.ipa",
-          "size": 3251108,
+          "name": "AutoRunLite_0.3.1-1.ipa",
+          "downloadUrl": "https://github.com/owngoal-dev/AutoRun/releases/download/v0.3.1/AutoRunLite_0.3.1-1.ipa",
+          "size": 1839081,
           "contentType": "application/octet-stream",
           "format": "ipa"
+        },
+        {
+          "name": "AutoRun_0.3.1-1.tipa",
+          "downloadUrl": "https://github.com/owngoal-dev/AutoRun/releases/download/v0.3.1/AutoRun_0.3.1-1.tipa",
+          "size": 1632028,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
         }
       ],
       "fetchStatus": "ok"
@@ -2580,49 +2620,6 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-owngoal-dev-autorun",
-      "name": "AutoRun",
-      "repo": "owngoal-dev/AutoRun",
-      "repoUrl": "https://github.com/owngoal-dev/AutoRun",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "ios",
-        "jailbreak",
-        "trollstore"
-      ],
-      "platforms": [
-        "侧载",
-        "TrollStore"
-      ],
-      "description": "Keep your everyday apps ready.",
-      "stars": 61,
-      "iconUrl": "https://avatars.githubusercontent.com/u/176883745?v=4",
-      "version": "v0.3.1",
-      "releaseName": "AutoRun 0.3.1",
-      "publishedAt": "2026-12-20T00:24:36Z",
-      "releaseUrl": "https://github.com/owngoal-dev/AutoRun/releases/tag/v0.3.1",
-      "releaseNotes": "## New\n\n- **Update checks.** Opening Settings checks GitHub for updates in the background. When a new version is available, tap the version row to open the release page.\n\n## Fixes\n\n- **AutoRun Lite:** Fixed cases where installed apps, app icons, or shortcuts failed to appear on some iOS versions.\n- **AutoRun Lite:** Adding a shortcut on iOS 16–18 now notes that iOS 26 or later is required.\n\n---\n\n## 新功能\n\n- **检查更新。** 打开“设置”会在后台检查 GitHub 上的新版本；有更新时，轻点版本行即可前往发布页面。\n\n## 修复\n\n- **AutoRun Lite：** 修复部分系统版...",
-      "assets": [
-        {
-          "name": "AutoRunLite_0.3.1-1.ipa",
-          "downloadUrl": "https://github.com/owngoal-dev/AutoRun/releases/download/v0.3.1/AutoRunLite_0.3.1-1.ipa",
-          "size": 1839081,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        },
-        {
-          "name": "AutoRun_0.3.1-1.tipa",
-          "downloadUrl": "https://github.com/owngoal-dev/AutoRun/releases/download/v0.3.1/AutoRun_0.3.1-1.tipa",
-          "size": 1632028,
-          "contentType": "application/octet-stream",
-          "format": "tipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
       "id": "disc-sergealagon-immortalizerts",
       "name": "ImmortalizerTS",
       "repo": "sergealagon/ImmortalizerTS",
@@ -2654,6 +2651,44 @@
           "size": 86794,
           "contentType": "application/octet-stream",
           "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-matteofx1-kite-maps",
+      "name": "kite-maps",
+      "repo": "MatteoFX1/kite-maps",
+      "repoUrl": "https://github.com/MatteoFX1/kite-maps",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "altstore",
+        "android",
+        "android-auto",
+        "compose-multiplatform",
+        "degoogled",
+        "fdroid"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Kite Maps: a free, open-source sat nav for iPhone and Android. Live traffic, speed cameras and offline maps, with no account and no tracking.",
+      "stars": 59,
+      "iconUrl": "https://avatars.githubusercontent.com/u/58531976?v=4",
+      "version": "v0.9.0",
+      "releaseName": "Kite Maps 0.9.0",
+      "publishedAt": "2026-12-19T20:14:46Z",
+      "releaseUrl": "https://github.com/MatteoFX1/kite-maps/releases/tag/v0.9.0",
+      "releaseNotes": "## What's new in 0.9.0\n\nKite works abroad now, not just in the UK.\n\n- **Five new languages:** Spanish, French, German, Italian and Portuguese. Kite follows your\n  phone's language (or the language you pick for Kite in your phone's settings), for the\n  screens and for the voice. English stays the default.\n- **Cameras and police everywhere:** warnings work the same in every country, including\n  Germany, France and Switzerland. Spain's official fixed cameras (from the DGT) are added.\n- **Google tre...",
+      "assets": [
+        {
+          "name": "Kite.ipa",
+          "downloadUrl": "https://github.com/MatteoFX1/kite-maps/releases/download/v0.9.0/Kite.ipa",
+          "size": 25874300,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
         }
       ],
       "fetchStatus": "ok"
@@ -2716,56 +2751,18 @@
         "侧载"
       ],
       "description": "EmuPC: PC emulator for iPhone & iPad. Play Windows games from Steam, GOG and Epic on iOS with DirectX 9-12 on Metal, no jailbreak. AltStore/SideStore source included.",
-      "stars": 57,
+      "stars": 58,
       "iconUrl": "https://avatars.githubusercontent.com/u/259475384?v=4",
-      "version": "v2.1.2",
-      "releaseName": "EmuPC 2.1.2",
-      "publishedAt": "2026-12-20T20:21:27Z",
-      "releaseUrl": "https://github.com/yabdelsa2862-lab/EmuPC/releases/tag/v2.1.2",
-      "releaseNotes": "## EmuPC 2.1.2\n\nFixes for A Plague Tale: Innocence and Spider-Man, and a cleaner Replay banner.\n\n### Game fixes\n- **A Plague Tale: Innocence** no longer stops about 35 seconds in. The game changes an encryption key's mode after using it, and Wine kept the old cipher, which crashed on the next decrypt. EmuPC now rebuilds the cipher for the new mode (#53).\n- **Marvel's Spider-Man Remastered, Miles Morales and Spider-Man 2**: clicking both sticks (the suit power) no longer opens EmuPC's controller...",
+      "version": "v2.1.3",
+      "releaseName": "EmuPC 2.1.3",
+      "publishedAt": "2026-12-21T22:14:05Z",
+      "releaseUrl": "https://github.com/yabdelsa2862-lab/EmuPC/releases/tag/v2.1.3",
+      "releaseNotes": "## EmuPC 2.1.3\n\nSteam chat comes to EmuPC, plus fixes for games that wouldn't start after switching phones and for controllers in Persona 3 Reload.\n\n### New: Steam chat\n- **Message your Steam friends from EmuPC.** Tap the new friends button at the top of the Library, or a friend in Steam Friends. You get your past messages, typing dots, unread counts, Steam avatars and the name of the game each friend is playing.\n- **Notifications**: a banner inside EmuPC, or an iOS notification, when a message...",
       "assets": [
         {
-          "name": "EmuPC-2.1.2.ipa",
-          "downloadUrl": "https://github.com/yabdelsa2862-lab/EmuPC/releases/download/v2.1.2/EmuPC-2.1.2.ipa",
-          "size": 184094880,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-matteofx1-kite-maps",
-      "name": "kite-maps",
-      "repo": "MatteoFX1/kite-maps",
-      "repoUrl": "https://github.com/MatteoFX1/kite-maps",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "altstore",
-        "android",
-        "android-auto",
-        "compose-multiplatform",
-        "degoogled",
-        "fdroid"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "Kite Maps: a free, open-source sat nav for iPhone and Android. Live traffic, speed cameras and offline maps, with no account and no tracking.",
-      "stars": 57,
-      "iconUrl": "https://avatars.githubusercontent.com/u/58531976?v=4",
-      "version": "v0.9.0",
-      "releaseName": "Kite Maps 0.9.0",
-      "publishedAt": "2026-12-19T20:14:46Z",
-      "releaseUrl": "https://github.com/MatteoFX1/kite-maps/releases/tag/v0.9.0",
-      "releaseNotes": "## What's new in 0.9.0\n\nKite works abroad now, not just in the UK.\n\n- **Five new languages:** Spanish, French, German, Italian and Portuguese. Kite follows your\n  phone's language (or the language you pick for Kite in your phone's settings), for the\n  screens and for the voice. English stays the default.\n- **Cameras and police everywhere:** warnings work the same in every country, including\n  Germany, France and Switzerland. Spain's official fixed cameras (from the DGT) are added.\n- **Google tre...",
-      "assets": [
-        {
-          "name": "Kite.ipa",
-          "downloadUrl": "https://github.com/MatteoFX1/kite-maps/releases/download/v0.9.0/Kite.ipa",
-          "size": 25874300,
+          "name": "EmuPC-2.1.3.ipa",
+          "downloadUrl": "https://github.com/yabdelsa2862-lab/EmuPC/releases/download/v2.1.3/EmuPC-2.1.3.ipa",
+          "size": 184254322,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -2891,44 +2888,6 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-esign-ipa-esign-ipa-signer",
-      "name": "ESign-ipa-signer",
-      "repo": "Esign-ipa/ESign-ipa-signer",
-      "repoUrl": "https://github.com/Esign-ipa/ESign-ipa-signer",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "altstore-sideloading",
-        "esign",
-        "esign-certificate",
-        "esign-free-certificate",
-        "esign-ios",
-        "esign-latest"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "ESign IPA Signer 2027 — Updated ESign for iOS 27. Download IPA, sign and install iOS apps, Sync & Cloud Restore & Esign Signing certificates.",
-      "stars": 48,
-      "iconUrl": "https://avatars.githubusercontent.com/u/41697103?v=4",
-      "version": "Esign",
-      "releaseName": "Esign ipa latest",
-      "publishedAt": "2026-11-20T19:17:44Z",
-      "releaseUrl": "https://github.com/Esign-ipa/ESign-ipa-signer/releases/tag/Esign",
-      "releaseNotes": "暂无更新说明。",
-      "assets": [
-        {
-          "name": "esign.ipa",
-          "downloadUrl": "https://github.com/Esign-ipa/ESign-ipa-signer/releases/download/Esign/esign.ipa",
-          "size": 15604342,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
       "id": "disc-kylmakalle-ipa",
       "name": "ipa",
       "repo": "Kylmakalle/ipa",
@@ -3001,6 +2960,50 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-jond-ie-crest",
+      "name": "crest",
+      "repo": "Jond-ie/crest",
+      "repoUrl": "https://github.com/Jond-ie/crest",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "flac",
+        "jailbreak",
+        "music-player",
+        "trollstore"
+      ],
+      "platforms": [
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "Crest: a hi-fi offline music player for iPhone (FLAC, DSD, Opus… at their own sample rate). Releases: jailbreak .deb, TrollStore .tipa, sideload .ipa.",
+      "stars": 45,
+      "iconUrl": "https://avatars.githubusercontent.com/u/100047005?v=4",
+      "version": "v1.2.0",
+      "releaseName": "1.2.0",
+      "publishedAt": "2026-12-20T16:01:20Z",
+      "releaseUrl": "https://github.com/Jond-ie/crest/releases/tag/v1.2.0",
+      "releaseNotes": "**Crest 1.2.0: servers, media servers and linked folders, Classic, Key, and a cleaner engine.**\n\n### New\n- **Servers:** Settings → Servers adds Navidrome and other Subsonic servers, WebDAV folders and UPnP / DLNA media servers (Plex, Jellyfin, Emby, MiniDLNA, NAS). Songs join your library. Crest downloads the original file as a song plays, so Bit-Perfect, gapless and Automix work the same as with your own files.\n- **Linked folders:** Add Server → Folder in Files links a folder from Google Drive,...",
+      "assets": [
+        {
+          "name": "Crest_1.2.0_Sideload_1.ipa",
+          "downloadUrl": "https://github.com/Jond-ie/crest/releases/download/v1.2.0/Crest_1.2.0_Sideload_1.ipa",
+          "size": 6926547,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "Crest_1.2.0_TrollStore_1.tipa",
+          "downloadUrl": "https://github.com/Jond-ie/crest/releases/download/v1.2.0/Crest_1.2.0_TrollStore_1.tipa",
+          "size": 6926817,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-cat5edopeha-stremio-apple-ipas",
       "name": "stremio-apple-ipas",
       "repo": "cat5edopeHA/stremio-apple-ipas",
@@ -3037,50 +3040,6 @@
           "size": 78033205,
           "contentType": "application/octet-stream",
           "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-jond-ie-crest",
-      "name": "crest",
-      "repo": "Jond-ie/crest",
-      "repoUrl": "https://github.com/Jond-ie/crest",
-      "category": "影音阅读",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "flac",
-        "jailbreak",
-        "music-player",
-        "trollstore"
-      ],
-      "platforms": [
-        "侧载",
-        "TrollStore"
-      ],
-      "description": "Crest: a hi-fi offline music player for iPhone (FLAC, DSD, Opus… at their own sample rate). Releases: jailbreak .deb, TrollStore .tipa, sideload .ipa.",
-      "stars": 43,
-      "iconUrl": "https://avatars.githubusercontent.com/u/100047005?v=4",
-      "version": "v1.2.0",
-      "releaseName": "1.2.0",
-      "publishedAt": "2026-12-20T16:01:20Z",
-      "releaseUrl": "https://github.com/Jond-ie/crest/releases/tag/v1.2.0",
-      "releaseNotes": "**Crest 1.2.0: servers, media servers and linked folders, Classic, Key, and a cleaner engine.**\n\n### New\n- **Servers:** Settings → Servers adds Navidrome and other Subsonic servers, WebDAV folders and UPnP / DLNA media servers (Plex, Jellyfin, Emby, MiniDLNA, NAS). Songs join your library. Crest downloads the original file as a song plays, so Bit-Perfect, gapless and Automix work the same as with your own files.\n- **Linked folders:** Add Server → Folder in Files links a folder from Google Drive,...",
-      "assets": [
-        {
-          "name": "Crest_1.2.0_Sideload_1.ipa",
-          "downloadUrl": "https://github.com/Jond-ie/crest/releases/download/v1.2.0/Crest_1.2.0_Sideload_1.ipa",
-          "size": 6926547,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        },
-        {
-          "name": "Crest_1.2.0_TrollStore_1.tipa",
-          "downloadUrl": "https://github.com/Jond-ie/crest/releases/download/v1.2.0/Crest_1.2.0_TrollStore_1.tipa",
-          "size": 6926817,
-          "contentType": "application/octet-stream",
-          "format": "tipa"
         }
       ],
       "fetchStatus": "ok"
@@ -3253,7 +3212,7 @@
         "侧载"
       ],
       "description": "Desktop mode for iPhone and iPad: movable windows, browser, files, widgets, and iOS apps from IPA files on an external display or browser, no jailbreak.",
-      "stars": 39,
+      "stars": 40,
       "iconUrl": "https://avatars.githubusercontent.com/u/361787640?v=4",
       "version": "v1.0.0",
       "releaseName": "iDesk 1.0.0",
@@ -3522,6 +3481,83 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-mengangs-ouro",
+      "name": "Ouro",
+      "repo": "mengangs/Ouro",
+      "repoUrl": "https://github.com/mengangs/Ouro",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "app-signer",
+        "ios",
+        "ipa",
+        "iphone",
+        "sideloading",
+        "swiftui"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Native iOS app signing and isolated app container utility for iPhone (iOS 18+). Official releases & checksums.",
+      "stars": 32,
+      "iconUrl": "https://avatars.githubusercontent.com/u/138592982?v=4",
+      "version": "v0.3.5",
+      "releaseName": "Ouro v0.3.5 (Build 10)",
+      "publishedAt": "2026-12-22T03:52:14Z",
+      "releaseUrl": "https://github.com/mengangs/Ouro/releases/tag/v0.3.5",
+      "releaseNotes": "## Ouro v0.3.5 (Build 10)\n\n### 中文说明\n- **根治覆盖更新后签名证书丢失或无法解密问题**：新增私有目录硬件保护密钥锚点并补全通配钥匙串访问组，确保跨工具或跨版本覆盖更新 Ouro 时已导入证书持久保留不丢失；如旧版本升级时钥匙串已被清除，也会给出清晰的重新导入提示。\n- **修复免费个人账号固定到主屏幕（OuroStub）找不到目录的问题**：无需在系统「文件」App 中手动寻找「我的 iPhone › Ouro」，免费账号下固定到主屏幕时自动内嵌客体应用并使用独立沙盒目录，即装即用且 7 天续签保留数据。\n- **容器运行时稳定性加固与启动诊断升级**：自动拦截未授权后台任务注册引发的崩溃、透传系统服务宿主标识并捕获完整异常根因；触发保护熔断时直接提供一键「以宿主标识重试」，首次从容器启动应用时补充一次性切壳说明。\n- **清理缓存后导出已签安装包自动补签**：开启安装后自动清理缓存时，后续仍可直接点击「导出已签 IPA」，Ouro 将自动从保留的原始安装包快速重新签名并导出，不再报错拦截。\n- **发现页分类切换优化与全 4 项底栏自由排序**：...",
+      "assets": [
+        {
+          "name": "OuroApp.ipa",
+          "downloadUrl": "https://github.com/mengangs/Ouro/releases/download/v0.3.5/OuroApp.ipa",
+          "size": 14315646,
+          "contentType": "application/x-itunes-ipa",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-mac-xk-parcel-assistant",
+      "name": "parcel-assistant",
+      "repo": "Mac-XK/parcel-assistant",
+      "repoUrl": "https://github.com/Mac-XK/parcel-assistant",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "express",
+        "ios",
+        "parcel",
+        "swift",
+        "swiftui",
+        "trollstore"
+      ],
+      "platforms": [
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "包裹助手 · 原生 SwiftUI 快递取件码管理（淘宝/菜鸟/京东/拼多多/丰巢/小米/快递鸟，iOS 15+，TrollStore IPA）",
+      "stars": 31,
+      "iconUrl": "https://avatars.githubusercontent.com/u/51245638?v=4",
+      "version": "v1.3.0",
+      "releaseName": "包裹助手 v1.3.0（iOS 15+ / TrollStore）",
+      "publishedAt": "2026-11-21T04:47:35Z",
+      "releaseUrl": "https://github.com/Mac-XK/parcel-assistant/releases/tag/v1.3.0",
+      "releaseNotes": "## 修复\n\n- **菜鸟同步不再灌历史订单**：递归定位包裹列表 + 字段别名（`mailNo` / `pickupCode` / `packageStation` 等），只入库有取件码的件；在途件只补已有记录。修复「累计快件 50、待取 0、其他驿站」。\n- **错误提示不再刷屏**：新增 `ErrText`，`URLError` 与业务错误统一转成一句人话，过滤 URL / `sign` / `appKey`。修复 toast 里整屏的 `NSURLErrorDomain -999` + 带签名 URL。\n- **取消不再误报**：`MTop` 收到任务取消立即退出，不再误报「缺少 _m_h5_tk」；下拉刷新与工具栏刷新不再互相取消。\n- **Toast 限 2 行 / 300pt**，不再糊满屏。\n- **首次启动清理**旧版写入的菜鸟空壳记录。\n\n## 安装\n\n1. 下载 `ParcelPal-1.3.0-ios15-unsigned.ipa`\n2. 传到手机 → 文件 App 点击 → 共享 → **TrollStore → Install**\n\n`arm64` · 最低...",
+      "assets": [
+        {
+          "name": "ParcelPal-1.3.0-ios15-unsigned.ipa",
+          "downloadUrl": "https://github.com/Mac-XK/parcel-assistant/releases/download/v1.3.0/ParcelPal-1.3.0-ios15-unsigned.ipa",
+          "size": 1332054,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-kimikr-peek",
       "name": "peek",
       "repo": "kimikr/peek",
@@ -3640,45 +3676,6 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-mac-xk-parcel-assistant",
-      "name": "parcel-assistant",
-      "repo": "Mac-XK/parcel-assistant",
-      "repoUrl": "https://github.com/Mac-XK/parcel-assistant",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "express",
-        "ios",
-        "parcel",
-        "swift",
-        "swiftui",
-        "trollstore"
-      ],
-      "platforms": [
-        "侧载",
-        "TrollStore"
-      ],
-      "description": "包裹助手 · 原生 SwiftUI 快递取件码管理（淘宝/菜鸟/京东/拼多多/丰巢/小米/快递鸟，iOS 15+，TrollStore IPA）",
-      "stars": 29,
-      "iconUrl": "https://avatars.githubusercontent.com/u/51245638?v=4",
-      "version": "v1.3.0",
-      "releaseName": "包裹助手 v1.3.0（iOS 15+ / TrollStore）",
-      "publishedAt": "2026-11-21T04:47:35Z",
-      "releaseUrl": "https://github.com/Mac-XK/parcel-assistant/releases/tag/v1.3.0",
-      "releaseNotes": "## 修复\n\n- **菜鸟同步不再灌历史订单**：递归定位包裹列表 + 字段别名（`mailNo` / `pickupCode` / `packageStation` 等），只入库有取件码的件；在途件只补已有记录。修复「累计快件 50、待取 0、其他驿站」。\n- **错误提示不再刷屏**：新增 `ErrText`，`URLError` 与业务错误统一转成一句人话，过滤 URL / `sign` / `appKey`。修复 toast 里整屏的 `NSURLErrorDomain -999` + 带签名 URL。\n- **取消不再误报**：`MTop` 收到任务取消立即退出，不再误报「缺少 _m_h5_tk」；下拉刷新与工具栏刷新不再互相取消。\n- **Toast 限 2 行 / 300pt**，不再糊满屏。\n- **首次启动清理**旧版写入的菜鸟空壳记录。\n\n## 安装\n\n1. 下载 `ParcelPal-1.3.0-ios15-unsigned.ipa`\n2. 传到手机 → 文件 App 点击 → 共享 → **TrollStore → Install**\n\n`arm64` · 最低...",
-      "assets": [
-        {
-          "name": "ParcelPal-1.3.0-ios15-unsigned.ipa",
-          "downloadUrl": "https://github.com/Mac-XK/parcel-assistant/releases/download/v1.3.0/ParcelPal-1.3.0-ios15-unsigned.ipa",
-          "size": 1332054,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
       "id": "disc-illixion-apparition",
       "name": "Apparition",
       "repo": "illixion/Apparition",
@@ -3731,38 +3728,38 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-mengangs-ouro",
-      "name": "Ouro",
-      "repo": "mengangs/Ouro",
-      "repoUrl": "https://github.com/mengangs/Ouro",
-      "category": "实用工具",
+      "id": "disc-haikiseven-swiftpili",
+      "name": "SwiftPili",
+      "repo": "haikiseven/SwiftPili",
+      "repoUrl": "https://github.com/haikiseven/SwiftPili",
+      "category": "模拟器",
       "compatibility": "untested",
       "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
       "tags": [
-        "app-signer",
-        "ios",
-        "ipa",
-        "iphone",
-        "sideloading",
-        "swiftui"
+        "airplay",
+        "altstore",
+        "avplayer",
+        "bilibili",
+        "danmaku",
+        "dlna"
       ],
       "platforms": [
         "侧载"
       ],
-      "description": "Native iOS app signing and isolated app container utility for iPhone (iOS 18+). Official releases & checksums.",
+      "description": "原生丝滑的 iOS / iPadOS 18+ 哔哩哔哩第三方客户端（Swift 6 / SwiftUI / iOS 26 Liquid Glass / AV1 硬解 / 4K AirPlay & DLNA 投屏 / AI 总结 / 弹幕交互）",
       "stars": 28,
-      "iconUrl": "https://avatars.githubusercontent.com/u/138592982?v=4",
-      "version": "v0.3.2",
-      "releaseName": "Ouro v0.3.2 (7)",
-      "publishedAt": "2026-12-20T04:21:49Z",
-      "releaseUrl": "https://github.com/mengangs/Ouro/releases/tag/v0.3.2",
-      "releaseNotes": "## Ouro v0.3.2 (Build 7)\n\n### 中文更新说明\n- **自更新默认原地覆盖 + 全局默认安装策略**：证书模式下应用内自更新默认锁定当前 Ouro 应用标识原地覆盖安装（完整保留所有应用数据、工作区与证书），同时在更新卡提供「覆盖当前 Ouro / 独立多开安装」切换；「设置 › 签名与导入偏好」新增清晰的「默认安装策略」分段设置（覆盖原应用 / 独立多开）。\n- **个人免费账号自续签 95% 交接优化与防掉登录保护**：底层本机安装桥接放宽 80%+ 系统替换阶段停滞容忍上限至 150 秒并补齐 `PackageType`，续签/安装期间自动保持屏幕常亮并申请后台保活窗口，确保进度接近 90% 时切回主屏幕完成交接不断连；手动续签改为先校验本地回环通道再请求 Apple 服务，彻底避免 5G 蜂窝或回环未开时误触发会话失效导致掉登录；新配置默认开启「仅连接 Wi-Fi 时自动续签」，并明确快捷指令自动化手动创建提示。\n- **多工具本地回环配置指南**：新增内置「本地回环配置」指南页，完整覆盖 **LocalDevVPN / StosVPN**、**Sha...",
+      "iconUrl": "https://avatars.githubusercontent.com/u/359733720?v=4",
+      "version": "v1.1.0-rc3",
+      "releaseName": "SwiftPili v1.1.0-rc3",
+      "publishedAt": "2026-12-21T16:38:16Z",
+      "releaseUrl": "https://github.com/haikiseven/SwiftPili/releases/tag/v1.1.0-rc3",
+      "releaseNotes": "本次为 v1.1.0 第三个 RC 版本，仍处于测试阶段，可能存在界面异常、闪退或播放兼容性问题，如遇到问题请在 Issue 区反馈。\n\n### 功能更新\n\n1. 视频详情页操作栏与 Duo 侧边操作栏新增点踩按钮，并与点赞、三连互斥 (`970311a`)\n2. 动态页顶部栏与「更多关注」弹窗新增 UP 主排序，支持有更新优先、最近活跃、仅未读优先、按名称 (`970311a`)\n3. 评论 AI 过滤支持按账号聚合信号，并在个人空间显示封禁与争议标签 (`8a6e350`)\n\n### 优化与修复\n\n1. 改用 Xcode 27 / iOS 27 SDK 构建，恢复 iPhone Duo 原生适配 (`e60a239`)\n2. 大幅优化全屏与常规播放的耗电与发热，降低视频、弹幕、氛围光开销，并修复控制条隐藏后仍在后台刷新的问题 (`638bf19`)\n3. 修复视频与番剧二级评论区点头像或链接时先关闭评论抽屉的问题，返回后保留原楼中楼位置 (`31b2f50`)\n4. 优化侧边栏切换布局时的页面状态保留，以及「我的」、追番、关注、收藏和专栏阅读排版 (`cc1ac47`)\n\n---...",
       "assets": [
         {
-          "name": "OuroApp.ipa",
-          "downloadUrl": "https://github.com/mengangs/Ouro/releases/download/v0.3.2/OuroApp.ipa",
-          "size": 14125731,
-          "contentType": "application/x-itunes-ipa",
+          "name": "SwiftPili-v1.1.0-rc3.ipa",
+          "downloadUrl": "https://github.com/haikiseven/SwiftPili/releases/download/v1.1.0-rc3/SwiftPili-v1.1.0-rc3.ipa",
+          "size": 70859111,
+          "contentType": "application/octet-stream",
           "format": "ipa"
         }
       ],
@@ -3800,6 +3797,44 @@
           "downloadUrl": "https://github.com/amir14a/flutter-ipa-export/releases/download/v2.0/FlutterIpaExport.ipa",
           "size": 21760743,
           "contentType": "binary/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-burak4arslan-huawei-watch-sideload-ios",
+      "name": "huawei-watch-sideload-ios",
+      "repo": "burak4arslan/huawei-watch-sideload-ios",
+      "repoUrl": "https://github.com/burak4arslan/huawei-watch-sideload-ios",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "bluetooth-low-energy",
+        "gadgetbridge",
+        "harmonyos",
+        "huawei",
+        "huawei-watch",
+        "ios"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Install custom watch faces, your own apps and music on Huawei watches from an iPhone. No Android phone needed.",
+      "stars": 25,
+      "iconUrl": "https://avatars.githubusercontent.com/u/38593431?v=4",
+      "version": "v1.5.4",
+      "releaseName": "HuaSideload 1.5.4 (prebuilt IPA)",
+      "publishedAt": "2026-12-21T00:42:34Z",
+      "releaseUrl": "https://github.com/burak4arslan/huawei-watch-sideload-ios/releases/tag/v1.5.4",
+      "releaseNotes": "Prebuilt, unsigned **HuaSideload.ipa**. Requires iOS 17. Install it with Sideloadly or AltStore using your own Apple ID (see the [README](https://github.com/burak4arslan/huawei-watch-sideload-ios#3-install-the-iphone-app-and-pair-the-watch)).\n\nHuaSideload 1.5.4\n\n- **New watch face: DataSport** by @yreisoglu, for 466×466 round screens. Tested on a GT 6 Pro with HarmonyOS 6.1 (#15, #16).\n- **Reconnects by itself** after Bluetooth was turned off and on, after a failed connection, and when the conne...",
+      "assets": [
+        {
+          "name": "HuaSideload-1.5.4.ipa",
+          "downloadUrl": "https://github.com/burak4arslan/huawei-watch-sideload-ios/releases/download/v1.5.4/HuaSideload-1.5.4.ipa",
+          "size": 3028854,
+          "contentType": "application/octet-stream",
           "format": "ipa"
         }
       ],
@@ -3878,44 +3913,6 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-haikiseven-swiftpili",
-      "name": "SwiftPili",
-      "repo": "haikiseven/SwiftPili",
-      "repoUrl": "https://github.com/haikiseven/SwiftPili",
-      "category": "模拟器",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "airplay",
-        "altstore",
-        "avplayer",
-        "bilibili",
-        "danmaku",
-        "dlna"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "原生丝滑的 iOS / iPadOS 18+ 哔哩哔哩第三方客户端（Swift 6 / SwiftUI / iOS 26 Liquid Glass / AV1 硬解 / 4K AirPlay & DLNA 投屏 / AI 总结 / 弹幕交互）",
-      "stars": 25,
-      "iconUrl": "https://avatars.githubusercontent.com/u/359733720?v=4",
-      "version": "v1.1.0-rc2",
-      "releaseName": "SwiftPili v1.1.0-rc2",
-      "publishedAt": "2026-12-20T20:47:31Z",
-      "releaseUrl": "https://github.com/haikiseven/SwiftPili/releases/tag/v1.1.0-rc2",
-      "releaseNotes": "本次为 v1.1.0 第二个 RC 版本，仍处于测试阶段，可能存在界面异常、闪退或播放兼容性问题，如遇到问题请在 Issue 区反馈。\n\n### 功能更新\n\n1. iPhone Duo 外屏新增「全宽铺满 / 侧边操作栏」两档布局，支持状态栏随画面自动变色 (`e9ed2bf`)\n2. 新增三档直播沉浸模式、全屏侧滑返回，以及双击首页/动态/直播标签刷新 (`e9ed2bf`)\n3. 统一番剧详情页操作栏样式，并同步支持 Duo 侧边操作栏 (`e9ed2bf`)\n4. 播放器新增镜像、A-B 循环、按 UP/番剧记忆倍速与画质、弹幕列表及直播回放 (`c8e7436`)\n5. 新增官方评论翻译、关注 UP 新投稿自动缓存、课堂播放、专注模式过滤与观看时长统计 (`c376677` / `929f080`)\n\n### 优化与修复\n\n1. 完善客户端请求头、设备指纹与风控验证恢复流程 (`3b7be40`)\n2. 修复直播页分类标签消失、外屏控件亮度断层、详情页与评论框按钮错位及外屏圆角切割 (`e9ed2bf`)\n3. 修复设置页顶部模糊叠加、设置项偶发不显示与 iPad 返回主页短暂...",
-      "assets": [
-        {
-          "name": "SwiftPili-v1.1.0-rc2.ipa",
-          "downloadUrl": "https://github.com/haikiseven/SwiftPili/releases/download/v1.1.0-rc2/SwiftPili-v1.1.0-rc2.ipa",
-          "size": 62198463,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
       "id": "disc-miohalationm-biliarknights-ipa-patcher",
       "name": "BiliArknights-IPA-Patcher",
       "repo": "MiohalationM/BiliArknights-IPA-Patcher",
@@ -3954,37 +3951,37 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-burak4arslan-huawei-watch-sideload-ios",
-      "name": "huawei-watch-sideload-ios",
-      "repo": "burak4arslan/huawei-watch-sideload-ios",
-      "repoUrl": "https://github.com/burak4arslan/huawei-watch-sideload-ios",
-      "category": "影音阅读",
+      "id": "disc-8yy-batsign",
+      "name": "BatSign",
+      "repo": "8yy/BatSign",
+      "repoUrl": "https://github.com/8yy/BatSign",
+      "category": "实用工具",
       "compatibility": "untested",
       "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
       "tags": [
-        "bluetooth-low-energy",
-        "gadgetbridge",
-        "harmonyos",
-        "huawei",
-        "huawei-watch",
+        "altstore",
+        "certificates",
+        "dynamic-island",
+        "esign",
+        "feather",
         "ios"
       ],
       "platforms": [
         "侧载"
       ],
-      "description": "Install custom watch faces, your own apps and music on Huawei watches from an iPhone. No Android phone needed.",
-      "stars": 24,
-      "iconUrl": "https://avatars.githubusercontent.com/u/38593431?v=4",
-      "version": "v1.5.4",
-      "releaseName": "HuaSideload 1.5.4 (prebuilt IPA)",
-      "publishedAt": "2026-12-21T00:42:34Z",
-      "releaseUrl": "https://github.com/burak4arslan/huawei-watch-sideload-ios/releases/tag/v1.5.4",
-      "releaseNotes": "Prebuilt, unsigned **HuaSideload.ipa**. Requires iOS 17. Install it with Sideloadly or AltStore using your own Apple ID (see the [README](https://github.com/burak4arslan/huawei-watch-sideload-ios#3-install-the-iphone-app-and-pair-the-watch)).\n\nHuaSideload 1.5.4\n\n- **New watch face: DataSport** by @yreisoglu, for 466×466 round screens. Tested on a GT 6 Pro with HarmonyOS 6.1 (#15, #16).\n- **Reconnects by itself** after Bluetooth was turned off and on, after a failed connection, and when the conne...",
+      "description": "The iOS signer that works like the App Store. Auto-updates, background signing, silent installs. Free & open source.",
+      "stars": 23,
+      "iconUrl": "https://avatars.githubusercontent.com/u/47599732?v=4",
+      "version": "v0.0.4",
+      "releaseName": "BatSign v0.0.4",
+      "publishedAt": "2026-10-10T12:04:38Z",
+      "releaseUrl": "https://github.com/8yy/BatSign/releases/tag/v0.0.4",
+      "releaseNotes": "0.0.4 mostly fixes installs and updates that could fail silently.\nThe install manifest is generated on device now, so installs no longer depend on the external manifest service, and if the OTA server can't start, BatSign falls back to the pairing tunnel instead of failing.\nCertificate checks used to crash the app seconds after a certificate was imported; the OCSP handling was reworked and that crash is gone.\nUpdates compare versions correctly now, including pre-release suffixes, and background r...",
       "assets": [
         {
-          "name": "HuaSideload-1.5.4.ipa",
-          "downloadUrl": "https://github.com/burak4arslan/huawei-watch-sideload-ios/releases/download/v1.5.4/HuaSideload-1.5.4.ipa",
-          "size": 3028854,
+          "name": "BatSign.ipa",
+          "downloadUrl": "https://github.com/8yy/BatSign/releases/download/v0.0.4/BatSign.ipa",
+          "size": 16413210,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -4058,44 +4055,6 @@
           "downloadUrl": "https://github.com/vjdev1212/strmify/releases/download/v1.21.0/Strmify_v1.21.0.ipa",
           "size": 32117714,
           "contentType": "application/x-itunes-ipa",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-8yy-batsign",
-      "name": "BatSign",
-      "repo": "8yy/BatSign",
-      "repoUrl": "https://github.com/8yy/BatSign",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "altstore",
-        "certificates",
-        "dynamic-island",
-        "esign",
-        "feather",
-        "ios"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "The iOS signer that works like the App Store. Auto-updates, background signing, silent installs. Free & open source.",
-      "stars": 22,
-      "iconUrl": "https://avatars.githubusercontent.com/u/47599732?v=4",
-      "version": "v0.0.4",
-      "releaseName": "BatSign v0.0.4",
-      "publishedAt": "2026-10-10T12:04:38Z",
-      "releaseUrl": "https://github.com/8yy/BatSign/releases/tag/v0.0.4",
-      "releaseNotes": "0.0.4 mostly fixes installs and updates that could fail silently.\nThe install manifest is generated on device now, so installs no longer depend on the external manifest service, and if the OTA server can't start, BatSign falls back to the pairing tunnel instead of failing.\nCertificate checks used to crash the app seconds after a certificate was imported; the OCSP handling was reworked and that crash is gone.\nUpdates compare versions correctly now, including pre-release suffixes, and background r...",
-      "assets": [
-        {
-          "name": "BatSign.ipa",
-          "downloadUrl": "https://github.com/8yy/BatSign/releases/download/v0.0.4/BatSign.ipa",
-          "size": 16413210,
-          "contentType": "application/octet-stream",
           "format": "ipa"
         }
       ],
@@ -4256,6 +4215,44 @@
           "name": "Slotbound-v1.4.5.ipa",
           "downloadUrl": "https://github.com/Yakult00/Slotbound-iOS/releases/download/v1.4.5/Slotbound-v1.4.5.ipa",
           "size": 103120499,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-werpon2k16-swiss-knife",
+      "name": "swiss-knife",
+      "repo": "werpon2k16/swiss-knife",
+      "repoUrl": "https://github.com/werpon2k16/swiss-knife",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "exploit",
+        "hotd0g",
+        "ios",
+        "ios-15",
+        "ios-16",
+        "ios-customization"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Swiss Knife — multi-exploit iOS customization toolbox (iOS 15.0–27.3). Resolution editor, passcode themes, fonts, wallpapers and more.",
+      "stars": 21,
+      "iconUrl": "https://avatars.githubusercontent.com/u/339849796?v=4",
+      "version": "beta-44",
+      "releaseName": "Beta build #44 — community PRs & forks",
+      "publishedAt": "2026-12-22T02:34:34Z",
+      "releaseUrl": "https://github.com/werpon2k16/swiss-knife/releases/tag/beta-44",
+      "releaseNotes": "## 🧪 Community Beta Build\n\n> Автоматическая **pre-release** сборка: `main` + проверенные вклады сообщества.\n> Это **не** стабильный релиз — стабильная версия сохраняет бейдж **Latest**.\n\n### 📊 Сводка\n\n| ✅ Вошло | ❌ Не собралось | ⚠️ Пропущено | ⏳ Прервано |\n|:---:|:---:|:---:|:---:|\n| 0 | 0 | 2 | 0 |\n\n## ✨ Что изменилось с v1.2\n\n**98 files changed, 9407 insertions(+), 253 deletions(-)**\n\n- Beta workflow: use always() on beta IPA build so skipped verify does not skip build (`5d690cf`)\n- Beta work...",
+      "assets": [
+        {
+          "name": "SwissKnife-beta.ipa",
+          "downloadUrl": "https://github.com/werpon2k16/swiss-knife/releases/download/beta-44/SwissKnife-beta.ipa",
+          "size": 48665239,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -4449,44 +4446,6 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-werpon2k16-swiss-knife",
-      "name": "swiss-knife",
-      "repo": "werpon2k16/swiss-knife",
-      "repoUrl": "https://github.com/werpon2k16/swiss-knife",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "exploit",
-        "ios",
-        "ios-customization",
-        "ios-tweaks",
-        "jailbreak",
-        "passcode"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "Swiss Knife — multi-exploit iOS customization toolbox (iOS 15.0–27.3). Resolution editor, passcode themes, fonts, wallpapers and more.",
-      "stars": 19,
-      "iconUrl": "https://avatars.githubusercontent.com/u/339849796?v=4",
-      "version": "beta-17",
-      "releaseName": "Beta build #17 — community PRs & forks",
-      "publishedAt": "2026-12-21T00:47:22Z",
-      "releaseUrl": "https://github.com/werpon2k16/swiss-knife/releases/tag/beta-17",
-      "releaseNotes": "## 🧪 Community Beta Build\n\nThis **pre-release** was built automatically from `main` plus verified community contributions. It is **not** the latest stable release.\n\n## What changed since v1.2\n\n**49 files changed, 37031 insertions(+), 282 deletions(-)**\n\n- Font patch: restore safe respring + detailed hotd0g diagnostics (`40ed979`)\n- Font patch: hotd0g system font + full name rebuild (`e326db9`)\n- Font patch: hotd0g system font + full name rebuild (`488f9dd`)\n- Font patch: hotd0g system font + ful...",
-      "assets": [
-        {
-          "name": "SwissKnife-beta.ipa",
-          "downloadUrl": "https://github.com/werpon2k16/swiss-knife/releases/download/beta-17/SwissKnife-beta.ipa",
-          "size": 48244530,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
       "id": "disc-zktfjcksxk-spec-icsm",
       "name": "iCSM",
       "repo": "zktfjcksxk-spec/iCSM",
@@ -4639,6 +4598,40 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-turkarsivcies-baklavastore",
+      "name": "BaklavaStore",
+      "repo": "TurkArsivciES/BaklavaStore",
+      "repoUrl": "https://github.com/TurkArsivciES/BaklavaStore",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "实用工具",
+        "开源"
+      ],
+      "platforms": [
+        "TrollStore"
+      ],
+      "description": "App Store uygulamalarının eski sürümlerini indiren TrollStore uygulaması. Nyxian ile cihazda derlenir. (MuffinStore tabanlı)",
+      "stars": 16,
+      "iconUrl": "https://avatars.githubusercontent.com/u/286479830?v=4",
+      "version": "1.4.1",
+      "releaseName": "BaklavaStore v1.4.1 🥮",
+      "publishedAt": "2026-12-18T17:46:53Z",
+      "releaseUrl": "https://github.com/TurkArsivciES/BaklavaStore/releases/tag/1.4.1",
+      "releaseNotes": "# BaklavaStore v1.4.1 🥮\n\n> ⚠️ **Bu sürümde yeni özellik yok.** Sadece v1.4'te bulunan hatalar düzeltildi. Yeni özellikler v1.5'te gelecek.\n\n## 🛠️ Hata düzeltmeleri\n- **Kurulum hataları artık görünüyor:** App Store kurulum isteğini reddederse artık \"istek gönderildi\" yerine gerçek hata gösteriliyor. Her ayrıntı `itunes-log.txt`'ye yazılıyor.\n- **Eski (32-bit dönemi) uygulamalar:** Sürüm numaraları artık okunuyor. Önceden \"Bilinmeyen sürüm\" olarak görünüyorlardı.\n- **Tarihler:** Apple'ın dosya sun...",
+      "assets": [
+        {
+          "name": "BaklavaStore.tipa",
+          "downloadUrl": "https://github.com/TurkArsivciES/BaklavaStore/releases/download/1.4.1/BaklavaStore.tipa",
+          "size": 395956,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-esignios-reborn",
       "name": "Reborn",
       "repo": "EsigniOS/Reborn",
@@ -4746,40 +4739,6 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-turkarsivcies-baklavastore",
-      "name": "BaklavaStore",
-      "repo": "TurkArsivciES/BaklavaStore",
-      "repoUrl": "https://github.com/TurkArsivciES/BaklavaStore",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "实用工具",
-        "开源"
-      ],
-      "platforms": [
-        "TrollStore"
-      ],
-      "description": "App Store uygulamalarının eski sürümlerini indiren TrollStore uygulaması. Nyxian ile cihazda derlenir. (MuffinStore tabanlı)",
-      "stars": 15,
-      "iconUrl": "https://avatars.githubusercontent.com/u/286479830?v=4",
-      "version": "1.4.1",
-      "releaseName": "BaklavaStore v1.4.1 🥮",
-      "publishedAt": "2026-12-18T17:46:53Z",
-      "releaseUrl": "https://github.com/TurkArsivciES/BaklavaStore/releases/tag/1.4.1",
-      "releaseNotes": "# BaklavaStore v1.4.1 🥮\n\n> ⚠️ **Bu sürümde yeni özellik yok.** Sadece v1.4'te bulunan hatalar düzeltildi. Yeni özellikler v1.5'te gelecek.\n\n## 🛠️ Hata düzeltmeleri\n- **Kurulum hataları artık görünüyor:** App Store kurulum isteğini reddederse artık \"istek gönderildi\" yerine gerçek hata gösteriliyor. Her ayrıntı `itunes-log.txt`'ye yazılıyor.\n- **Eski (32-bit dönemi) uygulamalar:** Sürüm numaraları artık okunuyor. Önceden \"Bilinmeyen sürüm\" olarak görünüyorlardı.\n- **Tarihler:** Apple'ın dosya sun...",
-      "assets": [
-        {
-          "name": "BaklavaStore.tipa",
-          "downloadUrl": "https://github.com/TurkArsivciES/BaklavaStore/releases/download/1.4.1/BaklavaStore.tipa",
-          "size": 395956,
-          "contentType": "application/octet-stream",
-          "format": "tipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
       "id": "disc-newsguytor-blink-shell-gpl-builder",
       "name": "Blink-Shell-GPL-Builder",
       "repo": "NewsGuyTor/Blink-Shell-GPL-Builder",
@@ -4807,6 +4766,44 @@
           "name": "Blink-unsigned-v18.4.2.ipa",
           "downloadUrl": "https://github.com/NewsGuyTor/Blink-Shell-GPL-Builder/releases/download/v18.4.2/Blink-unsigned-v18.4.2.ipa",
           "size": 61909031,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-reefbarman-iplay5",
+      "name": "iPlay5",
+      "repo": "reefbarman/iPlay5",
+      "repoUrl": "https://github.com/reefbarman/iPlay5",
+      "category": "游戏移植",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "altstore",
+        "chiaki",
+        "chiaki-ng",
+        "dualsense",
+        "game-streaming",
+        "ios"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "PS5 Remote Play app for iPhone and iPad (iOS 17+). Open-source chiaki-ng client with DualSense haptics, gyro aiming, HDR and up to 1080p60. Tuned for the iPhone Duo. Sideload with AltStore or SideStore.",
+      "stars": 15,
+      "iconUrl": "https://avatars.githubusercontent.com/u/1140390?v=4",
+      "version": "v0.14.6",
+      "releaseName": "iPlay5 v0.14.6",
+      "publishedAt": "2026-11-27T07:18:19Z",
+      "releaseUrl": "https://github.com/reefbarman/iPlay5/releases/tag/v0.14.6",
+      "releaseNotes": "Lets you choose how faint a DualSense haptic effect can be before it's ignored, so gentle effects like a boat engine can vibrate again.\n\n## Changelog\n\n### New\n- **Faint haptics cutoff** in Settings › Controller › Vibration sets how quiet a DualSense haptic effect can be before iPlay5 ignores it instead of turning it into rumble: 3% by default, from Off up to 10%. Lower it if gentle effects, like a boat or car engine, don't vibrate at all. Raise it if the controller or phone buzzes when nothing i...",
+      "assets": [
+        {
+          "name": "iPlay5.ipa",
+          "downloadUrl": "https://github.com/reefbarman/iPlay5/releases/download/v0.14.6/iPlay5.ipa",
+          "size": 6127358,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -4877,44 +4874,6 @@
           "size": 1898944,
           "contentType": "application/octet-stream",
           "format": "tipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-reefbarman-iplay5",
-      "name": "iPlay5",
-      "repo": "reefbarman/iPlay5",
-      "repoUrl": "https://github.com/reefbarman/iPlay5",
-      "category": "游戏移植",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "altstore",
-        "chiaki",
-        "chiaki-ng",
-        "dualsense",
-        "game-streaming",
-        "ios"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "PS5 Remote Play app for iPhone and iPad (iOS 17+). Open-source chiaki-ng client with DualSense haptics, gyro aiming, HDR and up to 1080p60. Tuned for the iPhone Duo. Sideload with AltStore or SideStore.",
-      "stars": 14,
-      "iconUrl": "https://avatars.githubusercontent.com/u/1140390?v=4",
-      "version": "v0.14.6",
-      "releaseName": "iPlay5 v0.14.6",
-      "publishedAt": "2026-11-27T07:18:19Z",
-      "releaseUrl": "https://github.com/reefbarman/iPlay5/releases/tag/v0.14.6",
-      "releaseNotes": "Lets you choose how faint a DualSense haptic effect can be before it's ignored, so gentle effects like a boat engine can vibrate again.\n\n## Changelog\n\n### New\n- **Faint haptics cutoff** in Settings › Controller › Vibration sets how quiet a DualSense haptic effect can be before iPlay5 ignores it instead of turning it into rumble: 3% by default, from Off up to 10%. Lower it if gentle effects, like a boat or car engine, don't vibrate at all. Raise it if the controller or phone buzzes when nothing i...",
-      "assets": [
-        {
-          "name": "iPlay5.ipa",
-          "downloadUrl": "https://github.com/reefbarman/iPlay5/releases/download/v0.14.6/iPlay5.ipa",
-          "size": 6127358,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
         }
       ],
       "fetchStatus": "ok"
@@ -5064,6 +5023,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-zasaonsk-pinna",
+      "name": "Pinna",
+      "repo": "ZASAonSK/Pinna",
+      "repoUrl": "https://github.com/ZASAonSK/Pinna",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "altstore",
+        "anc",
+        "bluetooth-low-energy",
+        "corebluetooth",
+        "earbuds",
+        "galaxy-buds"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Control Samsung Galaxy Buds from your iPhone: noise cancelling, ambient & adaptive modes, EQ, gestures, lights, live battery and volume. Native SwiftUI with Liquid Glass. Unofficial, open source.",
+      "stars": 12,
+      "iconUrl": "https://avatars.githubusercontent.com/u/67681532?v=4",
+      "version": "v1.12.2.1",
+      "releaseName": "Pinna 1.12.2.1",
+      "publishedAt": "2026-12-15T20:21:45Z",
+      "releaseUrl": "https://github.com/ZASAonSK/Pinna/releases/tag/v1.12.2.1",
+      "releaseNotes": "## What's Changed\n* Add Simplified Chinese (zh-Hans) localization by @Clsital in https://github.com/ZASAonSK/Pinna/pull/6\n\n## New Contributors\n* @Clsital made their first contribution in https://github.com/ZASAonSK/Pinna/pull/6\n\n**Full Changelog**: https://github.com/ZASAonSK/Pinna/compare/v1.12.2...v1.12.2.1",
+      "assets": [
+        {
+          "name": "Pinna.ipa",
+          "downloadUrl": "https://github.com/ZASAonSK/Pinna/releases/download/v1.12.2.1/Pinna.ipa",
+          "size": 1788514,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-heinekenpsx-trollstore-ipa",
       "name": "TrollStore-ipa",
       "repo": "heinekenpsx/TrollStore-ipa",
@@ -5190,44 +5187,6 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-zasaonsk-pinna",
-      "name": "Pinna",
-      "repo": "ZASAonSK/Pinna",
-      "repoUrl": "https://github.com/ZASAonSK/Pinna",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "altstore",
-        "anc",
-        "bluetooth-low-energy",
-        "corebluetooth",
-        "earbuds",
-        "galaxy-buds"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "Control Samsung Galaxy Buds from your iPhone: noise cancelling, ambient & adaptive modes, EQ, gestures, lights, live battery and volume. Native SwiftUI with Liquid Glass. Unofficial, open source.",
-      "stars": 11,
-      "iconUrl": "https://avatars.githubusercontent.com/u/67681532?v=4",
-      "version": "v1.12.2.1",
-      "releaseName": "Pinna 1.12.2.1",
-      "publishedAt": "2026-12-15T20:21:45Z",
-      "releaseUrl": "https://github.com/ZASAonSK/Pinna/releases/tag/v1.12.2.1",
-      "releaseNotes": "## What's Changed\n* Add Simplified Chinese (zh-Hans) localization by @Clsital in https://github.com/ZASAonSK/Pinna/pull/6\n\n## New Contributors\n* @Clsital made their first contribution in https://github.com/ZASAonSK/Pinna/pull/6\n\n**Full Changelog**: https://github.com/ZASAonSK/Pinna/compare/v1.12.2...v1.12.2.1",
-      "assets": [
-        {
-          "name": "Pinna.ipa",
-          "downloadUrl": "https://github.com/ZASAonSK/Pinna/releases/download/v1.12.2.1/Pinna.ipa",
-          "size": 1788514,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
       "id": "disc-huzaifah1530-bot-sidekick",
       "name": "SideKick",
       "repo": "huzaifah1530-bot/SideKick",
@@ -5245,16 +5204,16 @@
       "description": "SideKick is an open-source iOS sideloading app with multi-Apple ID signing, IPA management, GitHub Actions and Releases integration, per-app configurations, manual updates, and LiveContainer support.",
       "stars": 11,
       "iconUrl": "https://avatars.githubusercontent.com/u/249624321?v=4",
-      "version": "v0.10.0",
-      "releaseName": "SideKick v0.10.0",
-      "publishedAt": "2026-10-20T19:50:45Z",
-      "releaseUrl": "https://github.com/huzaifah1530-bot/SideKick/releases/tag/v0.10.0",
-      "releaseNotes": "Adding imported certificate support, still buggy rn\n\ndropped vpn sidekick",
+      "version": "v0.11.0",
+      "releaseName": "SideKick v0.11.0",
+      "publishedAt": "2026-12-21T23:38:00Z",
+      "releaseUrl": "https://github.com/huzaifah1530-bot/SideKick/releases/tag/v0.11.0",
+      "releaseNotes": "**Certificates fixed, plus per-app settings.** Imported certificates were broken in v0.10.0 because of App ID problems, and they now sign correctly. Wildcard profiles expand to the app's bundle ID, explicit profiles keep their own App ID, and re-signing SideKick with another team's certificate installs a separate copy so the Files picker keeps working. Each app now has a Details page with its version and build, plus per-app settings: Block Live Activities, Hide from Now Playing, Reopen This App...",
       "assets": [
         {
           "name": "SideKick.ipa",
-          "downloadUrl": "https://github.com/huzaifah1530-bot/SideKick/releases/download/v0.10.0/SideKick.ipa",
-          "size": 40200339,
+          "downloadUrl": "https://github.com/huzaifah1530-bot/SideKick/releases/download/v0.11.0/SideKick.ipa",
+          "size": 40523578,
           "contentType": "application/x-itunes-ipa",
           "format": "ipa"
         }
@@ -5404,16 +5363,16 @@
       "description": "Native iOS companion for Tumoflip and Flipper Zero: BLE/USB files, firmware and FAP installs, Dolphin Gallery, screen control, TumoSurvey, NFC/Sub-GHz workflows and App Bridge.",
       "stars": 10,
       "iconUrl": "https://avatars.githubusercontent.com/u/162874459?v=4",
-      "version": "v1.13.9",
-      "releaseName": "TumoCompanion 1.13.9",
-      "publishedAt": "2026-12-21T03:01:12Z",
-      "releaseUrl": "https://github.com/squazaryu/TumoCompanion/releases/tag/v1.13.9",
-      "releaseNotes": "# TumoCompanion 1.13.9 (301)\n\n## Easier tapping\n\n- Tap the label or the empty space in single-choice rows, including Community releases, destination folders, panel options, gallery collections and report measurements.\n- Switches in cards and per-file selections respond to the label as well as the switch. Disabled options stay disabled.\n- Tap inside the padding of supported text fields to focus them. Adjacent actions such as Add, Clear and Remove have separate targets.\n- Keep the classic Home lay...",
+      "version": "v1.13.10",
+      "releaseName": "TumoCompanion 1.13.10",
+      "publishedAt": "2026-12-22T05:27:16Z",
+      "releaseUrl": "https://github.com/squazaryu/TumoCompanion/releases/tag/v1.13.10",
+      "releaseNotes": "# TumoCompanion 1.13.10 (302)\n\n## Restore the original app icon\n\n- In Settings → Personalization → App icon, tap Dolphin to restore the pixel dolphin, even if it already has a checkmark.\n- Every deliberate selection now reaches iOS. A successful request no longer waits three extra seconds or shows an error just because iOS still reports the previous icon.\n- Keep the accepted choice when reopening Settings. Real iOS errors include the system code; no automatic retries are sent.\n\nRequires iOS 27.0...",
       "assets": [
         {
           "name": "TumoCompanion-unsigned.ipa",
-          "downloadUrl": "https://github.com/squazaryu/TumoCompanion/releases/download/v1.13.9/TumoCompanion-unsigned.ipa",
-          "size": 26744167,
+          "downloadUrl": "https://github.com/squazaryu/TumoCompanion/releases/download/v1.13.10/TumoCompanion-unsigned.ipa",
+          "size": 26741174,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -5506,6 +5465,44 @@
           "downloadUrl": "https://github.com/BaklaLabs/BaklaFox/releases/download/0.6.9/BaklaFox.ipa",
           "size": 118904983,
           "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-igvartolu-halo3-ios-port-beta",
+      "name": "halo3-ios-port-beta",
+      "repo": "IGVartolu/halo3-ios-port-beta",
+      "repoUrl": "https://github.com/IGVartolu/halo3-ios-port-beta",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "decompilation",
+        "game-port",
+        "halo",
+        "halo-3",
+        "halo3",
+        "ios"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Halo 3 iOS Port (BETA): native iPhone/iPad port of the Halo 3 decompilation, no emulator. Campaign playable at 30, 40 or 60 fps, multiplayer bots, MetalFX, touch and controller support. IPA under Releases. Needs your own Halo 3 Xbox 360 disc and shader pack. Not affiliated with Microsoft, 343 Industries or Bungie.",
+      "stars": 9,
+      "iconUrl": "https://avatars.githubusercontent.com/u/174648991?v=4",
+      "version": "v3.3-build-192",
+      "releaseName": "Halo 3 3.3 build 192 BETA.IPA",
+      "publishedAt": "2026-12-21T14:09:52Z",
+      "releaseUrl": "https://github.com/IGVartolu/halo3-ios-port-beta/releases/tag/v3.3-build-192",
+      "releaseNotes": "## Halo 3 iOS Port BETA, version 3.3 (build 192)\n\n**New: multiplayer bots**\n- Play **Custom Games against AI Spartans and Elites**. They join your lobby as players, then spawn, fight, score and play the objective.\n- **Up to 15 bots**, 16 players with you. Teams are balanced for you.\n- Turn them on under **Mods › Multiplayer bots**, or change the number during play in the gear menu.\n- Tested with 11 bots in Slayer and Capture the Flag.\n- Bots by **Halo 3 Reloaded, by Jordan (@madebyjordan)**: htt...",
+      "assets": [
+        {
+          "name": "Halo3-3.3.0-192.ipa",
+          "downloadUrl": "https://github.com/IGVartolu/halo3-ios-port-beta/releases/download/v3.3-build-192/Halo3-3.3.0-192.ipa",
+          "size": 11329358,
+          "contentType": "application/x-itunes-ipa",
           "format": "ipa"
         }
       ],
@@ -5884,6 +5881,66 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-lgyz6767-mt-manager-unofficial-ios-editon",
+      "name": "MT-Manager-UNOFFICIAL-iOS-Editon",
+      "repo": "lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon",
+      "repoUrl": "https://github.com/lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon",
+      "category": "游戏移植",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "file-manager",
+        "ios",
+        "jailbreak",
+        "objective-c",
+        "roothide",
+        "rootless"
+      ],
+      "platforms": [
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "iOS 双栏文件管理器（MT 管理器交互参考）非官方移植版，UIKit 实现，支持 roothide / rootless / rootful / TrollStore / WQ / sandbox 六种变体",
+      "stars": 7,
+      "iconUrl": "https://avatars.githubusercontent.com/u/330044125?v=4",
+      "version": "v1.2.1",
+      "releaseName": "v1.2.1",
+      "publishedAt": "2026-12-18T10:49:09Z",
+      "releaseUrl": "https://github.com/lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon/releases/tag/v1.2.1",
+      "releaseNotes": "iOS 双栏文件管理器，交互参考安卓 MT 管理器。\n\n**非官方移植版本，与 MT 管理器原作者无关，也未获得原作者授权。**\n\n| 变体 | 文件 | 架构 | 适用环境 |\n| --- | --- | --- | --- |\n| roothide | `.deb` | arm64e | Dopamine 2 / roothide bootstrap |\n| rootless | `.deb` | arm64 | Dopamine、palera1n rootless 等 |\n| rootful | `.deb` | arm64 | 传统 rootful 越狱，iOS 12+ |\n| trollstore | `.ipa` | arm64 | TrollStore 直接安装 |\n| WQ 漏洞版 | `.ipa` | arm64 | WQ 类漏洞工具安装（独立包名） |\n| Hotd0g 版 | `.ipa` | arm64 | 走 hotd0g 沙盒逃逸，不需要 App Group（独立包名） |\n| sandbox | `.ipa` | arm64 | 仅沙盒权限的体验版 |...",
+      "assets": [
+        {
+          "name": "MTFile_1.2.1_hotdog.ipa",
+          "downloadUrl": "https://github.com/lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon/releases/download/v1.2.1/MTFile_1.2.1_hotdog.ipa",
+          "size": 3676910,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "MTFile_1.2.1_sandbox.ipa",
+          "downloadUrl": "https://github.com/lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon/releases/download/v1.2.1/MTFile_1.2.1_sandbox.ipa",
+          "size": 3676928,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "MTFile_1.2.1_trollstore.ipa",
+          "downloadUrl": "https://github.com/lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon/releases/download/v1.2.1/MTFile_1.2.1_trollstore.ipa",
+          "size": 3718077,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "MTFile_1.2.1_wq.ipa",
+          "downloadUrl": "https://github.com/lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon/releases/download/v1.2.1/MTFile_1.2.1_wq.ipa",
+          "size": 3676911,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-johnjailbreak-speaka",
       "name": "Speaka",
       "repo": "JohnJailbreak/Speaka",
@@ -5930,59 +5987,34 @@
       "fetchStatus": "ok"
     },
     {
-      "id": "disc-lgyz6767-mt-manager-unofficial-ios-editon",
-      "name": "MT-Manager-UNOFFICIAL-iOS-Editon",
-      "repo": "lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon",
-      "repoUrl": "https://github.com/lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon",
-      "category": "游戏移植",
+      "id": "disc-fushanhuang-dsh-go-ios",
+      "name": "dsh-go-ios",
+      "repo": "fushanhuang/dsh-go-ios",
+      "repoUrl": "https://github.com/fushanhuang/dsh-go-ios",
+      "category": "实用工具",
       "compatibility": "untested",
       "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
       "tags": [
-        "file-manager",
-        "ios",
-        "jailbreak",
-        "objective-c",
-        "roothide",
-        "rootless"
+        "实用工具",
+        "开源"
       ],
       "platforms": [
         "侧载",
         "TrollStore"
       ],
-      "description": "iOS 双栏文件管理器（MT 管理器交互参考）非官方移植版，UIKit 实现，支持 roothide / rootless / rootful / TrollStore / WQ / sandbox 六种变体",
+      "description": "DSH-Go (lxsfful/dsh-go) Flutter app rebuilt as a TrollStore-installable iOS .ipa. Remote-connection edition.",
       "stars": 6,
-      "iconUrl": "https://avatars.githubusercontent.com/u/330044125?v=4",
-      "version": "v1.2.1",
-      "releaseName": "v1.2.1",
-      "publishedAt": "2026-12-18T10:49:09Z",
-      "releaseUrl": "https://github.com/lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon/releases/tag/v1.2.1",
-      "releaseNotes": "iOS 双栏文件管理器，交互参考安卓 MT 管理器。\n\n**非官方移植版本，与 MT 管理器原作者无关，也未获得原作者授权。**\n\n| 变体 | 文件 | 架构 | 适用环境 |\n| --- | --- | --- | --- |\n| roothide | `.deb` | arm64e | Dopamine 2 / roothide bootstrap |\n| rootless | `.deb` | arm64 | Dopamine、palera1n rootless 等 |\n| rootful | `.deb` | arm64 | 传统 rootful 越狱，iOS 12+ |\n| trollstore | `.ipa` | arm64 | TrollStore 直接安装 |\n| WQ 漏洞版 | `.ipa` | arm64 | WQ 类漏洞工具安装（独立包名） |\n| Hotd0g 版 | `.ipa` | arm64 | 走 hotd0g 沙盒逃逸，不需要 App Group（独立包名） |\n| sandbox | `.ipa` | arm64 | 仅沙盒权限的体验版 |...",
+      "iconUrl": "https://avatars.githubusercontent.com/u/131291039?v=4",
+      "version": "v1.0",
+      "releaseName": "DSH Go iOS (TrollStore) v1.0",
+      "publishedAt": "2026-11-12T00:57:53Z",
+      "releaseUrl": "https://github.com/fushanhuang/dsh-go-ios/releases/tag/v1.0",
+      "releaseNotes": "Unsigned / ad-hoc signed .ipa for TrollStore.\n\nSource: lxsfful/dsh-go @ main (upstream ccch1mneyyy/dsh-Go)\nBundle ID: io.github.lxsfful.dshgo.troll\nBuild: Flutter 3.47.7, iOS deployment target 15.0\n\nInstall: save the .ipa to iPhone Files app -> share to TrollStore -> install.",
       "assets": [
         {
-          "name": "MTFile_1.2.1_hotdog.ipa",
-          "downloadUrl": "https://github.com/lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon/releases/download/v1.2.1/MTFile_1.2.1_hotdog.ipa",
-          "size": 3676910,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        },
-        {
-          "name": "MTFile_1.2.1_sandbox.ipa",
-          "downloadUrl": "https://github.com/lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon/releases/download/v1.2.1/MTFile_1.2.1_sandbox.ipa",
-          "size": 3676928,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        },
-        {
-          "name": "MTFile_1.2.1_trollstore.ipa",
-          "downloadUrl": "https://github.com/lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon/releases/download/v1.2.1/MTFile_1.2.1_trollstore.ipa",
-          "size": 3718077,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        },
-        {
-          "name": "MTFile_1.2.1_wq.ipa",
-          "downloadUrl": "https://github.com/lgyz6767/MT-Manager-UNOFFICIAL-iOS-Editon/releases/download/v1.2.1/MTFile_1.2.1_wq.ipa",
-          "size": 3676911,
+          "name": "DSH-Go-TrollStore.ipa",
+          "downloadUrl": "https://github.com/fushanhuang/dsh-go-ios/releases/download/v1.0/DSH-Go-TrollStore.ipa",
+          "size": 28656027,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -6087,23 +6119,23 @@
       "description": "Open-source Valorant iOS companion - match stats & MMR analysis, interactive widgets, daily store & notifications, live lobby control, and loadout presets.",
       "stars": 6,
       "iconUrl": "https://avatars.githubusercontent.com/u/180166396?v=4",
-      "version": "v2.6",
-      "releaseName": "Recon Bolt Revived v2.6",
-      "publishedAt": "2026-12-15T00:56:58Z",
-      "releaseUrl": "https://github.com/TMaume/Recon-Bolt-Revived/releases/tag/v2.6",
-      "releaseNotes": "> [!WARNING]\n> **Choose the right `.ipa` for your Apple ID / sideloading setup:**\n> - **`Recon_Bolt-v2.6-Widgets.ipa`** *(uses 2 App IDs)* — Includes the main app + Home & Lock Screen Widgets extension. Works with paid Apple Developer accounts, TrollStore, and **AltStore / SideStore / iloader** on free Apple IDs (`ALTAppGroups` remapping supported) if you have 2 App IDs available. **Sideloadly cannot remap `ALTAppGroups` on free Apple IDs, so widgets will not work with Sideloadly.**\n> - **`Recon...",
+      "version": "v2.6.1",
+      "releaseName": "Recon Bolt Revived v2.6.1",
+      "publishedAt": "2026-12-21T18:52:53Z",
+      "releaseUrl": "https://github.com/TMaume/Recon-Bolt-Revived/releases/tag/v2.6.1",
+      "releaseNotes": "> [!WARNING]\n> **Choose the right `.ipa` for your Apple ID / sideloading setup:**\n> - **`Recon_Bolt-v2.6.1-Widgets.ipa`** *(uses 2 App IDs)* — Includes the main app + Home & Lock Screen Widgets extension. Works with paid Apple Developer accounts, TrollStore, and **AltStore / SideStore / iloader** on free Apple IDs (`ALTAppGroups` remapping supported) if you have 2 App IDs available. **Sideloadly cannot remap `ALTAppGroups` on free Apple IDs, so widgets will not work with Sideloadly.**\n> - **`Rec...",
       "assets": [
         {
-          "name": "Recon_Bolt-v2.6-NoWidgets.ipa",
-          "downloadUrl": "https://github.com/TMaume/Recon-Bolt-Revived/releases/download/v2.6/Recon_Bolt-v2.6-NoWidgets.ipa",
-          "size": 118769055,
+          "name": "Recon_Bolt-v2.6.1-NoWidgets.ipa",
+          "downloadUrl": "https://github.com/TMaume/Recon-Bolt-Revived/releases/download/v2.6.1/Recon_Bolt-v2.6.1-NoWidgets.ipa",
+          "size": 120458351,
           "contentType": "application/octet-stream",
           "format": "ipa"
         },
         {
-          "name": "Recon_Bolt-v2.6-Widgets.ipa",
-          "downloadUrl": "https://github.com/TMaume/Recon-Bolt-Revived/releases/download/v2.6/Recon_Bolt-v2.6-Widgets.ipa",
-          "size": 242034478,
+          "name": "Recon_Bolt-v2.6.1-Widgets.ipa",
+          "downloadUrl": "https://github.com/TMaume/Recon-Bolt-Revived/releases/download/v2.6.1/Recon_Bolt-v2.6.1-Widgets.ipa",
+          "size": 245448702,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -6122,14 +6154,14 @@
         "altstore",
         "app-signing",
         "code-signing",
-        "ellekit",
         "ios",
-        "ios-app"
+        "ios-app",
+        "ipa"
       ],
       "platforms": [
         "侧载"
       ],
-      "description": "On-device iOS app signer. Sign and install IPAs on your iPhone with an Apple ID or your own .p12. Needs a computer only once, for the pairing file. AltStore/SideStore sources, tweak injection, Cydia/Sileo repos, auto-refresh and auto-update.",
+      "description": "Sign and install IPAs on your iPhone with an Apple ID or .p12. Sources, tweaks, auto-refresh, SideStore and LiveContainer setup.",
       "stars": 6,
       "iconUrl": "https://avatars.githubusercontent.com/u/93550961?v=4",
       "version": "v0.3.0",
