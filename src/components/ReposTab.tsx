@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, MutableRefObject } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -69,6 +69,8 @@ interface ReposTabProps {
   }>;
   openPackSignal?: number;
   onRequestConfirmImport?: (link: ParsedDeepLink) => void;
+  onTrackGithubRepo?: (repoSlug: string) => Promise<void>;
+  backHandlerRef?: MutableRefObject<(() => boolean) | null>;
 }
 
 const EMPTY_APP_TEMPLATES: ExternalAppTemplate[] = [];
@@ -139,6 +141,8 @@ export function ReposTab({
   onImportConfigPack,
   openPackSignal = 0,
   onRequestConfirmImport,
+  onTrackGithubRepo,
+  backHandlerRef,
 }: ReposTabProps) {
   const [sourceInput, setSourceInput] = useState('');
   const [adding, setAdding] = useState(false);
@@ -160,6 +164,25 @@ export function ReposTab({
     () => detectAndDecodeSourceInput(sourceInput),
     [sourceInput]
   );
+
+  useEffect(() => {
+    if (!backHandlerRef) return;
+    backHandlerRef.current = () => {
+      if (selectedRepoId) {
+        setSelectedRepoId(null);
+        setAppQuery('');
+        return true;
+      }
+      if (packPanel !== null) {
+        setPackPanel(null);
+        return true;
+      }
+      return false;
+    };
+    return () => {
+      backHandlerRef.current = null;
+    };
+  }, [backHandlerRef, selectedRepoId, packPanel]);
 
   useEffect(() => {
     if (openPackSignal > 0) {
@@ -285,8 +308,25 @@ export function ReposTab({
           templates: decoded.templates,
           bots: decoded.bots,
         });
+        if (decoded.githubRepos && decoded.githubRepos.length > 0 && onTrackGithubRepo) {
+          for (const slug of decoded.githubRepos) {
+            await onTrackGithubRepo(slug);
+          }
+        }
         if (res.failedRepos === 0) {
           setSourceInput('');
+        }
+        return;
+      }
+
+      if (decoded.repos.length === 0 && decoded.githubRepos && decoded.githubRepos.length > 0) {
+        if (onTrackGithubRepo) {
+          for (const slug of decoded.githubRepos) {
+            await onTrackGithubRepo(slug);
+          }
+          setSourceInput('');
+        } else {
+          setInputError('检测到 GitHub 仓库链接，请前往追踪页粘贴订阅');
         }
         return;
       }
@@ -296,9 +336,8 @@ export function ReposTab({
         return;
       }
 
-      // 若是单条远程链接，先尝试按配置包拉取，再回退软件源批量导入
-      const inputForBatch =
-        decoded.format === 'url-list' ? raw : decoded.repos.join('\n');
+      // 统一按提取出的全部源链接执行批量导入（含协议提取与内嵌口令）
+      const inputForBatch = decoded.repos.join('\n');
       const result = await batchImportSources(inputForBatch);
       if (result.succeeded.length === 0 && result.failed.length === 0) {
         setInputError('未识别到可用的软件源地址，请检查内容');
@@ -761,12 +800,32 @@ export function ReposTab({
           />
 
           {detectedSource && (
-            <div
-              data-source-detect="true"
-              className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/25"
-            >
-              <Check className="h-3 w-3 shrink-0" />
-              <span className="truncate">{formatDecodedSummary(detectedSource)}</span>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <div
+                data-source-detect="true"
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/25"
+              >
+                <Check className="h-3 w-3 shrink-0" />
+                <span className="truncate">{formatDecodedSummary(detectedSource)}</span>
+              </div>
+              {detectedSource.githubRepos &&
+                detectedSource.githubRepos.length > 0 &&
+                onTrackGithubRepo && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void (async () => {
+                        for (const slug of detectedSource.githubRepos || []) {
+                          await onTrackGithubRepo(slug);
+                        }
+                      })();
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-500/25 transition hover:bg-indigo-500/20 active:scale-95 dark:bg-indigo-400/15 dark:text-indigo-300"
+                  >
+                    <Plus className="h-3 w-3" />
+                    <span>加入追踪订阅</span>
+                  </button>
+                )}
             </div>
           )}
 

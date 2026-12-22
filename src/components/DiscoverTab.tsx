@@ -39,7 +39,7 @@ import type { OpenSourceChannelId } from '../lib/storage';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 
-const FILTER_OPTIONS = [
+const BASE_FILTER_OPTIONS = [
   '最近更新',
   '探索',
   '全部',
@@ -54,7 +54,7 @@ const FILTER_OPTIONS = [
   '游戏移植',
 ] as const;
 
-type FilterOption = (typeof FILTER_OPTIONS)[number];
+type FilterOption = (typeof BASE_FILTER_OPTIONS)[number] | '我的软件源';
 
 const COMPAT_WEIGHT: Record<CompatibilityStatus, number> = {
   verified: 0,
@@ -471,12 +471,43 @@ export function DiscoverTab({
     return set;
   }, [apps, discoveredApps]);
 
+  const filterOptions = useMemo<FilterOption[]>(() => {
+    if (customRepos.length === 0) {
+      return [...BASE_FILTER_OPTIONS];
+    }
+    return [
+      '最近更新',
+      '探索',
+      '我的软件源',
+      '全部',
+      'GitHub 精选',
+      '软件源应用',
+      '实测可用',
+      '按时间排序',
+      '热门高星',
+      '模拟器',
+      '实用工具',
+      '影音阅读',
+      '游戏移植',
+    ];
+  }, [customRepos.length]);
+
+  useEffect(() => {
+    if (activeFilter === '我的软件源' && customRepos.length === 0) {
+      setActiveFilter('最近更新');
+    }
+  }, [activeFilter, customRepos.length]);
+
   const filteredItems = useMemo(() => {
     switch (activeFilter) {
       case '最近更新':
         return sortFeedDailyActive(channelFilteredFeed, Date.now(), getDailyDateSeed(), refreshNonce);
       case '探索':
         return shuffleWithSeed(channelFilteredFeed, shuffleSeed);
+      case '我的软件源':
+        return channelFilteredFeed
+          .filter((item) => item.isCustomRepo)
+          .sort(compareByUpdated);
       case '全部':
       case '热门高星':
         return [...channelFilteredFeed].sort(compareByWeightStarsUpdated);
@@ -755,7 +786,7 @@ export function DiscoverTab({
           onScroll={updateScrollIndicators}
           className="no-scrollbar flex gap-2 overflow-x-auto scroll-smooth px-4 py-2.5"
         >
-          {FILTER_OPTIONS.map((option) => {
+          {filterOptions.map((option) => {
             const active = option === activeFilter;
             return (
               <button
@@ -855,7 +886,7 @@ export function DiscoverTab({
                     onClick={onOpenRepos}
                     className="text-[11px] font-medium text-slate-500 underline decoration-slate-300 underline-offset-2 transition hover:text-slate-800 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-200"
                   >
-                    扩展软件源
+                    导入外部源
                   </button>
                 )}
               </div>

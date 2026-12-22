@@ -15,13 +15,18 @@ export interface DecodedSourceKey {
   repos: string[];
   templates: ConfigPackTemplateItem[];
   bots: TelegramBotConfig[];
+  githubRepos?: string[];
   name?: string;
   description?: string;
 }
 
 const IPAFETCH_PREFIX = 'IPAFETCH:';
-const HTTP_URL_REGEX = /https?:\/\/[^\s"'<>\]\)[,;]+/gi;
+const HTTP_URL_REGEX = /https?:\/\/[^\s"'<>\]\)[,;，；。！？、]+/gi;
 const ESIGN_WRAPPER_REGEX = /^\s*source\[([\s\S]+)\]\s*$/i;
+const ESIGN_INLINE_REGEX = /source\[([^\[\]]+)\]/gi;
+const IPAFETCH_INLINE_REGEX = /IPAFETCH:([A-Za-z0-9+/_=-]+)/gi;
+const SCHEME_SOURCE_REGEX =
+  /\b(?:altstore|sidestore|trollapps|feather|scarlet|esign|ksign|gbox|ipafetch):\/\/[^\s"'<>\]\)[,;，；。！？]+/gi;
 const PURE_BASE64_REGEX = /^[A-Za-z0-9+/=_-]{12,}$/;
 
 // 常见公开 ESign 源口令混淆 XOR 候选密钥（按开源社区常见实现顺序尝试）
@@ -309,6 +314,174 @@ export function decodeEsignSourceKey(raw: string): DecodedSourceKey {
   };
 }
 
+export function extractGithubRepoSlug(rawUrl: string): string | null {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    const host = parsed.hostname.toLowerCase();
+    if (host !== 'github.com' && host !== 'www.github.com') {
+      return null;
+    }
+    const parts = parsed.pathname.split('/').filter(Boolean);
+    if (parts.length < 2) {
+      return null;
+    }
+    const [owner, repoRaw] = parts;
+    const repo = repoRaw.replace(/\.git$/i, '');
+    // 排除 raw / blob / releases 直链等非仓库主页
+    if (
+      parts.length >= 3 &&
+      ['raw', 'blob', 'tree', 'releases', 'archive', 'commit', 'issues', 'pull', 'actions'].includes(
+        parts[2].toLowerCase()
+      )
+    ) {
+      return null;
+    }
+    if (!/^[A-Za-z0-9_.-]+$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(repo)) {
+      return null;
+    }
+    if (['search', 'topics', 'explore', 'orgs', 'features', 'marketplace'].includes(owner.toLowerCase())) {
+      return null;
+    }
+    return `${owner}/${repo}`;
+  } catch {
+    return null;
+  }
+}
+
+export interface ExtractedSourceEntities {
+  repos: string[];
+  templates: ConfigPackTemplateItem[];
+  bots: TelegramBotConfig[];
+  githubRepos: string[];
+  matchedLabels: string[];
+}
+
+export function extractSourceEntitiesFromText(raw: string): ExtractedSourceEntities {
+  const repos: string[] = [];
+  const seenRepos = new Set<string>();
+  const templates: ConfigPackTemplateItem[] = [];
+  const seenTemplates = new Set<string>();
+  const bots: TelegramBotConfig[] = [];
+  const seenBots = new Set<string>();
+  const githubRepos: string[] = [];
+  const seenGh = new Set<string>();
+  const labels = new Set<string>();
+
+  const pushRepoUrl = (url: string) => {
+    const cleaned = url.trim().replace(/[.,;:!?。；，、！？]+$/, '');
+    if (!isValidHttpUrl(cleaned)) return;
+    const ghSlug = extractGithubRepoSlug(cleaned);
+    if (ghSlug) {
+      const ghKey = ghSlug.toLowerCase();
+      if (!seenGh.has(ghKey)) {
+        seenGh.add(ghKey);
+        githubRepos.push(ghSlug);
+      }
+      return;
+    }
+    const key = cleaned.toLowerCase();
+    if (!seenRepos.has(key)) {
+      seenRepos.add(key);
+      repos.push(cleaned);
+    }
+  };
+
+  const pushTemplate = (tpl: ConfigPackTemplateItem) => {
+    const key = tpl.urlTemplate.toLowerCase();
+    if (!seenTemplates.has(key)) {
+      seenTemplates.add(key);
+      templates.push(tpl);
+    }
+  };
+
+  const pushBot = (bot: TelegramBotConfig) => {
+    const key = bot.username.toLowerCase();
+    if (!seenBots.has(key)) {
+      seenBots.add(key);
+      bots.push(bot);
+    }
+  };
+
+  // 1. 提取各类协议链接内部的源 URL / 口令
+  const schemeMatches = raw.match(SCHEME_SOURCE_REGEX) || [];
+  for (const schemeUrl of schemeMatches) {
+    try {
+      const parsed = new URL(schemeUrl);
+      const scheme = parsed.protocol.replace(':', '').toLowerCase();
+      const paramUrl =
+        parsed.searchParams.get('url') ||
+        parsed.searchParams.get('source') ||
+        parsed.searchParams.get('src') ||
+        parsed.searchParams.get('repo') ||
+        '';
+      if (paramUrl && isValidHttpUrl(paramUrl)) {
+        pushRepoUrl(paramUrl);
+        labels.add(`${scheme}://`);
+      } else if (scheme === 'ipafetch') {
+        const keyParam = parsed.searchParams.get('key') || '';
+        if (keyParam) {
+          try {
+            const inner = decodeIPAFetchKey(keyParam);
+            inner.repos.forEach(pushRepoUrl);
+            inner.templates.forEach(pushTemplate);
+            inner.bots.forEach(pushBot);
+            labels.add('IPAFetch 口令');
+          } catch {
+            // 忽略单个损坏参数
+          }
+        }
+      }
+    } catch {
+      // 忽略异常协议串
+    }
+  }
+
+  // 2. 提取内嵌 IPAFETCH:... 紧凑口令
+  let ipafetchMatch: RegExpExecArray | null;
+  IPAFETCH_INLINE_REGEX.lastIndex = 0;
+  while ((ipafetchMatch = IPAFETCH_INLINE_REGEX.exec(raw)) !== null) {
+    try {
+      const decoded = decodeIPAFetchKey(ipafetchMatch[0]);
+      decoded.repos.forEach(pushRepoUrl);
+      decoded.templates.forEach(pushTemplate);
+      decoded.bots.forEach(pushBot);
+      labels.add('IPAFetch 紧凑口令');
+    } catch {
+      // 忽略损坏片段
+    }
+  }
+
+  // 3. 提取内嵌 ESign source[...] 口令
+  let esignMatch: RegExpExecArray | null;
+  ESIGN_INLINE_REGEX.lastIndex = 0;
+  while ((esignMatch = ESIGN_INLINE_REGEX.exec(raw)) !== null) {
+    try {
+      const decoded = decodeEsignSourceKey(esignMatch[0]);
+      decoded.repos.forEach(pushRepoUrl);
+      labels.add('ESign 源口令');
+    } catch {
+      // 忽略未识别片段
+    }
+  }
+
+  // 4. 提取裸露 http(s):// 链接与 [F$] 分隔列表（自动剔除已在协议查询串中出现过的嵌套 URL）
+  const sanitizedForPlain = raw
+    .replace(SCHEME_SOURCE_REGEX, ' ')
+    .replace(ESIGN_INLINE_REGEX, ' ')
+    .replace(IPAFETCH_INLINE_REGEX, ' ');
+  for (const url of extractUniqueUrls(sanitizedForPlain)) {
+    pushRepoUrl(url);
+  }
+
+  return {
+    repos,
+    templates,
+    bots,
+    githubRepos,
+    matchedLabels: Array.from(labels),
+  };
+}
+
 export function decodeSourceInput(raw: string): DecodedSourceKey {
   const trimmed = raw.trim();
   if (!trimmed) {
@@ -366,15 +539,35 @@ export function decodeSourceInput(raw: string): DecodedSourceKey {
     };
   }
 
-  // 4. 明文 URL 或 [F$] 分隔列表
-  const plainUrls = extractUniqueUrls(trimmed);
-  if (plainUrls.length > 0) {
+  // 4. 万能文本提取（协议链接、内嵌口令、裸露源 URL、GitHub 仓库链接）
+  const extracted = extractSourceEntitiesFromText(trimmed);
+  if (
+    extracted.repos.length > 0 ||
+    extracted.templates.length > 0 ||
+    extracted.bots.length > 0 ||
+    extracted.githubRepos.length > 0
+  ) {
+    const format: SourceKeyFormat =
+      extracted.templates.length > 0 || extracted.bots.length > 0
+        ? 'ipafetch-key'
+        : extracted.matchedLabels.includes('ESign 源口令') && extracted.repos.length > 0
+          ? 'esign'
+          : 'url-list';
+    const label =
+      extracted.matchedLabels.length > 0
+        ? extracted.matchedLabels[0]
+        : extracted.repos.length > 1
+          ? '多条源链接'
+          : extracted.repos.length === 1
+            ? '软件源链接'
+            : 'GitHub 仓库链接';
     return {
-      format: 'url-list',
-      label: plainUrls.length > 1 ? '多条源链接' : '软件源链接',
-      repos: plainUrls,
-      templates: [],
-      bots: [],
+      format,
+      label,
+      repos: extracted.repos,
+      templates: extracted.templates,
+      bots: extracted.bots,
+      ...(extracted.githubRepos.length > 0 ? { githubRepos: extracted.githubRepos } : {}),
     };
   }
 
@@ -421,6 +614,9 @@ export function formatDecodedSummary(decoded: DecodedSourceKey): string {
   }
   if (decoded.bots.length > 0) {
     parts.push(`${decoded.bots.length} 个机器人`);
+  }
+  if (decoded.githubRepos && decoded.githubRepos.length > 0) {
+    parts.push(`${decoded.githubRepos.length} 个 GitHub 仓库`);
   }
   return `已识别为${decoded.label}，解析出 ${parts.join('、')}`;
 }

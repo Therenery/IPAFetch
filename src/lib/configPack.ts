@@ -1,6 +1,7 @@
 import type { AltStoreRepoEntry, ExternalAppTemplate, TelegramBotConfig } from '../types/app';
 import { DEFAULT_CORS_PROXIES } from './altstore';
 import { buildGatewayProxyUrl } from './gateway';
+import { hasNativeFetchBridge, nativeFetchText } from './nativeBridge';
 import { validateTemplateInput } from './templates';
 
 export interface ConfigPackTemplateItem {
@@ -166,6 +167,16 @@ export async function loadConfigPackFromInput(input: string): Promise<IPAFetchCo
     throw new Error('请输入有效的 http/https 链接，或以 { 开头的 JSON 文本');
   }
 
+  let lastReason = '无法拉取配置包';
+  if (hasNativeFetchBridge()) {
+    try {
+      const text = await nativeFetchText(trimmed, FETCH_TIMEOUT_MS);
+      return parseConfigPackJson(text);
+    } catch (err) {
+      lastReason = err instanceof Error ? err.message : String(err);
+    }
+  }
+
   const candidates: string[] = [];
   const gatewayUrl = await buildGatewayProxyUrl(trimmed);
   if (gatewayUrl) {
@@ -176,7 +187,6 @@ export async function loadConfigPackFromInput(input: string): Promise<IPAFetchCo
     candidates.push(`${proxy}${encodeURIComponent(trimmed)}`);
   }
 
-  let lastReason = '无法拉取配置包';
   for (const target of candidates) {
     try {
       const text = await fetchTextWithTimeout(target);

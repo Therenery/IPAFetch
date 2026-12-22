@@ -1,5 +1,6 @@
 import type { AltStoreApp, AltStoreRepoEntry, AltStoreVersion } from '../types/app';
 import { buildGatewayProxyUrl } from './gateway';
+import { hasNativeFetchBridge, nativeFetchText } from './nativeBridge';
 
 export const DEFAULT_CORS_PROXIES: string[] = [
   'https://corsproxy.io/?url=',
@@ -56,18 +57,31 @@ function normalizeVersionItem(raw: unknown): AltStoreVersion | null {
     return null;
   }
   const item = raw as Record<string, unknown>;
-  const downloadURL = isHttpUrl(item.downloadURL) ? item.downloadURL.trim() : '';
+  const downloadURL = [
+    item.downloadURL,
+    item.downloadUrl,
+    item.down,
+    item.ipaURL,
+    item.ipaUrl,
+    item.link,
+    item.url,
+  ]
+    .find((u): u is string => isHttpUrl(u))
+    ?.trim() ?? '';
   if (!downloadURL) {
     return null;
   }
-  const version = cleanString(item.version, '未知版本');
-  const dateRaw = cleanString(item.date);
+  const version = cleanString(item.version, cleanString(item.ver, '未知版本'));
+  const dateRaw = cleanString(item.date, cleanString(item.versionDate, cleanString(item.updatedAt)));
   return {
     version,
     date: dateRaw || null,
-    localizedDescription: cleanString(item.localizedDescription),
+    localizedDescription: cleanString(
+      item.localizedDescription,
+      cleanString(item.versionDescription, cleanString(item.description))
+    ),
     downloadURL,
-    size: cleanNumber(item.size, 0),
+    size: cleanNumber(item.size, cleanNumber(item.fileSize, cleanNumber(item.fileSizeBytes, 0))),
   };
 }
 
@@ -76,7 +90,7 @@ function normalizeAppItem(raw: unknown): AltStoreApp | null {
     return null;
   }
   const item = raw as Record<string, unknown>;
-  const name = cleanString(item.name);
+  const name = cleanString(item.name, cleanString(item.title, cleanString(item.appName)));
   if (!name) {
     return null;
   }
@@ -87,7 +101,17 @@ function normalizeAppItem(raw: unknown): AltStoreApp | null {
         .filter((entry): entry is AltStoreVersion => entry !== null)
     : [];
 
-  const topDownloadURL = isHttpUrl(item.downloadURL) ? item.downloadURL.trim() : '';
+  const topDownloadURL = [
+    item.downloadURL,
+    item.downloadUrl,
+    item.down,
+    item.ipaURL,
+    item.ipaUrl,
+    item.link,
+    item.url,
+  ]
+    .find((u): u is string => isHttpUrl(u))
+    ?.trim() ?? '';
   const latestVersion = versions[0];
   const downloadURL = topDownloadURL || latestVersion?.downloadURL || '';
   if (!downloadURL) {
@@ -96,24 +120,37 @@ function normalizeAppItem(raw: unknown): AltStoreApp | null {
 
   const bundleIdentifier = cleanString(
     item.bundleIdentifier,
-    `unknown.${name.toLowerCase().replace(/[^a-z0-9]+/g, '.')}`
+    cleanString(
+      item.bundleID,
+      cleanString(item.bundleId, `unknown.${name.toLowerCase().replace(/[^a-z0-9]+/g, '.')}`)
+    )
   );
   const version = cleanString(item.version, latestVersion?.version || '未知版本');
-  const versionDate = cleanString(item.versionDate) || latestVersion?.date || null;
+  const versionDate =
+    cleanString(item.versionDate) || cleanString(item.date) || latestVersion?.date || null;
   const versionDescription = cleanString(
     item.versionDescription,
     latestVersion?.localizedDescription || ''
   );
-  const topSize = cleanNumber(item.size, 0);
+  const topSize = cleanNumber(item.size, cleanNumber(item.fileSize, cleanNumber(item.fileSizeBytes, 0)));
   const size = topSize > 0 ? topSize : latestVersion?.size || 0;
-  const iconURL = isHttpUrl(item.iconURL) ? item.iconURL.trim() : '';
+  const iconURL =
+    [item.iconURL, item.iconUrl, item.icon, item.image]
+      .find((u): u is string => isHttpUrl(u))
+      ?.trim() ?? '';
   const tintColor = cleanString(item.tintColor) || undefined;
 
   return {
     bundleIdentifier,
     name,
-    developerName: cleanString(item.developerName, '未知开发者'),
-    localizedDescription: cleanString(item.localizedDescription, cleanString(item.subtitle)),
+    developerName: cleanString(
+      item.developerName,
+      cleanString(item.dev, cleanString(item.developer, cleanString(item.author, '未知开发者')))
+    ),
+    localizedDescription: cleanString(
+      item.localizedDescription,
+      cleanString(item.description, cleanString(item.subtitle))
+    ),
     iconURL,
     tintColor,
     version,
@@ -121,7 +158,18 @@ function normalizeAppItem(raw: unknown): AltStoreApp | null {
     versionDescription,
     downloadURL,
     size,
-    versions,
+    versions:
+      versions.length > 0
+        ? versions
+        : [
+            {
+              version,
+              date: versionDate,
+              localizedDescription: versionDescription,
+              downloadURL,
+              size,
+            },
+          ],
   };
 }
 
@@ -140,11 +188,16 @@ function extractBundleIdFromLookup(raw: unknown): string {
 function isPlayCoverEntry(item: Record<string, unknown>): boolean {
   return (
     'link' in item ||
+    'down' in item ||
     'downloadUrl' in item ||
+    'ipaURL' in item ||
+    'ipaUrl' in item ||
     'url' in item ||
     'bundleID' in item ||
     'bundleId' in item ||
     'icon' in item ||
+    'image' in item ||
+    'dev' in item ||
     'itunesLookup' in item
   );
 }
@@ -165,6 +218,9 @@ function normalizePlayCoverItem(raw: unknown): AltStoreApp | null {
   const candidateUrls = [
     item.downloadURL,
     item.downloadUrl,
+    item.down,
+    item.ipaURL,
+    item.ipaUrl,
     item.link,
     item.url,
     versions[0]?.downloadURL,
@@ -209,12 +265,14 @@ function normalizePlayCoverItem(raw: unknown): AltStoreApp | null {
   );
   const topSize = cleanNumber(item.size, cleanNumber(item.fileSize, cleanNumber(item.fileSizeBytes, 0)));
   const size = topSize > 0 ? topSize : versions[0]?.size || 0;
-  const iconCandidate = [item.iconURL, item.iconUrl, item.icon].find((u): u is string => isHttpUrl(u));
+  const iconCandidate = [item.iconURL, item.iconUrl, item.icon, item.image].find((u): u is string =>
+    isHttpUrl(u)
+  );
   const iconURL = iconCandidate ? iconCandidate.trim() : '';
   const tintColor = cleanString(item.tintColor) || undefined;
   const developerName = cleanString(
     item.developerName,
-    cleanString(item.developer, cleanString(item.author, '未知开发者'))
+    cleanString(item.dev, cleanString(item.developer, cleanString(item.author, '未知开发者')))
   );
 
   const normalizedVersions: AltStoreVersion[] =
@@ -319,16 +377,59 @@ export function normalizeAltStoreJson(
   }
 
   const obj = raw as Record<string, unknown>;
+
+  // 兼容 Scarlet 专有分类格式（顶层含 META，其余键下为各分类应用数组）
+  if (obj.META && typeof obj.META === 'object' && !Array.isArray(obj.META)) {
+    const scarletMeta = obj.META as Record<string, unknown>;
+    const scarletApps: AltStoreApp[] = [];
+    for (const [key, value] of Object.entries(obj)) {
+      if (key === 'META' || key === 'news' || !Array.isArray(value)) {
+        continue;
+      }
+      for (const entry of value) {
+        const normalized = normalizePlayCoverItem(entry) ?? normalizeAppItem(entry);
+        if (normalized) {
+          scarletApps.push(normalized);
+        }
+      }
+    }
+    if (scarletApps.length > 0) {
+      const repoName =
+        cleanString(meta?.name) ||
+        cleanString(scarletMeta.repoName, cleanString(scarletMeta.name, deriveSourceDisplayName(cleanedSourceUrl, 'Scarlet 软件源')));
+      const repoIcon =
+        [scarletMeta.repoIcon, scarletMeta.icon, obj.iconURL, obj.icon]
+          .find((u): u is string => isHttpUrl(u))
+          ?.trim() || scarletApps[0]?.iconURL || '';
+      return {
+        id: buildRepoId(cleanString(scarletMeta.identifier, cleanedSourceUrl), cleanedSourceUrl, meta?.id),
+        name: repoName,
+        identifier: cleanString(scarletMeta.identifier, cleanedSourceUrl),
+        sourceUrl: cleanedSourceUrl,
+        description: cleanString(scarletMeta.description, '兼容 Scarlet 分类软件源格式'),
+        iconUrl: repoIcon,
+        website: isHttpUrl(scarletMeta.website) ? scarletMeta.website.trim() : undefined,
+        isPreset: meta?.isPreset ?? false,
+        updatedAt: new Date().toISOString(),
+        appsCount: scarletApps.length,
+        apps: scarletApps,
+        fetchStatus: 'ok',
+      };
+    }
+  }
+
   const rawList = Array.isArray(obj.apps)
     ? obj.apps
-    : Array.isArray(obj.items)
-      ? obj.items
-      : Array.isArray(obj.packages)
-        ? obj.packages
-        : null;
+    : Array.isArray(obj.appRepositories)
+      ? obj.appRepositories
+      : Array.isArray(obj.items)
+        ? obj.items
+        : Array.isArray(obj.packages)
+          ? obj.packages
+          : null;
 
   if (!rawList) {
-    throw new Error('源数据缺少 apps、items 或 packages 应用列表，无法识别为软件源');
+    throw new Error('源数据缺少 apps、appRepositories、items 或 Scarlet 分类应用列表，无法识别为软件源');
   }
 
   const usesAlternateList = !Array.isArray(obj.apps);
@@ -402,6 +503,14 @@ async function fetchRawTextWithFallback(
 ): Promise<string> {
   const errors: string[] = [];
 
+  if (hasNativeFetchBridge()) {
+    try {
+      return await nativeFetchText(url, FETCH_TIMEOUT_MS);
+    } catch (err) {
+      errors.push(`原生直连失败：${err instanceof Error ? err.message : '网络异常'}`);
+    }
+  }
+
   const gatewayProxyUrl = await buildGatewayProxyUrl(url);
   if (gatewayProxyUrl) {
     const resolvedGatewayUrl = gatewayProxyUrl.startsWith('/api/')
@@ -433,8 +542,15 @@ async function fetchRawTextWithFallback(
   }
 
   const detail = errors.length > 0 ? `，详情：${errors[0]}` : '';
-  const channelLabel = gatewayProxyUrl ? '自有网关、直连与代理通道' : '直连与代理通道';
-  throw new Error(`${channelLabel}均未能读取该地址${detail}`);
+  const channelLabel = hasNativeFetchBridge()
+    ? '原生直连、网关与代理通道'
+    : gatewayProxyUrl
+      ? '自有网关、直连与代理通道'
+      : '直连与代理通道';
+  const shellHint = hasNativeFetchBridge()
+    ? ''
+    : '；如在手机端使用，建议安装 IPAFetch 伴侣壳可免跨域直连';
+  throw new Error(`${channelLabel}均未能读取该地址${detail}${shellHint}`);
 }
 
 export function extractUrlsFromText(raw: string): string[] {
@@ -469,6 +585,16 @@ export async function fetchAltStoreSource(
 
   const errors: string[] = [];
 
+  if (hasNativeFetchBridge()) {
+    try {
+      const text = await nativeFetchText(url, FETCH_TIMEOUT_MS);
+      const nativeData = JSON.parse(text) as unknown;
+      return normalizeAltStoreJson(nativeData, url, { isPreset: false });
+    } catch (err) {
+      errors.push(`原生直连失败：${err instanceof Error ? err.message : '网络异常'}`);
+    }
+  }
+
   const gatewayProxyUrl = await buildGatewayProxyUrl(url);
   if (gatewayProxyUrl) {
     const resolvedGatewayUrl = gatewayProxyUrl.startsWith('/api/')
@@ -501,9 +627,16 @@ export async function fetchAltStoreSource(
   }
 
   const detail = errors.length > 0 ? `，详情：${errors[0]}` : '';
-  const channelLabel = gatewayProxyUrl ? '自有网关、直连与代理通道' : '直连与代理通道';
+  const channelLabel = hasNativeFetchBridge()
+    ? '原生直连、网关与代理通道'
+    : gatewayProxyUrl
+      ? '自有网关、直连与代理通道'
+      : '直连与代理通道';
+  const shellHint = hasNativeFetchBridge()
+    ? ''
+    : '；在手机端使用 IPAFetch 伴侣壳可绕开浏览器 CORS 限制';
   throw new Error(
-    `${channelLabel}均未能读取该软件源，可能被跨域策略拦截、源地址不可达，或内容格式不符合规范${detail}`
+    `${channelLabel}均未能读取该软件源，可能被跨域策略拦截、源地址不可达，或内容格式不符合规范${detail}${shellHint}`
   );
 }
 

@@ -257,6 +257,13 @@ struct WebViewContainer: UIViewRepresentable {
                    let rawURL = payload["url"] as? String,
                    let url = URL(string: rawURL) {
                     openExternalURL(url)
+                    return
+                }
+                if action == "fetchText",
+                   let requestId = payload["requestId"] as? String,
+                   let rawURL = payload["url"] as? String {
+                    performNativeFetchText(requestId: requestId, rawURL: rawURL)
+                    return
                 }
             }
         }
@@ -561,6 +568,77 @@ struct WebViewContainer: UIViewRepresentable {
                 return "app.ipa"
             }
             return component
+        }
+
+        private func performNativeFetchText(requestId: String, rawURL: String) {
+            let trimmed = rawURL.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard
+                let url = URL(string: trimmed),
+                let scheme = url.scheme?.lowercased(),
+                scheme == "http" || scheme == "https"
+            else {
+                emitNativeFetchCallback(requestId: requestId, ok: false, payload: "仅支持 http:// 或 https:// 地址")
+                return
+            }
+
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            request.timeoutInterval = 15
+            request.setValue("application/json, text/plain;q=0.9, */*;q=0.8", forHTTPHeaderField: "Accept")
+            request.setValue("IPAFetch-iOS/0.6.1", forHTTPHeaderField: "User-Agent")
+
+            let maxBytes = 10 * 1024 * 1024
+            let task = URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
+                guard let self else { return }
+                if let error {
+                    self.emitNativeFetchCallback(
+                        requestId: requestId,
+                        ok: false,
+                        payload: error.localizedDescription
+                    )
+                    return
+                }
+                guard let http = response as? HTTPURLResponse else {
+                    self.emitNativeFetchCallback(requestId: requestId, ok: false, payload: "无效的网络响应")
+                    return
+                }
+                guard (200...299).contains(http.statusCode) else {
+                    self.emitNativeFetchCallback(requestId: requestId, ok: false, payload: "HTTP \(http.statusCode)")
+                    return
+                }
+                guard let data else {
+                    self.emitNativeFetchCallback(requestId: requestId, ok: false, payload: "响应内容为空")
+                    return
+                }
+                if data.count > maxBytes {
+                    self.emitNativeFetchCallback(requestId: requestId, ok: false, payload: "响应体积超过 10MB 上限")
+                    return
+                }
+                guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else {
+                    self.emitNativeFetchCallback(requestId: requestId, ok: false, payload: "文本解码失败")
+                    return
+                }
+                self.emitNativeFetchCallback(requestId: requestId, ok: true, payload: text)
+            }
+            task.resume()
+        }
+
+        private func emitNativeFetchCallback(requestId: String, ok: Bool, payload: String) {
+            guard
+                let idData = try? JSONSerialization.data(withJSONObject: [requestId]),
+                let idArr = String(data: idData, encoding: .utf8),
+                let bodyData = try? JSONSerialization.data(withJSONObject: [payload]),
+                let bodyArr = String(data: bodyData, encoding: .utf8)
+            else {
+                return
+            }
+            let okLiteral = ok ? "true" : "false"
+            let script = """
+            window.__IPAFETCH_NATIVE_FETCH_CB__ && window.__IPAFETCH_NATIVE_FETCH_CB__((\(idArr))[0], \(okLiteral), (\(bodyArr))[0]);
+            """
+            DispatchQueue.main.async { [weak self] in
+                self?.webView?.evaluateJavaScript(script, completionHandler: nil)
+            }
         }
 
         private func openExternalURL(_ url: URL) {

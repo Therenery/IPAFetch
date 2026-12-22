@@ -13,6 +13,7 @@ interface IPAFetchAndroidBridge {
   downloadAndInstallApk?: (url: string, filename: string) => void;
   downloadToPublicDownloads?: (url: string, filename: string) => void;
   readClipboardText?: () => string;
+  fetchText?: (requestId: string, url: string) => void;
   getAppVersion?: () => string;
   openSettings?: () => void;
 }
@@ -31,6 +32,8 @@ declare global {
     };
     __ipafetchNativeDownloadCallback?: (event: NativeDownloadEvent | string) => void;
     __IPAFETCH_PENDING_DEEPLINK__?: string | null;
+    __IPAFETCH_NATIVE_FETCH_CB__?: (requestId: string, ok: boolean, textOrError: string) => void;
+    __IPAFETCH_HANDLE_BACK__?: () => boolean;
   }
 }
 
@@ -180,6 +183,89 @@ export function triggerAndroidPublicDownload(url: string, filename: string): boo
   const safeName = filename.trim() || 'app.ipa';
   window.IPAFetchAndroid.downloadToPublicDownloads(url, safeName);
   return true;
+}
+
+export function hasNativeFetchBridge(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  return (
+    typeof window.IPAFetchAndroid?.fetchText === 'function' ||
+    typeof window.webkit?.messageHandlers?.ipafetch?.postMessage === 'function'
+  );
+}
+
+const pendingNativeFetches = new Map<
+  string,
+  {
+    resolve: (text: string) => void;
+    reject: (err: Error) => void;
+    timer: number;
+  }
+>();
+
+let nativeFetchCounter = 0;
+
+function ensureNativeFetchCallback(): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  if (typeof window.__IPAFETCH_NATIVE_FETCH_CB__ === 'function') {
+    return;
+  }
+  window.__IPAFETCH_NATIVE_FETCH_CB__ = (requestId, ok, textOrError) => {
+    const entry = pendingNativeFetches.get(requestId);
+    if (!entry) {
+      return;
+    }
+    pendingNativeFetches.delete(requestId);
+    window.clearTimeout(entry.timer);
+    if (ok) {
+      entry.resolve(typeof textOrError === 'string' ? textOrError : String(textOrError ?? ''));
+    } else {
+      entry.reject(new Error(typeof textOrError === 'string' && textOrError ? textOrError : '原生网络请求失败'));
+    }
+  };
+}
+
+export function nativeFetchText(url: string, timeoutMs = 15_000): Promise<string> {
+  if (!hasNativeFetchBridge()) {
+    return Promise.reject(new Error('当前环境不支持原生免跨域拉取'));
+  }
+  ensureNativeFetchCallback();
+  nativeFetchCounter += 1;
+  const requestId = `nf_${Date.now()}_${nativeFetchCounter}`;
+
+  return new Promise<string>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      pendingNativeFetches.delete(requestId);
+      reject(new Error('原生网络请求超时'));
+    }, timeoutMs);
+
+    pendingNativeFetches.set(requestId, { resolve, reject, timer });
+
+    try {
+      if (typeof window.IPAFetchAndroid?.fetchText === 'function') {
+        window.IPAFetchAndroid.fetchText(requestId, url);
+        return;
+      }
+      if (typeof window.webkit?.messageHandlers?.ipafetch?.postMessage === 'function') {
+        window.webkit.messageHandlers.ipafetch.postMessage({
+          action: 'fetchText',
+          requestId,
+          url,
+        });
+        return;
+      }
+      window.clearTimeout(timer);
+      pendingNativeFetches.delete(requestId);
+      reject(new Error('原生网络请求通道不可用'));
+    } catch (err) {
+      window.clearTimeout(timer);
+      pendingNativeFetches.delete(requestId);
+      reject(err instanceof Error ? err : new Error('原生网络请求启动失败'));
+    }
+  });
 }
 
 export async function readClipboardTextSafe(): Promise<string> {

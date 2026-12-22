@@ -69,6 +69,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val downloadExecutor = Executors.newSingleThreadExecutor()
+    private val fetchExecutor = Executors.newCachedThreadPool()
     private val isDownloading = AtomicBoolean(false)
     private val activityDestroyed = AtomicBoolean(false)
     @Volatile private var safeTopPx = 0
@@ -170,6 +171,7 @@ class MainActivity : AppCompatActivity() {
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         downloadExecutor.shutdownNow()
+        fetchExecutor.shutdownNow()
         if (::webView.isInitialized) {
             webView.removeJavascriptInterface(JS_BRIDGE_NAME)
             (webView.parent as? ViewGroup)?.removeView(webView)
@@ -805,7 +807,76 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun openConnectionWithRedirects(initialUrl: String): HttpURLConnection {
+    private fun startNativeFetchText(requestId: String, rawUrl: String) {
+        val url = rawUrl.trim()
+        val lower = url.lowercase(Locale.ROOT)
+        if (!lower.startsWith("http://") && !lower.startsWith("https://")) {
+            emitNativeFetchCallback(requestId, false, "仅支持 http:// 或 https:// 地址")
+            return
+        }
+
+        fetchExecutor.execute {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = openConnectionWithRedirects(url, 15_000, 15_000)
+                val code = connection.responseCode
+                if (code !in 200..299) {
+                    emitNativeFetchCallback(requestId, false, "HTTP $code")
+                    return@execute
+                }
+                val maxBytes = 10 * 1024 * 1024
+                val declaredLen = connection.contentLengthLong
+                if (declaredLen > maxBytes) {
+                    emitNativeFetchCallback(requestId, false, "响应体积超过 10MB 上限")
+                    return@execute
+                }
+                val output = java.io.ByteArrayOutputStream()
+                BufferedInputStream(connection.inputStream, BUFFER_SIZE).use { input ->
+                    val buffer = ByteArray(BUFFER_SIZE)
+                    var total = 0
+                    while (true) {
+                        if (activityDestroyed.get() || Thread.currentThread().isInterrupted) {
+                            emitNativeFetchCallback(requestId, false, "请求已取消")
+                            return@execute
+                        }
+                        val read = input.read(buffer)
+                        if (read == -1) break
+                        total += read
+                        if (total > maxBytes) {
+                            emitNativeFetchCallback(requestId, false, "响应体积超过 10MB 上限")
+                            return@execute
+                        }
+                        output.write(buffer, 0, read)
+                    }
+                }
+                val text = output.toString(Charsets.UTF_8.name())
+                emitNativeFetchCallback(requestId, true, text)
+            } catch (e: Exception) {
+                emitNativeFetchCallback(requestId, false, e.message?.takeIf { it.isNotBlank() } ?: "网络请求失败")
+            } finally {
+                connection?.disconnect()
+            }
+        }
+    }
+
+    private fun emitNativeFetchCallback(requestId: String, ok: Boolean, textOrError: String) {
+        if (activityDestroyed.get()) return
+        val idJson = JSONObject.quote(requestId)
+        val payloadJson = JSONObject.quote(textOrError)
+        val script =
+            "window.__IPAFETCH_NATIVE_FETCH_CB__ && window.__IPAFETCH_NATIVE_FETCH_CB__($idJson, $ok, $payloadJson);"
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                webView.evaluateJavascript(script, null)
+            }
+        }
+    }
+
+    private fun openConnectionWithRedirects(
+        initialUrl: String,
+        connectTimeoutMs: Int = 20_000,
+        readTimeoutMs: Int = 30_000
+    ): HttpURLConnection {
         var currentUrl = initialUrl
         var redirects = 0
 
@@ -817,8 +888,8 @@ class MainActivity : AppCompatActivity() {
             }
 
             val conn = (parsedUrl.openConnection() as HttpURLConnection).apply {
-                connectTimeout = 20_000
-                readTimeout = 30_000
+                connectTimeout = connectTimeoutMs
+                readTimeout = readTimeoutMs
                 instanceFollowRedirects = false
                 requestMethod = "GET"
                 setRequestProperty("User-Agent", "IPAFetchAndroid/${readAppVersionName()}")
@@ -1033,6 +1104,11 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun readClipboardText(): String {
             return readClipboardTextInternal()
+        }
+
+        @JavascriptInterface
+        fun fetchText(requestId: String, url: String) {
+            startNativeFetchText(requestId, url)
         }
 
         @JavascriptInterface
