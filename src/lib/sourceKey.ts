@@ -370,6 +370,10 @@ export function extractSourceEntitiesFromText(raw: string): ExtractedSourceEntit
   const pushRepoUrl = (url: string) => {
     const cleaned = url.trim().replace(/[.,;:!?。；，、！？]+$/, '');
     if (!isValidHttpUrl(cleaned)) return;
+    const cleanPath = cleaned.split('?')[0].split('#')[0].toLowerCase();
+    if (/\.(?:ipa|tipa|apk|zip|exe|dmg|pkg)$/.test(cleanPath)) {
+      return;
+    }
     const ghSlug = extractGithubRepoSlug(cleaned);
     if (ghSlug) {
       const ghKey = ghSlug.toLowerCase();
