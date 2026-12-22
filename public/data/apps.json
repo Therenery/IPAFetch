@@ -1,7 +1,62 @@
 {
-  "generatedAt": "2026-12-22T14:11:07.612381Z",
+  "generatedAt": "2026-12-22T14:31:30.014756Z",
   "totalCount": 34,
-  "failedRepos": [],
+  "failedRepos": [
+    {
+      "id": "stikdebug",
+      "repo": "StephenDev0/StikDebug",
+      "reason": "仓库元信息请求失败 HTTP 403",
+      "usedCache": true
+    },
+    {
+      "id": "trollspeed",
+      "repo": "Lessica/TrollSpeed",
+      "reason": "仓库元信息请求失败 HTTP 403",
+      "usedCache": true
+    },
+    {
+      "id": "bootstrap",
+      "repo": "roothide/Bootstrap",
+      "reason": "仓库元信息请求失败 HTTP 403",
+      "usedCache": true
+    },
+    {
+      "id": "misaka",
+      "repo": "straight-tamago/misaka",
+      "reason": "仓库元信息请求失败 HTTP 403",
+      "usedCache": true
+    },
+    {
+      "id": "spotube",
+      "repo": "KRTirtho/spotube",
+      "reason": "仓库元信息请求失败 HTTP 403",
+      "usedCache": true
+    },
+    {
+      "id": "piliplus",
+      "repo": "bggRGjQaUbCoE/PiliPlus",
+      "reason": "仓库元信息请求失败 HTTP 403",
+      "usedCache": true
+    },
+    {
+      "id": "pilipala",
+      "repo": "guozhigq/pilipala",
+      "reason": "仓库元信息请求失败 HTTP 403",
+      "usedCache": true
+    },
+    {
+      "id": "paperback",
+      "repo": "Paperback-iOS/app",
+      "reason": "Releases 列表请求失败 HTTP 403",
+      "usedCache": true
+    },
+    {
+      "id": "devilutionx",
+      "repo": "diasurgical/devilutionX",
+      "reason": "Releases 列表请求失败 HTTP 403",
+      "usedCache": true
+    }
+  ],
   "apps": [
     {
       "id": "spotube",
@@ -39,8 +94,9 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok",
-      "customDescription": "免费开源的跨平台音乐流媒体播放器，无广告且支持歌词同步。"
+      "fetchStatus": "cached",
+      "customDescription": "免费开源的跨平台音乐流媒体播放器，无广告且支持歌词同步。",
+      "errorMessage": "仓库元信息请求失败 HTTP 403"
     },
     {
       "id": "kazumi",
@@ -62,7 +118,7 @@
         "侧载"
       ],
       "description": "基于自定义规则的开源番剧采集与观看应用，支持弹幕与超分辨率。",
-      "stars": 46738,
+      "stars": 46740,
       "iconUrl": "https://avatars.githubusercontent.com/u/34627277?v=4",
       "version": "2.5.1",
       "releaseName": "2.5.1",
@@ -147,7 +203,7 @@
         "侧载"
       ],
       "description": "一站式开源弹幕追番平台，支持 Bangumi 进度同步与离线缓存。",
-      "stars": 22753,
+      "stars": 22755,
       "iconUrl": "https://avatars.githubusercontent.com/u/166622089?v=4",
       "version": "v6.4.1",
       "releaseName": "6.4.1",
@@ -202,8 +258,9 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok",
-      "customDescription": "使用 Flutter 编写的开源第三方 B 站客户端，支持弹幕、动态与离线缓存。"
+      "fetchStatus": "cached",
+      "customDescription": "使用 Flutter 编写的开源第三方 B 站客户端，支持弹幕、动态与离线缓存。",
+      "errorMessage": "仓库元信息请求失败 HTTP 403"
     },
     {
       "id": "ish",
@@ -262,7 +319,7 @@
         "侧载"
       ],
       "description": "在单一容器内免安装运行多个 iOS 应用，突破免费签名数量限制。",
-      "stars": 15770,
+      "stars": 15771,
       "iconUrl": "https://avatars.githubusercontent.com/u/206676373?v=4",
       "version": "nightly",
       "releaseName": "Nightly Release @ 20261218",
@@ -345,7 +402,7 @@
         "侧载"
       ],
       "description": "经典的开源 iOS 应用侧载商店，支持自定义软件源订阅与自动续签。",
-      "stars": 15314,
+      "stars": 15313,
       "iconUrl": "https://avatars.githubusercontent.com/u/83258927?v=4",
       "version": "v2.3",
       "releaseName": "AltStore Classic 2.3",
@@ -400,8 +457,9 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok",
-      "customDescription": "基于 Flutter 开发的开源 B 站第三方客户端，界面简洁流畅。"
+      "fetchStatus": "cached",
+      "customDescription": "基于 Flutter 开发的开源 B 站第三方客户端，界面简洁流畅。",
+      "errorMessage": "仓库元信息请求失败 HTTP 403"
     },
     {
       "id": "devilutionx",
@@ -439,8 +497,9 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok",
-      "customDescription": "经典暗黑破坏神 1 开源重制引擎，适配触屏操控与现代高分屏。"
+      "fetchStatus": "cached",
+      "customDescription": "经典暗黑破坏神 1 开源重制引擎，适配触屏操控与现代高分屏。",
+      "errorMessage": "Releases 列表请求失败 HTTP 403"
     },
     {
       "id": "sidestore",
@@ -587,7 +646,7 @@
         "侧载"
       ],
       "description": "一体化复古游戏机模拟器，支持 NES、SNES、GBA、NDS 与 N64。",
-      "stars": 6331,
+      "stars": 6330,
       "iconUrl": "https://avatars.githubusercontent.com/u/705880?v=4",
       "version": "v1.6",
       "releaseName": "Delta 1.6",
@@ -625,7 +684,7 @@
         "TrollStore"
       ],
       "description": "免费开源的设备端 iOS 应用签名与 AltStore 源管理工具。",
-      "stars": 5459,
+      "stars": 5460,
       "iconUrl": "https://avatars.githubusercontent.com/u/97859147?v=4",
       "version": "v2.10.1",
       "releaseName": "Feather v2.10.1",
@@ -702,7 +761,7 @@
         "TrollStore"
       ],
       "description": "开源 iOS App Store 应用检索、下载与安装辅助工具。",
-      "stars": 4099,
+      "stars": 4101,
       "iconUrl": "https://avatars.githubusercontent.com/u/138592982?v=4",
       "version": "v2.3.5",
       "releaseName": "iPadn v2.3.5",
@@ -802,8 +861,9 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok",
-      "customDescription": "开源的设备端 iOS 调试器与 JIT 开启工具，适配模拟器与虚拟机场景。"
+      "fetchStatus": "cached",
+      "customDescription": "开源的设备端 iOS 调试器与 JIT 开启工具，适配模拟器与虚拟机场景。",
+      "errorMessage": "仓库元信息请求失败 HTTP 403"
     },
     {
       "id": "itorrent",
@@ -955,8 +1015,9 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok",
-      "customDescription": "开源的 iOS 与 tvOS 外观个性化定制工具箱。"
+      "fetchStatus": "cached",
+      "customDescription": "开源的 iOS 与 tvOS 外观个性化定制工具箱。",
+      "errorMessage": "仓库元信息请求失败 HTTP 403"
     },
     {
       "id": "trollinstallerx",
@@ -1036,8 +1097,9 @@
           "format": "tipa"
         }
       ],
-      "fetchStatus": "ok",
-      "customDescription": "基于 RootHide 的开源 iOS 引导环境包，使用 TIPA 格式分发。"
+      "fetchStatus": "cached",
+      "customDescription": "基于 RootHide 的开源 iOS 引导环境包，使用 TIPA 格式分发。",
+      "errorMessage": "仓库元信息请求失败 HTTP 403"
     },
     {
       "id": "cowabunga",
@@ -1156,8 +1218,9 @@
           "format": "tipa"
         }
       ],
-      "fetchStatus": "ok",
-      "customDescription": "轻量级悬浮实时网速监测工具，适合 TrollStore 巨魔环境使用。"
+      "fetchStatus": "cached",
+      "customDescription": "轻量级悬浮实时网速监测工具，适合 TrollStore 巨魔环境使用。",
+      "errorMessage": "仓库元信息请求失败 HTTP 403"
     },
     {
       "id": "paperback",
@@ -1195,8 +1258,9 @@
           "format": "ipa"
         }
       ],
-      "fetchStatus": "ok",
-      "customDescription": "专为 iOS 设计的漫画阅读器，支持扩展源导入与离线阅读。"
+      "fetchStatus": "cached",
+      "customDescription": "专为 iOS 设计的漫画阅读器，支持扩展源导入与离线阅读。",
+      "errorMessage": "Releases 列表请求失败 HTTP 403"
     },
     {
       "id": "mame4ios",
@@ -1363,16 +1427,16 @@
       "description": "去中心化 IPA 追踪与软件源聚合器自身无签名客户端，支持下载接管与自定义域名。",
       "stars": 1,
       "iconUrl": "./logo.svg",
-      "version": "v0.5.5",
-      "releaseName": "IPAFetch v0.5.5",
-      "publishedAt": "2026-12-21T10:40:26Z",
-      "releaseUrl": "https://github.com/Therenery/IPAFetch/releases/tag/v0.5.5",
+      "version": "v0.6.0",
+      "releaseName": "IPAFetch v0.6.0",
+      "publishedAt": "2026-12-22T14:30:28Z",
+      "releaseUrl": "https://github.com/Therenery/IPAFetch/releases/tag/v0.6.0",
       "releaseNotes": "## IPAFetch 多端安装包\n\n本版本自动构建了三个平台的安装包，请按设备选择下载：\n\n- **安卓伴侣壳**：下载 `IPAFetch-android-*.apk`，安装后内置浏览器支持下载 IPA 并通过系统打开方式直接移交给 iDroid 导入，顶部「外壳设置」按钮可随时切换自定义服务器地址或填入 `dev.idroid.panel`。\n- **iOS 无签名壳**：下载 `IPAFetch-unsigned-*.ipa`，适合 iDroid、TrollStore 或自签名侧载工具安装，内置完整图标资源、`LaunchScreen.storyboard` 全面屏启动页、下载进度接管与分享面板。\n- **Web 纯静态包**：下载 `IPAFetch-web-*.zip`，解压即可托管到任意静态服务器。\n\n在线网页版：https://therenery.github.io/IPAFetch/",
       "assets": [
         {
-          "name": "IPAFetch-unsigned-v0.5.5.ipa",
-          "downloadUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.5.5/IPAFetch-unsigned-v0.5.5.ipa",
-          "size": 166083,
+          "name": "IPAFetch-unsigned-v0.6.0.ipa",
+          "downloadUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.6.0/IPAFetch-unsigned-v0.6.0.ipa",
+          "size": 168339,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
