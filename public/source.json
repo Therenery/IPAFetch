@@ -1,0 +1,53 @@
+{
+  "name": "IPAFetch Official Source",
+  "identifier": "com.therenery.ipafetch.source",
+  "subtitle": "去中心化 IPA 追踪与软件源聚合器官方源",
+  "description": "IPAFetch 官方维护的标准 AltStore / SideStore / TrollApps / Feather / ESign 通用软件源，仅分发开源客户端本体。",
+  "iconURL": "https://therenery.github.io/IPAFetch/icons/icon-512.png",
+  "website": "https://therenery.github.io/IPAFetch/",
+  "sourceURL": "https://therenery.github.io/IPAFetch/source.json",
+  "tintColor": "#3B82F6",
+  "apps": [
+    {
+      "name": "IPAFetch",
+      "bundleIdentifier": "com.therenery.ipafetch",
+      "developerName": "Therenery",
+      "subtitle": "去中心化 IPA 追踪与软件源聚合器",
+      "localizedDescription": "面向 iDroid、TrollStore、SideStore 与 PlayCover 用户的开源 IPA 追踪与多生态软件源聚合工具，支持原生免跨域直连、深链导入与详情下拉查新。",
+      "iconURL": "https://therenery.github.io/IPAFetch/icons/icon-512.png",
+      "tintColor": "#3B82F6",
+      "category": "utilities",
+      "version": "0.6.0",
+      "versionDate": "2026-12-22T14:30:28Z",
+      "versionDescription": "## IPAFetch 多端安装包\n\n本版本自动构建了三个平台的安装包，请按设备选择下载：\n\n- **安卓伴侣壳**：下载 `IPAFetch-android-*.apk`，安装后内置浏览器支持下载 IPA 并通过系统打开方式直接移交给 iDroid 导入，顶部「外壳设置」按钮可随时切换自定义服务器地址或填入 `dev.idroid.panel`。\n- **iOS 无签名壳**：下载 `IPAFetch-unsigned-*.ipa`，适合 iDroid、TrollStore 或自签名侧载工具安装，内置完整图标资源、`LaunchScreen.storyboard` 全面屏启动页、下载进度接管与分享面板。\n- **Web 纯静态包**：下载 `IPAFetch-web-*.zip`，解压即可托管到任意静态服务器。\n\n在线网页版：https://therenery.github.io/IPAFetch/",
+      "downloadURL": "https://github.com/Therenery/IPAFetch/releases/download/v0.6.0/IPAFetch-unsigned-v0.6.0.ipa",
+      "size": 168339,
+      "minOSVersion": "15.0",
+      "versions": [
+        {
+          "version": "0.6.0",
+          "date": "2026-12-22T14:30:28Z",
+          "localizedDescription": "## IPAFetch 多端安装包\n\n本版本自动构建了三个平台的安装包，请按设备选择下载：\n\n- **安卓伴侣壳**：下载 `IPAFetch-android-*.apk`，安装后内置浏览器支持下载 IPA 并通过系统打开方式直接移交给 iDroid 导入，顶部「外壳设置」按钮可随时切换自定义服务器地址或填入 `dev.idroid.panel`。\n- **iOS 无签名壳**：下载 `IPAFetch-unsigned-*.ipa`，适合 iDroid、TrollStore 或自签名侧载工具安装，内置完整图标资源、`LaunchScreen.storyboard` 全面屏启动页、下载进度接管与分享面板。\n- **Web 纯静态包**：下载 `IPAFetch-web-*.zip`，解压即可托管到任意静态服务器。\n\n在线网页版：https://therenery.github.io/IPAFetch/",
+          "downloadURL": "https://github.com/Therenery/IPAFetch/releases/download/v0.6.0/IPAFetch-unsigned-v0.6.0.ipa",
+          "size": 168339,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": [
+    {
+      "title": "IPAFetch v0.6.0 已发布",
+      "identifier": "ipafetch-release-0.6.0",
+      "caption": "点击升级即可体验最新改进与修复。",
+      "date": "2026-12-22T14:30:28Z",
+      "tintColor": "#3B82F6",
+      "notify": false,
+      "url": "https://github.com/Therenery/IPAFetch/releases/tag/v0.6.0"
+    }
+  ]
+}

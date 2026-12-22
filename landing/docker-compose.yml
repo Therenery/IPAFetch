@@ -1,0 +1,7 @@
+services:
+  ipafetch-landing:
+    build: .
+    container_name: ipafetch-landing
+    restart: unless-stopped
+    ports:
+      - "8088:80"

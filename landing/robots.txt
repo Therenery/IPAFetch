@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://therenery.github.io/IPAFetch/sitemap.xml

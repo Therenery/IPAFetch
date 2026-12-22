@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IPAFetch — 去中心化 IPA 追踪与全生态软件源聚合器</title>
+    <meta
+      name="description"
+      content="IPAFetch 是面向 iDroid、TrollStore、SideStore 与 PlayCover 用户的开源 IPA 追踪与全生态软件源聚合器。零后端、纯静态合规，支持原生免跨域直连、Obtainium 式更新追踪与双端直装。"
+    />
+    <meta
+      name="keywords"
+      content="IPAFetch,IPA,iDroid,TrollStore,AltStore,SideStore,PlayCover,Obtainium,开源iOS,侧载工具,软件源聚合"
+    />
+    <!-- 部署到自有域名后，将下方 canonical / og:url 替换为实际域名 -->
+    <link rel="canonical" href="https://therenery.github.io/IPAFetch/" />
+    <meta name="theme-color" content="#09090B" />
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <link rel="apple-touch-icon" href="./icon-512.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="IPAFetch — 去中心化 IPA 追踪与全生态软件源聚合器" />
+    <meta
+      property="og:description"
+      content="支持 AltStore、TrollApps、ESign、Scarlet、PlayCover 全格式源免跨域直连与 GitHub Releases 追踪，提供在线 PWA、安卓伴侣壳与 iOS 无签名壳。"
+    />
+    <meta property="og:url" content="https://therenery.github.io/IPAFetch/" />
+    <meta property="og:image" content="./icon-512.png" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="IPAFetch — 去中心化 IPA 追踪与全生态软件源聚合器" />
+    <meta
+      name="twitter:description"
+      content="开源、合规、零后端的 IPA 追踪与多生态软件源聚合工具。"
+    />
+    <meta name="twitter:image" content="./icon-512.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "IPAFetch",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "iOS, iPadOS, Android, Web",
+        "description": "去中心化开源 IPA 追踪与全生态软件源聚合器，面向 iDroid、TrollStore、SideStore 与 PlayCover 用户。",
+        "softwareVersion": "0.6.1",
+        "url": "https://therenery.github.io/IPAFetch/",
+        "downloadUrl": "https://github.com/Therenery/IPAFetch/releases/latest",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "CNY"
+        }
+      }
+    </script>
+
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="IPAFetch 首页">
+          <img src="./logo.svg" alt="IPAFetch 图标" width="32" height="32" />
+          <span>IPAFetch</span>
+        </a>
+        <nav class="header-nav" aria-label="主导航">
+          <a href="#features">核心特性</a>
+          <a href="#quickstart">快速上手</a>
+          <a href="#compliance">能力边界</a>
+          <a class="nav-cta" href="https://therenery.github.io/IPAFetch/" target="_blank" rel="noopener noreferrer">
+            打开网页版
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow">开源 · 零后端 · 多端协同</span>
+            <h1>去中心化 IPA 追踪与全生态软件源聚合器</h1>
+            <p class="hero-lead">
+              为 iDroid、TrollStore、SideStore 与 PlayCover 用户打造的统一入口。自动追踪 GitHub 开源发行版，支持全生态软件源免跨域直连与本地优先数据管理。
+            </p>
+            <div class="hero-actions">
+              <a
+                class="btn btn-primary"
+                href="https://therenery.github.io/IPAFetch/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                立即在线体验
+              </a>
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/Therenery/IPAFetch/releases/download/v0.6.1/IPAFetch-android-v0.6.1.apk"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                下载安卓伴侣 APK
+              </a>
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/Therenery/IPAFetch/releases/download/v0.6.1/IPAFetch-unsigned-v0.6.1.ipa"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                下载 iOS 无签名 IPA
+              </a>
+            </div>
+            <p class="hero-meta">
+              当前版本 <code>v0.6.1</code> · 仅索引未加密开源包直链 · 全部配置本地保存
+            </p>
+          </div>
+
+          <div class="hero-preview" aria-label="界面预览区域">
+            <!-- 截图占位符：后续可将实机截图保存至 ./screenshot-mobile.png 与 ./screenshot-desktop.png 后替换下方卡片 -->
+            <div class="preview-card">
+              <div class="preview-bar">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="preview-title">IPAFetch v0.6.1</span>
+              </div>
+              <div class="preview-body">
+                <img class="preview-icon" src="./icon-512.png" alt="IPAFetch 应用图标" width="76" height="76" />
+                <h2>多源聚合 · 一键追踪</h2>
+                <p>覆盖 AltStore、SideStore、TrollApps、Feather、ESign、Scarlet 与 PlayCover 格式源。</p>
+                <div class="preview-chips">
+                  <span>iDroid 直传</span>
+                  <span>免跨域拉取</span>
+                  <span>深链确认导入</span>
+                  <span>沙盒权限预警</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>核心能力</h2>
+            <p>围绕开源发现、多源兼容与移动端流畅体验构建，无需自建数据库。</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3>全生态源免跨域直连</h3>
+              <p>
+                安卓与 iOS 原生壳内置安全文本拉取桥接，绕开浏览器跨域拦截。统一解析 AltStore v1/v2、TrollApps、ESign、KSign、GBox、Scarlet 分类格式与 PlayCover 列表格式。
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Obtainium 式防限流追踪</h3>
+              <p>
+                粘贴 GitHub 仓库链接即可追踪发行版更新。支持 ETag 304 条件请求、单条查新、15 分钟冷却队列与可选本地 PAT 令牌，详情页支持下拉实时检查新版。
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>iDroid 双通道直装</h3>
+              <p>
+                安卓伴侣壳支持流式下载并优先通过系统接口移交 dev.idroid.panel 导入，失败时依次降级共享与选择器，同时提供保存至系统 Downloads 目录次级通道。
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>全端响应式与返回栈保护</h3>
+              <p>
+                动态安全区协议适配手机、iPad 分屏与桌面多列布局。前端维护逐级返回栈，配合安卓双击退出提示，关闭弹窗与子页时避免误退应用。
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>深链协议与整段文本识别</h3>
+              <p>
+                支持 ipafetch:// 一键唤起以及网页查询参数，可从夹杂中文说明的整段文本中提取协议链接、source[...] 口令、Base64 列表与仓库地址，导入前统一弹出确认框。
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>巨魔沙盒提权预警</h3>
+              <p>
+                在 iDroid 或安卓伴侣壳环境下，自动识别依赖系统级权限、注入或内核特性的工具并提前给出琥珀色提示，普通开源模拟器与播放器保持清爽无干扰。
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="quickstart" class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <h2>快速上手与官方软件源</h2>
+            <p>三步完成部署，也可直接将 IPAFetch 官方源加入常用侧载商店接收更新。</p>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card">
+              <span class="step-num">1</span>
+              <h3>选择运行入口</h3>
+              <p>浏览器用户直接访问网页版并添加到主屏幕；iDroid 用户推荐安装安卓伴侣 APK。</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">2</span>
+              <h3>按需导入外部源</h3>
+              <p>在软件源页粘贴任意公开 JSON 源地址、口令或整段分享文本，确认预览后即并入发现与搜索。</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">3</span>
+              <h3>下拉查新与下载</h3>
+              <p>在追踪页或详情弹窗下拉实时请求 GitHub Releases，按设备选择直传、安装或保存本地。</p>
+            </div>
+          </div>
+
+          <div class="source-box">
+            <div>
+              <div class="source-label">IPAFetch 官方标准软件源</div>
+              <code id="official-source-url">https://therenery.github.io/IPAFetch/source.json</code>
+              <p class="source-tip">兼容 AltStore、SideStore、TrollApps、Feather 与 ESign 自动更新。</p>
+            </div>
+            <button type="button" id="copy-source-btn" class="btn btn-primary">复制源地址</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="compliance" class="section">
+        <div class="container">
+          <div class="compliance-box">
+            <h2>能力边界与合规声明</h2>
+            <ul>
+              <li>IPAFetch 仅作为去中心化的元数据索引、更新追踪与客户端工具，不托管任何商业安装包文件。</li>
+              <li>内置目录与宣传站保持纯开源合规，不预置任何商业砸壳源、盗版修改源或网络代理工具。</li>
+              <li>第三方软件源、配置包口令与外部检索模板均由用户自行按需导入，所有外部深链操作前均须用户主动确认。</li>
+              <li>项目源代码遵循开源协议发布，欢迎前往 <a href="https://github.com/Therenery/IPAFetch" target="_blank" rel="noopener noreferrer">GitHub 仓库</a> 查阅与反馈。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src="./logo.svg" alt="IPAFetch" width="24" height="24" />
+          <span>IPAFetch</span>
+          <span class="sep">·</span>
+          <a href="https://github.com/Therenery/IPAFetch" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+        <div class="footer-records">
+          <!-- 上线国内服务器后，请将下方占位文本替换为真实域名、ICP 备案号与公安备案号 -->
+          <span>域名：example.com</span>
+          <span>ICP 备案：京ICP备XXXXXXXX号-1</span>
+          <span>公安备案：京公网安备 XXXXXXXXXXXXXX 号</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

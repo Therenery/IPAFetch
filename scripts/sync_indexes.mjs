@@ -5,6 +5,12 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
+
+const execFileAsync = promisify(execFile);
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 
 const args = process.argv.slice(2);
 const outIdx = args.indexOf('--out');
@@ -64,6 +70,12 @@ async function main() {
       console.error(`[SYNC WARN] ${f} 同步失败:`, err instanceof Error ? err.message : String(err));
       process.exitCode = 1;
     }
+  }
+  try {
+    await execFileAsync(process.execPath, [path.join(SCRIPT_DIR, 'generate_self_source.mjs')]);
+    console.log('[SYNC OK] public/source.json refreshed');
+  } catch (err) {
+    console.error('[SYNC WARN] generate_self_source.mjs 执行失败:', err instanceof Error ? err.message : String(err));
   }
 }
 

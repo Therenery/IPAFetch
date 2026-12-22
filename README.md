@@ -1,55 +1,51 @@
 # IPAFetch
 
-去中心化 IPA 追踪与软件源聚合器，同时服务 iDroid、PlayCover、TrollStore 与常规侧载用户。项目采用纯静态 PWA 架构，结合 GitHub Actions 定时抓取与 GitHub Pages 免费托管，无需自建后端或数据库。
+去中心化 IPA 追踪与全生态软件源聚合器，面向 **iDroid**、**TrollStore**、**SideStore**、**AltStore** 与 **PlayCover** 用户。项目采用纯静态前端 PWA 加双端轻量原生壳架构，零付费后端依赖，不托管任何商业安装包文件。
 
-## 合规说明
+## 在线地址与下载
 
-本项目只索引开源项目元数据、公开 AltStore JSON 软件源与 GitHub Releases 下载直链，不托管任何商业砸壳 IPA 文件。
+- 在线网页版：`https://therenery.github.io/IPAFetch/`
+- 官方标准软件源：`https://therenery.github.io/IPAFetch/source.json`
+- 最新 Release：`https://github.com/Therenery/IPAFetch/releases/latest`
+- 安卓伴侣壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.1/IPAFetch-android-v0.6.1.apk`
+- iOS 与 iPadOS 无签名壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.1/IPAFetch-unsigned-v0.6.1.ipa`
+- Web 纯静态包：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.1/IPAFetch-web-v0.6.1.zip`
 
-## 核心功能
+## 核心特性
 
-- **发现推流**：默认优先展示高可用度应用，支持按全部、实测可用、近期更新、热门高星以及分类筛选，卡片展示版本、更新时间、Star 数、iDroid 兼容状态徽章与适用场景标签。
-- **软件源聚合**：内置 4 个合规开源 AltStore 与 SideStore JSON 软件源，并支持用户粘贴外部源 URL 订阅，配备浏览器直连与 CORS 代理双层回退策略。
-- **跨源统一搜索**：同时检索 GitHub 精选索引、已启用预置与自定义软件源以及本地追踪列表，并在结果卡片标注来源徽章；底部提供可配置的外部搜索跳转模板。
-- **自定义追踪**：类似 Obtainium 的订阅体验，支持粘贴任意 GitHub 链接或 `owner/repo` 实时嗅探 `.ipa` 或 `.tipa` 安装包、检查更新、导出与导入完整备份 JSON。
+- **多源聚合与动态发现**：统一聚合人工精选 GitHub 开源仓库、预置 AltStore 源、自动发现开源索引及用户自定义外部源，支持每次点击刷新动态轮换前排内容。
+- **全生态软件源免跨域直连**：Android 与 iOS 原生壳提供安全 `fetchText` 异步拉取桥接，绕开浏览器跨域拦截；统一解析 AltStore v1/v2、SideStore、TrollApps、Feather、ESign、KSign、GBox、Scarlet 分类格式及 PlayCover 列表格式。
+- **万能整段文本提取**：可从夹杂中文说明与换行的分享文本中提取 `altstore://`、`sidestore://`、`trollapps://`、`feather://`、`scarlet://`、`esign://`、`ksign://`、`gbox://`、`ipafetch://` 协议链接、`source[...]` 口令、`IPAFETCH:` 紧凑口令、Base64 源列表及裸露 GitHub 仓库地址。
+- **`ipafetch://` 一键深链与安全确认**：支持 `ipafetch://subscribe?url=...`、`ipafetch://import?key=...`、`ipafetch://add-repo?url=...` 与同名网页查询参数；所有深链与剪贴板导入在写入本地前均会弹出确认框。
+- **Obtainium 式防限流追踪**：支持单条查新、15 分钟冷却队列、`ETag` 304 条件请求与可选本地 GitHub Token。
+- **详情页下拉实时查新**：从发现、搜索、软件源或追踪页打开详情弹窗后，均可下拉或点击右上角刷新图标实时检查最新版本。
+- **逐级返回栈与双击防误退**：前端统一协调关闭弹窗、返回子视图与切换首页；安卓端拦截系统返回键并在首页根部启用 2 秒内双击退出提示。
+- **iDroid 双通道落盘与沙盒预警**：安卓伴侣壳优先尝试移交 `dev.idroid.panel` 导入，异常时降级至共享与选择器，同时提供保存至系统 `Downloads/IPAFetch/` 的次级按钮；对依赖系统级权限或注入的工具在 iDroid 环境下给出琥珀色预警。
+- **自动更新与自身标准源**：PWA 启用 `autoUpdate` 与新版自动接管；仓库每日自动同步更新 `public/source.json`，可直接在 TrollApps、AltStore、SideStore、Feather 或 ESign 中订阅更新。
 
-## 技术栈
+## 目录结构
 
-- 前端：Vite + React 18 + TypeScript + Tailwind CSS v3 + `vite-plugin-pwa`
-- 索引抓取：Python 3 与 `requests`
-- 自动化：GitHub Actions 定时更新双索引并部署至 GitHub Pages
+- `src/`：React + TypeScript + Tailwind CSS 前端应用。
+- `server/`：可选自有服务器轻量化网关，提供静态托管、安全 CORS 代理与 GitHub/iTunes 缓存接口。
+- `android/`：Kotlin + Gradle 安卓伴侣壳工程，支持深链、免跨域桥接、返回键逐级拦截与双通道落盘。
+- `ios/`：SwiftUI + XcodeGen iOS 与 iPadOS 无签名壳工程，支持全面屏启动页、深链与免跨域桥接。
+- `scripts/`：索引抓取、分段开源 IPA 发现爬虫、`public/source.json` 生成与同步脚本。
+- `landing/`：独立纯静态国内宣传官网，含完整 SEO 元信息、Nginx 配置与 Docker 部署套件。
 
-## 本地运行
+## 本地开发与构建
 
 ```bash
 npm install
 npm run dev
-```
-
-构建生产产物与本地预览：
-
-```bash
 npm run build
-npm run preview
+npm run test:server
+node scripts/generate_self_source.mjs
 ```
 
-手动刷新双索引：
+独立宣传官网部署说明见 [landing/DEPLOY.md](landing/DEPLOY.md)，自有服务器网关部署说明见 [DEPLOY_SERVER.md](DEPLOY_SERVER.md)。
 
-```bash
-pip install -r scripts/requirements.txt
-python scripts/fetch_releases.py
-python scripts/fetch_alt_sources.py
-```
+## 合规与能力边界
 
-如需避免 GitHub API 匿名限流，可提前设置环境变量 `GITHUB_TOKEN`。
-
-## 目录结构
-
-- `data/sources.json`：人工维护的开源 GitHub 项目种子清单
-- `data/alt_sources.json`：预置的合规开源 AltStore JSON 软件源清单
-- `scripts/fetch_releases.py`：GitHub Releases 自动抓取脚本
-- `scripts/fetch_alt_sources.py`：AltStore JSON 软件源自动抓取脚本
-- `public/data/apps.json`：脚本自动生成的 GitHub 索引
-- `public/data/repo_apps.json`：脚本自动生成的预置软件源索引
-- `src/`：移动端优先 PWA 前端源码
-- `.github/workflows/`：定时更新索引与 GitHub Pages 自动部署工作流
+- 仅索引与处理未加密明文 `.ipa` 与 `.tipa` 安装包直链，不托管任何商业安装包文件。
+- 内置目录与宣传站仅包含公开合规的开源项目，不预置任何商业砸壳源、盗版源或网络代理工具。
+- 第三方软件源、配置包口令与外部检索模板由用户按需主动导入并本地持久化。
