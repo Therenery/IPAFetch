@@ -965,3 +965,10 @@ code {
     padding: 16px 18px;
   }
 }
+
+.footer-note {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-tertiary);
+}

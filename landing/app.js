@@ -92,6 +92,7 @@
       q3: '数据是否会上传？',
       a3: '不会。无账号体系，无后台服务器。订阅源、追踪列表和配置项均仅保存在本机。',
       footerOpen: '开源项目',
+      footerNote: '由个人借助 AI 辅助开发，初衷是解决自己日常找包与更新追踪的痛点。项目免费开源，欢迎在 GitHub 提建议或反馈问题。',
       contactLink: '联系反馈',
       defaultNotes: '修复下拉刷新状态复位问题，新增追踪列表下拉检查更新，支持按应用自动合并多版本记录。',
       toggleLabel: 'EN'
@@ -183,6 +184,7 @@
       q3: 'Is any user data uploaded?',
       a3: 'No. There are no user accounts and no backend servers. Repositories, tracked projects, and settings remain on your device.',
       footerOpen: 'Open-source project',
+      footerNote: 'Built as a personal project with AI assistance to solve everyday IPA tracking and source management needs. Free, open source, and open to feedback on GitHub.',
       contactLink: 'Feedback',
       defaultNotes: 'Fixed pull-to-refresh reset behavior, added pull-to-refresh checking in the tracker, and grouped multiple versions under the same app.',
       toggleLabel: '中文'

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://therenery.github.io/IPAFetch/sitemap.xml
+Sitemap: https://ipafetch.zhangxz.cn/sitemap.xml
