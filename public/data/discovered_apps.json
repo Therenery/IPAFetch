@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-22T14:25:03.906923Z",
-  "totalCount": 351,
+  "generatedAt": "2026-12-23T04:53:22.163274Z",
+  "totalCount": 352,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -4831,44 +4831,6 @@
           "name": "NexHub-ios.ipa",
           "downloadUrl": "https://github.com/nexhub-app/NexHub/releases/download/v4.0.0-beta.9/NexHub-ios.ipa",
           "size": 44354938,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok"
-    },
-    {
-      "id": "disc-alzaden-prisimbrowser",
-      "name": "PrisimBrowser",
-      "repo": "Alzaden/PrisimBrowser",
-      "repoUrl": "https://github.com/Alzaden/PrisimBrowser",
-      "category": "实用工具",
-      "compatibility": "untested",
-      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
-      "tags": [
-        "adblocker",
-        "altstore",
-        "ios",
-        "privacy",
-        "safari-extensions",
-        "sideload"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "Prisim Browser for iOS — Safari looks, real privacy, 107k+ adblock rules, WebExtensions (iOS 18.4+), Task Manager & Sparkle AI.",
-      "stars": 105,
-      "iconUrl": "https://avatars.githubusercontent.com/u/365524170?v=4",
-      "version": "v1.0.5",
-      "releaseName": "Prisim v1.0.5",
-      "publishedAt": "2026-12-22T02:13:24Z",
-      "releaseUrl": "https://github.com/Alzaden/PrisimBrowser/releases/tag/v1.0.5",
-      "releaseNotes": "# Prisim v1.0.5 (Build 7)\n\n> **iOS 15.0+ Supported** *(iOS 15 support is Beta — iOS 16+ is stable)*\n>\n> Unsigned IPA attached below (install via **Feather**, **ESign**, **Scarlet**, **AltStore**, or **SideStore**):\n> - **`Prisim-v1.0.5.ipa`** — Native iOS 26 Safari Liquid Glass UI + customizable Frosted Glass fallback on iOS 15–25\n\n---\n\n### What's New Since v1.0.4.1\n\n#### 🫧 Disappearing Tabs & Privacy Isolation\n- **Disappearing Tabs**: Open ephemeral tabs with per-tab non-persistent storage that...",
-      "assets": [
-        {
-          "name": "Prisim-v1.0.5.ipa",
-          "downloadUrl": "https://github.com/Alzaden/PrisimBrowser/releases/download/v1.0.5/Prisim-v1.0.5.ipa",
-          "size": 7426078,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -12272,6 +12234,44 @@
           "name": "LiveContainer.ipa",
           "downloadUrl": "https://github.com/ruri1208/LiveContainerSwift/releases/download/5.0.0_beta/LiveContainer.ipa",
           "size": 3799013,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-geclon-loxis",
+      "name": "Loxis",
+      "repo": "geclon/Loxis",
+      "repoUrl": "https://github.com/geclon/Loxis",
+      "category": "游戏移植",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "bluetooth",
+        "galaxy-watch",
+        "galaxy-watch-7",
+        "imessage",
+        "ios",
+        "iphone"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Loxis — Open-source Wear OS companion for connecting a Samsung Galaxy Watch to an iPhone. Reply to supported iMessages, get online over Bluetooth LE and share files with L Drop.",
+      "stars": 7,
+      "iconUrl": "https://avatars.githubusercontent.com/u/204070498?v=4",
+      "version": "v1.0.0-beta.3",
+      "releaseName": "Loxis v1.0.0-beta.3 · Notification clearing and bridge restart fixes",
+      "publishedAt": "2026-12-21T20:46:35Z",
+      "releaseUrl": "https://github.com/geclon/Loxis/releases/tag/v1.0.0-beta.3",
+      "releaseNotes": "**Wear OS 1.0.0-beta.3 (61) · iOS 1.0.0 (46473)**\n\n## Fixed in this update\n\n**Wear 61:** Swiping a mirrored notification now clears it on iPhone when that live notification advertises a recognized, safe ANCS clear action. Unsupported or unclear actions, call-related notifications and native Telegram cards remain local-only. Each notification in a grouped card is checked individually. Test with a fresh notification after updating. Automated Wear tests passed; physical-device confirmation is still...",
+      "assets": [
+        {
+          "name": "Loxis.ipa",
+          "downloadUrl": "https://github.com/geclon/Loxis/releases/download/v1.0.0-beta.3/Loxis.ipa",
+          "size": 5308644,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
