@@ -24,6 +24,7 @@ import type {
   GitHubSearchRepo,
   TrackedRepo,
 } from '../types/app';
+import { compareVersionsDesc } from '../lib/collision';
 import { normalizeAppKey } from '../lib/feed';
 import { formatBytes, formatStars } from '../lib/format';
 import { searchGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
@@ -60,6 +61,19 @@ interface RepoAppMatch {
   key: string;
   repoName: string;
   app: AltStoreApp;
+}
+
+interface UnifiedSearchItem {
+  key: string;
+  name: string;
+  description: string;
+  iconUrl?: string;
+  version: string;
+  primaryKind: 'catalog' | 'tracked' | 'discovered' | 'repoApp';
+  catalogApp?: AppEntry;
+  discoveredApp?: AppEntry;
+  trackedItem?: TrackedRepo;
+  repoItems: RepoAppMatch[];
 }
 
 export function SearchTab({
@@ -305,23 +319,151 @@ export function SearchTab({
     };
   }, [apps, discoveredApps, allRepos, tracked, trimmedQuery]);
 
-  const REPO_MATCH_BATCH = 48;
-  const [visibleRepoMatchCount, setVisibleRepoMatchCount] = useState(REPO_MATCH_BATCH);
+  const unifiedMatches = useMemo(() => {
+    const groups: UnifiedSearchItem[] = [];
+    const byBundleId = new Map<string, UnifiedSearchItem>();
+    const byNameKey = new Map<string, UnifiedSearchItem>();
+
+    const findExisting = (name: string, bundleId?: string): UnifiedSearchItem | undefined => {
+      const bKey = (bundleId || '').trim().toLowerCase();
+      if (bKey && byBundleId.has(bKey)) return byBundleId.get(bKey);
+      const nKey = normalizeAppKey(name);
+      if (nKey && byNameKey.has(nKey)) return byNameKey.get(nKey);
+      return undefined;
+    };
+
+    const register = (group: UnifiedSearchItem, name: string, bundleId?: string) => {
+      const bKey = (bundleId || '').trim().toLowerCase();
+      if (bKey && !byBundleId.has(bKey)) byBundleId.set(bKey, group);
+      const nKey = normalizeAppKey(name);
+      if (nKey && !byNameKey.has(nKey)) byNameKey.set(nKey, group);
+    };
+
+    for (const app of catalogMatches) {
+      const existing = findExisting(app.name);
+      if (existing) {
+        if (!existing.catalogApp) existing.catalogApp = app;
+        register(existing, app.name);
+      } else {
+        const group: UnifiedSearchItem = {
+          key: `unified:catalog:${app.id}`,
+          name: app.name,
+          description: app.description || '',
+          iconUrl: app.iconUrl,
+          version: app.version || '',
+          primaryKind: 'catalog',
+          catalogApp: app,
+          repoItems: [],
+        };
+        groups.push(group);
+        register(group, app.name);
+      }
+    }
+
+    for (const item of trackedMatches) {
+      const existing = findExisting(item.name);
+      if (existing) {
+        if (!existing.trackedItem) existing.trackedItem = item;
+        if (!existing.iconUrl && item.iconUrl) existing.iconUrl = item.iconUrl;
+        register(existing, item.name);
+      } else {
+        const group: UnifiedSearchItem = {
+          key: `unified:tracked:${item.id}`,
+          name: item.name,
+          description: item.description || '',
+          iconUrl: item.iconUrl,
+          version: item.version || '',
+          primaryKind: 'tracked',
+          trackedItem: item,
+          repoItems: [],
+        };
+        groups.push(group);
+        register(group, item.name);
+      }
+    }
+
+    for (const app of discoveredMatches) {
+      const existing = findExisting(app.name);
+      if (existing) {
+        if (!existing.discoveredApp) existing.discoveredApp = app;
+        if (!existing.iconUrl && app.iconUrl) existing.iconUrl = app.iconUrl;
+        register(existing, app.name);
+      } else {
+        const group: UnifiedSearchItem = {
+          key: `unified:discovered:${app.id}`,
+          name: app.name,
+          description: app.description || '',
+          iconUrl: app.iconUrl,
+          version: app.version || '',
+          primaryKind: 'discovered',
+          discoveredApp: app,
+          repoItems: [],
+        };
+        groups.push(group);
+        register(group, app.name);
+      }
+    }
+
+    for (const match of repoMatches) {
+      const existing = findExisting(match.app.name, match.app.bundleIdentifier);
+      if (existing) {
+        const dupRepo = existing.repoItems.some(
+          (r) =>
+            r.repoName === match.repoName &&
+            (r.app.version || '') === (match.app.version || '')
+        );
+        if (!dupRepo) {
+          existing.repoItems.push(match);
+        }
+        if (!existing.iconUrl && match.app.iconURL) existing.iconUrl = match.app.iconURL;
+        if (!existing.description && match.app.localizedDescription) {
+          existing.description = match.app.localizedDescription;
+        }
+        register(existing, match.app.name, match.app.bundleIdentifier);
+      } else {
+        const group: UnifiedSearchItem = {
+          key: `unified:repo:${match.key}`,
+          name: match.app.name,
+          description: match.app.localizedDescription || '',
+          iconUrl: match.app.iconURL,
+          version: match.app.version || '',
+          primaryKind: 'repoApp',
+          repoItems: [match],
+        };
+        groups.push(group);
+        register(group, match.app.name, match.app.bundleIdentifier);
+      }
+    }
+
+    for (const group of groups) {
+      if (group.repoItems.length > 1) {
+        group.repoItems.sort((a, b) =>
+          compareVersionsDesc(a.app.version || '', b.app.version || '')
+        );
+        if (group.primaryKind === 'repoApp') {
+          const top = group.repoItems[0];
+          group.version = top.app.version || group.version;
+          if (!group.iconUrl && top.app.iconURL) group.iconUrl = top.app.iconURL;
+        }
+      }
+    }
+
+    return groups;
+  }, [catalogMatches, discoveredMatches, trackedMatches, repoMatches]);
+
+  const UNIFIED_MATCH_BATCH = 48;
+  const [visibleUnifiedCount, setVisibleUnifiedCount] = useState(UNIFIED_MATCH_BATCH);
 
   useEffect(() => {
-    setVisibleRepoMatchCount(REPO_MATCH_BATCH);
+    setVisibleUnifiedCount(UNIFIED_MATCH_BATCH);
   }, [trimmedQuery]);
 
-  const visibleRepoMatches = useMemo(
-    () => repoMatches.slice(0, visibleRepoMatchCount),
-    [repoMatches, visibleRepoMatchCount]
+  const visibleUnifiedMatches = useMemo(
+    () => unifiedMatches.slice(0, visibleUnifiedCount),
+    [unifiedMatches, visibleUnifiedCount]
   );
 
-  const totalLocalCount =
-    catalogMatches.length +
-    discoveredMatches.length +
-    repoMatches.length +
-    trackedMatches.length;
+  const totalLocalCount = unifiedMatches.length;
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
@@ -725,182 +867,198 @@ export function SearchTab({
           <>
             {totalLocalCount > 0 ? (
               <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-                <div className="flex items-center justify-between px-0.5">
+                <div className="col-span-full flex items-center justify-between px-0.5">
                   <h2 className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
-                    本地与软件源结果 · {totalLocalCount} 项
+                    跨源聚合结果 · {totalLocalCount} 款应用
                   </h2>
                 </div>
 
-                {catalogMatches.map((app) => (
-                  <button
-                    key={`catalog:${app.id}`}
-                    type="button"
-                    onClick={() => onSelectApp(app)}
-                    className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-3.5 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
-                  >
-                    <div className="flex items-start gap-3">
-                      <AppIcon src={app.iconUrl} name={app.name} size="md" />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-zinc-50">
-                            {app.name}
-                          </h3>
-                          <CompatBadge status={app.compatibility} compact />
-                        </div>
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
-                          {app.description || '暂无应用简介'}
-                        </p>
-                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-medium">
-                          <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
-                            GitHub 精选
-                          </span>
-                          <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
-                            {app.version || '未知版本'}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-slate-500 dark:text-zinc-400">
-                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                            {formatStars(app.stars)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </button>
-                ))}
+                {visibleUnifiedMatches.map((group) => {
+                  const openPrimary = () => {
+                    if (group.primaryKind === 'catalog' && group.catalogApp) {
+                      onSelectApp(group.catalogApp);
+                    } else if (group.primaryKind === 'tracked' && group.trackedItem) {
+                      onSelectTracked(group.trackedItem);
+                    } else if (group.primaryKind === 'discovered' && group.discoveredApp) {
+                      onSelectApp(group.discoveredApp);
+                    } else if (group.repoItems[0]) {
+                      onSelectRepoApp(group.repoItems[0].app, group.repoItems[0].repoName);
+                    }
+                  };
 
-                {discoveredMatches.map((app) => (
-                  <button
-                    key={`discovered:${app.id}`}
-                    type="button"
-                    onClick={() => onSelectApp(app)}
-                    className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-3.5 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
-                  >
-                    <div className="flex items-start gap-3">
-                      <AppIcon src={app.iconUrl} name={app.name} size="md" />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-zinc-50">
-                            {app.name}
-                          </h3>
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-500/20 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/25">
-                            <Compass className="h-2.5 w-2.5 shrink-0" />
-                            <span>GitHub 自动收录</span>
-                          </span>
-                        </div>
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
-                          {app.description || '暂无应用简介'}
-                        </p>
-                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-medium">
-                          <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
-                            {app.version || '未知版本'}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-slate-500 dark:text-zinc-400">
-                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                            {formatStars(app.stars)}
-                          </span>
-                          {app.repo && (
-                            <span className="truncate text-slate-400 dark:text-zinc-500">
-                              {app.repo}
-                            </span>
+                  const sourceCount =
+                    (group.catalogApp ? 1 : 0) +
+                    (group.trackedItem ? 1 : 0) +
+                    (group.discoveredApp ? 1 : 0) +
+                    group.repoItems.length;
+
+                  return (
+                    <div
+                      key={group.key}
+                      role="button"
+                      tabIndex={0}
+                      onClick={openPrimary}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          openPrimary();
+                        }
+                      }}
+                      className="group w-full cursor-pointer rounded-3xl border border-slate-200/70 bg-white/95 p-3.5 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
+                    >
+                      <div className="flex items-start gap-3">
+                        <AppIcon src={group.iconUrl} name={group.name} size="md" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-zinc-50">
+                              {group.name}
+                            </h3>
+                            {group.catalogApp ? (
+                              <CompatBadge status={group.catalogApp.compatibility} compact />
+                            ) : (
+                              <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                                {group.version || '未知版本'}
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
+                            {group.description || '暂无应用简介'}
+                          </p>
+
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
+                            {group.catalogApp && (
+                              <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                                GitHub 精选
+                              </span>
+                            )}
+                            {group.trackedItem && (
+                              <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                                我的追踪
+                              </span>
+                            )}
+                            {group.discoveredApp && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">
+                                <Compass className="h-2.5 w-2.5 shrink-0" />
+                                <span>自动收录</span>
+                              </span>
+                            )}
+                            {group.repoItems.length === 1 && (
+                              <span className="max-w-[160px] truncate rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
+                                {group.repoItems[0].repoName}
+                              </span>
+                            )}
+                            {group.repoItems.length > 1 && (
+                              <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
+                                {group.repoItems.length} 个软件源
+                              </span>
+                            )}
+                            {group.catalogApp && group.version && (
+                              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                                {group.version}
+                              </span>
+                            )}
+                            {(group.catalogApp || group.discoveredApp) && (
+                              <span className="inline-flex items-center gap-1 text-slate-500 dark:text-zinc-400">
+                                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                                {formatStars((group.catalogApp || group.discoveredApp)!.stars)}
+                              </span>
+                            )}
+                            {group.primaryKind === 'repoApp' && group.repoItems[0] && (
+                              <span className="text-slate-400 dark:text-zinc-500">
+                                {formatBytes(group.repoItems[0].app.size)}
+                              </span>
+                            )}
+                          </div>
+
+                          {sourceCount > 1 && (
+                            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2 dark:border-zinc-800/80">
+                              <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-500">
+                                切换来源:
+                              </span>
+                              {group.catalogApp && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onSelectApp(group.catalogApp!);
+                                  }}
+                                  className="rounded-lg bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 transition hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25"
+                                >
+                                  开源版 {group.catalogApp.version || ''}
+                                </button>
+                              )}
+                              {group.trackedItem && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onSelectTracked(group.trackedItem!);
+                                  }}
+                                  className="rounded-lg bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
+                                >
+                                  追踪 {group.trackedItem.version || ''}
+                                </button>
+                              )}
+                              {group.discoveredApp && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onSelectApp(group.discoveredApp!);
+                                  }}
+                                  className="rounded-lg bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-700 transition hover:bg-sky-100 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25"
+                                >
+                                  自动收录 {group.discoveredApp.version || ''}
+                                </button>
+                              )}
+                              {group.repoItems.slice(0, 4).map((rm) => (
+                                <button
+                                  key={rm.key}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onSelectRepoApp(rm.app, rm.repoName);
+                                  }}
+                                  className="max-w-[150px] truncate rounded-lg bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25"
+                                >
+                                  {rm.repoName} {rm.app.version || ''}
+                                </button>
+                              ))}
+                              {group.repoItems.length > 4 && (
+                                <span className="text-[10px] text-slate-400 dark:text-zinc-500">
+                                  +{group.repoItems.length - 4}
+                                </span>
+                              )}
+                            </div>
                           )}
                         </div>
                       </div>
                     </div>
-                  </button>
-                ))}
+                  );
+                })}
 
-                {visibleRepoMatches.map(({ key, repoName, app }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => onSelectRepoApp(app, repoName)}
-                    className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-3.5 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
-                  >
-                    <div className="flex items-start gap-3">
-                      <AppIcon src={app.iconURL} name={app.name} size="md" />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-zinc-50">
-                            {app.name}
-                          </h3>
-                          <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
-                            {app.version || '未知版本'}
-                          </span>
-                        </div>
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
-                          {app.localizedDescription || '暂无应用简介'}
-                        </p>
-                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-medium">
-                          <span className="max-w-[180px] truncate rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
-                            {repoName}
-                          </span>
-                          {app.developerName && (
-                            <span className="truncate text-slate-400 dark:text-zinc-500">
-                              {app.developerName}
-                            </span>
-                          )}
-                          <span className="text-slate-400 dark:text-zinc-500">
-                            {formatBytes(app.size)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-                {visibleRepoMatchCount < repoMatches.length && (
+                {visibleUnifiedCount < unifiedMatches.length && (
                   <div className="col-span-full flex justify-center pt-1">
                     <button
                       type="button"
                       onClick={() =>
-                        setVisibleRepoMatchCount((prev) =>
-                          Math.min(prev + REPO_MATCH_BATCH, repoMatches.length)
+                        setVisibleUnifiedCount((prev) =>
+                          Math.min(prev + UNIFIED_MATCH_BATCH, unifiedMatches.length)
                         )
                       }
                       className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
                     >
-                      显示更多软件源结果（剩余 {repoMatches.length - visibleRepoMatchCount} 款）
+                      显示更多结果（剩余 {unifiedMatches.length - visibleUnifiedCount} 款）
                     </button>
                   </div>
                 )}
-
-                {trackedMatches.map((item) => (
-                  <button
-                    key={`tracked:${item.id}`}
-                    type="button"
-                    onClick={() => onSelectTracked(item)}
-                    className="group w-full rounded-3xl border border-slate-200/70 bg-white/95 p-3.5 text-left shadow-sm transition duration-150 ease-out hover:border-slate-300/80 hover:shadow-md active:scale-[0.985] dark:border-zinc-800/80 dark:bg-zinc-900/90 dark:hover:border-zinc-700/80"
-                  >
-                    <div className="flex items-start gap-3">
-                      <AppIcon src={item.iconUrl} name={item.name} size="md" />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-zinc-50">
-                            {item.name}
-                          </h3>
-                          <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
-                            {item.version || '未知版本'}
-                          </span>
-                        </div>
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
-                          {item.description || '暂无项目简介'}
-                        </p>
-                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-medium">
-                          <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
-                            我的追踪
-                          </span>
-                          <span className="truncate text-slate-400 dark:text-zinc-500">
-                            {item.repo}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </button>
-                ))}
 
                 <button
                   type="button"
                   onClick={() => void handleRemoteSearch()}
                   disabled={remoteLoading}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99] disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  className="col-span-full flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99] disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   {remoteLoading ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

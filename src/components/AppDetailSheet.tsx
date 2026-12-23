@@ -203,9 +203,9 @@ export function AppDetailSheet({
   const [copied, setCopied] = useState(false);
   const [copiedCollisionUrl, setCopiedCollisionUrl] = useState(false);
   const iosNativeShell = isIOSNativeShell();
-  const [collisionQuickInstallOpen, setCollisionQuickInstallOpen] = useState(iosNativeShell);
+  const [collisionQuickInstallOpen, setCollisionQuickInstallOpen] = useState(false);
   const [copiedField, setCopiedField] = useState<'id' | 'bundleId' | null>(null);
-  const [quickInstallOpen, setQuickInstallOpen] = useState(iosNativeShell);
+  const [quickInstallOpen, setQuickInstallOpen] = useState(false);
   const [showBotManager, setShowBotManager] = useState(false);
   const [editingBotId, setEditingBotId] = useState<string | null>(null);
   const [botNameDraft, setBotNameDraft] = useState('');
@@ -314,9 +314,9 @@ export function AppDetailSheet({
     setSelectedCollisionIdx(0);
     setCopied(false);
     setCopiedCollisionUrl(false);
-    setCollisionQuickInstallOpen(iosNativeShell);
+    setCollisionQuickInstallOpen(false);
     setCopiedField(null);
-    setQuickInstallOpen(iosNativeShell);
+    setQuickInstallOpen(false);
     setShowBotManager(false);
     setEditingBotId(null);
     setBotNameDraft('');
@@ -456,8 +456,12 @@ export function AppDetailSheet({
     );
   };
 
-  const renderHeaderButtons = () => (
-    <div className="absolute right-4 top-4 flex items-center gap-1.5">
+  const renderSheetTopBar = (hideHandleOnDesktop = false) => (
+    <div className="relative flex shrink-0 items-center justify-end bg-white px-4 pt-3 pb-1.5 dark:bg-zinc-900">
+      <span
+        className={`pointer-events-none absolute left-1/2 top-2.5 h-1.5 w-10 -translate-x-1/2 rounded-full bg-slate-300 dark:bg-zinc-700 ${hideHandleOnDesktop ? 'md:hidden' : ''}`}
+      />
+      <div className="flex items-center gap-1.5">
       {onRefreshItem && (
         <button
           type="button"
@@ -483,6 +487,7 @@ export function AppDetailSheet({
       >
         <X className="h-4 w-4" />
       </button>
+      </div>
     </div>
   );
 
@@ -812,11 +817,7 @@ export function AppDetailSheet({
         className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl ring-1 ring-slate-900/5 dark:bg-zinc-900 dark:ring-white/10 md:max-h-[85dvh] md:w-[92%] md:max-w-2xl md:rounded-2xl"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex shrink-0 flex-col items-center pt-2.5 pb-1 md:hidden">
-            <span className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-zinc-700" />
-          </div>
-
-          {renderHeaderButtons()}
+          {renderSheetTopBar(true)}
 
           <div
             data-sheet-scroll="true"
@@ -1011,7 +1012,7 @@ export function AppDetailSheet({
                       </div>
                       {iosNativeShell && (
                         <p className="mt-2 text-[11px] leading-relaxed text-emerald-800/85 dark:text-emerald-200/85">
-                          iDroid 容器内受 iOS 沙盒限制无法直接自装，建议在安卓桌面使用 IPAFetch 伴侣 APK 一键下载并直传 iDroid。
+                          iDroid 容器内下载后将自动唤起 iOS 分享面板，配合官方 iDroid Assistant 可直接分享安装（若未显示可先「保存到“文件”」再从文件分享至 iDroid）；安卓桌面端支持伴侣 APK 一键直传。
                         </p>
                       )}
                     </div>
@@ -1466,7 +1467,7 @@ export function AppDetailSheet({
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-2.5 text-center backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(0.9rem+var(--safe-bottom))] md:pb-3.5">
+          <div className="w-full max-w-full shrink-0 overflow-x-hidden border-t border-slate-100 bg-white px-5 pt-2.5 text-center dark:border-zinc-800 dark:bg-zinc-900 pb-[calc(0.9rem+var(--safe-bottom))] md:pb-3.5">
             <a
               href={app.storeUrl || `https://apps.apple.com/${app.country}/app/id${app.id}`}
               target="_blank"
@@ -1511,11 +1512,7 @@ export function AppDetailSheet({
         className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl ring-1 ring-slate-900/5 dark:bg-zinc-900 dark:ring-white/10 md:max-h-[85dvh] md:w-[92%] md:max-w-2xl md:rounded-2xl"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex shrink-0 flex-col items-center pt-2.5 pb-1 md:hidden">
-            <span className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-zinc-700" />
-          </div>
-
-          {renderHeaderButtons()}
+          {renderSheetTopBar(true)}
 
           <div
             data-sheet-scroll="true"
@@ -1653,7 +1650,7 @@ export function AppDetailSheet({
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+var(--safe-bottom))] md:pb-4">
+          <div className="w-full max-w-full shrink-0 overflow-x-hidden border-t border-slate-100 bg-white px-5 pt-3 dark:border-zinc-800 dark:bg-zinc-900 pb-[calc(1rem+var(--safe-bottom))] md:pb-4">
             {renderSandboxWarningBanner({
               name: app.name,
               description: app.localizedDescription,
@@ -1768,7 +1765,7 @@ export function AppDetailSheet({
                     </div>
                     <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
                       {iosNativeShell
-                        ? '受 iOS 沙盒限制，下载后将唤起系统分享面板保存或转发；iDroid 用户请使用安卓伴侣版直传安装。'
+                        ? 'iDroid 容器内下载后将自动唤起系统分享面板，配合官方 iDroid Assistant 可直接分享安装（若未显示可先「保存到“文件”」再从文件分享）；安卓桌面端支持伴侣 APK 一键直传。'
                         : '仅在已安装对应侧载工具的 iOS 设备上可用；iDroid、Mac 或常规用户请直接使用上方主下载按钮。未来 iDroid 原生唤起接口已预留。'}
                     </p>
                   </div>
@@ -1807,11 +1804,7 @@ export function AppDetailSheet({
         className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl ring-1 ring-slate-900/5 dark:bg-zinc-900 dark:ring-white/10 md:max-h-[85dvh] md:w-[92%] md:max-w-2xl md:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex shrink-0 flex-col items-center pt-2.5 pb-1">
-          <span className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-zinc-700" />
-        </div>
-
-        {renderHeaderButtons()}
+        {renderSheetTopBar(false)}
 
         <div
           data-sheet-scroll="true"
@@ -1964,7 +1957,7 @@ export function AppDetailSheet({
           </div>
         </div>
 
-        <div className="shrink-0 border-t border-slate-100 bg-white/95 px-5 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 pb-[calc(1rem+var(--safe-bottom))] md:pb-4">
+        <div className="w-full max-w-full shrink-0 overflow-x-hidden border-t border-slate-100 bg-white px-5 pt-3 dark:border-zinc-800 dark:bg-zinc-900 pb-[calc(1rem+var(--safe-bottom))] md:pb-4">
           {!selectedIsApk &&
             renderSandboxWarningBanner({
               name: data.name,
@@ -2173,7 +2166,7 @@ export function AppDetailSheet({
                   </div>
                   <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
                     {iosNativeShell
-                      ? '受 iOS 沙盒限制，下载后将唤起系统分享面板保存或转发；iDroid 用户请使用安卓伴侣版直传安装。'
+                      ? 'iDroid 容器内下载后将自动唤起系统分享面板，配合官方 iDroid Assistant 可直接分享安装（若未显示可先「保存到“文件”」再从文件分享）；安卓桌面端支持伴侣 APK 一键直传。'
                       : '仅在已安装对应侧载工具的 iOS 设备上可用；iDroid、Mac 或常规用户请直接使用上方主下载按钮。未来 iDroid 原生唤起接口已预留。'}
                   </p>
                 </div>
