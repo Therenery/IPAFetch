@@ -4,11 +4,12 @@
 
 ## 在线地址与下载
 
+- 官网与高速下载：`https://ipafetch.zhangxz.cn/`
 - 在线网页版：`https://therenery.github.io/IPAFetch/`
 - 最新 Release：`https://github.com/Therenery/IPAFetch/releases/latest`
-- 安卓伴侣壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.1/IPAFetch-android-v0.6.1.apk`
-- iOS 与 iPadOS 无签名壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.1/IPAFetch-unsigned-v0.6.1.ipa`
-- Web 纯静态包：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.1/IPAFetch-web-v0.6.1.zip`
+- 安卓伴侣壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.2/IPAFetch-android-v0.6.2.apk`
+- iOS 与 iPadOS 无签名壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.2/IPAFetch-unsigned-v0.6.2.ipa`
+- Web 纯静态包：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.2/IPAFetch-web-v0.6.2.zip`
 
 ## 核心特性
 
