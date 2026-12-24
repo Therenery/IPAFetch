@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T04:49:28.828755Z",
+  "generatedAt": "2026-12-24T04:54:36.372951Z",
   "totalRepos": 11,
-  "totalApps": 79,
+  "totalApps": 80,
   "failedRepos": [],
   "repos": [
     {
@@ -13,7 +13,7 @@
       "iconUrl": "https://sidestore.io/assets/icon.png",
       "website": "https://sidestore.io",
       "isPreset": true,
-      "updatedAt": "2026-12-23T04:49:28.500745Z",
+      "updatedAt": "2026-12-24T04:54:35.042763Z",
       "appsCount": 23,
       "apps": [
         {
@@ -730,7 +730,7 @@
       "iconUrl": "https://user-images.githubusercontent.com/705880/65270980-1eb96f80-dad1-11e9-9367-78ccd25ceb02.png",
       "website": "https://altstore.io",
       "isPreset": true,
-      "updatedAt": "2026-12-23T04:49:28.620003Z",
+      "updatedAt": "2026-12-24T04:54:36.371250Z",
       "appsCount": 6,
       "apps": [
         {
@@ -1290,8 +1290,8 @@
       "iconUrl": "https://raw.githubusercontent.com/Provenance-Emu/Provenance/develop/Provenance/Resources/Assets.xcassets/AppIcon.appiconset/iTunesArtwork%402x.png",
       "website": "https://provenance-emu.com",
       "isPreset": true,
-      "updatedAt": "2026-12-23T04:49:28.433917Z",
-      "appsCount": 3,
+      "updatedAt": "2026-12-24T04:54:34.994502Z",
+      "appsCount": 4,
       "apps": [
         {
           "bundleIdentifier": "org.provenance-emu.provenance",
@@ -1371,20 +1371,140 @@
           "localizedDescription": "Alpha builds of Provenance from the develop branch. These builds include the latest features and fixes but may contain bugs. Install alongside the stable version to test new features without losing your stable install.\n\nSupports 60+ retro gaming systems including NES, SNES, N64, Genesis, PlayStation, GBA, and many more.",
           "iconURL": "https://raw.githubusercontent.com/Provenance-Emu/Provenance/develop/Provenance/Resources/Assets.xcassets/AppIcon.appiconset/iTunesArtwork%402x.png",
           "version": "3.4.0",
-          "versionDate": "2026-12-23",
-          "versionDescription": "Alpha build 943e34e · 2026-12-23\n\nChanges in this build:\n• build(dolphin): advance iCube to develop at 449d71cea2\n\nInstalls alongside the stable app. Built automatically from develop — expect rough edges.",
+          "versionDate": "2026-12-24",
+          "versionDescription": "Alpha build b92a07f · 2026-12-24\n\nChanges in this build:\n• [Agent] fix(input): isolate iOS library header focus updates (#4134)\n• [Agent] feat(input): navigate the iOS library header and customize controller shortcuts (#4133)\n\nInstalls alongside the stable app. Built automatically from develop — expect rough edges.",
           "downloadURL": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS-NoExtensions.ipa",
-          "size": 827215558,
+          "size": 826626764,
           "versions": [
             {
               "version": "3.4.0",
-              "date": "2026-12-23",
-              "localizedDescription": "Alpha build 943e34e · 2026-12-23\n\nChanges in this build:\n• build(dolphin): advance iCube to develop at 449d71cea2\n\nInstalls alongside the stable app. Built automatically from develop — expect rough edges.",
+              "date": "2026-12-24",
+              "localizedDescription": "Alpha build b92a07f · 2026-12-24\n\nChanges in this build:\n• [Agent] fix(input): isolate iOS library header focus updates (#4134)\n• [Agent] feat(input): navigate the iOS library header and customize controller shortcuts (#4133)\n\nInstalls alongside the stable app. Built automatically from develop — expect rough edges.",
               "downloadURL": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS-NoExtensions.ipa",
-              "size": 827215558
+              "size": 826626764
             }
           ],
           "tintColor": "FF6B35"
+        },
+        {
+          "bundleIdentifier": "com.joemattiello.iFly",
+          "name": "iFly",
+          "developerName": "Provenance Emu",
+          "localizedDescription": "Experience classic Sega Dreamcast games on your iOS devices and Apple TV.\n\nFeatures:\n• Full Dreamcast emulation\n• Controller support (MFi, PlayStation, Xbox)\n• Save states and real-time saves\n• High-resolution rendering\n• Fast-forward and slow motion\n• Customizable controls\n• Game library management\n• And much more!\n\nThis is an early build of iFly optimized for iOS and tvOS devices.",
+          "iconURL": "https://ifly-emu.com/icon-1024.png",
+          "version": "1.0.0",
+          "versionDate": "2026-12-24",
+          "versionDescription": "iFly 1.0.0 (build 1798071344) for iOS",
+          "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1798071344/iFly-1.0.0-1798071344.ipa",
+          "size": 111917433,
+          "versions": [
+            {
+              "version": "1.0.0",
+              "date": "2026-12-24",
+              "localizedDescription": "iFly 1.0.0 (build 1798071344) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1798071344/iFly-1.0.0-1798071344.ipa",
+              "size": 111917433
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23",
+              "localizedDescription": "iFly 1.0.0 (build 1798068119) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1798068119/iFly-1.0.0-1798068119.ipa",
+              "size": 111914768
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23",
+              "localizedDescription": "iFly 1.0.0 (build 1798064346) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1798064346/iFly-1.0.0-1798064346.ipa",
+              "size": 111916360
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23",
+              "localizedDescription": "iFly 1.0.0 (build 1798063426) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1798063426/iFly-1.0.0-1798063426.ipa",
+              "size": 111916540
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23",
+              "localizedDescription": "iFly 1.0.0 (build 1798050221) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1798050221/iFly-1.0.0-1798050221.ipa",
+              "size": 111861944
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23",
+              "localizedDescription": "iFly 1.0.0 (build 1798032288) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1798032288/iFly-1.0.0-1798032288.ipa",
+              "size": 111861049
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23",
+              "localizedDescription": "iFly 1.0.0 (build 1798018269) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1798018269/iFly-1.0.0-1798018269.ipa",
+              "size": 111861017
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23",
+              "localizedDescription": "iFly 1.0.0 (build 1798014402) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1798014402/iFly-1.0.0-1798014402.ipa",
+              "size": 111850438
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23",
+              "localizedDescription": "iFly 1.0.0 (build 1798010787) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1798010787/iFly-1.0.0-1798010787.ipa",
+              "size": 111829312
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23",
+              "localizedDescription": "iFly 1.0.0 (build 1797999928) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797999928/iFly-1.0.0-1797999928.ipa",
+              "size": 111827347
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-22",
+              "localizedDescription": "iFly 1.0.0 (build 1797942104) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797942104/iFly-1.0.0-1797942104.ipa",
+              "size": 111819901
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-21",
+              "localizedDescription": "iFly 1.0.0 (build 1797832485) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797832485/iFly-1.0.0-1797832485.ipa",
+              "size": 111576069
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-21",
+              "localizedDescription": "iFly 1.0.0 (build 1797830901) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797830901/iFly-1.0.0-1797830901.ipa",
+              "size": 111555963
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-20",
+              "localizedDescription": "iFly 1.0.0 (build 1797771303) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797771303/iFly-1.0.0-1797771303.ipa",
+              "size": 111372211
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-20",
+              "localizedDescription": "iFly 1.0.0 (build 1797767260) for iOS",
+              "downloadURL": "https://github.com/JoeMatt/iFly-releases/releases/download/v1.0.0%2B1797767260/iFly-1.0.0-1797767260.ipa",
+              "size": 111369758
+            }
+          ],
+          "tintColor": "#ff6900"
         },
         {
           "bundleIdentifier": "com.joemattiello.iCube",
@@ -1393,16 +1513,100 @@
           "localizedDescription": "Experience classic Nintendo GameCube and Wii games on your iOS devices and Apple TV. Built on the proven Dolphin emulator foundation.\n\nFeatures:\n• Full GameCube and Wii emulation\n• Controller support (MFi, PlayStation, Xbox)\n• Save states and real-time saves\n• High-resolution rendering\n• Fast-forward and slow motion\n• Customizable controls\n• Game library management\n• And much more!\n\niCube is a fork of DolphiniOS, optimized for iOS and tvOS devices.",
           "iconURL": "https://icube-emu.com/icon-1024.png",
           "version": "1.0.0",
-          "versionDate": "2026-12-22T07:41:53Z",
-          "versionDescription": "iCube nightly #1576 · unsigned iOS build",
-          "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha/Non-Jailbroken-1576.ipa",
-          "size": 146570543,
+          "versionDate": "2026-12-24T04:24:04Z",
+          "versionDescription": "iCube nightly #1627 · unsigned iOS build",
+          "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha/Non-Jailbroken-1627.ipa",
+          "size": 146726272,
           "versions": [
+            {
+              "version": "1.0.0",
+              "date": "2026-12-24T04:24:04Z",
+              "localizedDescription": "iCube nightly #1627 · unsigned iOS build",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha/Non-Jailbroken-1627.ipa",
+              "size": 146726272
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-24T01:04:00Z",
+              "localizedDescription": "iCube nightly #1624 · unsigned iOS build",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1624/Non-Jailbroken.ipa",
+              "size": 146728226
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-24T00:09:28Z",
+              "localizedDescription": "iCube nightly #1623 · unsigned iOS build",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1623/Non-Jailbroken.ipa",
+              "size": 146728957
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23T21:53:07Z",
+              "localizedDescription": "iCube nightly #1620 · unsigned iOS build",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1620/Non-Jailbroken.ipa",
+              "size": 146730642
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23T13:35:15Z",
+              "localizedDescription": "iCube nightly #1613 · unsigned iOS build",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1613/Non-Jailbroken.ipa",
+              "size": 146678007
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23T08:51:58Z",
+              "localizedDescription": "iCube nightly #1611 · unsigned iOS build",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1611/Non-Jailbroken.ipa",
+              "size": 146677708
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23T07:39:46Z",
+              "localizedDescription": "iCube nightly #1609 · unsigned iOS build",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1609/Non-Jailbroken.ipa",
+              "size": 146677618
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23T07:09:47Z",
+              "localizedDescription": "iCube nightly #1607 · unsigned iOS build",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1607/Non-Jailbroken.ipa",
+              "size": 146677510
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23T06:29:44Z",
+              "localizedDescription": "iCube nightly #1601 · unsigned iOS build",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1601/Non-Jailbroken.ipa",
+              "size": 146665357
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23T05:50:05Z",
+              "localizedDescription": "iCube nightly #1593 · unsigned iOS build",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1593/Non-Jailbroken.ipa",
+              "size": 146665217
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-23T04:13:35Z",
+              "localizedDescription": "iCube nightly #1592 · unsigned iOS build",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1592/Non-Jailbroken.ipa",
+              "size": 146664305
+            },
+            {
+              "version": "1.0.0",
+              "date": "2026-12-22T12:38:28Z",
+              "localizedDescription": "iCube nightly #1584 · unsigned iOS build",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1584/Non-Jailbroken.ipa",
+              "size": 146641561
+            },
             {
               "version": "1.0.0",
               "date": "2026-12-22T07:41:53Z",
               "localizedDescription": "iCube nightly #1576 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha/Non-Jailbroken-1576.ipa",
+              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1576/Non-Jailbroken.ipa",
               "size": 146570543
             },
             {
@@ -1418,90 +1622,6 @@
               "localizedDescription": "iCube nightly #1560 · unsigned iOS build",
               "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1560/Non-Jailbroken.ipa",
               "size": 146540117
-            },
-            {
-              "version": "1.0.0",
-              "date": "2026-12-21T04:13:22Z",
-              "localizedDescription": "iCube nightly #1551 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1551/Non-Jailbroken.ipa",
-              "size": 146460189
-            },
-            {
-              "version": "1.0.0",
-              "date": "2026-12-21T03:45:49Z",
-              "localizedDescription": "iCube nightly #1550 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1550/Non-Jailbroken.ipa",
-              "size": 146450952
-            },
-            {
-              "version": "1.0.0",
-              "date": "2026-12-21T03:18:31Z",
-              "localizedDescription": "iCube nightly #1549 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1549/Non-Jailbroken.ipa",
-              "size": 146450977
-            },
-            {
-              "version": "1.0.0",
-              "date": "2026-12-21T02:50:06Z",
-              "localizedDescription": "iCube nightly #1545 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1545/Non-Jailbroken.ipa",
-              "size": 146452015
-            },
-            {
-              "version": "1.0.0",
-              "date": "2026-12-20T20:26:01Z",
-              "localizedDescription": "iCube nightly #1541 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1541/Non-Jailbroken.ipa",
-              "size": 146452016
-            },
-            {
-              "version": "1.0.0",
-              "date": "2026-12-20T16:45:51Z",
-              "localizedDescription": "iCube nightly #1534 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1534/Non-Jailbroken.ipa",
-              "size": 146449657
-            },
-            {
-              "version": "1.0.0",
-              "date": "2026-12-20T16:16:07Z",
-              "localizedDescription": "iCube nightly #1531 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1531/Non-Jailbroken.ipa",
-              "size": 146276292
-            },
-            {
-              "version": "1.0.0",
-              "date": "2026-12-20T15:11:23Z",
-              "localizedDescription": "iCube nightly #1528 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1528/Non-Jailbroken.ipa",
-              "size": 146276256
-            },
-            {
-              "version": "1.0.0",
-              "date": "2026-12-20T10:59:32Z",
-              "localizedDescription": "iCube nightly #1492 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1492/Non-Jailbroken.ipa",
-              "size": 146259044
-            },
-            {
-              "version": "1.0.0",
-              "date": "2026-12-20T10:10:43Z",
-              "localizedDescription": "iCube nightly #1491 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1491/Non-Jailbroken.ipa",
-              "size": 146255452
-            },
-            {
-              "version": "1.0.0",
-              "date": "2026-12-20T09:22:52Z",
-              "localizedDescription": "iCube nightly #1483 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1483/Non-Jailbroken.ipa",
-              "size": 146244511
-            },
-            {
-              "version": "1.0.0",
-              "date": "2026-12-20T08:44:04Z",
-              "localizedDescription": "iCube nightly #1481 · unsigned iOS build",
-              "downloadURL": "https://github.com/Provenance-Emu/iCube/releases/download/alpha-1481/Non-Jailbroken.ipa",
-              "size": 146242996
             }
           ],
           "tintColor": "#3B82F6"
@@ -1518,7 +1638,7 @@
       "iconUrl": "https://alt.getutm.app/icon.png",
       "website": "https://getutm.app",
       "isPreset": true,
-      "updatedAt": "2026-12-23T04:49:28.417246Z",
+      "updatedAt": "2026-12-24T04:54:34.943640Z",
       "appsCount": 2,
       "apps": [
         {
@@ -1578,7 +1698,7 @@
       "iconUrl": "https://quarksources.github.io/assets/ElementQ-Circled.png",
       "website": "https://quarksources.github.io/",
       "isPreset": true,
-      "updatedAt": "2026-12-23T04:49:28.536145Z",
+      "updatedAt": "2026-12-24T04:54:35.047000Z",
       "appsCount": 38,
       "apps": [
         {
@@ -3130,7 +3250,7 @@
       "iconUrl": "https://cdn.oatmealdome.me/dolphinios/AppIcon.appiconset/ios_marketing1024x1024.png",
       "website": "https://dolphinios.oatmealdome.me",
       "isPreset": true,
-      "updatedAt": "2026-12-23T04:49:28.714930Z",
+      "updatedAt": "2026-12-24T04:54:35.565740Z",
       "appsCount": 2,
       "apps": [
         {
@@ -3238,7 +3358,7 @@
       "iconUrl": "https://github.com/libretro/RetroArch/raw/master/pkg/apple/iOS/Resources/Media.xcassets/AppIcon.appiconset/Icon-83.5-3.png",
       "website": "https://www.retroarch.com",
       "isPreset": true,
-      "updatedAt": "2026-12-23T04:49:28.628526Z",
+      "updatedAt": "2026-12-24T04:54:35.140788Z",
       "appsCount": 1,
       "apps": [
         {
@@ -3275,7 +3395,7 @@
       "iconUrl": "https://ish.app/assets/icon-full.png",
       "website": "https://ish.app",
       "isPreset": true,
-      "updatedAt": "2026-12-23T04:49:28.682331Z",
+      "updatedAt": "2026-12-24T04:54:35.349406Z",
       "appsCount": 1,
       "apps": [
         {
@@ -3312,7 +3432,7 @@
       "iconUrl": "https://apps.sidestore.io/apps/sidestore/v0.1.1/icon.png",
       "website": "https://sidestore.io",
       "isPreset": true,
-      "updatedAt": "2026-12-23T04:49:28.801510Z",
+      "updatedAt": "2026-12-24T04:54:35.296824Z",
       "appsCount": 1,
       "apps": [
         {
@@ -3426,7 +3546,7 @@
       "iconUrl": "https://github.com/khcrysalis/Feather/blob/v1.x/iOS/Resources/Icons/Main/Mac@3x.png?raw=true",
       "website": "https://github.com/khcrysalis/Feather",
       "isPreset": true,
-      "updatedAt": "2026-12-23T04:49:28.749882Z",
+      "updatedAt": "2026-12-24T04:54:35.433625Z",
       "appsCount": 1,
       "apps": [
         {
@@ -3463,7 +3583,7 @@
       "iconUrl": "https://taurine.app/assets/images/icon.png",
       "website": "https://taurine.app",
       "isPreset": true,
-      "updatedAt": "2026-12-23T04:49:28.827763Z",
+      "updatedAt": "2026-12-24T04:54:35.499705Z",
       "appsCount": 1,
       "apps": [
         {

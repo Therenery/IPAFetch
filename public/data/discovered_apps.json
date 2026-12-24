@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-23T04:53:22.163274Z",
-  "totalCount": 352,
+  "generatedAt": "2026-12-24T04:58:17.350067Z",
+  "totalCount": 358,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -3209,6 +3209,51 @@
           "name": "resonus-v0.8.12.ipa",
           "downloadUrl": "https://github.com/juananzzz/resonus/releases/download/v0.8.12/resonus-v0.8.12.ipa",
           "size": 22353049,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-brandomoore-plozz",
+      "name": "Plozz",
+      "repo": "brandomoore/Plozz",
+      "repoUrl": "https://github.com/brandomoore/Plozz",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "apple-tv",
+        "emby",
+        "emby-client",
+        "ios",
+        "ipados",
+        "iptv"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Free, open-source media player for Apple TV, iPhone, iPad and Mac. Built natively for tvOS, iOS, iPadOS and macOS. Bring all your media together from Jellyfin, Plex, Emby, Silo, network shares (SMB, WebDAV, NFS, SFTP, FTP) and IPTV. Stream movies, shows, music and live TV, or download videos for offline viewing on mobile.",
+      "stars": 265,
+      "iconUrl": "https://avatars.githubusercontent.com/u/16313090?v=4",
+      "version": "release/081",
+      "releaseName": "2026.12.23 (81)",
+      "publishedAt": "2026-12-23T07:09:17Z",
+      "releaseUrl": "https://github.com/brandomoore/Plozz/releases/tag/release/081",
+      "releaseNotes": "Plozz 2026.12.23 (81) — 2026-12-23\nApple version 2026.12.23, build 81\n\nWhat to Test:\n## tvOS\n\nPlozz 2026.12.23 (81)\n\nNew\n• Choose and test Standard or High bitrate DTS-HD audio. Start at low volume. High bitrate can cause loud static on some receivers.\n• Sync approved Seerr API keys across devices with iCloud. Not available in child profiles.\n\nUpdated\n• Improved player performance, especially on older Apple TVs, with fewer stutters as you move through controls and menus.\n• Improved Home performa...",
+      "assets": [
+        {
+          "name": "Plozz-ios-unsigned.ipa",
+          "downloadUrl": "https://github.com/brandomoore/Plozz/releases/download/release/081/Plozz-ios-unsigned.ipa",
+          "size": 85835349,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "Plozz-tvos-unsigned.ipa",
+          "downloadUrl": "https://github.com/brandomoore/Plozz/releases/download/release/081/Plozz-tvos-unsigned.ipa",
+          "size": 96066856,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -6654,6 +6699,65 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-aloosely-bluebox",
+      "name": "bluebox",
+      "repo": "aloosely/bluebox",
+      "repoUrl": "https://github.com/aloosely/bluebox",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "altstore-source",
+        "apple-tv",
+        "debrid",
+        "emby",
+        "ios",
+        "ipados"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Bluebox: a free, open-source movie and TV app for iPhone, iPad, Mac and Apple TV (beta). Plays Stremio add-ons, torrents, debrid, Jellyfin, Emby, Plex and your own files.",
+      "stars": 64,
+      "iconUrl": "https://avatars.githubusercontent.com/u/90318438?v=4",
+      "version": "ipa-1.4.1",
+      "releaseName": "Bluebox 1.4.1",
+      "publishedAt": "2026-12-23T10:27:51Z",
+      "releaseUrl": "https://github.com/aloosely/bluebox/releases/tag/ipa-1.4.1",
+      "releaseNotes": "### Apple TV and handoff\n- Send to Apple TV now shows the Apple TV's local IP address and port, so iPhones running in LiveContainer or on networks that block Bonjour can connect directly by address with the same 6-digit verification code.\n- Key handoff discovery, listener and connection errors now appear in Settings → Advanced → App Log for easier troubleshooting.\n\n### Updates and links\n- Updated update checks, Watch Party invite links, AltStore source links and documentation to `aloosely/bluebo...",
+      "assets": [
+        {
+          "name": "Bluebox-1.4.1.ipa",
+          "downloadUrl": "https://github.com/aloosely/bluebox/releases/download/ipa-1.4.1/Bluebox-1.4.1.ipa",
+          "size": 44374628,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "Bluebox-tv-1.4.1.ipa",
+          "downloadUrl": "https://github.com/aloosely/bluebox/releases/download/ipa-1.4.1/Bluebox-tv-1.4.1.ipa",
+          "size": 39579855,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "Bluebox-tv.ipa",
+          "downloadUrl": "https://github.com/aloosely/bluebox/releases/download/ipa-1.4.1/Bluebox-tv.ipa",
+          "size": 39579855,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "Bluebox.ipa",
+          "downloadUrl": "https://github.com/aloosely/bluebox/releases/download/ipa-1.4.1/Bluebox.ipa",
+          "size": 44374628,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-muhammad-favel-flowdownload-releases",
       "name": "FlowDownload-Releases",
       "repo": "Muhammad-Favel/FlowDownload-Releases",
@@ -7837,6 +7941,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-mrj888-echoread",
+      "name": "EchoRead",
+      "repo": "mrj888/EchoRead",
+      "repoUrl": "https://github.com/mrj888/EchoRead",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "audiobook",
+        "ebook-reader",
+        "epub",
+        "ios",
+        "macos",
+        "offline"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "阅声 EchoRead — Local-first offline e-book reader & audiobook app / 纯本地优先离线自然人声阅读听书应用 (macOS / iOS / Windows)",
+      "stars": 39,
+      "iconUrl": "https://avatars.githubusercontent.com/u/80632979?v=4",
+      "version": "v2.4.0",
+      "releaseName": "阅声 v2.4.0",
+      "publishedAt": "2026-12-23T12:23:17Z",
+      "releaseUrl": "https://github.com/mrj888/EchoRead/releases/tag/v2.4.0",
+      "releaseNotes": "| 平台 | 推荐下载 | 说明 |\n| :--- | :--- | :--- |\n| **macOS 14+**（Apple Silicon & Intel 通用） | [EchoRead-Mac-Universal.dmg](https://github.com/mrj888/EchoRead/releases/latest/download/EchoRead-Mac-Universal.dmg) | 拖入「应用程序」，支持应用内 Sparkle 一键自动更新 |\n| **Windows 10/11 (64位) 安装版** | [EchoRead-Windows-x64-Setup.exe](https://github.com/mrj888/EchoRead/releases/latest/download/EchoRead-Windows-x64-Setup.exe) | 推荐：安装后支持应用内自动检查更新 |\n| **Windows 10/11 (64位) 绿色便携版** | [EchoRead-Windows-x64-Portable.exe](https://github...",
+      "assets": [
+        {
+          "name": "EchoRead-iOS-arm64.ipa",
+          "downloadUrl": "https://github.com/mrj888/EchoRead/releases/download/v2.4.0/EchoRead-iOS-arm64.ipa",
+          "size": 12662249,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-nexsideloading-nexstore",
       "name": "NexStore",
       "repo": "NexSideloading/NexStore",
@@ -8380,6 +8522,44 @@
           "name": "Filza.TS.Plumpy_2.0_PhucDo.ipa",
           "downloadUrl": "https://github.com/dobabaophuc1706/FilzaMod/releases/download/FilzaPlumpy-v2.0/Filza.TS.Plumpy_2.0_PhucDo.ipa",
           "size": 13913570,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-heavenke-aurix",
+      "name": "Aurix",
+      "repo": "heavenke/Aurix",
+      "repoUrl": "https://github.com/heavenke/Aurix",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "aurora-tv",
+        "emby",
+        "emby-client",
+        "fnos",
+        "fnos-app",
+        "fnos-nas"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "极光聚合是一款支持直播和点播的多媒体聚合播放器, 采用Material Design 3视觉风格设计, 兼容 Android TV、机顶盒、手机、平板、车机, 并支持iOS(iPhone), 支持遥控器、PC键盘与触屏操作。",
+      "stars": 31,
+      "iconUrl": "https://avatars.githubusercontent.com/u/12881625?v=4",
+      "version": "ios-v1.0.2.261223",
+      "releaseName": "iPhone v1.0.2.261223",
+      "publishedAt": "2026-12-22T21:42:37Z",
+      "releaseUrl": "https://github.com/heavenke/Aurix/releases/tag/ios-v1.0.2.261223",
+      "releaseNotes": "- 影视服务器媒体库添加后在后台建立本地索引，重启后可读取缓存。\n- 修复浏览时列表提前停止加载的问题。\n- 优先补齐中文人物简介，并过滤单集简介中的无资料占位文案。\n- 剧集详情的播放按钮显示续播集数，续播进度和剩余时间移至对应单集。\n- 季详情的集卡各自显示未播完的进度。\n- 剧集和单集详情移除演职人员区域。季详情点集卡简介旁的「详情」会打开简介弹层。\n- 支持对符合条件的 FCC 直播线路使用较低的起播缓冲。\n- 修复强制公告未关闭时自动进入全屏直播的问题。关闭公告后重新开始倒计时。\n- 「文件位置」补充媒体来源和可获取的路径信息。\n\n仅支持 iPhone，暂未上架 App Store。下载 IPA 后需自行签名安装。",
+      "assets": [
+        {
+          "name": "Aurora-iPhone-v1.0.2.261223-release-unsigned.ipa",
+          "downloadUrl": "https://github.com/heavenke/Aurix/releases/download/ios-v1.0.2.261223/Aurora-iPhone-v1.0.2.261223-release-unsigned.ipa",
+          "size": 66440832,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -10626,6 +10806,44 @@
           "name": "Madeira.ipa",
           "downloadUrl": "https://github.com/hernan0078/Madeira-IPA/releases/download/v0.34.7/Madeira.ipa",
           "size": 76257139,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-ales-drnz-mpv-studio",
+      "name": "mpv_studio",
+      "repo": "ales-drnz/mpv_studio",
+      "repoUrl": "https://github.com/ales-drnz/mpv_studio",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "jellyfin",
+        "libmpv",
+        "mpv",
+        "plex",
+        "samba",
+        "streaming"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Audio player for Jellyfin, Plex, Samba and local files, with effects, spectrum, waveform and an mpv console, for Android, iOS, macOS, Windows, Linux and the web.",
+      "stars": 13,
+      "iconUrl": "https://avatars.githubusercontent.com/u/82038599?v=4",
+      "version": "v0.5.6",
+      "releaseName": "0.5.6",
+      "publishedAt": "2026-12-23T23:40:36Z",
+      "releaseUrl": "https://github.com/ales-drnz/mpv_studio/releases/tag/v0.5.6",
+      "releaseNotes": "**Added**\n- On desktop, the main parameters of the effects are rotary knobs: drag up or down, hold Shift for a fine turn, double-click to reset, or type the value.\n- Each knob has a scale with its two ends, and the one of the compressor threshold shows the level that comes in, amber where it goes past.\n- A knob also turns with the wheel and the arrow keys, and one turn is one step of undo.\n- On phones, Now Playing has the waveform that zooms, with two fingers or its buttons, the A-B loop under i...",
+      "assets": [
+        {
+          "name": "mpv_studio-0.5.6-ios-unsigned.ipa",
+          "downloadUrl": "https://github.com/ales-drnz/mpv_studio/releases/download/v0.5.6/mpv_studio-0.5.6-ios-unsigned.ipa",
+          "size": 18689710,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -13301,6 +13519,44 @@
           "name": "LiveContainer.ipa",
           "downloadUrl": "https://github.com/Quancore21/Fenestra/releases/download/nightly/LiveContainer.ipa",
           "size": 22726042,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-spananide-fmhy-ios",
+      "name": "fmhy-ios",
+      "repo": "spananide/fmhy-ios",
+      "repoUrl": "https://github.com/spananide/fmhy-ios",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "fmhy",
+        "ios",
+        "ipa",
+        "sideload",
+        "sidestore",
+        "swiftui"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "FMHY wiki for iPhone: offline, typo-tolerant search, link checker, built-in browser with ad blocking. Unofficial, free, GPL-3.0.",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/247657652?v=4",
+      "version": "v1.7.0",
+      "releaseName": "FMHY for iOS v1.7.0",
+      "publishedAt": "2026-11-18T17:09:40Z",
+      "releaseUrl": "https://github.com/spananide/fmhy-ios/releases/tag/v1.7.0",
+      "releaseNotes": "**What's new in 1.7.0**\n- **Easier wiki browsing:** a category now opens as a short list of its main groups (with site counts) instead of one endless list\n- Each group has a jump bar for its subgroups and keeps the section titles pinned while you scroll\n- Filtering inside a category works as before\n\n**Install:** download the `.ipa` below and sideload it with [Sideloadly](https://sideloadly.io), SideStore/AltStore, or on Linux with Sideloader/iloader. Details in the [README](https://github.com/sp...",
+      "assets": [
+        {
+          "name": "FMHY-iOS-v1.7.0.ipa",
+          "downloadUrl": "https://github.com/spananide/fmhy-ios/releases/download/v1.7.0/FMHY-iOS-v1.7.0.ipa",
+          "size": 4082950,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
