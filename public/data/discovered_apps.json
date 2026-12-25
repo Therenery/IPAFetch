@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T04:58:17.350067Z",
-  "totalCount": 358,
+  "generatedAt": "2026-12-25T04:44:13.844636Z",
+  "totalCount": 362,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -2618,6 +2618,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-hongfaqiu-rokbot",
+      "name": "rokbot",
+      "repo": "hongfaqiu/rokbot",
+      "repoUrl": "https://github.com/hongfaqiu/rokbot",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "ai-agent",
+        "ai-assistant",
+        "android",
+        "docker",
+        "electron",
+        "grokbot"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "The complete self-hosted local clone of GrokBot — a multi-bot AI workspace with native macOS, Windows, Linux, iOS, Android & Web apps, sandboxed cloud computers, realtime voice, interactive Canvas, plugins & remote access. | GrokBot 完美本地复刻版：私有化多 Bot AI 工作空间，六端原生客户端，支持沙箱云电脑、实时语音、交互画布与插件工作台。",
+      "stars": 343,
+      "iconUrl": "https://avatars.githubusercontent.com/u/62411296?v=4",
+      "version": "v0.1.25",
+      "releaseName": "RokBot v0.1.25 — Plugin Platform v2, AGY Remote & VNC Fixes | 插件平台 v2 与多端修复",
+      "publishedAt": "2026-12-24T23:11:35Z",
+      "releaseUrl": "https://github.com/hongfaqiu/rokbot/releases/tag/v0.1.25",
+      "releaseNotes": "# RokBot v0.1.25\n\n[English](#english) · [简体中文](#简体中文)\n\n---\n\n## English\n\nComplete self-hosted multi-platform release packages for RokBot (native rebuild).\n\n### Release Notes\n\n### Component Versions\n\n| Platform / Component | Version |\n| :--- | :--- |\n| Host Server | `v0.1.15` |\n| Cloud Box (GHCR multi-arch image) | `v0.1.15` (`linux/amd64` + `linux/arm64`) |\n| Desktop (macOS / Windows / Linux) | `v0.1.25` |\n| Web UI | `v0.1.25` |\n| Android Native | `v0.1.63` (`versionCode 63`) |\n| iOS Native | `v0...",
+      "assets": [
+        {
+          "name": "RokBot-ios-v0.1.50-signed.ipa",
+          "downloadUrl": "https://github.com/hongfaqiu/rokbot/releases/download/v0.1.25/RokBot-ios-v0.1.50-signed.ipa",
+          "size": 9586627,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-yuluoos-tvbox-tvs",
       "name": "TVBox-tvs",
       "repo": "yuluoos/TVBox-tvs",
@@ -4305,6 +4343,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-daveragos-telegrive",
+      "name": "telegrive",
+      "repo": "daveragos/telegrive",
+      "repoUrl": "https://github.com/daveragos/telegrive",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android",
+        "backup",
+        "cloud-storage",
+        "dart",
+        "encryption",
+        "file-manager"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Your Telegram account as an unlimited drive, with automatic photo backup.",
+      "stars": 141,
+      "iconUrl": "https://avatars.githubusercontent.com/u/96292329?v=4",
+      "version": "v1.2.2",
+      "releaseName": "Telegrive 1.2.2",
+      "publishedAt": "2026-11-22T22:23:49Z",
+      "releaseUrl": "https://github.com/daveragos/telegrive/releases/tag/v1.2.2",
+      "releaseNotes": "Telegrive now runs on Linux, in beta. And fixes for sending files to a chat, and for photo backup on iPhone.\n\nMore about it, and step-by-step install guides, at https://daveragos.github.io/telegrive/\n\n## Which file to download\n\n- **Mac:** `telegrive-1.2.2-macos.dmg`, for Apple silicon and Intel Macs with macOS 12 or newer. See [Opening it on a Mac](#opening-it-on-a-mac) below.\n- **Android, most phones:** `telegrive-1.2.2-arm64-v8a.apk`\n- **Android, older phones:** `telegrive-1.2.2-armeabi-v7a.ap...",
+      "assets": [
+        {
+          "name": "telegrive-1.2.2.ipa",
+          "downloadUrl": "https://github.com/daveragos/telegrive/releases/download/v1.2.2/telegrive-1.2.2.ipa",
+          "size": 25315780,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-yunwuee-aibox-public",
       "name": "AIBOX-public",
       "repo": "yunwuee/AIBOX-public",
@@ -5840,6 +5916,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-damingd-soundone",
+      "name": "SoundOne",
+      "repo": "DaMingD/SoundOne",
+      "repoUrl": "https://github.com/DaMingD/SoundOne",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "automix",
+        "avfoundation",
+        "ios",
+        "ios-app",
+        "liquid-glass",
+        "lyrics"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "SoundOne · 听一 — 支持网易云音乐与 QQ 音乐的原生 iOS 播放器，提供双平台搜索、音源选择、跨平台 AutoMix 和逐字歌词。Native SwiftUI player for NetEase Cloud Music and QQ Music.",
+      "stars": 82,
+      "iconUrl": "https://avatars.githubusercontent.com/u/117372062?v=4",
+      "version": "v0.2.3",
+      "releaseName": "SoundOne 听一 0.2.3",
+      "publishedAt": "2026-12-24T13:21:26Z",
+      "releaseUrl": "https://github.com/DaMingD/SoundOne/releases/tag/v0.2.3",
+      "releaseNotes": "**适用于 iOS 26.0 及以上版本的 iPhone（arm64），构建号 22。**\n\n请在下方 Assets 中下载 `SoundOne-0.2.3-unsigned.ipa`。安装前需使用自己的 Apple 开发签名和描述文件重新签名。GitHub 自动生成的 Source code 压缩包为项目源码。\n\n### 本版更新\n\n- 歌手主页的「热门」和「全部歌曲」合并网易云音乐与 QQ 音乐曲库，优先展示可播放版本，也可手动切换音源。\n- 修复 QQ 音乐收藏与取消收藏失败的问题。若云端仍返回 500026，应用会提示变更仅在本机生效。\n- 增加歌手备用头图，减少搜索结果中重复的艺人入口。\n\n[完整更新日志](https://github.com/DaMingD/SoundOne/blob/v0.2.3/CHANGELOG.md)\n\n**SHA-256**\n\n`75d702126f78ade54678e0abc3e03f98c2bbe22c2a21ebe1dcd16c8890d52b46`",
+      "assets": [
+        {
+          "name": "SoundOne-0.2.3-unsigned.ipa",
+          "downloadUrl": "https://github.com/DaMingD/SoundOne/releases/download/v0.2.3/SoundOne-0.2.3-unsigned.ipa",
+          "size": 6008791,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-duke486-pixap",
       "name": "PixAP",
       "repo": "Duke486/PixAP",
@@ -7255,6 +7369,58 @@
           "size": 39322647,
           "contentType": "application/octet-stream",
           "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-ibuhs-xenith",
+      "name": "Xenith",
+      "repo": "ibuhs/Xenith",
+      "repoUrl": "https://github.com/ibuhs/Xenith",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "cloud-gaming",
+        "emulator",
+        "game-launcher",
+        "game-preservation",
+        "ios",
+        "iphone"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Every console in one iPhone library: 34 systems, 75 native Xbox 360 ports recompiled to ARM64 with Metal, Nintendo Switch games, cloud gaming and Remote Play. Sideload the emulators, also in LiveContainer.",
+      "stars": 54,
+      "iconUrl": "https://avatars.githubusercontent.com/u/100982832?v=4",
+      "version": "emulators-v0.3.1",
+      "releaseName": "Xenith 0.3.1: every emulator, in three IPAs",
+      "publishedAt": "2026-12-25T04:34:41Z",
+      "releaseUrl": "https://github.com/ibuhs/Xenith/releases/tag/emulators-v0.3.1",
+      "releaseNotes": "<div align=\"center\">\n<img src=\"https://raw.githubusercontent.com/ibuhs/Xenith/main/docs/overview.webp\" alt=\"Xenith: the welcome tour, tabs, rows, achievements and Discover\" width=\"900\">\n</div>\n\n> [!WARNING]\n> **All three IPAs contain ONLY EMULATORS.** No native Xbox 360 ports, no Nintendo Switch games, no games of any kind, no BIOS, no keys, no firmware. The native ports and Switch games are **never** offered as a download: they are built from your own discs and game files, by [building Xenith y...",
+      "assets": [
+        {
+          "name": "Xenith-Emulators-Only.ipa",
+          "downloadUrl": "https://github.com/ibuhs/Xenith/releases/download/emulators-v0.3.1/Xenith-Emulators-Only.ipa",
+          "size": 402336434,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "Xenith-WiiU-Emulators-Only.ipa",
+          "downloadUrl": "https://github.com/ibuhs/Xenith/releases/download/emulators-v0.3.1/Xenith-WiiU-Emulators-Only.ipa",
+          "size": 122659284,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "Xenith-Xbox-Emulators-Only.ipa",
+          "downloadUrl": "https://github.com/ibuhs/Xenith/releases/download/emulators-v0.3.1/Xenith-Xbox-Emulators-Only.ipa",
+          "size": 81047458,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
         }
       ],
       "fetchStatus": "ok"
