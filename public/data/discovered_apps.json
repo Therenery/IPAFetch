@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25T04:44:13.844636Z",
-  "totalCount": 362,
+  "generatedAt": "2026-12-26T04:41:52.755496Z",
+  "totalCount": 369,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -4120,6 +4120,42 @@
           "size": 104699,
           "contentType": "application/octet-stream",
           "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-marcowindt-wiimotedsu",
+      "name": "WiiMoteDSU",
+      "repo": "marcowindt/WiiMoteDSU",
+      "repoUrl": "https://github.com/marcowindt/WiiMoteDSU",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android",
+        "dart",
+        "flutter",
+        "ios"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Virtual wii mote with DSU/cemuhook server for android and iOS, made with flutter.",
+      "stars": 165,
+      "iconUrl": "https://avatars.githubusercontent.com/u/9336858?v=4",
+      "version": "v0.9.1",
+      "releaseName": "v0.9.1",
+      "publishedAt": "2026-03-25T18:35:49Z",
+      "releaseUrl": "https://github.com/marcowindt/WiiMoteDSU/releases/tag/v0.9.1",
+      "releaseNotes": "## [0.9.1](https://github.com/marcowindt/WiiMoteDSU/compare/v0.9.0...v0.9.1) (2026-03-25)\n\n### Bug Fixes\n\n* remove Dolphin mentions ([#158](https://github.com/marcowindt/WiiMoteDSU/issues/158)) ([1c4a497](https://github.com/marcowindt/WiiMoteDSU/commit/1c4a4970af85887bdbe3dd8cc223228a9b70d7a6))",
+      "assets": [
+        {
+          "name": "WiiMoteDSU-v0.9.1.ipa",
+          "downloadUrl": "https://github.com/marcowindt/WiiMoteDSU/releases/download/v0.9.1/WiiMoteDSU-v0.9.1.ipa",
+          "size": 6681046,
+          "contentType": "application/zip",
+          "format": "ipa"
         }
       ],
       "fetchStatus": "ok"
@@ -10759,6 +10795,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-adrifog-bloombox-ios",
+      "name": "Bloombox-iOS",
+      "repo": "AdriFOG/Bloombox-iOS",
+      "repoUrl": "https://github.com/AdriFOG/Bloombox-iOS",
+      "category": "游戏移植",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "appstore",
+        "bloombox",
+        "ios",
+        "ios-app",
+        "ios-simulator",
+        "ios-swift"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "BloomBox is an all-in-one iOS app launcher featuring GameBox, customizable home screens, themes, widgets, app installation, JIT support, and advanced gaming features.",
+      "stars": 15,
+      "iconUrl": "https://avatars.githubusercontent.com/u/280544834?v=4",
+      "version": "v5.1.0",
+      "releaseName": "BloomBox 5.1.0",
+      "publishedAt": "2026-12-23T23:54:42Z",
+      "releaseUrl": "https://github.com/AdriFOG/Bloombox-iOS/releases/tag/v5.1.0",
+      "releaseNotes": "## Español\nBloomBox 5.1 se centra en la estabilidad, la seguridad y la personalización.\n\n- Minimal: optimizaciones de fluidez, apertura del cajón y carga inicial; noticias en caché.\n- Apps ocultas: acceso mediante autenticación local y mejoras en su presentación.\n- iOS Home: selector de páginas con estilos Cristal, Minimalista y Oculto; Dock con fondo gaussiano, intensidad, tinte y opacidad ajustables; mejoras de widgets y temas.\n- Tiendas: activación explícita al guardar una nueva fuente y mejo...",
+      "assets": [
+        {
+          "name": "BloomBox-SideStore-unsigned.ipa",
+          "downloadUrl": "https://github.com/AdriFOG/Bloombox-iOS/releases/download/v5.1.0/BloomBox-SideStore-unsigned.ipa",
+          "size": 74933284,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-reefbarman-iplay5",
       "name": "iPlay5",
       "repo": "reefbarman/iPlay5",
@@ -11310,6 +11384,44 @@
           "name": "EirenYu-v2.0.0-unsigned.ipa",
           "downloadUrl": "https://github.com/Brainer-00/EirenYu/releases/download/v2.0.0/EirenYu-v2.0.0-unsigned.ipa",
           "size": 15545059,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-net900-freeplayer",
+      "name": "freeplayer",
+      "repo": "net900/freeplayer",
+      "repoUrl": "https://github.com/net900/freeplayer",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "dart",
+        "duanju",
+        "fanqie",
+        "flutter",
+        "hongguo",
+        "micro-drama"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Free Player 0.2.3：原生多端短剧 / 漫剧 / 影视播放器，采用 Windows（Rust + egui）、Android（Kotlin + Media3）与 iOS（SwiftUI + AVPlayer），通过 SourceProtocol V2 单文件 JS 源与 manifest 驱动界面。",
+      "stars": 11,
+      "iconUrl": "https://avatars.githubusercontent.com/u/40134209?v=4",
+      "version": "v0.2.1",
+      "releaseName": "Free Player 0.2.1",
+      "publishedAt": "2026-12-25T19:26:34Z",
+      "releaseUrl": "https://github.com/net900/freeplayer/releases/tag/v0.2.1",
+      "releaseNotes": "Free Player 0.2.1 正式版（Windows / Android / iOS 源码）\n\n本次更新内容：\n\n【V2 协议与通用页面】\n- 宿主界面由 manifest 驱动：`ui.navigation` 自定义左侧导航，`ui.home_tabs` 自定义首页频道，`ui.display` 声明横屏/竖屏封面、悬停预览、预览静音、彩色标签与时长。\n- 新增通用 `ui_page` 页面协议：支持页签、影片网格、数据网格、可点击跳转目标、排序/筛选、居中页码分页与跳页、滚动复位；支持 `filter_groups` 多维折叠筛选（年份、年龄、身高、罩杯等）以及跟随源默认/页码分页/懒加载三种翻页设置。\n- 页面数据使用内存缓存复用，切回同页签/筛选/排序/页码不重复请求；刷新按钮可强制重新加载。\n- 同源重定向跟随（最多 5 跳，跨源仍禁止）；ECH 请求同样支持同源跳转与更长的交互验证等待时间。\n- 媒体白名单域名下的封面与进度条雪碧图请求自动注入宿主固定请求头，修复部分 CDN 图片和缩略图 403。\n\n【列表、预览与详情】\n- 列表卡片按源声明的比例展示横屏/竖屏封面...",
+      "assets": [
+        {
+          "name": "FreePlayer-iOS-unsigned.ipa",
+          "downloadUrl": "https://github.com/net900/freeplayer/releases/download/v0.2.1/FreePlayer-iOS-unsigned.ipa",
+          "size": 3222670,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -12587,6 +12699,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-ruri1208-livecontainerstudio",
+      "name": "LiveContainerStudio",
+      "repo": "ruri1208/LiveContainerStudio",
+      "repoUrl": "https://github.com/ruri1208/LiveContainerStudio",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "ide",
+        "ios",
+        "ipad",
+        "ipados",
+        "iphone",
+        "livecontainer"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "A lightweight, pure Swift iOS Developer Hub with an integrated app container and Swift IDE.",
+      "stars": 7,
+      "iconUrl": "https://avatars.githubusercontent.com/u/256819897?v=4",
+      "version": "6.0.0",
+      "releaseName": "6.0.0",
+      "publishedAt": "2026-12-24T06:29:59Z",
+      "releaseUrl": "https://github.com/ruri1208/LiveContainerStudio/releases/tag/6.0.0",
+      "releaseNotes": "⚠️ Breaking Changes\n\nProject ZIP Compatibility\n\nLiveContainerSwift 6.0.0 introduces an updated project structure and import format.\n\nProject ZIP files exported by versions earlier than 5.0.0 are no longer compatible with the 6.0.0 project importer.\n\nOlder project archives may not contain the required internal files:\n\n* Targets.json\n* Files.json\n\nAs a result, importing these older ZIP archives will fail.\n\nWhat You Need to Know\n\n* Projects created and exported with LiveContainerSwift 5.0.0 or late...",
+      "assets": [
+        {
+          "name": "LiveContainer.ipa",
+          "downloadUrl": "https://github.com/ruri1208/LiveContainerStudio/releases/download/6.0.0/LiveContainer.ipa",
+          "size": 4077411,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-ruri1208-livecontainerswift",
       "name": "LiveContainerSwift",
       "repo": "ruri1208/LiveContainerSwift",
@@ -12992,6 +13142,44 @@
           "name": "AuraBrowser-unsigned.ipa",
           "downloadUrl": "https://github.com/dreamagent-xyz/AuraBrowser/releases/download/v1.0.0/AuraBrowser-unsigned.ipa",
           "size": 438483,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-2211739979-bililive-monitor",
+      "name": "biliLive-monitor",
+      "repo": "2211739979/biliLive-monitor",
+      "repoUrl": "https://github.com/2211739979/biliLive-monitor",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android",
+        "bilibili",
+        "bililive-tools",
+        "danmaku",
+        "flutter",
+        "ios"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "biliLive-tools 移动端控制与看播客户端（Android / iOS），支持录制监控、实时看播、SSE 弹幕与任务队列管理",
+      "stars": 6,
+      "iconUrl": "https://avatars.githubusercontent.com/u/79735876?v=4",
+      "version": "v1.0.11",
+      "releaseName": "v1.0.11",
+      "publishedAt": "2026-12-19T14:30:22Z",
+      "releaseUrl": "https://github.com/2211739979/biliLive-monitor/releases/tag/v1.0.11",
+      "releaseNotes": "### 功能\n\n- 底部新增「文件」页签，可浏览服务器录制目录、进入文件夹、返回上级，并按文件名搜索当前目录。\n- 文件行左滑显示播放／预览、下载、删除；新增顶部多选管理，支持全选、反选、批量下载和批量删除。\n- 支持录播视频播放与弹幕文件文本预览；Android 使用系统下载管理器，iOS 下载后可保存到「文件」。\n\n### 安全与体验\n\n- 删除前二次确认，遵守服务器删除白名单；只读文件仍可选择下载，文件夹不参与批量删除。\n- 删除前重新检查录制与队列状态，状态无法确认或队列正在处理时暂时阻止删除；此检查不替代服务端文件占用锁。\n- 适配浅色与深色模式；切换服务器时丢弃过期文件请求，下载认证通过请求头传递。",
+      "assets": [
+        {
+          "name": "biliLive-monitor-v1.0.11-ios-unsigned.ipa",
+          "downloadUrl": "https://github.com/2211739979/biliLive-monitor/releases/download/v1.0.11/biliLive-monitor-v1.0.11-ios-unsigned.ipa",
+          "size": 7739909,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -13879,6 +14067,78 @@
           "name": "HongGuoFree-1.0.0-36-unsigned.ipa",
           "downloadUrl": "https://github.com/dudt/HongGuoFree/releases/download/v1.0.0-build36/HongGuoFree-1.0.0-36-unsigned.ipa",
           "size": 1012829,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-reefbarman-iplaynow",
+      "name": "iPlayNow",
+      "repo": "reefbarman/iPlayNow",
+      "repoUrl": "https://github.com/reefbarman/iPlayNow",
+      "category": "游戏移植",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "altstore",
+        "cloud-gaming",
+        "game-streaming",
+        "geforce-now",
+        "gfn",
+        "ios"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "GeForce NOW player for iPhone and iPad (iOS 17+). Native NVST streaming with hardware decoding and Metal, up to 4K/120 fps and HDR, per-game video settings, gyro aiming. Tuned for the iPhone Duo. Sideload with AltStore or SideStore.",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/1140390?v=4",
+      "version": "v0.4.1",
+      "releaseName": "iPlayNow v0.4.1",
+      "publishedAt": "2026-11-25T07:30:06Z",
+      "releaseUrl": "https://github.com/reefbarman/iPlayNow/releases/tag/v0.4.1",
+      "releaseNotes": "Heavy rumble no longer freezes a wireless controller's buttons, and you can now share diagnostics from the stream menu mid-game.\n\n## Changelog\n\n### New\n- **Rumble updates:** a new slider in Settings › Controller › Vibration sets how many vibration changes per second go to a wireless controller, from 10 to Unlimited (default 25). Lower it if the controls freeze during heavy rumble, raise it if vibration feels less detailed.\n- **Share diagnostics in the stream menu:** share a report mid-game, righ...",
+      "assets": [
+        {
+          "name": "iPlayNow.ipa",
+          "downloadUrl": "https://github.com/reefbarman/iPlayNow/releases/download/v0.4.1/iPlayNow.ipa",
+          "size": 11843393,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-sereinibex-jcc-lab",
+      "name": "jcc-lab",
+      "repo": "sereinibex/jcc-lab",
+      "repoUrl": "https://github.com/sereinibex/jcc-lab",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "实用工具",
+        "开源"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "铲研所 · JCC Lab — 金铲铲热门上分阵容、史密奇 9 羁绊求解、全 32 解锁卡与 21 张层数奖励表速查，支持 Windows 桌面悬浮窗与 iOS 无签 IPA",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/325964167?v=4",
+      "version": "v1.7.2",
+      "releaseName": "v1.7.2 — 铲研所 · JCC Lab",
+      "publishedAt": "2026-12-22T05:57:13Z",
+      "releaseUrl": "https://github.com/sereinibex/jcc-lab/releases/tag/v1.7.2",
+      "releaseNotes": "## 本次更新（v1.7.2）\n\n- **「上分阵容」严选改版**：全站仅保留 **S+ / S / A** 强势梯队，精简筛选栏并优化详情顺序（**成型阵容 → 推荐站位 → 攻略说明**）；高亮「复制阵容码」主操作，并自动内嵌本阵关联的 **层数奖励表**（探戈、独立音乐人、8 比特音乐等），无需切页即可原地查收菜奖励。\n- **「阵容工坊」全面升级**：支持 4×7 六边形棋盘摆站位（电脑端支持鼠标拖拽互换）、大数据推荐出装一键配装、22 种转职纹章实时计入羁绊（含 K/DA 星级）、本地保存「我的阵容」（联动 Windows 悬浮窗）、【铲研所】口令好友无损互导与「投稿推荐」功能。\n- **「智能对局助手」一键实战闭环**：推荐卡片新增 **一键复制阵容码**、**原地展开 4×7 推荐站位** 与 **直达完整攻略详情**，同时优化手机端排版防止文字挤压。\n- **S19 19.2 赛季数据全面同步**：更新 19.2 全量英雄/羁绊/装备数值、最新探戈奖励表与官网更新公告，确认金铲铲 `R&B` 计入史密奇 9 羁绊。\n- **意见反馈 & 全端性能升级**：反馈支持一次上...",
+      "assets": [
+        {
+          "name": "JccLab-unsigned.ipa",
+          "downloadUrl": "https://github.com/sereinibex/jcc-lab/releases/download/v1.7.2/JccLab-unsigned.ipa",
+          "size": 13483671,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }

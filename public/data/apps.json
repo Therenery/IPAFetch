@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T04:40:43.377064Z",
+  "generatedAt": "2026-12-26T04:38:11.793715Z",
   "totalCount": 34,
   "failedRepos": [],
   "apps": [
@@ -23,18 +23,18 @@
         "侧载"
       ],
       "description": "免费开源的跨平台音乐流媒体播放器，无广告且支持歌词同步。",
-      "stars": 51530,
+      "stars": 51555,
       "iconUrl": "https://avatars.githubusercontent.com/u/263316120?v=4",
-      "version": "v6.2.0",
-      "releaseName": "Spotube v6.2.0",
-      "publishedAt": "2026-12-08T03:28:41Z",
-      "releaseUrl": "https://github.com/team-spotube/spotube/releases/tag/v6.2.0",
-      "releaseNotes": "# **Spotube 6.2.0 is out** 🎧\n\n## Highlights\n\n🎚 **Crossfade**: blend tracks into each other (2–12 s). Off by default, under Settings › Playback.\n⚡ **Smart transitions**: skips silence between tracks, follows a track's own fade-out and plays albums without gaps. On by default.\n🔊 **Loudness normalization**: Quiet, Normal or Loud, so tracks play at a similar volume. Off by default.\n🎛 **10-band equalizer** with presets, the same on every platform\n🔈 **Audio output picker**: choose where the sound goes, with a separate EQ curve per output\n📤 **Playlist import/export**: M3U8, JSPF and CSV\n🔌 **Plugins**...",
+      "version": "v6.3.0",
+      "releaseName": "Spotube v6.3.0",
+      "publishedAt": "2026-12-25T16:44:32Z",
+      "releaseUrl": "https://github.com/team-spotube/spotube/releases/tag/v6.3.0",
+      "releaseNotes": "### Features\n\n- **plugin**: Add WebView-based plugin configuration API and UI\n- **lyrics**: Animated word-synced lyrics view and syllable timing in the plugin API\n- **player**: Show animated lyrics in the expanded-player preview card\n- **playback**: Add match scoring guardrails, cross-script parallel ISRC & album-art dHash tiebreaker\n- **ios**: Implement CoreGraphics album-art dHash decoder for platform parity\n- **playback**: Lazy AddToQueue/PlayNext chaining and remote-control scroll paging\n- **desktop**: Replace vlcj with Rust audio engine\n- **desktop**: Replace vlcj with Rust audio engine\n-...",
       "assets": [
         {
           "name": "Spotube-ios.ipa",
-          "downloadUrl": "https://github.com/team-spotube/spotube/releases/download/v6.2.0/Spotube-ios.ipa",
-          "size": 47659467,
+          "downloadUrl": "https://github.com/team-spotube/spotube/releases/download/v6.3.0/Spotube-ios.ipa",
+          "size": 49096748,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -62,7 +62,7 @@
         "侧载"
       ],
       "description": "基于自定义规则的开源番剧采集与观看应用，支持弹幕与超分辨率。",
-      "stars": 46920,
+      "stars": 47008,
       "iconUrl": "https://avatars.githubusercontent.com/u/34627277?v=4",
       "version": "2.5.1",
       "releaseName": "2.5.1",
@@ -101,7 +101,7 @@
         "侧载"
       ],
       "description": "基于 QEMU 的 iOS 与 macOS 开源虚拟机及远程控制客户端。",
-      "stars": 37601,
+      "stars": 37618,
       "iconUrl": "https://avatars.githubusercontent.com/u/49966544?v=4",
       "version": "v5.0.9-2",
       "releaseName": "v5.0.9",
@@ -147,7 +147,7 @@
         "侧载"
       ],
       "description": "一站式开源弹幕追番平台，支持 Bangumi 进度同步与离线缓存。",
-      "stars": 22812,
+      "stars": 22847,
       "iconUrl": "https://avatars.githubusercontent.com/u/166622089?v=4",
       "version": "v6.5.0-beta01",
       "releaseName": "6.5.0-beta01",
@@ -186,7 +186,7 @@
         "侧载"
       ],
       "description": "使用 Flutter 编写的开源第三方 B 站客户端，支持弹幕、动态与离线缓存。",
-      "stars": 22613,
+      "stars": 22695,
       "iconUrl": "https://avatars.githubusercontent.com/u/114972867?v=4",
       "version": "2.2.1",
       "releaseName": "2.2.1",
@@ -225,7 +225,7 @@
         "TrollStore"
       ],
       "description": "运行在 iOS 上的开源 Alpine Linux 终端模拟器，支持 apk 包管理。",
-      "stars": 20936,
+      "stars": 20939,
       "iconUrl": "https://avatars.githubusercontent.com/u/38895825?v=4",
       "version": "builds/813",
       "releaseName": "Build 813",
@@ -262,7 +262,7 @@
         "侧载"
       ],
       "description": "在单一容器内免安装运行多个 iOS 应用，突破免费签名数量限制。",
-      "stars": 15880,
+      "stars": 15919,
       "iconUrl": "https://avatars.githubusercontent.com/u/206676373?v=4",
       "version": "nightly",
       "releaseName": "Nightly Release @ 20261218",
@@ -308,7 +308,7 @@
         "侧载"
       ],
       "description": "开源 PSP 掌机模拟器，支持高分辨率渲染、金手指与即时存档。",
-      "stars": 15392,
+      "stars": 15400,
       "iconUrl": "https://avatars.githubusercontent.com/u/130929?v=4",
       "version": "v2.0.2",
       "releaseName": "v2.0.2",
@@ -345,7 +345,7 @@
         "侧载"
       ],
       "description": "经典的开源 iOS 应用侧载商店，支持自定义软件源订阅与自动续签。",
-      "stars": 15339,
+      "stars": 15347,
       "iconUrl": "https://avatars.githubusercontent.com/u/83258927?v=4",
       "version": "v2.3",
       "releaseName": "AltStore Classic 2.3",
@@ -384,7 +384,7 @@
         "侧载"
       ],
       "description": "基于 Flutter 开发的开源 B 站第三方客户端，界面简洁流畅。",
-      "stars": 13649,
+      "stars": 13647,
       "iconUrl": "https://avatars.githubusercontent.com/u/25545225?v=4",
       "version": "v1.0.27.0402",
       "releaseName": "v1.0.27.0402",
@@ -423,7 +423,7 @@
         "侧载"
       ],
       "description": "经典暗黑破坏神 1 开源重制引擎，适配触屏操控与现代高分屏。",
-      "stars": 10129,
+      "stars": 10135,
       "iconUrl": "https://avatars.githubusercontent.com/u/40645014?v=4",
       "version": "1.5.5",
       "releaseName": "1.5.5",
@@ -460,7 +460,7 @@
         "侧载"
       ],
       "description": "AltStore 开源分支，支持在设备端免电脑刷新签名与管理软件源。",
-      "stars": 8279,
+      "stars": 8297,
       "iconUrl": "https://avatars.githubusercontent.com/u/105070799?v=4",
       "version": "nightly",
       "releaseName": "Nightly",
@@ -497,7 +497,7 @@
         "侧载"
       ],
       "description": "开源半越狱环境管理工具，支持 iOS 15 及以上受支持机型。",
-      "stars": 7693,
+      "stars": 7704,
       "iconUrl": "https://avatars.githubusercontent.com/u/18235760?v=4",
       "version": "3.0.13",
       "releaseName": "3.0.13",
@@ -542,25 +542,25 @@
         "侧载"
       ],
       "description": "多平台复古主机模拟器前端，覆盖 PS1、PSP、Sega 与任天堂经典主机。",
-      "stars": 6447,
+      "stars": 6448,
       "iconUrl": "https://avatars.githubusercontent.com/u/37421993?v=4",
       "version": "alpha",
-      "releaseName": "Provenance Alpha (fb93145)",
-      "publishedAt": "2026-12-24T22:17:55Z",
+      "releaseName": "Provenance Alpha (4846ac6)",
+      "publishedAt": "2026-12-26T01:21:13Z",
       "releaseUrl": "https://github.com/Provenance-Emu/Provenance/releases/tag/alpha",
-      "releaseNotes": "## Alpha Build `fb93145`\n\n**Automated alpha build from `develop` branch**\n\n| | |\n|---|---|\n| **Commit** | [`fb93145`](https://github.com/Provenance-Emu/Provenance/commit/fb931450cfd9c2b7a3085747aee775a2d4636812) |\n| **Built** | 2026-12-24 22:16 UTC |\n| **CI Run** | [View build log](https://github.com/Provenance-Emu/Provenance/actions/runs/51670263774) |\n| **Bundle ID** | `org.provenance-emu.provenance.alpha` |\n\n> **Note:** This alpha build uses a separate bundle ID so it can be installed alongside the stable release.\n\n### Commits since last alpha\n```\nbca53cefa fix: bind migrated Xcode products...",
+      "releaseNotes": "## Alpha Build `4846ac6`\n\n**Automated alpha build from `develop` branch**\n\n| | |\n|---|---|\n| **Commit** | [`4846ac6`](https://github.com/Provenance-Emu/Provenance/commit/4846ac6231d0a204f0a15178b5ccaa995d6f6910) |\n| **Built** | 2026-12-26 01:19 UTC |\n| **CI Run** | [View build log](https://github.com/Provenance-Emu/Provenance/actions/runs/51872186653) |\n| **Bundle ID** | `org.provenance-emu.provenance.alpha` |\n\n> **Note:** This alpha build uses a separate bundle ID so it can be installed alongside the stable release.\n\n### Commits since last alpha\n```\n4846ac623 cheats scripts updates\n```\n\n---\nT...",
       "assets": [
         {
           "name": "Provenance-iOS-NoExtensions.ipa",
           "downloadUrl": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS-NoExtensions.ipa",
-          "size": 827447590,
+          "size": 827671747,
           "contentType": "application/octet-stream",
           "format": "ipa"
         },
         {
           "name": "Provenance-iOS.ipa",
           "downloadUrl": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS.ipa",
-          "size": 1238971469,
+          "size": 1239254182,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -587,7 +587,7 @@
         "侧载"
       ],
       "description": "一体化复古游戏机模拟器，支持 NES、SNES、GBA、NDS 与 N64。",
-      "stars": 6334,
+      "stars": 6336,
       "iconUrl": "https://avatars.githubusercontent.com/u/705880?v=4",
       "version": "v1.6",
       "releaseName": "Delta 1.6",
@@ -625,7 +625,7 @@
         "TrollStore"
       ],
       "description": "免费开源的设备端 iOS 应用签名与 AltStore 源管理工具。",
-      "stars": 5477,
+      "stars": 5485,
       "iconUrl": "https://avatars.githubusercontent.com/u/97859147?v=4",
       "version": "v2.10.1",
       "releaseName": "Feather v2.10.1",
@@ -664,7 +664,7 @@
         "侧载"
       ],
       "description": "原生 Swift 开发的开源漫画阅读器，支持扩展图源与本地缓存。",
-      "stars": 4949,
+      "stars": 4953,
       "iconUrl": "https://avatars.githubusercontent.com/u/97767528?v=4",
       "version": "v0.9.1",
       "releaseName": "v0.9.1",
@@ -702,7 +702,7 @@
         "TrollStore"
       ],
       "description": "开源 iOS App Store 应用检索、下载与安装辅助工具。",
-      "stars": 4292,
+      "stars": 4337,
       "iconUrl": "https://avatars.githubusercontent.com/u/138592982?v=4",
       "version": "v2.3.5",
       "releaseName": "iPadn v2.3.5",
@@ -786,7 +786,7 @@
         "TrollStore"
       ],
       "description": "开源的设备端 iOS 调试器与 JIT 开启工具，适配模拟器与虚拟机场景。",
-      "stars": 3644,
+      "stars": 3650,
       "iconUrl": "https://avatars.githubusercontent.com/u/311607461?v=4",
       "version": "3.4.0",
       "releaseName": "3.4.0",
@@ -864,7 +864,7 @@
         "TrollStore"
       ],
       "description": "移动端开源 Minecraft Java 版启动器，支持多版本与模组加载。",
-      "stars": 3305,
+      "stars": 3306,
       "iconUrl": "https://avatars.githubusercontent.com/u/69146964?v=4",
       "version": "v2.2",
       "releaseName": "v2.2 Deepslate",
@@ -901,18 +901,18 @@
         "侧载"
       ],
       "description": "在 iOS 设备端辅助部署与安装 SideStore 的轻量开源工具。",
-      "stars": 3173,
+      "stars": 3205,
       "iconUrl": "https://avatars.githubusercontent.com/u/182496942?v=4",
-      "version": "v2.7.0",
-      "releaseName": "v2.7.0",
-      "publishedAt": "2026-12-24T11:56:48Z",
-      "releaseUrl": "https://github.com/FrizzleM/SideInstaller/releases/tag/v2.7.0",
-      "releaseNotes": "## v2.7.0: Sign-in works again and no VPN mode\n\n### Fixed\n- **Error -29004 at sign-in**, \"possible environment mismatch\". Since about 20 December Apple turns down roughly half of all new anisette identities, and SideInstaller kept using a refused one. It now makes another and tries again. Apple asks for a verification code once more after that.\n- **HTTP 503 through jkcoxson's anisette servers.**\n- **A wrong pairing code** no longer stops the install: tap \"Pair with SideInstaller\" again for a new one, up to five tries. A right code is no longer refused now and then either.\n- **Re-signing SideIn...",
+      "version": "v2.7.1",
+      "releaseName": "v2.7.1",
+      "publishedAt": "2026-12-25T19:20:21Z",
+      "releaseUrl": "https://github.com/FrizzleM/SideInstaller/releases/tag/v2.7.1",
+      "releaseNotes": "## v2.7.1: Sign-in works again (error -20970)\n\n### Fixed\n- **Error -20970 at sign-in**, shown as \"Incorrect Apple ID or password\" even when they're right. Since 25 December Apple gives that answer to sign-ins that don't say which app they come from, before it checks the password. SideInstaller now says it's SideInstaller.\n- **Error -29004 at sign-in** comes up less. Apple now turns down about eleven in twelve new anisette identities, so SideInstaller tries up to 20 on each of two servers instead of six.\n- **The message for -20970** no longer says the password is wrong. It asks you to check the...",
       "assets": [
         {
           "name": "SideInstaller.ipa",
-          "downloadUrl": "https://github.com/FrizzleM/SideInstaller/releases/download/v2.7.0/SideInstaller.ipa",
-          "size": 13499342,
+          "downloadUrl": "https://github.com/FrizzleM/SideInstaller/releases/download/v2.7.1/SideInstaller.ipa",
+          "size": 13495981,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -976,7 +976,7 @@
         "侧载"
       ],
       "description": "适用于 iOS 14.0 至 16.6.1 设备的开源 TrollStore 巨魔商店安装器。",
-      "stars": 1907,
+      "stars": 1910,
       "iconUrl": "https://avatars.githubusercontent.com/u/63724031?v=4",
       "version": "1.0.3",
       "releaseName": "1.0.3",
@@ -1020,7 +1020,7 @@
         "TrollStore"
       ],
       "description": "基于 RootHide 的开源 iOS 引导环境包，使用 TIPA 格式分发。",
-      "stars": 1728,
+      "stars": 1727,
       "iconUrl": "https://avatars.githubusercontent.com/u/134120506?v=4",
       "version": "2.2.1",
       "releaseName": "2.2.1",
@@ -1133,7 +1133,7 @@
         "TrollStore"
       ],
       "description": "轻量级悬浮实时网速监测工具，适合 TrollStore 巨魔环境使用。",
-      "stars": 860,
+      "stars": 861,
       "iconUrl": "https://avatars.githubusercontent.com/u/5410705?v=4",
       "version": "v2.0-13",
       "releaseName": "v2.0-13",
@@ -1218,7 +1218,7 @@
         "TrollStore"
       ],
       "description": "开源 MAME 街机模拟器 iOS 版，支持经典街机游戏合集与存档。",
-      "stars": 781,
+      "stars": 782,
       "iconUrl": "https://avatars.githubusercontent.com/u/564774?v=4",
       "version": "2022.5",
       "releaseName": "2022.5",
@@ -1361,7 +1361,7 @@
         "侧载"
       ],
       "description": "去中心化 IPA 追踪与软件源聚合器自身无签名客户端，支持下载接管与自定义域名。",
-      "stars": 1,
+      "stars": 3,
       "iconUrl": "./logo.svg",
       "version": "v0.6.3",
       "releaseName": "IPAFetch v0.6.3",
