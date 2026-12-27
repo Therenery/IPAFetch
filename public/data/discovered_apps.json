@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-26T04:41:52.755496Z",
-  "totalCount": 369,
+  "generatedAt": "2026-12-27T04:26:14.870949Z",
+  "totalCount": 374,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -1615,6 +1615,40 @@
           "name": "Harbour-v4.2.9-63.ipa",
           "downloadUrl": "https://github.com/rrroyal/Harbour/releases/download/v4.2.9/Harbour-v4.2.9-63.ipa",
           "size": 8552473,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-34306-filzajailed27",
+      "name": "FilzaJailed27",
+      "repo": "34306/FilzaJailed27",
+      "repoUrl": "https://github.com/34306/FilzaJailed27",
+      "category": "游戏移植",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "游戏移植",
+        "开源"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "FilzaJailed27, support iOS 17.0-26.0.1 & 27.0-27.2.1. This repo open source the tweak inject into the Filza iPA (5.0.1)",
+      "stars": 727,
+      "iconUrl": "https://avatars.githubusercontent.com/u/79745143?v=4",
+      "version": "3.4",
+      "releaseName": "3.4",
+      "publishedAt": "2026-12-26T23:03:26Z",
+      "releaseUrl": "https://github.com/34306/FilzaJailed27/releases/tag/3.4",
+      "releaseNotes": "hopefully fixed:\n- permission on file\n- stuff for stable\n- (i dont have se on 27.0.1 so idk why did it not work)",
+      "assets": [
+        {
+          "name": "FilzaJailed27.ipa",
+          "downloadUrl": "https://github.com/34306/FilzaJailed27/releases/download/3.4/FilzaJailed27.ipa",
+          "size": 21282612,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -5915,6 +5949,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-userjoo9-trrn",
+      "name": "Trrn",
+      "repo": "UserJoo9/Trrn",
+      "repoUrl": "https://github.com/UserJoo9/Trrn",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android",
+        "call-forwarding",
+        "callkit",
+        "flutter",
+        "ios",
+        "sms-forwarding"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Turn a SIM-holding Android phone into a home cellular gateway — relay two-way calls, CallKit UI, dual-SIM controls, and SMS to your iPhone over local Wi-Fi/UDP with BLE wake, Root audio injection, and optional ESP32 HFP bridge.",
+      "stars": 84,
+      "iconUrl": "https://avatars.githubusercontent.com/u/82382970?v=4",
+      "version": "v1.0.3",
+      "releaseName": "Trrn v1.0.3",
+      "publishedAt": "2026-12-26T07:59:18Z",
+      "releaseUrl": "https://github.com/UserJoo9/Trrn/releases/tag/v1.0.3",
+      "releaseNotes": "Trrn v1.0.3\n\n| File | What it is |\n| --- | --- |\n| `trrn-android-v1.0.3.apk` | Android app (SIM phone and carried phone) |\n| `trrn-ios-unsigned-v1.0.3.ipa` / `trrn-ios-v1.0.3.ipa` | iOS app. Unsigned: install with AltStore, SideStore or Sideloadly |\n| `trrn-bridge-merged-v1.0.3.bin` | ESP32 full flash image: `esptool.py --chip esp32 write_flash 0x0 <file>` |\n| `trrn-bridge-v1.0.3.bin` | ESP32 app image for over-the-air updates |\n\nSee the README for setup and current limitations.\n\n## What's Chang...",
+      "assets": [
+        {
+          "name": "trrn-ios-unsigned-v1.0.3.ipa",
+          "downloadUrl": "https://github.com/UserJoo9/Trrn/releases/download/v1.0.3/trrn-ios-unsigned-v1.0.3.ipa",
+          "size": 9389075,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-mikevillarroel-buildbox-ios",
       "name": "buildbox-ios",
       "repo": "mikevillarroel/buildbox-ios",
@@ -8688,6 +8760,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-elixorapp-elixor",
+      "name": "Elixor",
+      "repo": "ElixorApp/Elixor",
+      "repoUrl": "https://github.com/ElixorApp/Elixor",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "ffmpeg",
+        "ios",
+        "media-player",
+        "mpv",
+        "streaming",
+        "swift"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "A cinematic iOS media discovery and playback app",
+      "stars": 32,
+      "iconUrl": "https://avatars.githubusercontent.com/u/363439798?v=4",
+      "version": "v1.1",
+      "releaseName": "Elixor 1.1",
+      "publishedAt": "2026-12-20T23:02:54Z",
+      "releaseUrl": "https://github.com/ElixorApp/Elixor/releases/tag/v1.1",
+      "releaseNotes": "Elixor v1.1 — Build 812.\n\nBuilt from source commit e51d8c1f140aa3faab3b0291f4cab1736866ba1a (the successful Build 812 run). Includes the English-first torrent audio-language ranking changes.\n\nThis is an unsigned IPA for sideloading with AltStore, SideStore, or Sideloadly. The bundle version is set to 1.1 (812). See the attached SHA-256 checksum.",
+      "assets": [
+        {
+          "name": "Elixor-v1.1-build812-unsigned.ipa",
+          "downloadUrl": "https://github.com/ElixorApp/Elixor/releases/download/v1.1/Elixor-v1.1-build812-unsigned.ipa",
+          "size": 28229037,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-dobabaophuc1706-filzamod",
       "name": "FilzaMod",
       "repo": "dobabaophuc1706/FilzaMod",
@@ -8877,6 +8987,44 @@
           "name": "childvideo-ios-unsigned.ipa",
           "downloadUrl": "https://github.com/bitoceango/civideo/releases/download/v0.1.0/childvideo-ios-unsigned.ipa",
           "size": 1406783,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-roxybasicneedbot-krypton-player",
+      "name": "Krypton-Player",
+      "repo": "RoxyBasicNeedBot/Krypton-Player",
+      "repoUrl": "https://github.com/RoxyBasicNeedBot/Krypton-Player",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "andoird",
+        "exoplayer",
+        "ios",
+        "jetpack-compose",
+        "kortlin",
+        "kortlin-andoird"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "An Android native video player 🎬 The Smoothest Telegram Video Player With Direct Streaming, Downloads and Liquid Glass UI for Android!",
+      "stars": 30,
+      "iconUrl": "https://avatars.githubusercontent.com/u/235558257?v=4",
+      "version": "v0.16.158",
+      "releaseName": "KryptonPlayer v0.16.158 (Draft Build)",
+      "publishedAt": "2026-12-26T16:38:47Z",
+      "releaseUrl": "https://github.com/RoxyBasicNeedBot/Krypton-Player/releases/tag/v0.16.158",
+      "releaseNotes": "### ⚡ KryptonPlayer v0.16.158 — Unified Release (Android + iOS + Windows + Linux)\n\n#### 🤖 Android Bug Fixes & Stability\n- **Seekbar & Thumbnail Crash Fixes:** Clamped seek gestures to `[0, duration]` with throttled seeking (`SeekGestureState`), moved thumbnail updates safely to the main thread (`SeekbarThumbnailState`), made `Bitmap.createScaledBitmap` null-safe with recycled-bitmap guards (`isUsable()`), clamped negative `timeUs` values (`MpvFrameExtractor`), and hardened `ControlsBottomView`....",
+      "assets": [
+        {
+          "name": "KryptonPlayer-ios-unsigned.ipa",
+          "downloadUrl": "https://github.com/RoxyBasicNeedBot/Krypton-Player/releases/download/v0.16.158/KryptonPlayer-ios-unsigned.ipa",
+          "size": 99539407,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -14221,6 +14369,44 @@
           "name": "ModMyPlist.ipa",
           "downloadUrl": "https://github.com/cranci1/ModMyPlist/releases/download/v1.0.0/ModMyPlist.ipa",
           "size": 1485197,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-capbeard-polaris",
+      "name": "polaris",
+      "repo": "capbeard/polaris",
+      "repoUrl": "https://github.com/capbeard/polaris",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "altsource",
+        "altstore",
+        "capacitor",
+        "feather",
+        "ios",
+        "ipa"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Polaris — 开源应用与侧载雷达 | Open-source app & sideload radar (PWA + iOS IPA)",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/120260579?v=4",
+      "version": "ipa-v0.4.3",
+      "releaseName": "Polaris iOS IPA v0.4.3",
+      "publishedAt": "2026-12-25T14:17:44Z",
+      "releaseUrl": "https://github.com/capbeard/polaris/releases/tag/ipa-v0.4.3",
+      "releaseNotes": "## 版本信息\n\n- 应用名称：Polaris（开源应用与侧载雷达）\n- 版本号：`v0.4.3`（Tag：`ipa-v0.4.3`）\n- 附件：`polaris-v0.4.3-unsigned.ipa`（未签名 IPA）\n- 文件大小：2.11 MB（2214660 字节）\n- SHA-256：`f57047dd8a2d989514de2d0817bf0da1d6877de365a215cff176299d16a81e0b`\n- 最低系统：iOS 16.0\n- 技术基线：Capacitor 9 / SwiftUI 入口 / 纯 SPM（与 PWA 共用同一套 Astro 前端）\n\n## 本次变更（Polaris v0.4.3）\n\n> **从 v0.2.x 及更早版本升级的迁移指南**：由于包名已收口为 `app.polaris.ios`，老版本用户需先在旧 App 的『设置 → 备份与恢复』导出 JSON，卸载旧包后安装新包，再导入 JSON 恢复收藏与配置。\n\n- **iOS 精选库中文简介与管线防呆闸门**：\n  - 新增 `scripts/pipeline/ios-summar...",
+      "assets": [
+        {
+          "name": "polaris-v0.4.3-unsigned.ipa",
+          "downloadUrl": "https://github.com/capbeard/polaris/releases/download/ipa-v0.4.3/polaris-v0.4.3-unsigned.ipa",
+          "size": 2214660,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
