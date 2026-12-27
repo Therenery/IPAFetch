@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T04:26:14.870949Z",
-  "totalCount": 374,
+  "generatedAt": "2026-12-27T11:43:11.481342Z",
+  "totalCount": 375,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -13977,6 +13977,42 @@
           "downloadUrl": "https://github.com/c12n/downloader/releases/download/v1.3.0/Downloader.ipa",
           "size": 451080,
           "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-fjdaklfdls-dynamite-ez",
+      "name": "Dynamite-EZ",
+      "repo": "fjdaklfdls/Dynamite-EZ",
+      "repoUrl": "https://github.com/fjdaklfdls/Dynamite-EZ",
+      "category": "游戏移植",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android",
+        "arm64",
+        "ios",
+        "rhythm-game"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Dynamite 非官方修改版 · Android 和 iOS · 分段练习、整曲变速、封面选曲与曲库迁移 | Dynamite EZ for Android and iOS · ARM64 APK, IPA, guides and source code",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/295261778?v=4",
+      "version": "v1.2.0",
+      "releaseName": "Dynamite EZ v1.2.0 · iOS / iPadOS",
+      "publishedAt": "2026-12-24T09:59:42Z",
+      "releaseUrl": "https://github.com/fjdaklfdls/Dynamite-EZ/releases/tag/v1.2.0",
+      "releaseNotes": "**[下载 iPhone / iPad 安装包 · Dynamite-EZ.ipa](https://github.com/fjdaklfdls/Dynamite-EZ/releases/download/v1.2.0/Dynamite-EZ.ipa)** · [安装与迁移指南](https://github.com/fjdaklfdls/Dynamite-EZ#iphone-和-ipad) · [反馈问题](https://github.com/fjdaklfdls/Dynamite-EZ/issues)\n\n支持 iOS / iPadOS 14 及以上。安装包只保留原版教学曲，**不包含 Dynamix 谱包**。已有 EZ 的玩家请先备份 Documents，再用原签名账号和应用标识符覆盖安装。直接安装 IPA 无需另打补丁。\n\n### 选曲与练习\n- 修复快速连点两首歌、从 Browse 选曲后立即切歌可能出现的来回跳曲。离线点击 Ranking 时保留成绩和返回按钮。\n- Browse 支持收藏、按来源筛选和添加兼容的 GitHub 谱面仓库。优化大曲库滑动和封面加载。内置目录...",
+      "assets": [
+        {
+          "name": "Dynamite-EZ.ipa",
+          "downloadUrl": "https://github.com/fjdaklfdls/Dynamite-EZ/releases/download/v1.2.0/Dynamite-EZ.ipa",
+          "size": 42758066,
+          "contentType": "application/x-itunes-ipa",
           "format": "ipa"
         }
       ],
