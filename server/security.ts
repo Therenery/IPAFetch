@@ -27,6 +27,9 @@ const ALLOWED_CONTENT_TYPES = new Set([
   'text/plain',
   'application/vnd.github+json',
   'text/json',
+  'application/atom+xml',
+  'application/xml',
+  'text/xml',
 ]);
 
 const REJECTED_EXACT_CONTENT_TYPES = new Set([

@@ -13,6 +13,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  EyeOff,
   FolderInput,
   History,
   Info,
@@ -81,6 +82,8 @@ interface AppDetailSheetProps {
   onToast: (msg: string) => void;
   onTrackRepo?: (repo: TrackedRepo) => void;
   isTracked?: boolean;
+  isBlocked?: boolean;
+  onToggleBlock?: () => void;
   appTemplates?: ExternalAppTemplate[];
   onAddAppTemplate?: (tpl: ExternalAppTemplate) => void;
   onRemoveAppTemplate?: (id: string) => void;
@@ -180,6 +183,8 @@ export function AppDetailSheet({
   onToast,
   onTrackRepo,
   isTracked = false,
+  isBlocked = false,
+  onToggleBlock,
   appTemplates = [],
   onAddAppTemplate,
   onRemoveAppTemplate,
@@ -462,6 +467,31 @@ export function AppDetailSheet({
         className={`pointer-events-none absolute left-1/2 top-2.5 h-1.5 w-10 -translate-x-1/2 rounded-full bg-slate-300 dark:bg-zinc-700 ${hideHandleOnDesktop ? 'md:hidden' : ''}`}
       />
       <div className="flex items-center gap-1.5">
+      {onToggleBlock && item && item.kind !== 'appStore' && (
+        <button
+          type="button"
+          onClick={onToggleBlock}
+          aria-label={isBlocked ? '取消屏蔽' : '不再推荐'}
+          title={isBlocked ? '取消屏蔽' : '不再在发现页推荐'}
+          className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition active:scale-95 ${
+            isBlocked
+              ? 'bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:bg-amber-400/20 dark:text-amber-300'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-zinc-100'
+          }`}
+        >
+          {isBlocked ? (
+            <>
+              <RotateCcw className="h-3 w-3 shrink-0" />
+              <span>取消屏蔽</span>
+            </>
+          ) : (
+            <>
+              <EyeOff className="h-3 w-3 shrink-0" />
+              <span>不再推荐</span>
+            </>
+          )}
+        </button>
+      )}
       {onRefreshItem && (
         <button
           type="button"

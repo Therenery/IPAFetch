@@ -27,7 +27,12 @@ import type {
 import { compareVersionsDesc } from '../lib/collision';
 import { normalizeAppKey } from '../lib/feed';
 import { formatBytes, formatStars } from '../lib/format';
-import { searchGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
+import {
+  filterReposWithIpaPrecheck,
+  hasSufficientGitHubQuotaForPrecheck,
+  searchGitHubIpaRepos,
+  sniffGitHubRepo,
+} from '../lib/github';
 import { APP_STORE_COUNTRIES, APP_STORE_GENRES, fetchAppStoreTop, searchAppStore } from '../lib/itunes';
 import type { AppStoreGenre } from '../lib/itunes';
 import { AppIcon } from './AppIcon';
@@ -106,6 +111,68 @@ export function SearchTab({
   const [remoteError, setRemoteError] = useState<string | null>(null);
   const [searchedQuery, setSearchedQuery] = useState<string | null>(null);
   const [sniffingRepo, setSniffingRepo] = useState<string | null>(null);
+  const [ipaOnly, setIpaOnly] = useState(false);
+  const [ipaQuotaReason, setIpaQuotaReason] = useState('');
+  const [ipaQuotaRecommended, setIpaQuotaRecommended] = useState(false);
+  const [precheckLoading, setPrecheckLoading] = useState(false);
+  const [precheckProgress, setPrecheckProgress] = useState<{ checked: number; total: number } | null>(null);
+  const [precheckItems, setPrecheckItems] = useState<GitHubSearchRepo[] | null>(null);
+  const [precheckMeta, setPrecheckMeta] = useState<{
+    filteredOutCount: number;
+    rateLimited: boolean;
+    uncheckedCount: number;
+  } | null>(null);
+  const precheckSeqRef = useRef(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    void hasSufficientGitHubQuotaForPrecheck().then(({ recommended, reason }) => {
+      if (cancelled) return;
+      setIpaQuotaRecommended(recommended);
+      setIpaQuotaReason(reason);
+      setIpaOnly(recommended);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const runIpaPrecheck = useCallback(async (repos: GitHubSearchRepo[]) => {
+    const seq = ++precheckSeqRef.current;
+    if (repos.length === 0) {
+      setPrecheckItems([]);
+      setPrecheckMeta(null);
+      setPrecheckLoading(false);
+      setPrecheckProgress(null);
+      return;
+    }
+    setPrecheckLoading(true);
+    setPrecheckProgress({ checked: 0, total: repos.length });
+    setPrecheckMeta(null);
+    try {
+      const res = await filterReposWithIpaPrecheck(repos, {
+        concurrency: 4,
+        onProgress: (checked, total) => {
+          if (seq === precheckSeqRef.current) {
+            setPrecheckProgress({ checked, total });
+          }
+        },
+        isCancelled: () => seq !== precheckSeqRef.current,
+      });
+      if (seq !== precheckSeqRef.current) return;
+      setPrecheckItems(res.items);
+      setPrecheckMeta({
+        filteredOutCount: res.filteredOutCount,
+        rateLimited: res.rateLimited,
+        uncheckedCount: res.uncheckedCount,
+      });
+    } finally {
+      if (seq === precheckSeqRef.current) {
+        setPrecheckLoading(false);
+        setPrecheckProgress(null);
+      }
+    }
+  }, []);
 
   // App Store 全量检索与榜单状态
   const [storeCountry, setStoreCountry] = useState<AppStoreCountry>('cn');
@@ -468,20 +535,44 @@ export function SearchTab({
   const handleQueryChange = (value: string) => {
     setQuery(value);
     if (!value.trim()) {
+      precheckSeqRef.current += 1;
       setRemoteResults([]);
       setRemoteError(null);
       setSearchedQuery(null);
+      setPrecheckItems(null);
+      setPrecheckMeta(null);
+      setPrecheckLoading(false);
+    }
+  };
+
+  const handleToggleIpaOnly = () => {
+    const next = !ipaOnly;
+    setIpaOnly(next);
+    if (!next) {
+      precheckSeqRef.current += 1;
+      setPrecheckLoading(false);
+      setPrecheckProgress(null);
+      return;
+    }
+    if (remoteResults.length > 0 && precheckItems === null && !precheckLoading) {
+      void runIpaPrecheck(remoteResults);
     }
   };
 
   const handleRemoteSearch = async () => {
     if (!trimmedQuery) return;
+    precheckSeqRef.current += 1;
     setRemoteLoading(true);
     setRemoteError(null);
     setSearchedQuery(trimmedQuery);
+    setPrecheckItems(null);
+    setPrecheckMeta(null);
     try {
       const repos = await searchGitHubIpaRepos(trimmedQuery);
       setRemoteResults(repos);
+      if (ipaOnly && repos.length > 0) {
+        void runIpaPrecheck(repos);
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'GitHub 搜索失败，请稍后重试';
       setRemoteError(message);
@@ -490,6 +581,13 @@ export function SearchTab({
       setRemoteLoading(false);
     }
   };
+
+  const displayedRemoteResults = useMemo(() => {
+    if (ipaOnly && precheckItems !== null) {
+      return precheckItems;
+    }
+    return remoteResults;
+  }, [ipaOnly, precheckItems, remoteResults]);
 
   const handleSniffAndTrack = async (fullName: string) => {
     setSniffingRepo(fullName);
@@ -1102,20 +1200,66 @@ export function SearchTab({
 
             {(remoteLoading || remoteError || searchedQuery !== null) && (
               <section className="grid grid-cols-1 gap-3.5 pt-1 md:grid-cols-2 xl:grid-cols-3">
-                <div className="flex items-center justify-between px-0.5">
-                  <h2 className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
-                    GitHub 实时结果
-                    {searchedQuery ? ` · ${searchedQuery}` : ''}
-                  </h2>
+                <div className="col-span-full space-y-1.5 px-0.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                      GitHub 实时结果
+                      {searchedQuery ? ` · ${searchedQuery}` : ''}
+                      {!remoteLoading && !remoteError && displayedRemoteResults.length > 0
+                        ? ` · ${displayedRemoteResults.length} 项`
+                        : ''}
+                    </h2>
+                    <button
+                      type="button"
+                      aria-pressed={ipaOnly}
+                      onClick={handleToggleIpaOnly}
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
+                        ipaOnly
+                          ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20 dark:bg-blue-500'
+                          : 'bg-white text-slate-600 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800'
+                      }`}
+                    >
+                      <span>仅看含 IPA 安装包</span>
+                    </button>
+                  </div>
+
+                  {precheckLoading && precheckProgress && (
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-blue-600 dark:text-blue-400">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      <span>
+                        正在预检安装包 {precheckProgress.checked}/{precheckProgress.total}
+                      </span>
+                    </div>
+                  )}
+
+                  {!precheckLoading && ipaOnly && precheckMeta && (
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                      {precheckMeta.rateLimited
+                        ? `预检遇限流，已保留 ${precheckMeta.uncheckedCount} 项未校验结果${
+                            precheckMeta.filteredOutCount > 0
+                              ? `，已过滤 ${precheckMeta.filteredOutCount} 项无 IPA 仓库`
+                              : ''
+                          }`
+                        : precheckMeta.filteredOutCount > 0
+                          ? `已过滤 ${precheckMeta.filteredOutCount} 个确认无 IPA 的仓库`
+                          : '当前结果均已复用缓存或完成校验'}
+                    </p>
+                  )}
+
+                  {!ipaOnly && !ipaQuotaRecommended && ipaQuotaReason && (
+                    <p className="text-[11px] text-slate-400 dark:text-zinc-500">
+                      {ipaQuotaReason}
+                    </p>
+                  )}
                 </div>
 
                 {remoteLoading ? (
-                  <div className="flex items-center justify-center gap-2 rounded-2xl bg-white py-8 text-xs font-medium text-slate-500 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
+                  <div className="col-span-full flex items-center justify-center gap-2 rounded-2xl bg-white py-8 text-xs font-medium text-slate-500 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
                     <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
                     <span>正在检索 GitHub 开源仓库...</span>
                   </div>
                 ) : remoteError ? (
-                  <div className="rounded-2xl bg-white p-4 text-center shadow-sm ring-1 ring-red-100 dark:bg-zinc-900 dark:ring-red-500/20">
+                  <div className="col-span-full rounded-2xl bg-white p-4 text-center shadow-sm ring-1 ring-red-100 dark:bg-zinc-900 dark:ring-red-500/20">
                     <p className="text-xs text-red-600 dark:text-red-400">{remoteError}</p>
                     <button
                       type="button"
@@ -1125,12 +1269,14 @@ export function SearchTab({
                       重试搜寻
                     </button>
                   </div>
-                ) : remoteResults.length === 0 ? (
-                  <div className="rounded-2xl bg-white p-5 text-center text-xs text-slate-500 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
-                    未在 GitHub 找到匹配仓库，可换个英文关键词再试。
+                ) : displayedRemoteResults.length === 0 ? (
+                  <div className="col-span-full rounded-2xl bg-white p-5 text-center text-xs text-slate-500 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
+                    {ipaOnly && remoteResults.length > 0
+                      ? '预检未发现含 IPA 或 TIPA 的仓库，可关闭过滤查看全部结果。'
+                      : '未在 GitHub 找到匹配仓库，可换个英文关键词再试。'}
                   </div>
                 ) : (
-                  remoteResults.map((repo) => {
+                  displayedRemoteResults.map((repo) => {
                     const isTracked = isRepoTracked(repo.fullName);
                     const sniffing = sniffingRepo === repo.fullName;
                     return (

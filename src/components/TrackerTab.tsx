@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, MutableRefObject } from 'react';
 import {
   ArrowDown,
+  Check,
+  CloudUpload,
   Compass,
+  Copy,
   Download,
+  FileJson,
   HelpCircle,
   KeyRound,
   Loader2,
@@ -17,6 +21,10 @@ import {
   X,
 } from 'lucide-react';
 import type { GitHubRateLimitInfo, TrackedRepo } from '../types/app';
+import {
+  generateAltStoreSourceFromTracked,
+  syncTrackedSourceToGist,
+} from '../lib/altstoreExport';
 import { formatRelativeTime } from '../lib/format';
 import {
   getLastRateLimitInfo,
@@ -24,7 +32,14 @@ import {
   sniffGitHubRepo,
   subscribeRateLimit,
 } from '../lib/github';
-import { clearGitHubPat, loadGitHubPat, saveGitHubPat } from '../lib/storage';
+import {
+  clearGitHubPat,
+  loadAltStoreGistSync,
+  loadGitHubPat,
+  saveAltStoreGistSync,
+  saveGitHubPat,
+} from '../lib/storage';
+import type { AltStoreGistSyncState } from '../lib/storage';
 import { usePullToRefresh } from '../lib/usePullToRefresh';
 import { AppIcon } from './AppIcon';
 
@@ -86,8 +101,20 @@ export function TrackerTab({
     getLastRateLimitInfo()
   );
   const [tokenPanelOpen, setTokenPanelOpen] = useState(false);
+  const [altstoreModalOpen, setAltstoreModalOpen] = useState(false);
+  const [gistState, setGistState] = useState<AltStoreGistSyncState | null>(() =>
+    loadAltStoreGistSync()
+  );
+  const [syncingGist, setSyncingGist] = useState(false);
+  const [gistError, setGistError] = useState<string | null>(null);
+  const [copiedGistUrl, setCopiedGistUrl] = useState(false);
   const [hasPat, setHasPat] = useState<boolean>(() => Boolean(loadGitHubPat()));
   const [patDraft, setPatDraft] = useState('');
+
+  const altstorePreview = useMemo(
+    () => generateAltStoreSourceFromTracked(tracked),
+    [tracked]
+  );
 
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -111,6 +138,10 @@ export function TrackerTab({
         setAddModalOpen(false);
         return true;
       }
+      if (altstoreModalOpen) {
+        setAltstoreModalOpen(false);
+        return true;
+      }
       if (tokenPanelOpen) {
         setTokenPanelOpen(false);
         return true;
@@ -124,7 +155,7 @@ export function TrackerTab({
     return () => {
       backHandlerRef.current = null;
     };
-  }, [backHandlerRef, addModalOpen, tokenPanelOpen, moreMenuOpen]);
+  }, [backHandlerRef, addModalOpen, altstoreModalOpen, tokenPanelOpen, moreMenuOpen]);
 
   const hasCoolingDown = tracked.some((item) => {
     const ms = Date.parse(item.lastCheckedAt || '');
@@ -222,6 +253,65 @@ export function TrackerTab({
     inputRef.current?.focus();
   };
 
+  const handleDownloadAltStoreJson = () => {
+    if (altstorePreview.exportedCount === 0) {
+      onToast('当前没有含有效 IPA 或 TIPA 直链的追踪项目');
+      return;
+    }
+    const blob = new Blob([altstorePreview.json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ipafetch-tracked-source.json';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    const skipHint =
+      altstorePreview.skippedCount > 0 ? `，跳过 ${altstorePreview.skippedCount} 项无直链仓库` : '';
+    onToast(`已导出 ${altstorePreview.exportedCount} 款应用${skipHint}`);
+  };
+
+  const handleSyncAltStoreGist = async () => {
+    if (syncingGist) return;
+    if (altstorePreview.exportedCount === 0) {
+      setGistError('当前没有含有效 IPA 或 TIPA 直链的追踪项目可同步。');
+      return;
+    }
+    if (!loadGitHubPat()) {
+      setGistError('请先配置带 gist 权限的 GitHub Token 后再同步在线订阅源。');
+      return;
+    }
+    setGistError(null);
+    setSyncingGist(true);
+    try {
+      const next = await syncTrackedSourceToGist(altstorePreview.json, {
+        existingGistId: gistState?.gistId,
+        exportedCount: altstorePreview.exportedCount,
+      });
+      setGistState(next);
+      saveAltStoreGistSync(next);
+      onToast(`已同步 Secret Gist，含 ${altstorePreview.exportedCount} 款应用`);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '同步 GitHub Gist 失败';
+      setGistError(message);
+    } finally {
+      setSyncingGist(false);
+    }
+  };
+
+  const handleCopyGistRawUrl = async () => {
+    if (!gistState?.rawUrl) return;
+    try {
+      await navigator.clipboard.writeText(gistState.rawUrl);
+      setCopiedGistUrl(true);
+      onToast('已复制固定订阅链接');
+      window.setTimeout(() => setCopiedGistUrl(false), 1800);
+    } catch {
+      onToast('复制失败，请长按链接手动复制');
+    }
+  };
+
   const pull = usePullToRefresh({
     onRefresh: async () => {
       if (tracked.length === 0 || checkingRepoId) {
@@ -230,7 +320,7 @@ export function TrackerTab({
       await onCheckUpdates(true);
     },
     externalRefreshing: checking,
-    disabled: Boolean(checkingRepoId) || addModalOpen || tokenPanelOpen,
+    disabled: Boolean(checkingRepoId) || addModalOpen || tokenPanelOpen || altstoreModalOpen,
     thresholdPx: 52,
     maxPullPx: 76,
     damping: 0.52,
@@ -396,6 +486,20 @@ export function TrackerTab({
                     <span className="shrink-0 text-[10px] font-medium text-slate-400 dark:text-zinc-500">
                       {quotaSummary}
                     </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMoreMenuOpen(false);
+                      setGistError(null);
+                      setAltstoreModalOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  >
+                    <FileJson className="h-3.5 w-3.5 shrink-0 text-blue-500 dark:text-blue-400" />
+                    <span>导出为 AltStore 源</span>
                   </button>
 
                   <button
@@ -720,6 +824,154 @@ export function TrackerTab({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* 导出为标准 AltStore 订阅源弹窗 */}
+      {altstoreModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+          onClick={() => {
+            if (!syncingGist) setAltstoreModalOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="altstore-export-modal-title"
+            style={{ paddingBottom: 'max(1.25rem, var(--safe-bottom))' }}
+            className="flex max-h-[86dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:ring-zinc-800 sm:rounded-3xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2
+                id="altstore-export-modal-title"
+                className="text-base font-semibold text-slate-900 dark:text-zinc-50"
+              >
+                导出为 AltStore 源
+              </h2>
+              <button
+                type="button"
+                onClick={() => setAltstoreModalOpen(false)}
+                aria-label="关闭导出窗口"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
+              将已追踪仓库的官方直链导出为兼容 AltStore、SideStore、Feather 与 TrollApps 的标准源 JSON。
+            </p>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-slate-100/90 px-3.5 py-2.5 text-xs font-medium text-slate-700 dark:bg-zinc-800 dark:text-zinc-200">
+              <span>可导出 {altstorePreview.exportedCount} 款应用</span>
+              {altstorePreview.skippedCount > 0 && (
+                <span className="text-amber-600 dark:text-amber-400">
+                  跳过 {altstorePreview.skippedCount} 项无有效直链
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleDownloadAltStoreJson}
+              disabled={altstorePreview.exportedCount === 0}
+              className="mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800 active:scale-[0.99] disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>导出本地 JSON</span>
+            </button>
+
+            <div className="mt-4 border-t border-slate-100 pt-4 dark:border-zinc-800">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold text-slate-800 dark:text-zinc-100">
+                  同步为 GitHub Gist 在线订阅源
+                </h3>
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-zinc-800 dark:text-zinc-400">
+                  Secret Gist
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
+                复用本地 GitHub Token 创建或更新 Secret Gist，并生成固定 raw 订阅链接。同步记录仅保存在本机。
+              </p>
+
+              {!hasPat && (
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2 text-[11px] text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/30 dark:text-amber-200 dark:ring-amber-500/25">
+                  <span>未配置带 gist 权限的 Token</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAltstoreModalOpen(false);
+                      setTokenPanelOpen(true);
+                    }}
+                    className="shrink-0 font-semibold text-amber-900 underline dark:text-amber-100"
+                  >
+                    去配置
+                  </button>
+                </div>
+              )}
+
+              {gistError && (
+                <p className="mt-2 text-[11px] leading-relaxed text-red-600 dark:text-red-400">
+                  {gistError}
+                </p>
+              )}
+
+              <button
+                type="button"
+                disabled={syncingGist || altstorePreview.exportedCount === 0}
+                onClick={() => void handleSyncAltStoreGist()}
+                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] disabled:opacity-55 dark:bg-blue-500 dark:hover:bg-blue-400"
+              >
+                {syncingGist ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>正在同步 Gist...</span>
+                  </>
+                ) : (
+                  <>
+                    <CloudUpload className="h-3.5 w-3.5" />
+                    <span>{gistState ? '更新在线订阅源' : '创建并同步在线订阅源'}</span>
+                  </>
+                )}
+              </button>
+
+              {gistState?.rawUrl && (
+                <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70 dark:bg-zinc-800/70 dark:ring-zinc-700/70">
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-zinc-400">
+                    <span>固定订阅链接</span>
+                    <span>上次同步 {formatRelativeTime(gistState.lastSyncedAt)}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      readOnly
+                      value={gistState.rawUrl}
+                      className="min-w-0 flex-1 rounded-lg border-0 bg-white px-2.5 py-1.5 font-mono text-[10px] text-slate-700 ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyGistRawUrl()}
+                      className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 text-[11px] font-semibold text-blue-600 ring-1 ring-slate-200 transition hover:bg-blue-50 active:scale-95 dark:bg-zinc-900 dark:text-blue-400 dark:ring-zinc-700 dark:hover:bg-zinc-800"
+                    >
+                      {copiedGistUrl ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-500" />
+                          <span>已复制</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" />
+                          <span>复制</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

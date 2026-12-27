@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { MutableRefObject } from 'react';
 import {
   AlertCircle,
   ArrowDown,
   Clock,
   Compass,
+  EyeOff,
   HardDrive,
   Layers,
   Loader2,
@@ -14,6 +16,7 @@ import {
   Shuffle,
   Star,
   Tag,
+  X,
 } from 'lucide-react';
 import type {
   AltStoreApp,
@@ -27,6 +30,7 @@ import type {
 import {
   buildUnifiedFeed,
   getDailyDateSeed,
+  getFeedItemBlockKey,
   shuffleWithSeed,
   sortFeedDailyActive,
 } from '../lib/feed';
@@ -34,7 +38,12 @@ import type { FeedItem } from '../lib/feed';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { exploreGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
 import { usePullToRefresh } from '../lib/usePullToRefresh';
-import { ALL_OPEN_SOURCE_CHANNEL_IDS, OPEN_SOURCE_CHANNELS } from '../lib/storage';
+import {
+  ALL_OPEN_SOURCE_CHANNEL_IDS,
+  OPEN_SOURCE_CHANNELS,
+  loadSeenDiscoverIds,
+  saveSeenDiscoverIds,
+} from '../lib/storage';
 import type { OpenSourceChannelId } from '../lib/storage';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
@@ -116,6 +125,10 @@ interface DiscoverTabProps {
   onOpenRepos?: () => void;
   enabledChannels?: OpenSourceChannelId[];
   onResetChannels?: () => void;
+  blockedFeedIds?: string[];
+  onUnblockFeedId?: (id: string) => void;
+  onClearBlockedFeedIds?: () => void;
+  backHandlerRef?: MutableRefObject<(() => boolean) | null>;
   onToast: (msg: string) => void;
 }
 
@@ -231,6 +244,10 @@ export function DiscoverTab({
   onOpenRepos,
   enabledChannels = ALL_OPEN_SOURCE_CHANNEL_IDS,
   onResetChannels,
+  blockedFeedIds = [],
+  onUnblockFeedId,
+  onClearBlockedFeedIds,
+  backHandlerRef,
   onToast,
 }: DiscoverTabProps) {
   const [category, setCategory] = useState<PrimaryCategory>('全部');
@@ -238,8 +255,36 @@ export function DiscoverTab({
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>('daily');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [blockedModalOpen, setBlockedModalOpen] = useState(false);
   const [shuffleSeed, setShuffleSeed] = useState<number>(() => (Date.now() & 0xfffffff) || 1);
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
+  const [seenIds, setSeenIds] = useState<string[]>(() => loadSeenDiscoverIds());
+  const [drawExcludeIds, setDrawExcludeIds] = useState<string[]>([]);
+  const seenIdsRef = useRef<string[]>(seenIds);
+  const filteredPoolRef = useRef<FeedItem[]>([]);
+
+  useEffect(() => {
+    seenIdsRef.current = seenIds;
+    saveSeenDiscoverIds(seenIds);
+  }, [seenIds]);
+
+  useEffect(() => {
+    if (!backHandlerRef) return;
+    backHandlerRef.current = () => {
+      if (blockedModalOpen) {
+        setBlockedModalOpen(false);
+        return true;
+      }
+      if (menuOpen) {
+        setMenuOpen(false);
+        return true;
+      }
+      return false;
+    };
+    return () => {
+      backHandlerRef.current = null;
+    };
+  }, [backHandlerRef, blockedModalOpen, menuOpen]);
 
   // 本地懒加载与 GitHub 实时探索流状态
   const localSentinelRef = useRef<HTMLDivElement>(null);
@@ -254,8 +299,21 @@ export function DiscoverTab({
   const [sniffingRepo, setSniffingRepo] = useState<string | null>(null);
 
   const bumpShuffleSeed = useCallback(() => {
+    const pool = filteredPoolRef.current;
+    const poolKeys = pool.map((item) => getFeedItemBlockKey(item));
+    const currentSeen = new Set(seenIdsRef.current);
+    const unseenCount = poolKeys.filter((k) => !currentSeen.has(k)).length;
+
+    if (poolKeys.length > 0 && unseenCount === 0) {
+      const poolKeySet = new Set(poolKeys);
+      setSeenIds((prev) => prev.filter((id) => !poolKeySet.has(id)));
+      setDrawExcludeIds([]);
+      onToast('已看完本轮推荐，已为你开启新一轮');
+    } else {
+      setDrawExcludeIds([...seenIdsRef.current]);
+    }
     setShuffleSeed((prev) => ((prev + 1) ^ Date.now()) >>> 0 || 1);
-  }, []);
+  }, [onToast]);
 
   const resetFilters = useCallback(() => {
     setCategory('全部');
@@ -335,8 +393,31 @@ export function DiscoverTab({
     }
   }, [sourceFilter, customRepos.length]);
 
-  const filteredItems = useMemo(() => {
-    let items = channelFilteredFeed;
+  const blockedSet = useMemo(
+    () => new Set(blockedFeedIds.map((id) => id.trim().toLowerCase())),
+    [blockedFeedIds]
+  );
+
+  const blockedItemLabelMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const item of unifiedFeed) {
+      const key = getFeedItemBlockKey(item);
+      if (!map.has(key)) {
+        map.set(key, item.name);
+      }
+    }
+    return map;
+  }, [unifiedFeed]);
+
+  const unblockedFeed = useMemo(() => {
+    if (blockedSet.size === 0) {
+      return channelFilteredFeed;
+    }
+    return channelFilteredFeed.filter((item) => !blockedSet.has(getFeedItemBlockKey(item)));
+  }, [channelFilteredFeed, blockedSet]);
+
+  const filteredPool = useMemo(() => {
+    let items = unblockedFeed;
 
     if (category !== '全部') {
       items = items.filter((item) => item.category === category);
@@ -354,17 +435,35 @@ export function DiscoverTab({
       items = items.filter((item) => item.compatibility === 'verified');
     }
 
+    return items;
+  }, [unblockedFeed, category, sourceFilter, verifiedOnly]);
+
+  useEffect(() => {
+    filteredPoolRef.current = filteredPool;
+  }, [filteredPool]);
+
+  const filteredItems = useMemo(() => {
     switch (sortMode) {
       case 'daily':
-        return sortFeedDailyActive(items, Date.now(), getDailyDateSeed(), refreshNonce);
+        return sortFeedDailyActive(filteredPool, Date.now(), getDailyDateSeed(), refreshNonce);
       case 'latest':
-        return [...items].sort(compareByUpdated);
+        return [...filteredPool].sort(compareByUpdated);
       case 'popular':
-        return [...items].sort(compareByWeightStarsUpdated);
-      case 'random':
-        return shuffleWithSeed(items, shuffleSeed);
+        return [...filteredPool].sort(compareByWeightStarsUpdated);
+      case 'random': {
+        if (drawExcludeIds.length === 0) {
+          return shuffleWithSeed(filteredPool, shuffleSeed);
+        }
+        const excludeSet = new Set(drawExcludeIds);
+        const unseen = filteredPool.filter((item) => !excludeSet.has(getFeedItemBlockKey(item)));
+        const seen = filteredPool.filter((item) => excludeSet.has(getFeedItemBlockKey(item)));
+        if (unseen.length === 0) {
+          return shuffleWithSeed(filteredPool, shuffleSeed);
+        }
+        return [...shuffleWithSeed(unseen, shuffleSeed), ...shuffleWithSeed(seen, shuffleSeed + 17)];
+      }
     }
-  }, [channelFilteredFeed, category, sourceFilter, verifiedOnly, sortMode, shuffleSeed, refreshNonce]);
+  }, [filteredPool, sortMode, shuffleSeed, refreshNonce, drawExcludeIds]);
 
   useEffect(() => {
     setVisibleCount(BATCH_SIZE);
@@ -374,6 +473,27 @@ export function DiscoverTab({
     () => filteredItems.slice(0, visibleCount),
     [filteredItems, visibleCount]
   );
+
+  // 随机探索模式下记录本轮已展示项目 ID，避免重复抽牌
+  useEffect(() => {
+    if (sortMode !== 'random' || loading || error || displayedItems.length === 0) {
+      return;
+    }
+    const newKeys = displayedItems.map((item) => getFeedItemBlockKey(item));
+    setSeenIds((prev) => {
+      const existing = new Set(prev);
+      let changed = false;
+      const next = [...prev];
+      for (const k of newKeys) {
+        if (!existing.has(k)) {
+          existing.add(k);
+          next.push(k);
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [sortMode, loading, error, displayedItems]);
 
   const hasMoreLocal = visibleCount < filteredItems.length;
   const localComplete = !loading && !error && !hasMoreLocal;
@@ -523,7 +643,7 @@ export function DiscoverTab({
       ? '松开立即刷新'
       : '下拉刷新';
 
-  const hasExtraMenu = Boolean(onOpenAppStoreSearch || onOpenRepos);
+  const hasExtraMenu = Boolean(onOpenAppStoreSearch || onOpenRepos || onUnblockFeedId);
 
   return (
     <div
@@ -631,6 +751,25 @@ export function DiscoverTab({
                           className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
                         >
                           <span>导入外部源</span>
+                        </button>
+                      )}
+                      {onUnblockFeedId && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            setBlockedModalOpen(true);
+                          }}
+                          className="flex w-full items-center justify-between gap-2 border-t border-slate-100 px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        >
+                          <span className="flex items-center gap-1.5">
+                            <EyeOff className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-zinc-500" />
+                            <span>已屏蔽项目</span>
+                          </span>
+                          <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            {blockedFeedIds.length}
+                          </span>
                         </button>
                       )}
                     </div>
@@ -956,6 +1095,95 @@ export function DiscoverTab({
           </p>
         </div>
       </footer>
+
+      {/* 已屏蔽项目管理弹窗 */}
+      {blockedModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+          onClick={() => setBlockedModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="blocked-modal-title"
+            style={{ paddingBottom: 'max(1.25rem, var(--safe-bottom))' }}
+            className="flex max-h-[82dvh] w-full max-w-md flex-col rounded-t-3xl bg-white p-5 shadow-2xl ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:ring-zinc-800 sm:rounded-3xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex shrink-0 items-center justify-between gap-2">
+              <h2
+                id="blocked-modal-title"
+                className="text-base font-semibold text-slate-900 dark:text-zinc-50"
+              >
+                已屏蔽项目
+              </h2>
+              <button
+                type="button"
+                onClick={() => setBlockedModalOpen(false)}
+                aria-label="关闭已屏蔽列表"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="mt-1 shrink-0 text-xs text-slate-500 dark:text-zinc-400">
+              屏蔽仅影响发现页推荐，搜索页仍可正常查找。
+            </p>
+
+            {blockedFeedIds.length === 0 ? (
+              <div className="mt-5 rounded-2xl bg-slate-50 px-4 py-8 text-center text-xs text-slate-500 dark:bg-zinc-800/60 dark:text-zinc-400">
+                当前没有已屏蔽的项目
+              </div>
+            ) : (
+              <>
+                <div className="mt-3 flex-1 space-y-2 overflow-y-auto pr-0.5">
+                  {blockedFeedIds.map((blockId) => {
+                    const displayName = blockedItemLabelMap.get(blockId) || blockId;
+                    return (
+                      <div
+                        key={blockId}
+                        className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-3.5 py-2.5 ring-1 ring-slate-200/70 dark:bg-zinc-800/70 dark:ring-zinc-700/70"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-xs font-semibold text-slate-900 dark:text-zinc-100">
+                            {displayName}
+                          </div>
+                          {displayName !== blockId && (
+                            <div className="truncate font-mono text-[10px] text-slate-400 dark:text-zinc-500">
+                              {blockId}
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onUnblockFeedId?.(blockId)}
+                          className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-600 ring-1 ring-slate-200 transition hover:bg-blue-50 active:scale-95 dark:bg-zinc-900 dark:text-blue-400 dark:ring-zinc-700 dark:hover:bg-zinc-800"
+                        >
+                          恢复
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {onClearBlockedFeedIds && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClearBlockedFeedIds();
+                      setBlockedModalOpen(false);
+                    }}
+                    className="mt-4 w-full shrink-0 rounded-xl bg-slate-100 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-[0.99] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                  >
+                    全部恢复推荐
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

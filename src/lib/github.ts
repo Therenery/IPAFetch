@@ -5,10 +5,244 @@ import type {
   ReleaseAsset,
   TrackedRepo,
 } from '../types/app';
-import { getGitHubApiBase } from './gateway';
+import { buildGatewayProxyUrl, getGitHubApiBase } from './gateway';
+import { hasNativeFetchBridge, nativeFetchText } from './nativeBridge';
 import { loadGitHubPat } from './storage';
 
 const GITHUB_DIRECT_BASE = 'https://api.github.com';
+const RELEASE_CACHE_KEY = 'ipafetch_release_cache_v1';
+const RELEASE_CACHE_TTL_MS = 15 * 60 * 1000;
+const RELEASE_CACHE_MAX_ENTRIES = 200;
+const ATOM_FETCH_TIMEOUT_MS = 10_000;
+const ATOM_CORS_PROXIES = [
+  'https://corsproxy.io/?url=',
+  'https://api.allorigins.win/raw?url=',
+];
+
+interface ReleaseCacheEntry {
+  hasIpa: boolean;
+  checkedAt: number;
+  version?: string;
+}
+
+let releaseCacheMem: Map<string, ReleaseCacheEntry> | null = null;
+
+function ensureReleaseCacheLoaded(): Map<string, ReleaseCacheEntry> {
+  if (releaseCacheMem) {
+    return releaseCacheMem;
+  }
+  const map = new Map<string, ReleaseCacheEntry>();
+  try {
+    const raw = window.localStorage.getItem(RELEASE_CACHE_KEY);
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        const now = Date.now();
+        for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+          if (!v || typeof v !== 'object') continue;
+          const rec = v as Partial<ReleaseCacheEntry>;
+          if (typeof rec.hasIpa !== 'boolean' || typeof rec.checkedAt !== 'number') continue;
+          if (now - rec.checkedAt < RELEASE_CACHE_TTL_MS) {
+            map.set(k.toLowerCase(), {
+              hasIpa: rec.hasIpa,
+              checkedAt: rec.checkedAt,
+              ...(typeof rec.version === 'string' && rec.version ? { version: rec.version } : {}),
+            });
+          }
+        }
+      }
+    }
+  } catch {
+    // 忽略本地存储读取异常
+  }
+  releaseCacheMem = map;
+  return map;
+}
+
+function persistReleaseCache(map: Map<string, ReleaseCacheEntry>): void {
+  const now = Date.now();
+  for (const [key, val] of map.entries()) {
+    if (now - val.checkedAt >= RELEASE_CACHE_TTL_MS) {
+      map.delete(key);
+    }
+  }
+  if (map.size > RELEASE_CACHE_MAX_ENTRIES) {
+    const sorted = Array.from(map.entries()).sort((a, b) => a[1].checkedAt - b[1].checkedAt);
+    const excess = sorted.length - RELEASE_CACHE_MAX_ENTRIES;
+    for (let i = 0; i < excess; i += 1) {
+      map.delete(sorted[i][0]);
+    }
+  }
+  try {
+    const obj: Record<string, ReleaseCacheEntry> = {};
+    for (const [k, v] of map.entries()) {
+      obj[k] = v;
+    }
+    window.localStorage.setItem(RELEASE_CACHE_KEY, JSON.stringify(obj));
+  } catch {
+    // 忽略存储空间不足异常
+  }
+}
+
+function getCachedReleaseInfo(repoFullName: string): ReleaseCacheEntry | null {
+  const key = repoFullName.trim().toLowerCase();
+  if (!key) return null;
+  const map = ensureReleaseCacheLoaded();
+  const entry = map.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.checkedAt >= RELEASE_CACHE_TTL_MS) {
+    map.delete(key);
+    return null;
+  }
+  return entry;
+}
+
+function setCachedReleaseInfo(repoFullName: string, hasIpa: boolean, version?: string): void {
+  const key = repoFullName.trim().toLowerCase();
+  if (!key) return;
+  const map = ensureReleaseCacheLoaded();
+  map.set(key, {
+    hasIpa,
+    checkedAt: Date.now(),
+    ...(version ? { version } : {}),
+  });
+  persistReleaseCache(map);
+}
+
+interface ParsedAtomRelease {
+  version: string;
+  updatedAt: string | null;
+  releaseUrl: string;
+  title: string;
+}
+
+function extractTagFromHref(href: string): string {
+  const match = href.match(/\/releases\/tag\/([^/?#]+)/i);
+  if (!match || !match[1]) {
+    return '';
+  }
+  try {
+    return decodeURIComponent(match[1]).trim();
+  } catch {
+    return match[1].trim();
+  }
+}
+
+function parseReleasesAtomXml(xmlText: string, ownerRepo: string): ParsedAtomRelease | null {
+  if (!xmlText || !xmlText.includes('<entry')) {
+    return null;
+  }
+
+  try {
+    if (typeof DOMParser !== 'undefined') {
+      const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+      if (!doc.querySelector('parsererror')) {
+        const entry = doc.querySelector('entry');
+        if (entry) {
+          const linkEl = entry.querySelector('link[href]');
+          const href = linkEl?.getAttribute('href')?.trim() || '';
+          const updated = entry.querySelector('updated')?.textContent?.trim() || null;
+          const title = entry.querySelector('title')?.textContent?.trim() || '';
+          const idText = entry.querySelector('id')?.textContent?.trim() || '';
+          const idTag = idText.includes('/') ? idText.split('/').pop()?.trim() || '' : '';
+          const version = extractTagFromHref(href) || title || idTag;
+          if (version) {
+            return {
+              version,
+              updatedAt: updated,
+              releaseUrl: href || `https://github.com/${ownerRepo}/releases/tag/${encodeURIComponent(version)}`,
+              title: title || version,
+            };
+          }
+        }
+      }
+    }
+  } catch {
+    // 回退至正则解析
+  }
+
+  const entryMatch = xmlText.match(/<entry[\s\S]*?<\/entry>/i);
+  if (!entryMatch) {
+    return null;
+  }
+  const block = entryMatch[0];
+  const hrefMatch = block.match(/<link[^>]+href=["']([^"']+)["']/i);
+  const updatedMatch = block.match(/<updated>([^<]+)<\/updated>/i);
+  const titleMatch = block.match(/<title[^>]*>([^<]+)<\/title>/i);
+  const href = hrefMatch?.[1]?.trim() || '';
+  const title = titleMatch?.[1]?.trim() || '';
+  const version = extractTagFromHref(href) || title;
+  if (!version) {
+    return null;
+  }
+  return {
+    version,
+    updatedAt: updatedMatch?.[1]?.trim() || null,
+    releaseUrl: href || `https://github.com/${ownerRepo}/releases/tag/${encodeURIComponent(version)}`,
+    title: title || version,
+  };
+}
+
+async function fetchTextWithTimeout(url: string, timeoutMs: number): Promise<string> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      signal: controller.signal,
+      headers: {
+        Accept: 'application/atom+xml, application/xml, text/xml, text/plain;q=0.9',
+      },
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return await res.text();
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+async function fetchGitHubReleasesAtom(ownerRepo: string): Promise<ParsedAtomRelease | null> {
+  const atomUrl = `https://github.com/${ownerRepo}/releases.atom`;
+
+  if (hasNativeFetchBridge()) {
+    try {
+      const text = await nativeFetchText(atomUrl);
+      const parsed = parseReleasesAtomXml(text, ownerRepo);
+      if (parsed) return parsed;
+    } catch {
+      // 忽略并继续尝试代理兜底
+    }
+  }
+
+  try {
+    const gatewayProxy = await buildGatewayProxyUrl(atomUrl);
+    if (gatewayProxy) {
+      const reqUrl = gatewayProxy.startsWith('/api/') ? `.${gatewayProxy}` : gatewayProxy;
+      const text = await fetchTextWithTimeout(reqUrl, ATOM_FETCH_TIMEOUT_MS);
+      const parsed = parseReleasesAtomXml(text, ownerRepo);
+      if (parsed) return parsed;
+    }
+  } catch {
+    // 忽略并继续尝试公共代理兜底
+  }
+
+  for (const prefix of ATOM_CORS_PROXIES) {
+    try {
+      const text = await fetchTextWithTimeout(
+        `${prefix}${encodeURIComponent(atomUrl)}`,
+        ATOM_FETCH_TIMEOUT_MS
+      );
+      const parsed = parseReleasesAtomXml(text, ownerRepo);
+      if (parsed) return parsed;
+    } catch {
+      // 尝试下一个代理
+    }
+  }
+
+  return null;
+}
 
 const GITHUB_API_HEADERS: Record<string, string> = {
   Accept: 'application/vnd.github+json',
@@ -294,6 +528,13 @@ export async function sniffGitHubRepo(
     throw new Error('请输入有效的 GitHub 仓库地址或 owner/repo 格式');
   }
 
+  if (!preferApk) {
+    const cached = getCachedReleaseInfo(parsedRepo);
+    if (cached && !cached.hasIpa) {
+      throw new Error(`仓库 ${parsedRepo} 最近 5 个正式发布版本中未发现 .ipa 或 .tipa 安装包`);
+    }
+  }
+
   const [repoResult, releasesResult] = await Promise.all([
     fetchGitHubApi(`/repos/${parsedRepo}`),
     fetchGitHubApi(`/repos/${parsedRepo}/releases?per_page=5`),
@@ -311,12 +552,18 @@ export async function sniffGitHubRepo(
 
   const matched = extractReleaseMatch(releasesData, preferApk);
   if (!matched) {
+    if (!preferApk) {
+      setCachedReleaseInfo(parsedRepo, false);
+    }
     throw new Error(`仓库 ${parsedRepo} 最近 5 个正式发布版本中未发现 .ipa 或 .tipa 安装包`);
   }
 
   const nowIso = new Date().toISOString();
   const fullRepo = repoData.full_name || parsedRepo;
   const version = matched.release.tag_name || matched.release.name || '未知版本';
+  if (!preferApk) {
+    setCachedReleaseInfo(fullRepo, true, version);
+  }
 
   return {
     id: fullRepo.toLowerCase(),
@@ -344,6 +591,7 @@ export interface TrackedCheckResult {
   status: 'not-modified' | 'updated' | 'unchanged';
   repo: TrackedRepo;
   rateLimit: GitHubRateLimitInfo | null;
+  viaAtomFallback?: boolean;
 }
 
 export async function checkTrackedRepoUpdate(
@@ -375,6 +623,30 @@ export async function checkTrackedRepoUpdate(
     };
   }
 
+  if (response.status === 403 || response.status === 429) {
+    const atom = await fetchGitHubReleasesAtom(parsedRepo);
+    if (atom) {
+      const changed = Boolean(atom.version) && atom.version !== existing.version;
+      return {
+        status: changed ? 'updated' : 'unchanged',
+        viaAtomFallback: true,
+        repo: {
+          ...existing,
+          publishedAt: atom.updatedAt || existing.publishedAt,
+          releaseUrl: atom.releaseUrl || existing.releaseUrl,
+          lastCheckedAt: nowIso,
+          hasUpdate: changed ? true : existing.hasUpdate,
+          latestVersion: changed ? atom.version : existing.latestVersion,
+          errorMessage: changed
+            ? '当前通过 Atom 兜底检测到新版本，API 限流恢复后可获取直链'
+            : undefined,
+        },
+        rateLimit,
+      };
+    }
+    throw new GitHubRateLimitError(parseResetAtFromResponse(response));
+  }
+
   throwForResponseStatus(response, parsedRepo);
 
   const releasesData = (await response.json()) as RawGitHubRelease[];
@@ -386,6 +658,9 @@ export async function checkTrackedRepoUpdate(
   const nextEtag = response.headers.get('etag') || existing.releasesEtag;
 
   if (!matched) {
+    if (!preferApk) {
+      setCachedReleaseInfo(parsedRepo, false);
+    }
     return {
       status: 'unchanged',
       repo: {
@@ -399,6 +674,9 @@ export async function checkTrackedRepoUpdate(
   }
 
   const version = matched.release.tag_name || matched.release.name || existing.version;
+  if (!preferApk) {
+    setCachedReleaseInfo(parsedRepo, true, version);
+  }
   const changed = Boolean(version) && version !== existing.version;
 
   return {
@@ -502,4 +780,137 @@ export async function searchGitHubIpaRepos(query: string): Promise<GitHubSearchR
     language: item.language ?? null,
     topics: Array.isArray(item.topics) ? item.topics : [],
   }));
+}
+
+export async function hasSufficientGitHubQuotaForPrecheck(): Promise<{
+  recommended: boolean;
+  reason: string;
+}> {
+  if (loadGitHubPat()) {
+    return { recommended: true, reason: '已配置本地 GitHub Token' };
+  }
+  const { usingGateway } = await getGitHubApiBase();
+  if (usingGateway) {
+    return { recommended: true, reason: '已通过自托管网关访问' };
+  }
+  if (latestRateLimit && latestRateLimit.remaining >= 20) {
+    return { recommended: true, reason: `当前剩余配额 ${latestRateLimit.remaining}` };
+  }
+  return {
+    recommended: false,
+    reason: '未配置 Token 且未连接自托管网关，为避免耗尽公共配额默认关闭预检',
+  };
+}
+
+export async function checkRepoHasIpaAsset(
+  repoFullName: string
+): Promise<{ hasIpa: boolean; rateLimited?: boolean; fromCache?: boolean }> {
+  const parsedRepo = parseGitHubRepo(repoFullName);
+  if (!parsedRepo) {
+    return { hasIpa: false, fromCache: true };
+  }
+
+  const cached = getCachedReleaseInfo(parsedRepo);
+  if (cached) {
+    return { hasIpa: cached.hasIpa, fromCache: true };
+  }
+
+  const { response } = await fetchGitHubApi(`/repos/${parsedRepo}/releases?per_page=5`);
+  if (response.status === 403 || response.status === 429) {
+    return { hasIpa: true, rateLimited: true };
+  }
+  if (!response.ok) {
+    if (response.status === 404) {
+      setCachedReleaseInfo(parsedRepo, false);
+    }
+    return { hasIpa: false };
+  }
+
+  const releasesData = (await response.json()) as RawGitHubRelease[];
+  if (!Array.isArray(releasesData)) {
+    return { hasIpa: false };
+  }
+  const matched = extractReleaseMatch(releasesData, false);
+  const version = matched ? matched.release.tag_name || matched.release.name || undefined : undefined;
+  setCachedReleaseInfo(parsedRepo, Boolean(matched), version);
+  return { hasIpa: Boolean(matched) };
+}
+
+export interface IpaPrecheckFilterResult {
+  items: GitHubSearchRepo[];
+  filteredOutCount: number;
+  rateLimited: boolean;
+  uncheckedCount: number;
+}
+
+export async function filterReposWithIpaPrecheck(
+  repos: GitHubSearchRepo[],
+  options?: {
+    concurrency?: number;
+    onProgress?: (checked: number, total: number) => void;
+    isCancelled?: () => boolean;
+  }
+): Promise<IpaPrecheckFilterResult> {
+  const concurrency = Math.max(1, Math.min(options?.concurrency ?? 4, 6));
+  const total = repos.length;
+  if (total === 0) {
+    return { items: [], filteredOutCount: 0, rateLimited: false, uncheckedCount: 0 };
+  }
+
+  const verdict: Array<'keep' | 'drop' | 'unchecked'> = new Array(total).fill('unchecked');
+  let nextIndex = 0;
+  let checked = 0;
+  let rateLimited = false;
+
+  const worker = async () => {
+    while (!rateLimited && !options?.isCancelled?.()) {
+      const idx = nextIndex;
+      nextIndex += 1;
+      if (idx >= total) {
+        return;
+      }
+      const repo = repos[idx];
+      try {
+        const res = await checkRepoHasIpaAsset(repo.fullName);
+        if (res.rateLimited) {
+          rateLimited = true;
+          verdict[idx] = 'unchecked';
+          return;
+        }
+        verdict[idx] = res.hasIpa ? 'keep' : 'drop';
+      } catch {
+        verdict[idx] = 'unchecked';
+      } finally {
+        checked += 1;
+        options?.onProgress?.(checked, total);
+      }
+    }
+  };
+
+  const workers: Promise<void>[] = [];
+  for (let i = 0; i < Math.min(concurrency, total); i += 1) {
+    workers.push(worker());
+  }
+  await Promise.all(workers);
+
+  const kept: GitHubSearchRepo[] = [];
+  let filteredOutCount = 0;
+  let uncheckedCount = 0;
+  for (let i = 0; i < total; i += 1) {
+    if (verdict[i] === 'drop') {
+      filteredOutCount += 1;
+    } else {
+      kept.push(repos[i]);
+      if (verdict[i] === 'unchecked') {
+        uncheckedCount += 1;
+      }
+    }
+  }
+
+  return {
+    items: kept,
+    filteredOutCount,
+    rateLimited,
+    uncheckedCount,
+  };
 }

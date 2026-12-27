@@ -25,7 +25,7 @@ import {
 } from './lib/deepLink';
 import type { ParsedDeepLink } from './lib/deepLink';
 import { decodeSourceInput } from './lib/sourceKey';
-import { buildUnifiedFeed, normalizeAppKey } from './lib/feed';
+import { buildUnifiedFeed, getSheetBlockKey, normalizeAppKey } from './lib/feed';
 import {
   GitHubRateLimitError,
   checkTrackedRepoUpdate,
@@ -42,6 +42,7 @@ import {
   isBootstrapSeeded,
   loadActiveTgBotId,
   loadAppTemplates,
+  loadBlockedFeedIds,
   loadCustomRepos,
   loadDeviceProfile,
   loadEnabledChannels,
@@ -55,6 +56,7 @@ import {
   parseAndMergeBackupJson,
   saveActiveTgBotId,
   saveAppTemplates,
+  saveBlockedFeedIds,
   saveDeviceProfile,
   saveEnabledChannels,
   saveLastSyncAt,
@@ -95,6 +97,7 @@ export function App() {
   const refreshingDiscoverRef = useRef(false);
   const reposBackHandlerRef = useRef<(() => boolean) | null>(null);
   const trackerBackHandlerRef = useRef<(() => boolean) | null>(null);
+  const discoverBackHandlerRef = useRef<(() => boolean) | null>(null);
   const appsRef = useRef<AppEntry[]>([]);
   const discoveredAppsRef = useRef<AppEntry[]>([]);
   const presetReposRef = useRef<AltStoreRepoEntry[]>([]);
@@ -144,19 +147,63 @@ export function App() {
   const [confirmImportError, setConfirmImportError] = useState<string | null>(null);
   const [clipboardCandidate, setClipboardCandidate] = useState<ParsedDeepLink | null>(null);
   const dismissedClipboardRef = useRef<Set<string>>(new Set());
-  const [toast, setToast] = useState<string | null>(null);
+  const [blockedFeedIds, setBlockedFeedIds] = useState<string[]>(() => loadBlockedFeedIds());
+  const [toastState, setToastState] = useState<{
+    msg: string;
+    action?: { label: string; onClick: () => void };
+  } | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = window.setTimeout(() => {
-      setToast(null);
-      toastTimerRef.current = null;
-    }, 2400);
-  }, []);
+  useEffect(() => {
+    saveBlockedFeedIds(blockedFeedIds);
+  }, [blockedFeedIds]);
+
+  const showToast = useCallback(
+    (msg: string, action?: { label: string; onClick: () => void }) => {
+      setToastState({ msg, action });
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      toastTimerRef.current = window.setTimeout(
+        () => {
+          setToastState(null);
+          toastTimerRef.current = null;
+        },
+        action ? 4200 : 2400
+      );
+    },
+    []
+  );
+
+  const handleUnblockFeedId = useCallback(
+    (blockId: string) => {
+      const normalized = blockId.trim().toLowerCase();
+      setBlockedFeedIds((prev) => prev.filter((item) => item !== normalized));
+      showToast('已恢复推荐');
+    },
+    [showToast]
+  );
+
+  const handleClearBlockedFeedIds = useCallback(() => {
+    setBlockedFeedIds([]);
+    showToast('已恢复全部被屏蔽项目');
+  }, [showToast]);
+
+  const handleBlockFeedId = useCallback(
+    (blockId: string, label: string) => {
+      const normalized = blockId.trim().toLowerCase();
+      setBlockedFeedIds((prev) => (prev.includes(normalized) ? prev : [...prev, normalized]));
+      setSheetItem(null);
+      showToast(`已屏蔽「${label}」`, {
+        label: '撤销',
+        onClick: () => {
+          setBlockedFeedIds((prev) => prev.filter((item) => item !== normalized));
+          setToastState(null);
+        },
+      });
+    },
+    [showToast]
+  );
 
   useEffect(() => {
     return () => {
@@ -1115,7 +1162,11 @@ export function App() {
         setTracked((prev) =>
           prev.map((item) => (item.id === id ? result.repo : item))
         );
-        if (result.status === 'updated') {
+        if (result.viaAtomFallback && result.status === 'updated') {
+          showToast('当前通过 Atom 兜底检测到新版本，API 限流恢复后可获取直链');
+        } else if (result.viaAtomFallback) {
+          showToast(`${target.name} 通过 Atom 兜底检查暂无更新`);
+        } else if (result.status === 'updated') {
           showToast(`${target.name} 发现新版本 ${result.repo.version}`);
         } else if (result.status === 'not-modified') {
           showToast(`${target.name} 无更新，命中缓存未消耗配额`);
@@ -1162,6 +1213,7 @@ export function App() {
       setCheckProgress({ current: 0, total: queue.length });
 
       let updatedCount = 0;
+      let atomUpdatedCount = 0;
       let notModifiedCount = 0;
       let failedCount = 0;
       let rateLimitedMsg: string | null = null;
@@ -1177,6 +1229,9 @@ export function App() {
             const result = await checkTrackedRepoUpdate(existing, { preferApk });
             if (result.status === 'updated') {
               updatedCount += 1;
+              if (result.viaAtomFallback) {
+                atomUpdatedCount += 1;
+              }
             } else if (result.status === 'not-modified') {
               notModifiedCount += 1;
             }
@@ -1209,6 +1264,8 @@ export function App() {
 
         if (rateLimitedMsg) {
           showToast(`已中止后续检查：${rateLimitedMsg}`);
+        } else if (atomUpdatedCount > 0) {
+          showToast('当前通过 Atom 兜底检测到新版本，API 限流恢复后可获取直链');
         } else {
           const parts: string[] = [];
           if (updatedCount > 0) parts.push(`发现 ${updatedCount} 个新版本`);
@@ -1231,7 +1288,8 @@ export function App() {
       customRepos,
       searchTemplates,
       appTemplates,
-      telegramBots
+      telegramBots,
+      blockedFeedIds
     );
     const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -1243,7 +1301,7 @@ export function App() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     showToast('已导出完整备份');
-  }, [tracked, customRepos, searchTemplates, appTemplates, showToast]);
+  }, [tracked, customRepos, searchTemplates, appTemplates, telegramBots, blockedFeedIds, showToast]);
 
   const handleImportBackup = useCallback(
     (rawJson: string) => {
@@ -1254,13 +1312,15 @@ export function App() {
           customRepos,
           searchTemplates,
           appTemplates,
-          telegramBots
+          telegramBots,
+          blockedFeedIds
         );
         setTracked(result.tracked);
         setCustomRepos(result.customRepos);
         setSearchTemplates(result.searchTemplates);
         setAppTemplates(result.appTemplates);
         setTelegramBots(result.telegramBots);
+        setBlockedFeedIds(result.blockedFeedIds);
 
         const parts: string[] = [];
         if (result.addedTracked > 0) {
@@ -1278,6 +1338,9 @@ export function App() {
         if (result.addedBots > 0) {
           parts.push(`新增 ${result.addedBots} 个机器人`);
         }
+        if (result.addedBlockedFeedIds > 0) {
+          parts.push(`新增 ${result.addedBlockedFeedIds} 条屏蔽记录`);
+        }
 
         if (parts.length > 0) {
           showToast(`导入成功：${parts.join('、')}`);
@@ -1289,7 +1352,7 @@ export function App() {
         showToast(message);
       }
     },
-    [tracked, customRepos, searchTemplates, appTemplates, telegramBots, showToast]
+    [tracked, customRepos, searchTemplates, appTemplates, telegramBots, blockedFeedIds, showToast]
   );
 
   const handleSelectTracked = useCallback((item: TrackedRepo) => {
@@ -1514,6 +1577,9 @@ export function App() {
       if (trackerBackHandlerRef.current && trackerBackHandlerRef.current()) {
         return true;
       }
+      if (discoverBackHandlerRef.current && discoverBackHandlerRef.current()) {
+        return true;
+      }
       if (s.sheetItem) {
         setSheetItem(null);
         return true;
@@ -1595,13 +1661,22 @@ export function App() {
         style={{ height: 'var(--safe-top)' }}
         className="pointer-events-none fixed inset-x-0 top-0 z-40 bg-slate-50 dark:bg-[#09090B]"
       />
-      {toast && (
+      {toastState && (
         <div
           style={{ top: 'calc(0.75rem + var(--safe-top))' }}
-          className="pointer-events-none fixed left-1/2 z-[60] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2"
+          className={`${toastState.action ? 'pointer-events-auto' : 'pointer-events-none'} fixed left-1/2 z-[60] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2`}
         >
-          <div className="rounded-full bg-slate-900/90 px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-md dark:bg-zinc-100/95 dark:text-zinc-900">
-            {toast}
+          <div className="flex items-center gap-2.5 rounded-full bg-slate-900/95 px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-md dark:bg-zinc-100/95 dark:text-zinc-900">
+            <span>{toastState.msg}</span>
+            {toastState.action && (
+              <button
+                type="button"
+                onClick={toastState.action.onClick}
+                className="shrink-0 rounded-full bg-blue-500 px-2.5 py-0.5 text-[11px] font-semibold text-white transition hover:bg-blue-400 active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-500"
+              >
+                {toastState.action.label}
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -1668,6 +1743,10 @@ export function App() {
             onOpenRepos={handleOpenReposTab}
             enabledChannels={enabledChannels}
             onResetChannels={handleResetChannels}
+            blockedFeedIds={blockedFeedIds}
+            onUnblockFeedId={handleUnblockFeedId}
+            onClearBlockedFeedIds={handleClearBlockedFeedIds}
+            backHandlerRef={discoverBackHandlerRef}
             onToast={showToast}
           />
         )}
@@ -1791,6 +1870,43 @@ export function App() {
           sheetItem?.kind === 'tracked'
             ? trackedRepoNames.has(sheetItem.item.repo.toLowerCase())
             : false
+        }
+        isBlocked={(() => {
+          if (!sheetItem || sheetItem.kind === 'appStore') return false;
+          const key =
+            sheetItem.kind === 'catalog'
+              ? getSheetBlockKey({ kind: 'catalog', repo: sheetItem.app.repo, name: sheetItem.app.name })
+              : sheetItem.kind === 'tracked'
+                ? getSheetBlockKey({ kind: 'tracked', repo: sheetItem.item.repo, name: sheetItem.item.name })
+                : getSheetBlockKey({
+                    kind: 'repoApp',
+                    bundleIdentifier: sheetItem.app.bundleIdentifier,
+                    name: sheetItem.app.name,
+                  });
+          return blockedFeedIds.includes(key);
+        })()}
+        onToggleBlock={
+          sheetItem && sheetItem.kind !== 'appStore'
+            ? () => {
+                const key =
+                  sheetItem.kind === 'catalog'
+                    ? getSheetBlockKey({ kind: 'catalog', repo: sheetItem.app.repo, name: sheetItem.app.name })
+                    : sheetItem.kind === 'tracked'
+                      ? getSheetBlockKey({ kind: 'tracked', repo: sheetItem.item.repo, name: sheetItem.item.name })
+                      : getSheetBlockKey({
+                          kind: 'repoApp',
+                          bundleIdentifier: sheetItem.app.bundleIdentifier,
+                          name: sheetItem.app.name,
+                        });
+                const label =
+                  sheetItem.kind === 'tracked' ? sheetItem.item.name : sheetItem.app.name;
+                if (blockedFeedIds.includes(key)) {
+                  handleUnblockFeedId(key);
+                } else {
+                  handleBlockFeedId(key, label);
+                }
+              }
+            : undefined
         }
         appTemplates={appTemplates}
         onAddAppTemplate={handleAddAppTemplate}

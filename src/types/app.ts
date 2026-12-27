@@ -212,4 +212,5 @@ export interface IPAFetchBackup {
   searchTemplates: ExternalSearchTemplate[];
   appTemplates?: ExternalAppTemplate[];
   telegramBots?: TelegramBotConfig[];
+  blockedFeedIds?: string[];
 }

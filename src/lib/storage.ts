@@ -304,6 +304,112 @@ export function incrementBotDailyCount(
 export const LAST_SYNC_AT_KEY = 'ipafetch_last_sync_at_v1';
 export const DISCOVER_MODE_STORAGE_KEY = 'ipafetch_discover_mode_v1';
 export const GITHUB_PAT_STORAGE_KEY = 'ipafetch_github_pat_v1';
+export const BLOCKED_FEED_IDS_KEY = 'ipafetch_blocked_feed_ids_v1';
+export const SEEN_DISCOVER_IDS_KEY = 'ipafetch_seen_discover_ids_v1';
+export const ALTSTORE_GIST_SYNC_KEY = 'ipafetch_altstore_gist_sync_v1';
+
+const MAX_SEEN_DISCOVER_IDS = 2000;
+
+export interface AltStoreGistSyncState {
+  gistId: string;
+  rawUrl: string;
+  htmlUrl?: string;
+  lastSyncedAt: string;
+  exportedCount?: number;
+}
+
+function normalizeStringIdList(raw: unknown, maxLen?: number): string[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const cleaned = item.trim().toLowerCase();
+    if (!cleaned || seen.has(cleaned)) continue;
+    seen.add(cleaned);
+    result.push(cleaned);
+  }
+  if (typeof maxLen === 'number' && maxLen > 0 && result.length > maxLen) {
+    return result.slice(result.length - maxLen);
+  }
+  return result;
+}
+
+export function loadBlockedFeedIds(): string[] {
+  try {
+    const raw = window.localStorage.getItem(BLOCKED_FEED_IDS_KEY);
+    if (!raw) return [];
+    return normalizeStringIdList(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+export function saveBlockedFeedIds(ids: string[]): void {
+  const safe = normalizeStringIdList(ids);
+  try {
+    window.localStorage.setItem(BLOCKED_FEED_IDS_KEY, JSON.stringify(safe));
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
+
+export function loadSeenDiscoverIds(): string[] {
+  try {
+    const raw = window.localStorage.getItem(SEEN_DISCOVER_IDS_KEY);
+    if (!raw) return [];
+    return normalizeStringIdList(JSON.parse(raw), MAX_SEEN_DISCOVER_IDS);
+  } catch {
+    return [];
+  }
+}
+
+export function saveSeenDiscoverIds(ids: string[]): void {
+  const safe = normalizeStringIdList(ids, MAX_SEEN_DISCOVER_IDS);
+  try {
+    window.localStorage.setItem(SEEN_DISCOVER_IDS_KEY, JSON.stringify(safe));
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
+
+export function loadAltStoreGistSync(): AltStoreGistSyncState | null {
+  try {
+    const raw = window.localStorage.getItem(ALTSTORE_GIST_SYNC_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const rec = parsed as Partial<AltStoreGistSyncState>;
+    if (typeof rec.gistId !== 'string' || !rec.gistId.trim()) return null;
+    if (typeof rec.rawUrl !== 'string' || !rec.rawUrl.trim()) return null;
+    if (typeof rec.lastSyncedAt !== 'string' || !rec.lastSyncedAt.trim()) return null;
+    return {
+      gistId: rec.gistId.trim(),
+      rawUrl: rec.rawUrl.trim(),
+      ...(typeof rec.htmlUrl === 'string' && rec.htmlUrl.trim() ? { htmlUrl: rec.htmlUrl.trim() } : {}),
+      lastSyncedAt: rec.lastSyncedAt.trim(),
+      ...(typeof rec.exportedCount === 'number' && Number.isFinite(rec.exportedCount)
+        ? { exportedCount: Math.max(0, Math.floor(rec.exportedCount)) }
+        : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveAltStoreGistSync(state: AltStoreGistSyncState | null): void {
+  try {
+    if (!state) {
+      window.localStorage.removeItem(ALTSTORE_GIST_SYNC_KEY);
+    } else {
+      window.localStorage.setItem(ALTSTORE_GIST_SYNC_KEY, JSON.stringify(state));
+    }
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
 
 export function loadGitHubPat(): string {
   try {
@@ -828,7 +934,8 @@ export function exportBackupJson(
   customRepos: AltStoreRepoEntry[],
   searchTemplates: ExternalSearchTemplate[],
   appTemplates?: ExternalAppTemplate[],
-  telegramBots?: TelegramBotConfig[]
+  telegramBots?: TelegramBotConfig[],
+  blockedFeedIds?: string[]
 ): string {
   const payload: IPAFetchBackup = {
     version: 2,
@@ -838,6 +945,9 @@ export function exportBackupJson(
     searchTemplates,
     ...(Array.isArray(appTemplates) ? { appTemplates } : {}),
     ...(Array.isArray(telegramBots) ? { telegramBots } : {}),
+    ...(Array.isArray(blockedFeedIds) && blockedFeedIds.length > 0
+      ? { blockedFeedIds: normalizeStringIdList(blockedFeedIds) }
+      : {}),
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -925,18 +1035,21 @@ export function parseAndMergeBackupJson(
   existingRepos: AltStoreRepoEntry[],
   existingTemplates: ExternalSearchTemplate[],
   existingAppTemplates: ExternalAppTemplate[] = [],
-  existingBots: TelegramBotConfig[] = []
+  existingBots: TelegramBotConfig[] = [],
+  existingBlockedFeedIds: string[] = []
 ): {
   tracked: TrackedRepo[];
   customRepos: AltStoreRepoEntry[];
   searchTemplates: ExternalSearchTemplate[];
   appTemplates: ExternalAppTemplate[];
   telegramBots: TelegramBotConfig[];
+  blockedFeedIds: string[];
   addedTracked: number;
   addedRepos: number;
   addedTemplates: number;
   addedAppTemplates: number;
   addedBots: number;
+  addedBlockedFeedIds: number;
 } {
   let parsed: unknown;
   try {
@@ -970,11 +1083,14 @@ export function parseAndMergeBackupJson(
     botMap.set(bot.username.toLowerCase(), bot);
   }
 
+  const blockedSet = new Set<string>(normalizeStringIdList(existingBlockedFeedIds));
+
   let addedTracked = 0;
   let addedRepos = 0;
   let addedTemplates = 0;
   let addedAppTemplates = 0;
   let addedBots = 0;
+  let addedBlockedFeedIds = 0;
   let recognizedAnySection = false;
   let validCount = 0;
 
@@ -1087,6 +1203,16 @@ export function parseAndMergeBackupJson(
           }
         }
       }
+      if (Array.isArray(obj.blockedFeedIds)) {
+        recognizedAnySection = true;
+        for (const id of normalizeStringIdList(obj.blockedFeedIds)) {
+          validCount += 1;
+          if (!blockedSet.has(id)) {
+            blockedSet.add(id);
+            addedBlockedFeedIds += 1;
+          }
+        }
+      }
     } else if (Array.isArray(obj.repos)) {
       mergeTrackedList(obj.repos);
     }
@@ -1103,11 +1229,13 @@ export function parseAndMergeBackupJson(
       searchTemplates: Array.from(templateMap.values()),
       appTemplates: Array.from(appTemplateMap.values()),
       telegramBots: Array.from(botMap.values()),
+      blockedFeedIds: Array.from(blockedSet),
       addedTracked: 0,
       addedRepos: 0,
       addedTemplates: 0,
       addedAppTemplates: 0,
       addedBots: 0,
+      addedBlockedFeedIds: 0,
     };
   }
 
@@ -1117,10 +1245,12 @@ export function parseAndMergeBackupJson(
     searchTemplates: Array.from(templateMap.values()),
     appTemplates: Array.from(appTemplateMap.values()),
     telegramBots: Array.from(botMap.values()),
+    blockedFeedIds: Array.from(blockedSet),
     addedTracked,
     addedRepos,
     addedTemplates,
     addedAppTemplates,
     addedBots,
+    addedBlockedFeedIds,
   };
 }

@@ -33,6 +33,31 @@ export function normalizeAppKey(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, '');
 }
 
+export function getFeedItemBlockKey(item: FeedItem): string {
+  if (item.kind === 'github' && item.repoName?.trim()) {
+    return `gh:${item.repoName.trim().toLowerCase()}`;
+  }
+  if (item.kind === 'repoApp' && item.repoApp?.bundleIdentifier?.trim()) {
+    return `bundle:${item.repoApp.bundleIdentifier.trim().toLowerCase()}`;
+  }
+  return `name:${normalizeAppKey(item.name) || item.id.toLowerCase()}`;
+}
+
+export function getSheetBlockKey(
+  target:
+    | { kind: 'catalog'; repo?: string; name: string }
+    | { kind: 'tracked'; repo?: string; name: string }
+    | { kind: 'repoApp'; bundleIdentifier?: string; name: string }
+): string {
+  if ((target.kind === 'catalog' || target.kind === 'tracked') && target.repo?.trim()) {
+    return `gh:${target.repo.trim().toLowerCase()}`;
+  }
+  if (target.kind === 'repoApp' && target.bundleIdentifier?.trim()) {
+    return `bundle:${target.bundleIdentifier.trim().toLowerCase()}`;
+  }
+  return `name:${normalizeAppKey(target.name) || target.name.trim().toLowerCase()}`;
+}
+
 function getLatestAssetSize(app: AppEntry): number {
   if (!app.assets || app.assets.length === 0) {
     return 0;
