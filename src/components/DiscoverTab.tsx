@@ -2,20 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowDown,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Compass,
   HardDrive,
-  HelpCircle,
   Layers,
   Loader2,
+  MoreHorizontal,
   RefreshCw,
   RotateCcw,
-  Settings,
   ShieldCheck,
   Shuffle,
-  Sparkles,
   Star,
   Tag,
 } from 'lucide-react';
@@ -28,33 +24,26 @@ import type {
   GitHubSearchRepo,
   TrackedRepo,
 } from '../types/app';
-import { buildUnifiedFeed, getDailyDateSeed, shuffleWithSeed, sortFeedDailyActive } from '../lib/feed';
+import {
+  buildUnifiedFeed,
+  getDailyDateSeed,
+  shuffleWithSeed,
+  sortFeedDailyActive,
+} from '../lib/feed';
 import type { FeedItem } from '../lib/feed';
 import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { exploreGitHubIpaRepos, sniffGitHubRepo } from '../lib/github';
-import { hasNativeSettingsBridge, openNativeSettings } from '../lib/nativeBridge';
 import { usePullToRefresh } from '../lib/usePullToRefresh';
 import { ALL_OPEN_SOURCE_CHANNEL_IDS, OPEN_SOURCE_CHANNELS } from '../lib/storage';
 import type { OpenSourceChannelId } from '../lib/storage';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 
-const BASE_FILTER_OPTIONS = [
-  '最近更新',
-  '探索',
-  '全部',
-  'GitHub 精选',
-  '软件源应用',
-  '实测可用',
-  '按时间排序',
-  '热门高星',
-  '模拟器',
-  '实用工具',
-  '影音阅读',
-  '游戏移植',
-] as const;
+const PRIMARY_CATEGORIES = ['全部', '模拟器', '实用工具', '影音阅读', '游戏移植'] as const;
+type PrimaryCategory = (typeof PRIMARY_CATEGORIES)[number];
 
-type FilterOption = (typeof BASE_FILTER_OPTIONS)[number] | '我的软件源';
+type SourceFilter = 'all' | 'github' | 'repo' | 'custom';
+type SortMode = 'daily' | 'latest' | 'popular' | 'random';
 
 const COMPAT_WEIGHT: Record<CompatibilityStatus, number> = {
   verified: 0,
@@ -154,17 +143,6 @@ function UnifiedFeedCard({
   onClick: () => void;
 }) {
   const isGithub = item.kind === 'github';
-  const platforms =
-    isGithub && Array.isArray(item.platforms)
-      ? item.platforms.filter((p) => typeof p === 'string' && p.trim()).slice(0, 3)
-      : [];
-  const formats =
-    isGithub && item.catalogApp
-      ? Array.from(new Set(item.catalogApp.assets.map((asset) => asset.format.toUpperCase())))
-      : item.format
-        ? [item.format.toUpperCase()]
-        : ['IPA'];
-  const extraCount = item.extraSources.length;
 
   return (
     <button
@@ -180,13 +158,13 @@ function UnifiedFeedCard({
             <h3 className="truncate text-[16px] font-semibold tracking-tight text-slate-900 dark:text-zinc-50">
               {item.name}
             </h3>
-            {item.isDiscovered ? (
+            {!item.isDiscovered && item.compatibility ? (
+              <CompatBadge status={item.compatibility} compact />
+            ) : item.isDiscovered ? (
               <span className="inline-flex max-w-[44%] shrink-0 items-center gap-1 truncate rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-500/20 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/25">
                 <Compass className="h-2.5 w-2.5 shrink-0" />
                 <span className="truncate">{item.sourceLabel}</span>
               </span>
-            ) : isGithub && item.compatibility ? (
-              <CompatBadge status={item.compatibility} compact />
             ) : (
               <span
                 className={`inline-flex max-w-[44%] shrink-0 items-center gap-1 truncate rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${
@@ -205,31 +183,7 @@ function UnifiedFeedCard({
             {item.description || '暂无应用简介'}
           </p>
 
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {isGithub && !item.isDiscovered && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-500/15 dark:bg-blue-400/15 dark:text-blue-300 dark:ring-blue-400/20">
-                <Sparkles className="h-2.5 w-2.5" />
-                {item.sourceLabel}
-              </span>
-            )}
-
-            {extraCount > 0 && (
-              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700/70">
-                +{extraCount} 源
-              </span>
-            )}
-
-            {platforms.map((platform) => (
-              <span
-                key={platform}
-                className="rounded-md bg-slate-100/90 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200/80 dark:bg-zinc-800/90 dark:text-zinc-300 dark:ring-zinc-700/70"
-              >
-                {platform}
-              </span>
-            ))}
-          </div>
-
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-slate-500 dark:text-zinc-400">
             <span className="inline-flex max-w-[140px] items-center gap-1 truncate rounded-full bg-slate-100 px-2 py-0.5 text-slate-700 dark:bg-zinc-800 dark:text-zinc-200">
               <Tag className="h-3 w-3 shrink-0 opacity-70" />
               <span className="truncate">{item.version || '未知版本'}</span>
@@ -251,15 +205,6 @@ function UnifiedFeedCard({
                 {formatBytes(item.size)}
               </span>
             ) : null}
-
-            {formats.map((format) => (
-              <span
-                key={format}
-                className="rounded-md bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-blue-600 dark:bg-blue-400/15 dark:text-blue-300"
-              >
-                {format}
-              </span>
-            ))}
           </div>
         </div>
       </div>
@@ -282,21 +227,19 @@ export function DiscoverTab({
   onSelectApp,
   onSelectRepoApp,
   onSelectTracked,
-  onOpenGuide,
   onOpenAppStoreSearch,
   onOpenRepos,
   enabledChannels = ALL_OPEN_SOURCE_CHANNEL_IDS,
   onResetChannels,
   onToast,
 }: DiscoverTabProps) {
-  const [activeFilter, setActiveFilter] = useState<FilterOption>('最近更新');
+  const [category, setCategory] = useState<PrimaryCategory>('全部');
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [sortMode, setSortMode] = useState<SortMode>('daily');
+  const [menuOpen, setMenuOpen] = useState(false);
   const [shuffleSeed, setShuffleSeed] = useState<number>(() => (Date.now() & 0xfffffff) || 1);
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
-
-  // 横向筛选栏滚动状态
-  const filterScrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
 
   // 本地懒加载与 GitHub 实时探索流状态
   const localSentinelRef = useRef<HTMLDivElement>(null);
@@ -310,67 +253,26 @@ export function DiscoverTab({
   const [exploreError, setExploreError] = useState<string | null>(null);
   const [sniffingRepo, setSniffingRepo] = useState<string | null>(null);
 
-  const updateScrollIndicators = useCallback(() => {
-    const el = filterScrollRef.current;
-    if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 2);
-    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
-  }, []);
-
-  useEffect(() => {
-    updateScrollIndicators();
-    const el = filterScrollRef.current;
-    if (!el) return;
-
-    const handleWheel = (event: WheelEvent) => {
-      if (el.scrollWidth <= el.clientWidth) return;
-      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-        event.preventDefault();
-        el.scrollLeft += event.deltaY;
-      }
-    };
-
-    el.addEventListener('wheel', handleWheel, { passive: false });
-    window.addEventListener('resize', updateScrollIndicators);
-
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(updateScrollIndicators);
-      observer.observe(el);
-    }
-
-    return () => {
-      el.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('resize', updateScrollIndicators);
-      observer?.disconnect();
-    };
-  }, [updateScrollIndicators]);
-
-  const scrollFiltersBy = (delta: number) => {
-    filterScrollRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
-  };
-
   const bumpShuffleSeed = useCallback(() => {
     setShuffleSeed((prev) => ((prev + 1) ^ Date.now()) >>> 0 || 1);
   }, []);
 
-  const handleFilterClick = useCallback(
-    (option: FilterOption) => {
-      if (option === '探索' && activeFilter === '探索') {
-        bumpShuffleSeed();
-        return;
-      }
-      setActiveFilter(option);
-    },
-    [activeFilter, bumpShuffleSeed]
-  );
+  const resetFilters = useCallback(() => {
+    setCategory('全部');
+    setSourceFilter('all');
+    setVerifiedOnly(false);
+    setSortMode('daily');
+  }, []);
+
+  const hasNonDefaultFilters =
+    category !== '全部' || sourceFilter !== 'all' || verifiedOnly || sortMode !== 'daily';
 
   const performDiscoverRefresh = useCallback(async () => {
-    if (activeFilter === '探索') {
+    if (sortMode === 'random') {
       bumpShuffleSeed();
     }
     await Promise.resolve(onRefresh());
-  }, [activeFilter, bumpShuffleSeed, onRefresh]);
+  }, [sortMode, bumpShuffleSeed, onRefresh]);
 
   const pull = usePullToRefresh({
     onRefresh: performDiscoverRefresh,
@@ -427,70 +329,46 @@ export function DiscoverTab({
     return set;
   }, [apps, discoveredApps]);
 
-  const filterOptions = useMemo<FilterOption[]>(() => {
-    if (customRepos.length === 0) {
-      return [...BASE_FILTER_OPTIONS];
-    }
-    return [
-      '最近更新',
-      '探索',
-      '我的软件源',
-      '全部',
-      'GitHub 精选',
-      '软件源应用',
-      '实测可用',
-      '按时间排序',
-      '热门高星',
-      '模拟器',
-      '实用工具',
-      '影音阅读',
-      '游戏移植',
-    ];
-  }, [customRepos.length]);
-
   useEffect(() => {
-    if (activeFilter === '我的软件源' && customRepos.length === 0) {
-      setActiveFilter('最近更新');
+    if (sourceFilter === 'custom' && customRepos.length === 0) {
+      setSourceFilter('all');
     }
-  }, [activeFilter, customRepos.length]);
+  }, [sourceFilter, customRepos.length]);
 
   const filteredItems = useMemo(() => {
-    switch (activeFilter) {
-      case '最近更新':
-        return sortFeedDailyActive(channelFilteredFeed, Date.now(), getDailyDateSeed(), refreshNonce);
-      case '探索':
-        return shuffleWithSeed(channelFilteredFeed, shuffleSeed);
-      case '我的软件源':
-        return channelFilteredFeed
-          .filter((item) => item.isCustomRepo)
-          .sort(compareByUpdated);
-      case '全部':
-      case '热门高星':
-        return [...channelFilteredFeed].sort(compareByWeightStarsUpdated);
-      case 'GitHub 精选':
-        return channelFilteredFeed
-          .filter((item) => item.kind === 'github' && !item.isDiscovered)
-          .sort(compareByWeightStarsUpdated);
-      case '软件源应用':
-        return channelFilteredFeed
-          .filter((item) => item.kind === 'repoApp')
-          .sort(compareByUpdated);
-      case '实测可用':
-        return channelFilteredFeed
-          .filter((item) => item.compatibility === 'verified')
-          .sort(compareByWeightStarsUpdated);
-      case '按时间排序':
-        return [...channelFilteredFeed].sort(compareByUpdated);
-      default:
-        return channelFilteredFeed
-          .filter((item) => item.category === activeFilter)
-          .sort(compareByWeightStarsUpdated);
+    let items = channelFilteredFeed;
+
+    if (category !== '全部') {
+      items = items.filter((item) => item.category === category);
     }
-  }, [channelFilteredFeed, activeFilter, shuffleSeed, refreshNonce]);
+
+    if (sourceFilter === 'github') {
+      items = items.filter((item) => item.kind === 'github' && !item.isDiscovered);
+    } else if (sourceFilter === 'repo') {
+      items = items.filter((item) => item.kind === 'repoApp');
+    } else if (sourceFilter === 'custom') {
+      items = items.filter((item) => item.isCustomRepo);
+    }
+
+    if (verifiedOnly) {
+      items = items.filter((item) => item.compatibility === 'verified');
+    }
+
+    switch (sortMode) {
+      case 'daily':
+        return sortFeedDailyActive(items, Date.now(), getDailyDateSeed(), refreshNonce);
+      case 'latest':
+        return [...items].sort(compareByUpdated);
+      case 'popular':
+        return [...items].sort(compareByWeightStarsUpdated);
+      case 'random':
+        return shuffleWithSeed(items, shuffleSeed);
+    }
+  }, [channelFilteredFeed, category, sourceFilter, verifiedOnly, sortMode, shuffleSeed, refreshNonce]);
 
   useEffect(() => {
     setVisibleCount(BATCH_SIZE);
-  }, [activeFilter, shuffleSeed]);
+  }, [category, sourceFilter, verifiedOnly, sortMode, shuffleSeed]);
 
   const displayedItems = useMemo(
     () => filteredItems.slice(0, visibleCount),
@@ -499,6 +377,8 @@ export function DiscoverTab({
 
   const hasMoreLocal = visibleCount < filteredItems.length;
   const localComplete = !loading && !error && !hasMoreLocal;
+  const showExploreStream =
+    localComplete && category === '全部' && sourceFilter === 'all' && !verifiedOnly;
 
   useEffect(() => {
     if (loading || error || !hasMoreLocal) return;
@@ -567,7 +447,7 @@ export function DiscoverTab({
 
   useEffect(() => {
     if (
-      !localComplete ||
+      !showExploreStream ||
       !exploreHasMore ||
       exploreRateLimited ||
       exploreLoading ||
@@ -591,7 +471,7 @@ export function DiscoverTab({
     observer.observe(node);
     return () => observer.disconnect();
   }, [
-    localComplete,
+    showExploreStream,
     exploreHasMore,
     exploreRateLimited,
     exploreLoading,
@@ -643,6 +523,8 @@ export function DiscoverTab({
       ? '松开立即刷新'
       : '下拉刷新';
 
+  const hasExtraMenu = Boolean(onOpenAppStoreSearch || onOpenRepos);
+
   return (
     <div
       className="flex flex-col"
@@ -674,28 +556,26 @@ export function DiscoverTab({
         )}
       </div>
 
-      <header className="px-4 pt-3 pb-2">
+      <header className="relative px-4 pt-3 pb-2">
         <div className="flex items-center justify-between gap-2">
-          <h1
-            data-header-brand="true"
-            className="flex shrink-0 items-center gap-2 text-[22px] font-bold leading-none tracking-tight text-slate-900 dark:text-zinc-50"
-          >
-            <img
-              src="./logo.svg"
-              alt="IPAFetch"
-              className="h-7 w-7 shrink-0 rounded-lg shadow-sm ring-1 ring-black/5 dark:ring-white/10 md:hidden"
-            />
-            <span className="whitespace-nowrap md:hidden">IPAFetch</span>
-            <span className="hidden whitespace-nowrap text-[24px] md:inline">开源直装</span>
-          </h1>
+          <div className="flex min-w-0 items-baseline gap-2.5">
+            <h1 className="whitespace-nowrap text-[24px] font-bold leading-none tracking-tight text-slate-900 dark:text-zinc-50">
+              发现
+            </h1>
+            {!loading && !error && (
+              <span className="truncate text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                {generatedAt ? `同步于 ${formatRelativeTime(generatedAt)}` : '同步中'}
+              </span>
+            )}
+          </div>
 
-          <div data-header-actions="true" className="flex shrink-0 items-center gap-1.5">
+          <div data-header-actions="true" className="relative flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={handleTriggerRefresh}
               disabled={refreshing}
               aria-label="刷新应用列表"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 disabled:opacity-70 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 disabled:opacity-70 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 text-blue-500 dark:text-blue-400 ${
@@ -704,152 +584,176 @@ export function DiscoverTab({
               />
             </button>
 
-            <button
-              type="button"
-              onClick={onOpenGuide}
-              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white px-2.5 text-[11px] font-medium text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 md:hidden"
-            >
-              <HelpCircle className="h-3.5 w-3.5 shrink-0 text-blue-500 dark:text-blue-400" />
-              <span className="min-[360px]:hidden">指南</span>
-              <span className="hidden min-[360px]:inline">使用指南</span>
-            </button>
+            {hasExtraMenu && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((prev) => !prev)}
+                  aria-label="更多发现入口"
+                  aria-expanded={menuOpen}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </button>
 
-            {hasNativeSettingsBridge() && (
-              <button
-                type="button"
-                onClick={() => openNativeSettings()}
-                aria-label="外壳设置"
-                title="外壳设置"
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 md:hidden"
-              >
-                <Settings className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
-              </button>
+                {menuOpen && (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="fixed inset-0 z-30"
+                      onClick={() => setMenuOpen(false)}
+                    />
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-10 z-40 w-44 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 py-1.5 shadow-xl backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/95"
+                    >
+                      {onOpenAppStoreSearch && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            onOpenAppStoreSearch();
+                          }}
+                          className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        >
+                          <span>检索商业目录</span>
+                        </button>
+                      )}
+                      {onOpenRepos && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            onOpenRepos();
+                          }}
+                          className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        >
+                          <span>导入外部源</span>
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )}
+              </>
             )}
           </div>
         </div>
-
-        <p
-          data-header-subtitle="true"
-          className="mt-1.5 w-full truncate text-xs font-medium text-slate-500 dark:text-zinc-400"
-        >
-          去中心化 IPA 追踪与软件源聚合
-        </p>
       </header>
 
-      <div className="relative">
+      {/* 第一层：固定主分类分段控件 */}
+      <div className="px-4 pt-1 pb-2">
         <div
-          ref={filterScrollRef}
-          onScroll={updateScrollIndicators}
-          className="no-scrollbar flex gap-2 overflow-x-auto scroll-smooth px-4 py-2.5"
+          role="tablist"
+          aria-label="应用分类"
+          className="grid grid-cols-5 gap-1 rounded-2xl bg-slate-200/70 p-1 dark:bg-zinc-900"
         >
-          {filterOptions.map((option) => {
-            const active = option === activeFilter;
+          {PRIMARY_CATEGORIES.map((cat) => {
+            const active = category === cat;
             return (
               <button
-                key={option}
+                key={cat}
                 type="button"
-                onClick={() => handleFilterClick(option)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+                role="tab"
+                aria-selected={active}
+                onClick={() => setCategory(cat)}
+                className={`whitespace-nowrap rounded-xl px-0.5 py-1.5 text-center text-[11px] font-semibold transition active:scale-[0.97] min-[390px]:px-1 min-[390px]:text-xs ${
                   active
-                    ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20 dark:bg-blue-500 dark:text-white'
-                    : 'bg-white text-slate-600 ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800'
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-50'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100'
                 }`}
               >
-                {option}
+                {cat}
               </button>
             );
           })}
         </div>
-
-        {canScrollLeft && (
-          <>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-50 via-slate-50/85 to-transparent dark:from-[#09090B] dark:via-[#09090B]/85"
-            />
-            <button
-              type="button"
-              onClick={() => scrollFiltersBy(-180)}
-              aria-label="向左滚动筛选栏"
-              className="hidden sm:flex absolute left-1.5 top-1/2 h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-sm ring-1 ring-slate-200/80 backdrop-blur transition hover:bg-white hover:text-slate-900 active:scale-95 dark:bg-zinc-900/95 dark:text-zinc-300 dark:ring-zinc-700 dark:hover:text-zinc-50"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-          </>
-        )}
-
-        {canScrollRight && (
-          <>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-50 via-slate-50/85 to-transparent dark:from-[#09090B] dark:via-[#09090B]/85"
-            />
-            <button
-              type="button"
-              onClick={() => scrollFiltersBy(180)}
-              aria-label="向右滚动筛选栏"
-              className="hidden sm:flex absolute right-1.5 top-1/2 h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-sm ring-1 ring-slate-200/80 backdrop-blur transition hover:bg-white hover:text-slate-900 active:scale-95 dark:bg-zinc-900/95 dark:text-zinc-300 dark:ring-zinc-700 dark:hover:text-zinc-50"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </>
-        )}
       </div>
 
-      {!loading && !error && (
-        <div className="px-4 pb-2">
-          {activeFilter === '探索' ? (
-            <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-100/80 px-3 py-2 text-[11px] font-medium text-slate-600 dark:bg-zinc-900/80 dark:text-zinc-300">
-              <span>{generatedAt ? `同步于 ${formatRelativeTime(generatedAt)}` : '开源探索流'}</span>
+      {/* 第二层：单行组合筛选与排序栏 */}
+      <div className="px-4 pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1.5">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <select
+              aria-label="来源筛选"
+              value={sourceFilter}
+              onChange={(e) => setSourceFilter(e.target.value as SourceFilter)}
+              className="h-8 max-w-[108px] shrink-0 rounded-full border-0 bg-white px-2 text-[11px] font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 min-[390px]:max-w-[124px] min-[390px]:px-2.5"
+            >
+              <option value="all">全部来源</option>
+              <option value="github">GitHub 精选</option>
+              <option value="repo">软件源应用</option>
+              {customRepos.length > 0 && <option value="custom">我的软件源</option>}
+            </select>
+
+            <button
+              type="button"
+              aria-pressed={verifiedOnly}
+              onClick={() => setVerifiedOnly((prev) => !prev)}
+              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-2.5 text-[11px] font-semibold transition active:scale-95 ${
+                verifiedOnly
+                  ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20 dark:bg-blue-500'
+                  : 'bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 hover:bg-slate-100 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800'
+              }`}
+            >
+              实测可用
+            </button>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {sortMode === 'random' && (
               <button
                 type="button"
                 onClick={bumpShuffleSeed}
-                className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-blue-50 active:scale-95 dark:bg-zinc-800 dark:text-blue-400 dark:ring-zinc-700 dark:hover:bg-zinc-700"
+                aria-label="换一批"
+                className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white px-2.5 text-[11px] font-semibold text-blue-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-blue-50 active:scale-95 dark:bg-zinc-900 dark:text-blue-400 dark:ring-zinc-800 dark:hover:bg-zinc-800"
               >
-                <Shuffle className="h-3 w-3" />
-                <span>刷新列表</span>
+                <Shuffle className="h-3 w-3 shrink-0" />
+                <span className="hidden min-[390px]:inline">换一批</span>
               </button>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
-              <div className="flex flex-wrap items-center gap-2">
-                <span>
-                  {generatedAt ? `同步于 ${formatRelativeTime(generatedAt)}` : '同步中'}
-                </span>
-                {isPartialChannels && (
-                  <button
-                    type="button"
-                    onClick={onResetChannels}
-                    className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
-                  >
-                    已筛选频道 · 恢复全选
-                  </button>
-                )}
-              </div>
-              <div className="flex items-center gap-3">
-                {onOpenAppStoreSearch && (
-                  <button
-                    type="button"
-                    onClick={onOpenAppStoreSearch}
-                    className="text-[11px] font-medium text-slate-500 underline decoration-slate-300 underline-offset-2 transition hover:text-slate-800 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-200"
-                  >
-                    检索商业目录
-                  </button>
-                )}
-                {onOpenRepos && (
-                  <button
-                    type="button"
-                    onClick={onOpenRepos}
-                    className="text-[11px] font-medium text-slate-500 underline decoration-slate-300 underline-offset-2 transition hover:text-slate-800 dark:text-zinc-400 dark:decoration-zinc-700 dark:hover:text-zinc-200"
-                  >
-                    导入外部源
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
+            )}
+
+            <select
+              aria-label="排序方式"
+              value={sortMode}
+              onChange={(e) => setSortMode(e.target.value as SortMode)}
+              className="h-8 shrink-0 rounded-full border-0 bg-white px-2 text-[11px] font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 min-[390px]:px-2.5"
+            >
+              <option value="daily">每日活跃</option>
+              <option value="latest">最新发布</option>
+              <option value="popular">热门高星</option>
+              <option value="random">随机探索</option>
+            </select>
+          </div>
         </div>
-      )}
+
+        {(isPartialChannels || hasNonDefaultFilters) && !loading && !error && (
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-0.5 text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+            <div className="flex flex-wrap items-center gap-2">
+              {isPartialChannels && (
+                <button
+                  type="button"
+                  onClick={onResetChannels}
+                  className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                >
+                  已筛选频道 · 恢复全选
+                </button>
+              )}
+              <span>共 {filteredItems.length} 款</span>
+            </div>
+            {hasNonDefaultFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-[11px] font-semibold text-blue-600 transition hover:underline dark:text-blue-400"
+              >
+                重置筛选
+              </button>
+            )}
+          </div>
+        )}
+      </div>
 
       <section className="grid grid-cols-1 gap-3.5 px-4 pt-1 pb-4 md:grid-cols-2 xl:grid-cols-3">
         {loading ? (
@@ -884,15 +788,15 @@ export function DiscoverTab({
         ) : filteredItems.length === 0 ? (
           <div className="col-span-full rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
             <p className="text-sm font-medium text-slate-600 dark:text-zinc-300">
-              当前分类暂无收录应用
+              当前筛选条件下暂无匹配应用
             </p>
-            {activeFilter !== '最近更新' && (
+            {hasNonDefaultFilters && (
               <button
                 type="button"
-                onClick={() => setActiveFilter('最近更新')}
+                onClick={resetFilters}
                 className="mt-3 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
               >
-                返回最近更新
+                清空筛选
               </button>
             )}
           </div>
@@ -923,7 +827,7 @@ export function DiscoverTab({
         )}
       </section>
 
-      {localComplete && (
+      {showExploreStream && (
         <section className="space-y-3 px-4 pt-2 pb-4">
           <div className="flex items-center gap-2 pt-1">
             <div className="h-px flex-1 bg-slate-200/80 dark:bg-zinc-800" />

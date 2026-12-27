@@ -77,7 +77,7 @@ import { ImportConfirmModal } from './components/ImportConfirmModal';
 import { OnboardingModal } from './components/OnboardingModal';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<TabId>('discover');
+  const [activeTab, setActiveTab] = useState<TabId>('tracker');
   const [apps, setApps] = useState<AppEntry[]>([]);
   const [discoveredApps, setDiscoveredApps] = useState<AppEntry[]>([]);
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
@@ -1521,8 +1521,8 @@ export function App() {
       if (reposBackHandlerRef.current && reposBackHandlerRef.current()) {
         return true;
       }
-      if (s.activeTab !== 'discover') {
-        setActiveTab('discover');
+      if (s.activeTab !== 'tracker') {
+        setActiveTab('tracker');
         return true;
       }
       return false;
@@ -1538,7 +1538,7 @@ export function App() {
 
   // 纯浏览器 / PWA 环境下使用轻量 history 哨兵兼容系统返回键
   const hasAnyLayer = Boolean(
-    pendingImport || onboardingOpen || guideOpen || sheetItem || activeTab !== 'discover'
+    pendingImport || onboardingOpen || guideOpen || sheetItem || activeTab !== 'tracker'
   );
   const pushedHistoryRef = useRef(false);
 
@@ -1569,7 +1569,7 @@ export function App() {
             backStateRef.current.onboardingOpen ||
             backStateRef.current.guideOpen ||
             backStateRef.current.sheetItem ||
-            backStateRef.current.activeTab !== 'discover'
+            backStateRef.current.activeTab !== 'tracker'
         );
         if (stillLayered) {
           try {
@@ -1730,6 +1730,10 @@ export function App() {
             onSelectTracked={handleSelectTracked}
             onExportBackup={handleExportBackup}
             onImportBackup={handleImportBackup}
+            onOpenGuide={() => setGuideOpen(true)}
+            hasNativeSettings={hasNativeSettingsBridge()}
+            onOpenNativeSettings={() => openNativeSettings()}
+            onOpenDiscover={() => setActiveTab('discover')}
             onToast={showToast}
             backHandlerRef={trackerBackHandlerRef}
           />

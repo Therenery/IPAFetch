@@ -10,6 +10,7 @@ services:
       - HOST=0.0.0.0
       - DIST_DIR=/app/dist
       - DATA_DIR=/app/data-cache
+      - SYNC_INTERVAL_HOURS=${SYNC_INTERVAL_HOURS:-6}
     ports:
       - "127.0.0.1:8080:8080"
     volumes:

@@ -86,11 +86,11 @@ export function loadConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
     rateLimitMax: parseInteger(process.env.RATE_LIMIT_MAX, 60, 1),
     rateLimitWindowMs: parseInteger(process.env.RATE_LIMIT_WINDOW_MS, 60000, 1000),
     trustProxy: parseBoolean(process.env.TRUST_PROXY, true),
-    syncIntervalHours: parseNumber(process.env.SYNC_INTERVAL_HOURS, 0, 0),
+    syncIntervalHours: parseNumber(process.env.SYNC_INTERVAL_HOURS, 6, 0),
     indexSourceBase: (process.env.INDEX_SOURCE_BASE || DEFAULT_INDEX_SOURCE_BASE)
       .trim()
       .replace(/\/+$/, ''),
-    version: '0.6.1',
+    version: '0.6.3',
   };
 
   return {

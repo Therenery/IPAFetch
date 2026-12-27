@@ -17,10 +17,10 @@ interface TabItem {
 }
 
 const TABS: TabItem[] = [
-  { id: 'discover', label: '发现', icon: Compass },
-  { id: 'search', label: '搜索', icon: Search },
-  { id: 'repos', label: '软件源', icon: Layers },
   { id: 'tracker', label: '追踪', icon: BookmarkCheck },
+  { id: 'discover', label: '发现', icon: Compass },
+  { id: 'repos', label: '软件源', icon: Layers },
+  { id: 'search', label: '搜索', icon: Search },
 ];
 
 interface TabBarProps {

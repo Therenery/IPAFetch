@@ -49,3 +49,7 @@ node scripts/generate_self_source.mjs
 - 仅索引与处理未加密明文 `.ipa` 与 `.tipa` 安装包直链，不托管任何商业安装包文件。
 - 内置目录与宣传站仅包含公开合规的开源项目，不预置任何商业砸壳源、盗版源或网络代理工具。
 - 第三方软件源、配置包口令与外部检索模板由用户按需主动导入并本地持久化。
+
+## 开源协议 / License
+
+本项目基于 **GNU General Public License v3.0** 协议开源，完整条款详见 [LICENSE](./LICENSE)。

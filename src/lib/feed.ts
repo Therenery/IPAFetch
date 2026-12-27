@@ -270,9 +270,9 @@ export function sortFeedDailyActive(
   const scored = items.map((item) => {
     const tier = getActivityTier(item, nowMs);
     const rotHash = hashString(`${item.id}:${dateSeed}${nonceSuffix}`) / 4294967296;
-    const curatedBonus = item.kind === 'github' && !item.isDiscovered ? 0.14 : 0;
-    const verifiedBonus = item.compatibility === 'verified' ? 0.08 : 0;
-    const starBonus = item.stars > 0 ? Math.min(0.18, Math.log10(item.stars + 1) * 0.035) : 0;
+    const curatedBonus = item.kind === 'github' && !item.isDiscovered ? 0.08 : 0;
+    const verifiedBonus = item.compatibility === 'verified' ? 0.05 : 0;
+    const starBonus = item.stars > 0 ? Math.min(0.10, Math.log10(item.stars + 1) * 0.02) : 0;
     return {
       item,
       tier,
