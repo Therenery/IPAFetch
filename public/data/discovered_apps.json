@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T11:43:11.481342Z",
-  "totalCount": 375,
+  "generatedAt": "2026-12-28T04:53:40.124550Z",
+  "totalCount": 379,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -12771,6 +12771,40 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-981773252-tesla-root-ios-live-camera-ipa",
+      "name": "tesla-root-ios-live-camera-ipa",
+      "repo": "981773252/tesla-root-ios-live-camera-ipa",
+      "repoUrl": "https://github.com/981773252/tesla-root-ios-live-camera-ipa",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "实用工具",
+        "开源"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "特斯拉root-手机iPhone的iOS开启远程实时摄像头功能栏，安装包ipa",
+      "stars": 8,
+      "iconUrl": "https://avatars.githubusercontent.com/u/216891565?v=4",
+      "version": "v5",
+      "releaseName": "特斯拉root-手机iPhone的iOS开启远程实时摄像头功能栏，安装包ipa",
+      "publishedAt": "2026-12-27T23:17:15Z",
+      "releaseUrl": "https://github.com/981773252/tesla-root-ios-live-camera-ipa/releases/tag/v5",
+      "releaseNotes": "## 安装顺序（必读）\n\n🚨 **先在车机上刷入 [tesla-cn-live-camera-mod](https://github.com/981773252/tesla-cn-live-camera-mod)，再签名安装本 IPA。**\n\n1. **车机（第 0 步）**：车机 root shell 执行 `sh /tmp/car/apply_all.sh`，开启哨兵模式与「通过手机应用程序查看摄像头」。车机重启后需重刷。\n2. **iPhone（第 1 步）**：用轻松签导入 `Tesla-4.63.5-LiveCam-v5.ipa` → 「添加注入 → Dylib 文件」选 `TeslaKeychainFix.dylib` → 重新签名 → 卸载旧包 → 安装，登录原来的中国区账号。\n\n详细操作步骤、图解、安装签名教程与排错见 [README.md](https://github.com/981773252/tesla-root-ios-live-camera-ipa#readme)。\n\n---\n\nTesla App iOS 4.63.5 中国区实时摄像头入口 + 钥匙串修复注...",
+      "assets": [
+        {
+          "name": "Tesla-4.63.5-LiveCam-v5.ipa",
+          "downloadUrl": "https://github.com/981773252/tesla-root-ios-live-camera-ipa/releases/download/v5/Tesla-4.63.5-LiveCam-v5.ipa",
+          "size": 680916098,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-skyblue997-xplus-ios",
       "name": "XPlus-iOS",
       "repo": "SkyBlue997/XPlus-iOS",
@@ -14224,6 +14258,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-tony-wang1992-hasslekamios",
+      "name": "HassleKamIOS",
+      "repo": "tony-wang1992/HassleKamIOS",
+      "repoUrl": "https://github.com/tony-wang1992/HassleKamIOS",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "camera",
+        "hasselblad",
+        "ios",
+        "ipa",
+        "lut",
+        "metal"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Hassle Kam. 8.0 Noel CN iOS 原生重构版：XPAN 65:24 / X2D II 双机身、LUNA.4I AI HDR、LUNA.FR 构图助手、19 款胶片色彩、3D LUT、11 款官方图标、10 款相框与 6 款 WidgetKit 桌面小部件",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/85210244?v=4",
+      "version": "v8.0-noel-cn",
+      "releaseName": "Hassle Kam. 8.0 Noel CN for iOS (v8.0 Build 76)",
+      "publishedAt": "2026-12-21T03:44:38Z",
+      "releaseUrl": "https://github.com/tony-wang1992/HassleKamIOS/releases/tag/v8.0-noel-cn",
+      "releaseNotes": "## Hassle Kam. 8.0 Noel CN · iOS 原生版（v8.0 Build 76）\n\n基于开源安卓项目 [Bai-2008/Hassle-Kam-CN](https://github.com/Bai-2008/Hassle-Kam-CN)（原作者 Yume. System / Đỗ Đạt）完整重构的 **iOS 16+ 原生 SwiftUI + AVFoundation + Core Image + Metal + Vision + WidgetKit** 双目标专业相机应用，零第三方依赖。\n\n### 在线预览与校验\n- **在线交互网页预览**：https://tony-wang1992.github.io/HassleKamIOS/\n- **安装包**：`HassleKamIOS-8.0-Noel-CN.ipa`（`20.55 MB` / `21,550,047` bytes，未签名 ARM64）\n- **Bundle ID**：主程序 `com.hasslekam.ios` · 小部件 `com.hasslekam.ios.widgets`\n- **SHA-...",
+      "assets": [
+        {
+          "name": "HassleKamIOS-8.0-Noel-CN.ipa",
+          "downloadUrl": "https://github.com/tony-wang1992/HassleKamIOS/releases/download/v8.0-noel-cn/HassleKamIOS-8.0-Noel-CN.ipa",
+          "size": 21550047,
+          "contentType": "application/x-itunes-ipa",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-dudt-hongguofree",
       "name": "HongGuoFree",
       "repo": "dudt/HongGuoFree",
@@ -14251,6 +14323,43 @@
           "name": "HongGuoFree-1.0.0-36-unsigned.ipa",
           "downloadUrl": "https://github.com/dudt/HongGuoFree/releases/download/v1.0.0-build36/HongGuoFree-1.0.0-36-unsigned.ipa",
           "size": 1012829,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-sushuheng-ipa-apps",
+      "name": "ipa-apps",
+      "repo": "SuShuheng/ipa-apps",
+      "repoUrl": "https://github.com/SuShuheng/ipa-apps",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "ios",
+        "ipa",
+        "ipados",
+        "sideloading",
+        "sidestore"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "shmarket · SuShuheng 分享的 Apple 应用与 SideStore 软件源",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/183356049?v=4",
+      "version": "shuheng-chat-0.1.6",
+      "releaseName": "书蘅 Chat 0.1.6",
+      "publishedAt": "2026-12-08T11:26:00Z",
+      "releaseUrl": "https://github.com/SuShuheng/ipa-apps/releases/tag/shuheng-chat-0.1.6",
+      "releaseNotes": "0.1.6（Build 7）。Magpie 支持 Join 登录和本身的智能搜索；协议可编辑，修改 Base URL 沿用 Key。逐模型配置图像能力、effort 和上下文，并支持第三方视觉模型的图片与 PDF。DeepSeek Flash 搜索费用单独列出。iOS / iPadOS 17.0 起，IPA 未签名。",
+      "assets": [
+        {
+          "name": "ShuHengChat-0.1.6.ipa",
+          "downloadUrl": "https://github.com/SuShuheng/ipa-apps/releases/download/shuheng-chat-0.1.6/ShuHengChat-0.1.6.ipa",
+          "size": 6623689,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -14443,6 +14552,44 @@
           "name": "polaris-v0.4.3-unsigned.ipa",
           "downloadUrl": "https://github.com/capbeard/polaris/releases/download/ipa-v0.4.3/polaris-v0.4.3-unsigned.ipa",
           "size": 2214660,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-zwsn-signa",
+      "name": "Signa",
+      "repo": "zwsn/Signa",
+      "repoUrl": "https://github.com/zwsn/Signa",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "altstore",
+        "arabic",
+        "cloudflare-workers",
+        "ios",
+        "ios-sideloading",
+        "ipa"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Open-source on-device iOS IPA signer (iOS 17+) built with SwiftUI & zsign — local zero-upload OTA install without backloop.dev, AltStore v2 sources, EN/ZH/AR RTL.",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/42889307?v=4",
+      "version": "v0.6.0",
+      "releaseName": "v0.6.0",
+      "publishedAt": "2026-12-27T09:35:58Z",
+      "releaseUrl": "https://github.com/zwsn/Signa/releases/tag/v0.6.0",
+      "releaseNotes": "## What's New\n- **Granular signing progress & motion:** On-device `zsign` now reports real progress across nested binaries, resource hashing, and main binary signing (`48% → 73%`), paired with full-phase B2 arc sheen and active-step ripple motion (respecting Reduce Motion and Low Power Mode).\n- **Local loopback Home Screen placeholder icon:** Serves a local `/icon.png` over loopback for OTA install manifests so large IPAs display the real app icon on the iOS Home Screen during installation (with...",
+      "assets": [
+        {
+          "name": "Signa-0.6.0.ipa",
+          "downloadUrl": "https://github.com/zwsn/Signa/releases/download/v0.6.0/Signa-0.6.0.ipa",
+          "size": 27021641,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
