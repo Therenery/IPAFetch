@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T04:53:40.124550Z",
-  "totalCount": 379,
+  "generatedAt": "2026-12-29T06:00:25.350667Z",
+  "totalCount": 388,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -2531,6 +2531,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-whitebr1ck-myplayergo",
+      "name": "MyPlayerGO",
+      "repo": "WhiteBr1ck/MyPlayerGO",
+      "repoUrl": "https://github.com/WhiteBr1ck/MyPlayerGO",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "bangumi",
+        "bluray",
+        "dolby-vision",
+        "emby",
+        "hdr",
+        "ios"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "开箱即用的播放器与海报墙媒体库，支持 Windows、macOS、Linux 与 iOS。SMB / WebDAV / NFS / SFTP / FTP / Jellyfin / Emby / Plex / 飞牛影视，双层杜比、蓝光原盘菜单、HDR 映射。Media player & poster-wall library built on mpv: Dolby Vision FEL, Blu-ray menus, HDR tone mapping.",
+      "stars": 375,
+      "iconUrl": "https://avatars.githubusercontent.com/u/187858878?v=4",
+      "version": "v0.2.2",
+      "releaseName": "v0.2.2",
+      "publishedAt": "2026-12-27T13:57:18Z",
+      "releaseUrl": "https://github.com/WhiteBr1ck/MyPlayerGO/releases/tag/v0.2.2",
+      "releaseNotes": "## 新功能\n- **插件** 可从文件安装第三方插件：着色器、HDR 预设、主题配色，附开发文档\n- **XeSS 插帧** 新扩展，把帧率补到 2 倍，多数显卡可用（Windows）\n- **字幕** 记住在播放器里选的字幕，剧集整部通用，选「关闭」也会记住\n- **Emby / Jellyfin** 一个服务器可填多个地址，在服务器页面切换，并显示各自的响应时间\n- **音乐** 可在播放器和文件夹里给歌曲点红心，在收藏页查看和播放\n\n## 改进与修复\n- **迅雷 / PikPak** 登录需要验证时，直接弹出窗口完成\n- **播放** 修复部分电脑缺少 vulkan-1.dll，打不开任何视频（Windows）\n- **NVIDIA AI 插帧** 修复过曝的白色画面闪烁（扩展 1.1）\n- **Emby / Jellyfin** 修复暂停后服务器偶尔仍显示正在播放\n- **Linux** 修复 Ubuntu 22.04 上关闭影片时偶尔闪退\n- **稳定性** 修复一处可能让窗口卡住的问题；窗口无响应时会在数据文件夹留下 hang.log，方便排查\n\n---\n\n## Fea...",
+      "assets": [
+        {
+          "name": "MyPlayerGO-0.2.2-ios-arm64-unsigned.ipa",
+          "downloadUrl": "https://github.com/WhiteBr1ck/MyPlayerGO/releases/download/v0.2.2/MyPlayerGO-0.2.2-ios-arm64-unsigned.ipa",
+          "size": 34090693,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-sunweike-visionmpv",
       "name": "VisionMPV",
       "repo": "sunweike/VisionMPV",
@@ -4527,6 +4565,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-mixsad-airbridge",
+      "name": "AirBridge",
+      "repo": "mixsad/AirBridge",
+      "repoUrl": "https://github.com/mixsad/AirBridge",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android",
+        "android-receiver",
+        "call-forwarding",
+        "desktop-app",
+        "electron",
+        "file-transfer"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "备用机的一站式解决方案：把安卓备用机的短信、验证码、App 通知和未接来电实时转发到 iPhone、另一台安卓、电脑端（macOS / Windows）；同时提供可选的 iOS 侧载客户端 AirBridge iOS（iPhone 可当发送端或接收端）。最低支持 Android 5.0；支持 AES-256-GCM 加密推送、扫码配对、双通道转发、局域网传文件与跨设备快投、应用内更新，无需 Root。",
+      "stars": 132,
+      "iconUrl": "https://avatars.githubusercontent.com/u/41942771?v=4",
+      "version": "v0.15.23",
+      "releaseName": "AirBridge v0.15.23",
+      "publishedAt": "2026-12-28T08:27:39Z",
+      "releaseUrl": "https://github.com/mixsad/AirBridge/releases/tag/v0.15.23",
+      "releaseNotes": "### 本次更新\n\n- 跨设备快投：在「传输」页扫码绑定电脑后，同一 Wi-Fi 下电脑拖入的文件会自动保存到手机。\n- 从相册、文件管理等应用把文件或文字分享到 AirBridge，可快投给已绑定的电脑。\n- 深色 / 浅色切换加入柔和过渡动画，界面颜色平滑渐变。\n- 浏览器传输页换成粒子界面；电脑端同步到 0.15.23，新增粒子界面与跨设备快投。\n- 0.15.14 及更早版本请用浏览器打开下方地址，下载新版覆盖安装\n- https://airbridge.traesite.cn\n\n### 新增\n\n- 电脑端全新粒子界面：左侧「智能体」用一组连续信号波呈现实时状态，监听、接收、发送与重连各有不同形态和节奏；窗口改为顶部导航，右上角可一键切换深浅色。\n- 跨设备快投（电脑端 + 安卓）：电脑端「传输 → 主力机快投」出示二维码，手机「传输 → 跨设备快投」扫码绑定后，电脑上拖入的文件会直接保存到手机，同一 Wi-Fi 内自动接收，可随时暂停或解除绑定；手机扫码绑定电脑后自动保存电脑投来的文件并显示进度，收到的文件点一下就能打开。\n- 安卓系统分享支持快投：在相册、文件管理等任意应用...",
+      "assets": [
+        {
+          "name": "AirBridge-iOS-0.4.13-unsigned.ipa",
+          "downloadUrl": "https://github.com/mixsad/AirBridge/releases/download/v0.15.23/AirBridge-iOS-0.4.13-unsigned.ipa",
+          "size": 3804072,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-moezakura-mux-pod",
       "name": "mux-pod",
       "repo": "moezakura/mux-pod",
@@ -4628,6 +4704,51 @@
           "size": 96650,
           "contentType": "application/zip",
           "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-gorlev-stremio-altstore",
+      "name": "stremio-altstore",
+      "repo": "gorlev/stremio-altstore",
+      "repoUrl": "https://github.com/gorlev/stremio-altstore",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "altstore",
+        "altstore-source",
+        "ios",
+        "ipa",
+        "sideloading",
+        "sidestore"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Unofficial AltStore-format source collection for Stremio iOS and tvOS",
+      "stars": 123,
+      "iconUrl": "https://avatars.githubusercontent.com/u/54553199?v=4",
+      "version": "v2.1.5b30",
+      "releaseName": "Stremio 2.1.5 (build 30)",
+      "publishedAt": "2026-12-25T22:26:39Z",
+      "releaseUrl": "https://github.com/gorlev/stremio-altstore/releases/tag/v2.1.5b30",
+      "releaseNotes": "Mirror of Stremio **2.1.5** (build 30), published 2026-12-25.\n\nThis is an **unofficial mirror**. The IPAs here are the unmodified files Stremio publishes on `dl.strem.io`, byte for byte — this repo does not build, repackage or re-sign anything. Stremio holds all rights to the app; if you represent them and want a build removed, open an issue and it will be.\n\n### Files\n\n| Platform | File | Size | Minimum OS |\n| --- | --- | --- | --- |\n| iOS | `stremio_iOS.ipa` | 91.3 MB | 15.0 |\n| tvOS | `stremio...",
+      "assets": [
+        {
+          "name": "stremio_iOS.ipa",
+          "downloadUrl": "https://github.com/gorlev/stremio-altstore/releases/download/v2.1.5b30/stremio_iOS.ipa",
+          "size": 91333907,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "stremio_tvOS.ipa",
+          "downloadUrl": "https://github.com/gorlev/stremio-altstore/releases/download/v2.1.5b30/stremio_tvOS.ipa",
+          "size": 81365447,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
         }
       ],
       "fetchStatus": "ok"
@@ -10025,6 +10146,40 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-turkarsivcies-baklavastore",
+      "name": "BaklavaStore",
+      "repo": "TurkArsivciES/BaklavaStore",
+      "repoUrl": "https://github.com/TurkArsivciES/BaklavaStore",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "实用工具",
+        "开源"
+      ],
+      "platforms": [
+        "TrollStore"
+      ],
+      "description": "App Store uygulamalarının eski sürümlerini indiren TrollStore uygulaması. Nyxian ile cihazda derlenir. (MuffinStore tabanlı)",
+      "stars": 21,
+      "iconUrl": "https://avatars.githubusercontent.com/u/286479830?v=4",
+      "version": "1.6",
+      "releaseName": "BaklavaStore v1.6 🥮",
+      "publishedAt": "2026-12-27T17:27:07Z",
+      "releaseUrl": "https://github.com/TurkArsivciES/BaklavaStore/releases/tag/1.6",
+      "releaseNotes": "# BaklavaStore 1.6\n\nApp Store uygulamalarının eski sürümlerini doğrudan Apple'dan indirip kuran, TrollStore ve jailbreak için iOS uygulaması. Bu sürüm büyük bir güncelleme: kurulum yöntemleri, ayrıntılı sürüm bilgisi, uygulama sayfası ve **tam Endonezce çeviri**.\n\n## 🆕 1.6'te yeni\n\n- **Üç kurulum yöntemi:** App Store, installd ve **AppSync Unified** — her uygulama için seçebilirsin, varsayılanı Ayarlar'dan belirle.\n- **Info.plist düzenleme:** Minimum iOS, cihaz ailesi, gerekli özellikler ve ana...",
+      "assets": [
+        {
+          "name": "BaklavaStore.tipa",
+          "downloadUrl": "https://github.com/TurkArsivciES/BaklavaStore/releases/download/1.6/BaklavaStore.tipa",
+          "size": 759280,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-nquangdungg-livecontainer-extended",
       "name": "LiveContainer-Extended",
       "repo": "nquangdungg/LiveContainer-Extended",
@@ -11577,6 +11732,40 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-nyushagn12-hvrizxn",
+      "name": "Hvrizxn",
+      "repo": "nyushagn12/Hvrizxn",
+      "repoUrl": "https://github.com/nyushagn12/Hvrizxn",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "模拟器",
+        "开源"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Meet Hvrizxn: a semi-jailbreak, trying to maximize as much as possible. NOT a full jailbreak; a semi-jailbreak taken seriously. Based on the Terminus exploit by 0xjohnny, @ecc521, forcequit, htrowii, weezerOSINT, and contributors. Tested on iPhone 13 Pro iOS 27.0.1; Terminus supports 27.0.1-27.2.1. Download the .ipa in releases.",
+      "stars": 11,
+      "iconUrl": "https://avatars.githubusercontent.com/u/140623810?v=4",
+      "version": "hvrizxn-1",
+      "releaseName": "Hvrizxn 1 Pre-Release Q4 2026",
+      "publishedAt": "2026-12-27T01:32:39Z",
+      "releaseUrl": "https://github.com/nyushagn12/Hvrizxn/releases/tag/hvrizxn-1",
+      "releaseNotes": "This Hvrizxn version introduces many major improvements.",
+      "assets": [
+        {
+          "name": "hvrizxn-version-1.ipa",
+          "downloadUrl": "https://github.com/nyushagn12/Hvrizxn/releases/download/hvrizxn-1/hvrizxn-version-1.ipa",
+          "size": 893656,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-atiinlabs-ito",
       "name": "Ito",
       "repo": "AtiinLabs/Ito",
@@ -11618,6 +11807,44 @@
           "size": 18845862,
           "contentType": "application/octet-stream",
           "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-chiehmin-minptt",
+      "name": "minptt",
+      "repo": "chiehmin/minptt",
+      "repoUrl": "https://github.com/chiehmin/minptt",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "ad-free",
+        "altstore",
+        "android",
+        "capacitor",
+        "ios",
+        "obtainium"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Zero-ad, open-source cross-platform PTT reader (Android / iOS / Web PWA) — zero server required, direct to PTT.",
+      "stars": 11,
+      "iconUrl": "https://avatars.githubusercontent.com/u/1941281?v=4",
+      "version": "v0.4.9",
+      "releaseName": "MinPtt v0.4.9",
+      "publishedAt": "2026-12-29T05:51:10Z",
+      "releaseUrl": "https://github.com/chiehmin/minptt/releases/tag/v0.4.9",
+      "releaseNotes": "## 本版更新重點\n\n- **全站流暢過渡動畫與微互動（零第三方套件）**：\n  - **頁面推入與返回轉場**：手機版「看板 → 列表」與「列表／看板 → 文章」及信箱進信件改為雙層 GPU 合成推入動畫（底層微視差與半透明遮罩）；返回時與既有的右滑返回手勢無縫銜接，不重複播動畫、拖曳中途可即時接手。頂層 4 分頁切換與桌面版左側欄展開補上柔和淡入。\n  - **圖片檢視器連續縮放與淡入淡出**：雙擊圖片、觸控連點兩下與工具列「放大／縮小」按鈕改用 GPU FLIP 連續過渡（`240ms`，直接以最終解析度繪製再平順展開，按鈕以畫面中央縮放，雙擊維持焦點縮放）；開啟／點 `×` 或背景改為輕量淡入淡出（`Esc` 與「跳至 NF」維持即時關閉）。\n  - **分段滑塊與卡片展開微互動**：看板分頁（`最愛 / 熱門 / 收藏 / 紀錄`）與熱門篩選（`6h / 24h / 3天`、`分區 / 混搭`）加入平滑滑動膠囊；`>>N` 預覽卡、「返回 NF」／「↓ N 則新推文」膠囊、搜尋列、置底公告、熱門分區「展開更多」、隱私說明折疊與二次確認列皆補上柔和進場；桌面版右上 `⋯` 與作...",
+      "assets": [
+        {
+          "name": "minptt-0.4.9-ios-unsigned.ipa",
+          "downloadUrl": "https://github.com/chiehmin/minptt/releases/download/v0.4.9/minptt-0.4.9-ios-unsigned.ipa",
+          "size": 1101913,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
         }
       ],
       "fetchStatus": "ok"
@@ -12060,6 +12287,44 @@
           "downloadUrl": "https://github.com/IGVartolu/halo3-ios-port-beta/releases/download/v3.3-build-192/Halo3-3.3.0-192.ipa",
           "size": 11329358,
           "contentType": "application/x-itunes-ipa",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-suakitsu-harvestbill",
+      "name": "harvestbill",
+      "repo": "suakitsu/harvestbill",
+      "repoUrl": "https://github.com/suakitsu/harvestbill",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android",
+        "auto-ledger",
+        "bookkeeping",
+        "e2ee",
+        "expense-tracker",
+        "ios"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "MIT开源 Android + iOS 双端本地优先自动记账应用：安卓免Root无障碍/通知双引擎+离线OCR+四周期定时+AI语音管家+2.5D农场；iOS原生SwiftUI+Vision离线识图(无签IPA)；支持双端互通多人共享账本、AA结算与坚果云/WebDAV端到端AES-256-GCM加密同步，零自建服务器。",
+      "stars": 9,
+      "iconUrl": "https://avatars.githubusercontent.com/u/205659449?v=4",
+      "version": "v2.4.0",
+      "releaseName": "v2.4.0 多人共享账本与首页流畅度优化",
+      "publishedAt": "2026-12-21T03:39:36Z",
+      "releaseUrl": "https://github.com/suakitsu/harvestbill/releases/tag/v2.4.0",
+      "releaseNotes": "## 更新内容  - **多人共享账本与端到端加密同步**：新增独立多账本底座与 Room v6 -> v7 无损迁移，支持通过坚果云及通用 HTTPS WebDAV 同步共享账单。所有数据先在本机 GZIP 压缩并通过 AES-256-GCM 加密，再按设备分片上传，多端互不覆盖。 - **3 步引导创建与一键口令加入**：适配坚果云最新客户端路径（下载客户端 -> 设置 -> 第三方应用管理生成应用密码），支持粘贴整段分享文案自动提取口令并立即拉取，新增剪贴板检测与弹窗内联错误提示。 - **成员支出与 AA 结算**：账单页顶部新增账本切换栏与手动同步按钮，流水卡片显示成员署名；统计页新增成员支出占比（四舍五入）与最少转账次数的 AA 结算建议。 - **同步安全与一致性加固**：引入严格全序合并（不依赖可变业务记账时间）、跨设备自定义分类自动创建、退出共享账本未同步改动保护、同源地址变更密码重验、上传/下载对称大小限制，以及按账本独立防抖与排队补跑。 - **首页滑动流畅度优化**：优化常规金额绘制避免重复子组合测量，延迟长按按压态触发以减少滑动误重绘，左滑操作栏改为按需组合并...",
+      "assets": [
+        {
+          "name": "HarvestBill-unsigned.ipa",
+          "downloadUrl": "https://github.com/suakitsu/harvestbill/releases/download/v2.4.0/HarvestBill-unsigned.ipa",
+          "size": 549563,
+          "contentType": "application/octet-stream",
           "format": "ipa"
         }
       ],
@@ -13168,6 +13433,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-gordonfreem3n-sidestore-login-fix",
+      "name": "sidestore-login-fix",
+      "repo": "GordonFreem3n/sidestore-login-fix",
+      "repoUrl": "https://github.com/GordonFreem3n/sidestore-login-fix",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "20970",
+        "29004",
+        "503",
+        "ios",
+        "login",
+        "sideloading"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Unofficial fix for SideStore Apple ID sign-in errors -20970 and -29004, built from official source with GitHub Actions",
+      "stars": 7,
+      "iconUrl": "https://avatars.githubusercontent.com/u/231313197?v=4",
+      "version": "v1.1-fix",
+      "releaseName": "SideStore Login Patch v1.1",
+      "publishedAt": "2026-12-27T12:11:18Z",
+      "releaseUrl": "https://github.com/GordonFreem3n/sidestore-login-fix/releases/tag/v1.1-fix",
+      "releaseNotes": "Same fixes as v1.0, but retries up to 6 times on -29004 instead of 40, which means fewer requests to Apple. Sign-in may need more than one try. If it keeps failing, you can use v1.0.\n\n### Includes\n- Official SideStore source\n- SideSign PR #14 by olivame (-20970 fix)\n- New identity retry loop (-29004), inspired by Project516\n\n### Install\n- The .ipa is unsigned: install it with iloader 2.4.8+ using your own Apple ID.\n- If you get \"503 / bad response from the server\", apply the SideSign Config JSON...",
+      "assets": [
+        {
+          "name": "SideStore.ipa",
+          "downloadUrl": "https://github.com/GordonFreem3n/sidestore-login-fix/releases/download/v1.1-fix/SideStore.ipa",
+          "size": 30735974,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-and101-signet",
       "name": "Signet",
       "repo": "and101/Signet",
@@ -13783,6 +14086,59 @@
           "name": "AppleGotTrolled.ipa",
           "downloadUrl": "https://github.com/MudSplasher/AppleGotTrolled/releases/download/1.0/AppleGotTrolled.ipa",
           "size": 37175,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-asjrx-asjwhats",
+      "name": "ASJWhats",
+      "repo": "asjrx/ASJWhats",
+      "repoUrl": "https://github.com/asjrx/ASJWhats",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "ios",
+        "iphone",
+        "jailbreak",
+        "sideloading",
+        "sileo",
+        "theos"
+      ],
+      "platforms": [
+        "侧载",
+        "TrollStore"
+      ],
+      "description": "Privacy, statuses, backup and chat options for WhatsApp, in English and Arabic. Add the source: https://apt.ahmadrashed.com",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/289467706?v=4",
+      "version": "v1.2",
+      "releaseName": "ASJWhats 1.2",
+      "publishedAt": "2026-11-23T05:16:19Z",
+      "releaseUrl": "https://github.com/asjrx/ASJWhats/releases/tag/v1.2",
+      "releaseNotes": "### What's new\n\n- **Pictures and statuses, sorted.** Show a contact's saved profile pictures or statuses apart, sort them by newest, oldest or largest, select some to share or delete, or delete them all, and saved statuses now keep their captions.\n- **Saved statuses a long-press away.** Long-press a contact's status in the Updates tab to open the statuses you saved from them.\n- **Who saw your status.** The number of people who viewed your statuses in the last 24 hours, on My status.\n- **Video no...",
+      "assets": [
+        {
+          "name": "ASJWhats-1.2_26.46.72-plugins.ipa",
+          "downloadUrl": "https://github.com/asjrx/ASJWhats/releases/download/v1.2/ASJWhats-1.2_26.46.72-plugins.ipa",
+          "size": 179236482,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "ASJWhats-1.2_26.46.72-trollstore.tipa",
+          "downloadUrl": "https://github.com/asjrx/ASJWhats/releases/download/v1.2/ASJWhats-1.2_26.46.72-trollstore.tipa",
+          "size": 180153637,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
+        },
+        {
+          "name": "ASJWhats-1.2_26.46.72.ipa",
+          "downloadUrl": "https://github.com/asjrx/ASJWhats/releases/download/v1.2/ASJWhats-1.2_26.46.72.ipa",
+          "size": 176055187,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
