@@ -3,6 +3,7 @@ import type { AppEntry } from '../types/app';
 import { formatRelativeTime, formatStars } from '../lib/format';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
+import { DrmBadge } from './DrmBadge';
 
 export function AppCard({
   app,
@@ -74,6 +75,8 @@ export function AppCard({
                 {format}
               </span>
             ))}
+
+            <DrmBadge kind="open-source" compact />
           </div>
         </div>
       </div>

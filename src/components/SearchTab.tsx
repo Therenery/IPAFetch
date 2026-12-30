@@ -37,6 +37,7 @@ import { APP_STORE_COUNTRIES, APP_STORE_GENRES, fetchAppStoreTop, searchAppStore
 import type { AppStoreGenre } from '../lib/itunes';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
+import { DrmBadge } from './DrmBadge';
 
 type SearchMode = 'local' | 'appStore';
 
@@ -852,6 +853,7 @@ export function SearchTab({
                               <span className="rounded-md bg-slate-100/80 px-1.5 py-0.5 font-mono text-slate-500 dark:bg-zinc-800/80 dark:text-zinc-400">
                                 {app.country.toUpperCase()}
                               </span>
+                              <DrmBadge kind="official-encrypted" compact />
                             </div>
                           </div>
                         </div>
@@ -928,6 +930,7 @@ export function SearchTab({
                         <span className="rounded-md bg-slate-100/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:bg-zinc-800/80 dark:text-zinc-400">
                           ID {app.id}
                         </span>
+                        <DrmBadge kind="official-encrypted" compact />
                       </div>
                     </div>
                   </div>
@@ -1067,6 +1070,10 @@ export function SearchTab({
                                 {formatBytes(group.repoItems[0].app.size)}
                               </span>
                             )}
+                            <DrmBadge
+                              kind={group.primaryKind === 'repoApp' ? 'third-party' : 'open-source'}
+                              compact
+                            />
                           </div>
 
                           {sourceCount > 1 && (

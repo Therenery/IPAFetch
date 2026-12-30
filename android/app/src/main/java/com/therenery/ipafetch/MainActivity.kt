@@ -809,10 +809,58 @@ class MainActivity : AppCompatActivity() {
                 }
                 tempFile = null
 
-                emitDownloadEvent("done", 100, "下载完成，正在打开安装工具", url, safeName)
-                runOnUiThread {
-                    if (!isFinishing && !isDestroyed) {
-                        openDownloadedFile(targetFile)
+                val isApkFile = targetFile.name.lowercase(Locale.ROOT).endsWith(".apk")
+                if (isApkFile) {
+                    emitDownloadEvent("done", 100, "下载完成，正在拉起系统安装器", url, safeName)
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            openDownloadedFile(targetFile)
+                        }
+                    }
+                } else {
+                    val report = IpaDrmInspector.inspect(targetFile)
+                    when (report.status) {
+                        IpaDrmStatus.DECRYPTED -> {
+                            emitDownloadEvent("done", 100, "已通过明文校验，正在移交 iDroid", url, safeName)
+                            runOnUiThread {
+                                if (!isFinishing && !isDestroyed) {
+                                    showToast("已通过明文校验，正在移交 iDroid")
+                                    openDownloadedFile(targetFile)
+                                }
+                            }
+                        }
+                        IpaDrmStatus.UNKNOWN -> {
+                            emitDownloadEvent("done", 100, "下载完成，正在打开安装工具", url, safeName)
+                            runOnUiThread {
+                                if (!isFinishing && !isDestroyed) {
+                                    openDownloadedFile(targetFile)
+                                }
+                            }
+                        }
+                        IpaDrmStatus.ENCRYPTED -> {
+                            emitDownloadEvent("done", 100, "检测到 FairPlay 加密包，等待确认", url, safeName)
+                            runOnUiThread {
+                                if (!isFinishing && !isDestroyed) {
+                                    showDrmWarningDialog(
+                                        title = "检测到 FairPlay 加密包",
+                                        message = "该安装包仍带有苹果官方 DRM 加密（cryptid 非 0），在 iDroid 或常规侧载环境中无法直接运行，建议更换已脱壳版本。",
+                                        targetFile = targetFile
+                                    )
+                                }
+                            }
+                        }
+                        IpaDrmStatus.UNSUPPORTED_32BIT -> {
+                            emitDownloadEvent("done", 100, "检测到 32 位应用，等待确认", url, safeName)
+                            runOnUiThread {
+                                if (!isFinishing && !isDestroyed) {
+                                    showDrmWarningDialog(
+                                        title = "检测到远古 32 位应用",
+                                        message = "该安装包不包含 64 位 ARM64 架构，无法在现代 iOS / iDroid 环境中运行。",
+                                        targetFile = targetFile
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             } catch (e: Exception) {
@@ -960,6 +1008,20 @@ class MainActivity : AppCompatActivity() {
             val oldest = files.removeAt(0)
             oldest.delete()
         }
+    }
+
+    private fun showDrmWarningDialog(title: String, message: String, targetFile: File) {
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton("取消安装") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .setNegativeButton("仍然尝试移交") { _, _ ->
+                openDownloadedFile(targetFile)
+            }
+            .setCancelable(true)
+            .show()
     }
 
     private fun openDownloadedFile(file: File) {

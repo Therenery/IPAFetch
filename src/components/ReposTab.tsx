@@ -42,6 +42,7 @@ import {
   formatDecodedSummary,
 } from '../lib/sourceKey';
 import { AppIcon } from './AppIcon';
+import { DrmBadge } from './DrmBadge';
 
 interface ReposTabProps {
   presetRepos: AltStoreRepoEntry[];
@@ -597,6 +598,7 @@ export function ReposTab({
                       <span className="rounded-md bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-blue-600 dark:bg-blue-400/15 dark:text-blue-300">
                         IPA
                       </span>
+                      <DrmBadge kind="third-party" compact />
                     </div>
                   </div>
                 </div>

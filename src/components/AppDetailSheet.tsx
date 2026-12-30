@@ -68,7 +68,9 @@ import {
 } from '../lib/templates';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
+import { DrmBadge } from './DrmBadge';
 import { MarkdownLite } from './MarkdownLite';
+import { getDrmBadgeInfo } from '../lib/drmBadge';
 
 export type SheetItem =
   | { kind: 'catalog'; app: AppEntry }
@@ -859,6 +861,7 @@ export function AppDetailSheet({
               <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-500/20 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/25">
                 App Store 官方目录 · 仅元数据
               </span>
+              <DrmBadge kind="official-encrypted" />
               {enrichingAppStore && (
                 <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 dark:text-zinc-500">
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -1145,11 +1148,12 @@ export function AppDetailSheet({
               </div>
             </div>
 
-            <div className="mt-4 flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/80 px-3.5 py-3 text-xs leading-relaxed text-amber-900 dark:border-amber-500/25 dark:bg-amber-950/30 dark:text-amber-200">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-              <p>
-                官方商店包自带 FairPlay 加密，需通过外部渠道获取未加密 IPA 后再导入 iDroid、PlayCover 或巨魔安装。
-              </p>
+            <div
+              data-drm-banner="official-encrypted"
+              className={`mt-4 flex items-start gap-2 rounded-2xl border px-3.5 py-3 text-xs leading-relaxed ${getDrmBadgeInfo('official-encrypted').bannerClassName}`}
+            >
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+              <p>{getDrmBadgeInfo('official-encrypted').detail}</p>
             </div>
 
             {app.description && (
@@ -1568,6 +1572,7 @@ export function AppDetailSheet({
                     <Layers className="h-3 w-3" />
                     {repoName}
                   </span>
+                  <DrmBadge kind="third-party" />
                 </div>
               </div>
             </div>
@@ -1600,6 +1605,14 @@ export function AppDetailSheet({
                   {formatBytes(displaySize)}
                 </span>
               </div>
+            </div>
+
+            <div
+              data-drm-banner="third-party"
+              className={`mt-4 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed ${getDrmBadgeInfo('third-party').bannerClassName}`}
+            >
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <p>{getDrmBadgeInfo('third-party').detail}</p>
             </div>
 
             {app.localizedDescription && (
@@ -1862,6 +1875,7 @@ export function AppDetailSheet({
 
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 {item.kind === 'catalog' && <CompatBadge status={item.app.compatibility} />}
+                <DrmBadge kind="open-source" />
                 {item.kind === 'tracked' && item.item.hasUpdate && item.item.latestVersion && (
                   <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700 dark:bg-zinc-800 dark:text-zinc-200">
                     {item.item.version || '旧版本'} → {item.item.latestVersion}
@@ -1899,6 +1913,14 @@ export function AppDetailSheet({
                 {formatStars(data.stars)}
               </span>
             </div>
+          </div>
+
+          <div
+            data-drm-banner="open-source"
+            className={`mt-4 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed ${getDrmBadgeInfo('open-source').bannerClassName}`}
+          >
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <p>{getDrmBadgeInfo('open-source').detail}</p>
           </div>
 
           {item.kind === 'catalog' && item.app.compatNotes && (

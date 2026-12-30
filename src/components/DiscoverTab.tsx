@@ -47,6 +47,7 @@ import {
 import type { OpenSourceChannelId } from '../lib/storage';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
+import { DrmBadge } from './DrmBadge';
 
 const PRIMARY_CATEGORIES = ['全部', '模拟器', '实用工具', '影音阅读', '游戏移植'] as const;
 type PrimaryCategory = (typeof PRIMARY_CATEGORIES)[number];
@@ -218,6 +219,8 @@ function UnifiedFeedCard({
                 {formatBytes(item.size)}
               </span>
             ) : null}
+
+            <DrmBadge kind={isGithub ? 'open-source' : 'third-party'} compact />
           </div>
         </div>
       </div>
