@@ -14,6 +14,11 @@ import {
   DEFAULT_TELEGRAM_BOTS,
   LEGACY_PRESET_TEMPLATE_IDS,
 } from './templates';
+import {
+  DEFAULT_GITHUB_MIRROR_CONFIG,
+  normalizeMirrorPrefix,
+} from './downloadMirror';
+import type { GitHubMirrorConfig } from './downloadMirror';
 
 export const TRACKED_STORAGE_KEY = 'idroidhub_tracked_v1';
 export const CUSTOM_REPOS_STORAGE_KEY = 'ipafetch_custom_repos_v1';
@@ -304,6 +309,7 @@ export function incrementBotDailyCount(
 export const LAST_SYNC_AT_KEY = 'ipafetch_last_sync_at_v1';
 export const DISCOVER_MODE_STORAGE_KEY = 'ipafetch_discover_mode_v1';
 export const GITHUB_PAT_STORAGE_KEY = 'ipafetch_github_pat_v1';
+export const GITHUB_MIRROR_STORAGE_KEY = 'ipafetch_github_mirror_v1';
 export const BLOCKED_FEED_IDS_KEY = 'ipafetch_blocked_feed_ids_v1';
 export const SEEN_DISCOVER_IDS_KEY = 'ipafetch_seen_discover_ids_v1';
 export const ALTSTORE_GIST_SYNC_KEY = 'ipafetch_altstore_gist_sync_v1';
@@ -406,6 +412,42 @@ export function saveAltStoreGistSync(state: AltStoreGistSyncState | null): void 
     } else {
       window.localStorage.setItem(ALTSTORE_GIST_SYNC_KEY, JSON.stringify(state));
     }
+  } catch {
+    // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
+
+export function loadGitHubMirrorConfig(): GitHubMirrorConfig {
+  try {
+    const raw = window.localStorage.getItem(GITHUB_MIRROR_STORAGE_KEY);
+    if (!raw) {
+      return { ...DEFAULT_GITHUB_MIRROR_CONFIG };
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') {
+      return { ...DEFAULT_GITHUB_MIRROR_CONFIG };
+    }
+    const rec = parsed as Partial<GitHubMirrorConfig>;
+    const normalized = typeof rec.prefix === 'string' ? normalizeMirrorPrefix(rec.prefix) : null;
+    if (!normalized) {
+      return { enabled: false, prefix: '' };
+    }
+    return {
+      enabled: Boolean(rec.enabled),
+      prefix: normalized,
+    };
+  } catch {
+    return { ...DEFAULT_GITHUB_MIRROR_CONFIG };
+  }
+}
+
+export function saveGitHubMirrorConfig(config: GitHubMirrorConfig): void {
+  const normalized = config.prefix ? normalizeMirrorPrefix(config.prefix) : null;
+  const safe: GitHubMirrorConfig = normalized
+    ? { enabled: Boolean(config.enabled), prefix: normalized }
+    : { enabled: false, prefix: '' };
+  try {
+    window.localStorage.setItem(GITHUB_MIRROR_STORAGE_KEY, JSON.stringify(safe));
   } catch {
     // 浏览器隐私模式或空间已满时忽略写入异常
   }
@@ -935,8 +977,12 @@ export function exportBackupJson(
   searchTemplates: ExternalSearchTemplate[],
   appTemplates?: ExternalAppTemplate[],
   telegramBots?: TelegramBotConfig[],
-  blockedFeedIds?: string[]
+  blockedFeedIds?: string[],
+  githubMirror?: GitHubMirrorConfig
 ): string {
+  const normalizedMirror = githubMirror?.prefix
+    ? normalizeMirrorPrefix(githubMirror.prefix)
+    : null;
   const payload: IPAFetchBackup = {
     version: 2,
     exportedAt: new Date().toISOString(),
@@ -947,6 +993,9 @@ export function exportBackupJson(
     ...(Array.isArray(telegramBots) ? { telegramBots } : {}),
     ...(Array.isArray(blockedFeedIds) && blockedFeedIds.length > 0
       ? { blockedFeedIds: normalizeStringIdList(blockedFeedIds) }
+      : {}),
+    ...(normalizedMirror
+      ? { githubMirror: { enabled: Boolean(githubMirror?.enabled), prefix: normalizedMirror } }
       : {}),
   };
   return JSON.stringify(payload, null, 2);
@@ -1036,7 +1085,8 @@ export function parseAndMergeBackupJson(
   existingTemplates: ExternalSearchTemplate[],
   existingAppTemplates: ExternalAppTemplate[] = [],
   existingBots: TelegramBotConfig[] = [],
-  existingBlockedFeedIds: string[] = []
+  existingBlockedFeedIds: string[] = [],
+  existingGithubMirror: GitHubMirrorConfig = { ...DEFAULT_GITHUB_MIRROR_CONFIG }
 ): {
   tracked: TrackedRepo[];
   customRepos: AltStoreRepoEntry[];
@@ -1044,12 +1094,14 @@ export function parseAndMergeBackupJson(
   appTemplates: ExternalAppTemplate[];
   telegramBots: TelegramBotConfig[];
   blockedFeedIds: string[];
+  githubMirror: GitHubMirrorConfig;
   addedTracked: number;
   addedRepos: number;
   addedTemplates: number;
   addedAppTemplates: number;
   addedBots: number;
   addedBlockedFeedIds: number;
+  updatedGithubMirror: boolean;
 } {
   let parsed: unknown;
   try {
@@ -1084,6 +1136,8 @@ export function parseAndMergeBackupJson(
   }
 
   const blockedSet = new Set<string>(normalizeStringIdList(existingBlockedFeedIds));
+  let githubMirror: GitHubMirrorConfig = { ...existingGithubMirror };
+  let updatedGithubMirror = false;
 
   let addedTracked = 0;
   let addedRepos = 0;
@@ -1213,6 +1267,20 @@ export function parseAndMergeBackupJson(
           }
         }
       }
+      if (obj.githubMirror && typeof obj.githubMirror === 'object') {
+        recognizedAnySection = true;
+        const rawMirror = obj.githubMirror as Partial<GitHubMirrorConfig>;
+        const normalizedPrefix =
+          typeof rawMirror.prefix === 'string' ? normalizeMirrorPrefix(rawMirror.prefix) : null;
+        if (normalizedPrefix) {
+          githubMirror = {
+            enabled: Boolean(rawMirror.enabled),
+            prefix: normalizedPrefix,
+          };
+          updatedGithubMirror = true;
+          validCount += 1;
+        }
+      }
     } else if (Array.isArray(obj.repos)) {
       mergeTrackedList(obj.repos);
     }
@@ -1230,12 +1298,14 @@ export function parseAndMergeBackupJson(
       appTemplates: Array.from(appTemplateMap.values()),
       telegramBots: Array.from(botMap.values()),
       blockedFeedIds: Array.from(blockedSet),
+      githubMirror,
       addedTracked: 0,
       addedRepos: 0,
       addedTemplates: 0,
       addedAppTemplates: 0,
       addedBots: 0,
       addedBlockedFeedIds: 0,
+      updatedGithubMirror: false,
     };
   }
 
@@ -1246,11 +1316,13 @@ export function parseAndMergeBackupJson(
     appTemplates: Array.from(appTemplateMap.values()),
     telegramBots: Array.from(botMap.values()),
     blockedFeedIds: Array.from(blockedSet),
+    githubMirror,
     addedTracked,
     addedRepos,
     addedTemplates,
     addedAppTemplates,
     addedBots,
     addedBlockedFeedIds,
+    updatedGithubMirror,
   };
 }

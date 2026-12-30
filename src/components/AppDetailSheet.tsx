@@ -71,6 +71,8 @@ import { CompatBadge } from './CompatBadge';
 import { DrmBadge } from './DrmBadge';
 import { MarkdownLite } from './MarkdownLite';
 import { getDrmBadgeInfo } from '../lib/drmBadge';
+import { applyGitHubDownloadMirror } from '../lib/downloadMirror';
+import type { GitHubMirrorConfig } from '../lib/downloadMirror';
 
 export type SheetItem =
   | { kind: 'catalog'; app: AppEntry }
@@ -102,6 +104,7 @@ interface AppDetailSheetProps {
   customRepos?: AltStoreRepoEntry[];
   onOpenConfigPack?: () => void;
   deviceProfile?: DeviceProfile | null;
+  githubMirror?: GitHubMirrorConfig | null;
   onRefreshItem?: (item: SheetItem) => Promise<void>;
 }
 
@@ -203,6 +206,7 @@ export function AppDetailSheet({
   customRepos = EMPTY_REPOS,
   onOpenConfigPack,
   deviceProfile = null,
+  githubMirror = null,
   onRefreshItem,
 }: AppDetailSheetProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -237,6 +241,8 @@ export function AppDetailSheet({
 
   const androidCompanion = isAndroidCompanion();
   const isIDroidMode = deviceProfile === 'idroid' || androidCompanion;
+  const resolveDownloadUrl = (rawUrl: string): string =>
+    applyGitHubDownloadMirror(rawUrl, githubMirror);
 
   const renderSandboxWarningBanner = (input: {
     name?: string;
@@ -524,8 +530,9 @@ export function AppDetailSheet({
   );
 
   const handleCopyUrl = async (url: string) => {
-    if (!url) return;
-    const success = await copyText(url);
+    const finalUrl = resolveDownloadUrl(url);
+    if (!finalUrl) return;
+    const success = await copyText(finalUrl);
 
     if (success) {
       setCopied(true);
@@ -551,20 +558,21 @@ export function AppDetailSheet({
   };
 
   const handleAndroidDownload = (url: string, filename: string, asApk = false) => {
-    if (!url) return;
+    const finalUrl = resolveDownloadUrl(url);
+    if (!finalUrl) return;
     const safeFilename = filename.trim() || (asApk ? 'app.apk' : 'app.ipa');
     setNativeDownloadState({
-      url,
+      url: finalUrl,
       status: 'progress',
       progress: 0,
       channel: 'handoff',
     });
     const started = asApk
-      ? triggerAndroidApkInstall(url, safeFilename)
-      : triggerAndroidDownload(url, safeFilename);
+      ? triggerAndroidApkInstall(finalUrl, safeFilename)
+      : triggerAndroidDownload(finalUrl, safeFilename);
     if (!started) {
       setNativeDownloadState({
-        url,
+        url: finalUrl,
         status: 'error',
         progress: 0,
         message: '未检测到安卓伴侣壳下载接口',
@@ -574,18 +582,19 @@ export function AppDetailSheet({
   };
 
   const handleAndroidPublicDownload = (url: string, filename: string) => {
-    if (!url) return;
+    const finalUrl = resolveDownloadUrl(url);
+    if (!finalUrl) return;
     const safeFilename = filename.trim() || 'app.ipa';
     setNativeDownloadState({
-      url,
+      url: finalUrl,
       status: 'progress',
       progress: 0,
       channel: 'public',
     });
-    const started = triggerAndroidPublicDownload(url, safeFilename);
+    const started = triggerAndroidPublicDownload(finalUrl, safeFilename);
     if (!started) {
       setNativeDownloadState({
-        url,
+        url: finalUrl,
         status: 'error',
         progress: 0,
         message: '当前安卓壳版本暂不支持保存至下载目录',
@@ -600,7 +609,8 @@ export function AppDetailSheet({
     variant: 'emerald' | 'blue' = 'blue',
     asApk = false
   ) => {
-    if (!androidCompanion || !nativeDownloadState || nativeDownloadState.url !== activeUrl) {
+    const resolvedActiveUrl = resolveDownloadUrl(activeUrl);
+    if (!androidCompanion || !nativeDownloadState || nativeDownloadState.url !== resolvedActiveUrl) {
       return null;
     }
 
@@ -690,7 +700,7 @@ export function AppDetailSheet({
     const activeMatchAsset: ReleaseAsset | null = activeMatch
       ? {
           name: activeMatch.assetName,
-          downloadUrl: activeMatch.downloadUrl,
+          downloadUrl: resolveDownloadUrl(activeMatch.downloadUrl),
           size: activeMatch.size,
           contentType: 'application/octet-stream',
           format: activeMatch.format,
@@ -710,8 +720,9 @@ export function AppDetailSheet({
     const secondaryTemplates = renderedTemplates.slice(1);
 
     const handleCopyCollisionUrl = async (url: string) => {
-      if (!url) return;
-      const success = await copyText(url);
+      const finalUrl = resolveDownloadUrl(url);
+      if (!finalUrl) return;
+      const success = await copyText(finalUrl);
       if (success) {
         setCopiedCollisionUrl(true);
         onToast('已复制下载直链');
@@ -1526,7 +1537,10 @@ export function AppDetailSheet({
     const displaySize = activeVersion ? activeVersion.size : app.size;
     const displayNotes = activeVersion?.localizedDescription || app.versionDescription || '';
     const selectedAsset = buildRepoAppAsset(app, activeVersion);
-    const downloadAction = selectedAsset ? resolveDownloadAction(selectedAsset) : null;
+    const effectiveSelectedAsset = selectedAsset
+      ? { ...selectedAsset, downloadUrl: resolveDownloadUrl(selectedAsset.downloadUrl) }
+      : null;
+    const downloadAction = effectiveSelectedAsset ? resolveDownloadAction(effectiveSelectedAsset) : null;
 
     return (
       <div
@@ -1825,8 +1839,11 @@ export function AppDetailSheet({
   const assets: ReleaseAsset[] = data.assets ?? [];
   const safeIndex = selectedIndex < assets.length ? selectedIndex : 0;
   const selectedAsset: ReleaseAsset | null = assets.length > 0 ? assets[safeIndex] : null;
+  const effectiveSelectedAsset: ReleaseAsset | null = selectedAsset
+    ? { ...selectedAsset, downloadUrl: resolveDownloadUrl(selectedAsset.downloadUrl) }
+    : null;
   const selectedIsApk = isApkAsset(selectedAsset);
-  const downloadAction = selectedAsset ? resolveDownloadAction(selectedAsset) : null;
+  const downloadAction = effectiveSelectedAsset ? resolveDownloadAction(effectiveSelectedAsset) : null;
   const releaseHref = data.releaseUrl || data.repoUrl;
 
   return (

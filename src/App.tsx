@@ -46,6 +46,7 @@ import {
   loadCustomRepos,
   loadDeviceProfile,
   loadEnabledChannels,
+  loadGitHubMirrorConfig,
   loadLastSyncAt,
   loadSearchTemplates,
   loadTelegramBots,
@@ -59,6 +60,7 @@ import {
   saveBlockedFeedIds,
   saveDeviceProfile,
   saveEnabledChannels,
+  saveGitHubMirrorConfig,
   saveLastSyncAt,
   saveSearchTemplates,
   saveTelegramBots,
@@ -66,6 +68,7 @@ import {
   shouldShowOnboarding,
 } from './lib/storage';
 import type { DeviceProfile, OpenSourceChannelId } from './lib/storage';
+import type { GitHubMirrorConfig } from './lib/downloadMirror';
 import { DiscoverTab } from './components/DiscoverTab';
 import { SearchTab } from './components/SearchTab';
 import { ReposTab } from './components/ReposTab';
@@ -76,6 +79,7 @@ import { AppDetailSheet } from './components/AppDetailSheet';
 import type { SheetItem } from './components/AppDetailSheet';
 import { GuideModal } from './components/GuideModal';
 import { ImportConfirmModal } from './components/ImportConfirmModal';
+import { NetworkSettingsModal } from './components/NetworkSettingsModal';
 import { OnboardingModal } from './components/OnboardingModal';
 
 export function App() {
@@ -132,6 +136,10 @@ export function App() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updateDismissed, setUpdateDismissed] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [networkSettingsOpen, setNetworkSettingsOpen] = useState(false);
+  const [githubMirror, setGithubMirror] = useState<GitHubMirrorConfig>(() =>
+    loadGitHubMirrorConfig()
+  );
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [deviceProfile, setDeviceProfile] = useState<DeviceProfile | null>(() =>
     loadDeviceProfile()
@@ -157,6 +165,10 @@ export function App() {
   useEffect(() => {
     saveBlockedFeedIds(blockedFeedIds);
   }, [blockedFeedIds]);
+
+  useEffect(() => {
+    saveGitHubMirrorConfig(githubMirror);
+  }, [githubMirror]);
 
   const showToast = useCallback(
     (msg: string, action?: { label: string; onClick: () => void }) => {
@@ -1289,7 +1301,8 @@ export function App() {
       searchTemplates,
       appTemplates,
       telegramBots,
-      blockedFeedIds
+      blockedFeedIds,
+      githubMirror
     );
     const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -1301,7 +1314,16 @@ export function App() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     showToast('已导出完整备份');
-  }, [tracked, customRepos, searchTemplates, appTemplates, telegramBots, blockedFeedIds, showToast]);
+  }, [
+    tracked,
+    customRepos,
+    searchTemplates,
+    appTemplates,
+    telegramBots,
+    blockedFeedIds,
+    githubMirror,
+    showToast,
+  ]);
 
   const handleImportBackup = useCallback(
     (rawJson: string) => {
@@ -1313,7 +1335,8 @@ export function App() {
           searchTemplates,
           appTemplates,
           telegramBots,
-          blockedFeedIds
+          blockedFeedIds,
+          githubMirror
         );
         setTracked(result.tracked);
         setCustomRepos(result.customRepos);
@@ -1321,6 +1344,9 @@ export function App() {
         setAppTemplates(result.appTemplates);
         setTelegramBots(result.telegramBots);
         setBlockedFeedIds(result.blockedFeedIds);
+        if (result.updatedGithubMirror) {
+          setGithubMirror(result.githubMirror);
+        }
 
         const parts: string[] = [];
         if (result.addedTracked > 0) {
@@ -1341,6 +1367,9 @@ export function App() {
         if (result.addedBlockedFeedIds > 0) {
           parts.push(`新增 ${result.addedBlockedFeedIds} 条屏蔽记录`);
         }
+        if (result.updatedGithubMirror) {
+          parts.push('已同步下载加速配置');
+        }
 
         if (parts.length > 0) {
           showToast(`导入成功：${parts.join('、')}`);
@@ -1352,7 +1381,16 @@ export function App() {
         showToast(message);
       }
     },
-    [tracked, customRepos, searchTemplates, appTemplates, telegramBots, blockedFeedIds, showToast]
+    [
+      tracked,
+      customRepos,
+      searchTemplates,
+      appTemplates,
+      telegramBots,
+      blockedFeedIds,
+      githubMirror,
+      showToast,
+    ]
   );
 
   const handleSelectTracked = useCallback((item: TrackedRepo) => {
@@ -1543,6 +1581,7 @@ export function App() {
     confirmImporting,
     onboardingOpen,
     guideOpen,
+    networkSettingsOpen,
     sheetItem,
     activeTab,
   });
@@ -1551,6 +1590,7 @@ export function App() {
     confirmImporting,
     onboardingOpen,
     guideOpen,
+    networkSettingsOpen,
     sheetItem,
     activeTab,
   };
@@ -1568,6 +1608,10 @@ export function App() {
       if (s.onboardingOpen) {
         markOnboardingCompleted();
         setOnboardingOpen(false);
+        return true;
+      }
+      if (s.networkSettingsOpen) {
+        setNetworkSettingsOpen(false);
         return true;
       }
       if (s.guideOpen) {
@@ -1604,7 +1648,12 @@ export function App() {
 
   // 纯浏览器 / PWA 环境下使用轻量 history 哨兵兼容系统返回键
   const hasAnyLayer = Boolean(
-    pendingImport || onboardingOpen || guideOpen || sheetItem || activeTab !== 'tracker'
+    pendingImport ||
+      onboardingOpen ||
+      guideOpen ||
+      networkSettingsOpen ||
+      sheetItem ||
+      activeTab !== 'tracker'
   );
   const pushedHistoryRef = useRef(false);
 
@@ -1739,6 +1788,7 @@ export function App() {
             onSelectAppStoreApp={handleSelectAppStoreApp}
             onSelectTracked={handleSelectTracked}
             onOpenGuide={() => setGuideOpen(true)}
+            onOpenNetworkSettings={() => setNetworkSettingsOpen(true)}
             onOpenAppStoreSearch={handleOpenAppStoreSearch}
             onOpenRepos={handleOpenReposTab}
             enabledChannels={enabledChannels}
@@ -1810,6 +1860,7 @@ export function App() {
             onExportBackup={handleExportBackup}
             onImportBackup={handleImportBackup}
             onOpenGuide={() => setGuideOpen(true)}
+            onOpenNetworkSettings={() => setNetworkSettingsOpen(true)}
             hasNativeSettings={hasNativeSettingsBridge()}
             onOpenNativeSettings={() => openNativeSettings()}
             onOpenDiscover={() => setActiveTab('discover')}
@@ -1924,7 +1975,16 @@ export function App() {
         customRepos={customRepos}
         onOpenConfigPack={handleOpenConfigPack}
         deviceProfile={deviceProfile}
+        githubMirror={githubMirror}
         onRefreshItem={handleRefreshSheetItem}
+      />
+
+      <NetworkSettingsModal
+        open={networkSettingsOpen}
+        onClose={() => setNetworkSettingsOpen(false)}
+        mirror={githubMirror}
+        onSaveMirror={setGithubMirror}
+        onToast={showToast}
       />
 
       <GuideModal

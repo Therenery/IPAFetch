@@ -122,6 +122,7 @@ interface DiscoverTabProps {
   onSelectAppStoreApp?: (app: AppStoreApp) => void;
   onSelectTracked: (item: TrackedRepo) => void;
   onOpenGuide: () => void;
+  onOpenNetworkSettings?: () => void;
   onOpenAppStoreSearch?: () => void;
   onOpenRepos?: () => void;
   enabledChannels?: OpenSourceChannelId[];
@@ -245,6 +246,7 @@ export function DiscoverTab({
   onSelectTracked,
   onOpenAppStoreSearch,
   onOpenRepos,
+  onOpenNetworkSettings,
   enabledChannels = ALL_OPEN_SOURCE_CHANNEL_IDS,
   onResetChannels,
   blockedFeedIds = [],
@@ -646,7 +648,9 @@ export function DiscoverTab({
       ? '松开立即刷新'
       : '下拉刷新';
 
-  const hasExtraMenu = Boolean(onOpenAppStoreSearch || onOpenRepos || onUnblockFeedId);
+  const hasExtraMenu = Boolean(
+    onOpenAppStoreSearch || onOpenRepos || onOpenNetworkSettings || onUnblockFeedId
+  );
 
   return (
     <div
@@ -754,6 +758,19 @@ export function DiscoverTab({
                           className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
                         >
                           <span>导入外部源</span>
+                        </button>
+                      )}
+                      {onOpenNetworkSettings && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            onOpenNetworkSettings();
+                          }}
+                          className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        >
+                          <span>网络与下载设置</span>
                         </button>
                       )}
                       {onUnblockFeedId && (

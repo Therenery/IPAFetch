@@ -213,4 +213,8 @@ export interface IPAFetchBackup {
   appTemplates?: ExternalAppTemplate[];
   telegramBots?: TelegramBotConfig[];
   blockedFeedIds?: string[];
+  githubMirror?: {
+    enabled: boolean;
+    prefix: string;
+  };
 }
