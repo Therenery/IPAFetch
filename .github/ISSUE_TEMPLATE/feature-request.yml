@@ -1,0 +1,24 @@
+name: 功能建议
+description: 提出新功能、体验改进或协议兼容建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决的问题
+      description: 描述你在使用中遇到的痛点或场景
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案
+      description: 描述希望如何交互或实现（若涉及下载源或工具请符合开源合规要求）
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息（可选）
+      description: 可附上参考项目或截图

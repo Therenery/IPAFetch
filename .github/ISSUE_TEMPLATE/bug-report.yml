@@ -1,0 +1,42 @@
+name: 问题反馈
+description: 报告客户端 bug、验壳误报、下载或兼容性问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 客户端环境
+      options:
+        - Android 伴侣壳 + iDroid
+        - iOS / iPadOS 无签名壳
+        - 网页版（PWA / 浏览器）
+        - 其他环境
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本号
+      description: 请填写当前使用的 IPAFetch 版本号（如 v0.6.4）
+      placeholder: v0.6.4
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      description: 越详细越有助于快速定位
+      placeholder: |
+        1. 打开 ...
+        2. 点击 ...
+        3. 出现 ...
+    validations:
+      required: true
+  - type: textarea
+    id: error_message
+    attributes:
+      label: 预期行为与错误提示
+      description: 请贴出弹窗提示、状态码或截图说明（请勿贴出个人 GitHub Token）
+    validations:
+      required: true

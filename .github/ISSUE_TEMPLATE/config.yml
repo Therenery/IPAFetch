@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: IPAFetch 官网与下载中心
+    url: https://ipafetch.zhangxz.cn/
+    about: 查看最新版本说明、使用指南与三端安装包直链
+  - name: 在线网页版（备用入口）
+    url: https://therenery.github.io/IPAFetch/
+    about: 无需安装直接访问网页版 PWA

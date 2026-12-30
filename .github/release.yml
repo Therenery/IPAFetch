@@ -1,0 +1,30 @@
+changelog:
+  exclude:
+    labels:
+      - data-sync
+      - ignore-for-release
+    authors:
+      - github-actions[bot]
+      - dependabot[bot]
+  categories:
+    - title: "✨ 新特性"
+      labels:
+        - enhancement
+        - feature
+    - title: "🐛 问题修复"
+      labels:
+        - bug
+        - fix
+    - title: "🔧 工程与优化"
+      labels:
+        - refactor
+        - perf
+        - chore
+        - ci
+    - title: "📚 文档与运维"
+      labels:
+        - documentation
+        - docs
+    - title: "其他变更"
+      labels:
+        - "*"

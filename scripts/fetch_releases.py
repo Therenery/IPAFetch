@@ -24,7 +24,7 @@ GITHUB_API = "https://api.github.com"
 DEFAULT_ASSET_PATTERN = re.compile(r"\.t?ipa$", re.IGNORECASE)
 REQUEST_TIMEOUT = 15
 RELEASE_LOOKBACK = 5
-MAX_NOTES_LENGTH = 600
+MAX_NOTES_LENGTH = 1500
 
 
 def build_headers() -> dict[str, str]:

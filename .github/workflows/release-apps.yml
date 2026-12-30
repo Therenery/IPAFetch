@@ -96,7 +96,7 @@ jobs:
             echo "No release keystore secret found; falling back to debug signing."
           fi
 
-      - name: Build Android APK
+      - name: Run Android JVM unit tests and build APK
         working-directory: android
         env:
           APP_VERSION_NAME: ${{ needs.meta.outputs.version }}
@@ -105,6 +105,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          gradle testDebugUnitTest --no-daemon --stacktrace
           gradle assembleRelease --no-daemon --stacktrace
           APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
           if [ -z "$APK_PATH" ]; then
@@ -233,6 +234,11 @@ jobs:
     needs: [meta, build-web, build-android, build-ios]
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository with full git history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
@@ -250,23 +256,86 @@ jobs:
             fi
           done
 
-      - name: Publish GitHub Release
+      - name: Generate real changelog and publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           TAG="${{ needs.meta.outputs.tag }}"
-          cat > release_notes.md << 'EOF'
-          ## IPAFetch 多端安装包
+          PREV_TAG="$(git tag --sort=-v:refname | grep -v "^${TAG}$" | head -n 1 || true)"
+          if [ -n "$PREV_TAG" ]; then
+            RANGE="${PREV_TAG}..HEAD"
+            RANGE_LABEL="自 \`${PREV_TAG}\` 以来"
+          else
+            RANGE="-n 20"
+            RANGE_LABEL="近期变更"
+          fi
 
-          本版本自动构建了三个平台的安装包，请按设备选择下载：
+          python3 - "$TAG" "$PREV_TAG" "$RANGE" "$RANGE_LABEL" << 'PYEOF'
+          import re
+          import subprocess
+          import sys
 
-          - **安卓伴侣壳**：下载 `IPAFetch-android-*.apk`，安装后内置浏览器支持下载 IPA 并通过系统打开方式直接移交给 iDroid 导入，顶部「外壳设置」按钮可随时切换自定义服务器地址或填入 `dev.idroid.panel`。
-          - **iOS 无签名壳**：下载 `IPAFetch-unsigned-*.ipa`，适合 iDroid、TrollStore 或自签名侧载工具安装，内置完整图标资源、`LaunchScreen.storyboard` 全面屏启动页、下载进度接管与分享面板。
-          - **Web 纯静态包**：下载 `IPAFetch-web-*.zip`，解压即可托管到任意静态服务器。
+          tag, prev_tag, git_range, range_label = sys.argv[1:5]
+          cmd = ["git", "log"]
+          if git_range == "-n 20":
+              cmd += ["-n", "20"]
+          else:
+              cmd.append(git_range)
+          cmd += ["--no-merges", "--pretty=format:%s (%h)"]
+          raw = subprocess.check_output(cmd, text=True, errors="replace")
 
-          在线网页版：https://therenery.github.io/IPAFetch/
-          EOF
+          noise_patterns = [
+              re.compile(r"^chore\(data\):\s*(sync|update)", re.I),
+              re.compile(r"update GitHub, AltStore, and discovered IPA indexes", re.I),
+          ]
+
+          feats, fixes, docs, others = [], [], [], []
+          for line in raw.splitlines():
+              line = line.strip()
+              if not line:
+                  continue
+              if any(p.search(line) for p in noise_patterns):
+                  continue
+              if re.match(r"^feat(\([^)]+\))?!?:", line, re.I):
+                  feats.append(f"- {line}")
+              elif re.match(r"^fix(\([^)]+\))?!?:", line, re.I):
+                  fixes.append(f"- {line}")
+              elif re.match(r"^docs(\([^)]+\))?!?:", line, re.I):
+                  docs.append(f"- {line}")
+              else:
+                  others.append(f"- {line}")
+
+          sections = [f"## 本版本更新内容（{range_label}）", ""]
+          if feats:
+              sections += ["### ✨ 新特性", *feats, ""]
+          if fixes:
+              sections += ["### 🐛 问题修复", *fixes, ""]
+          if others:
+              sections += ["### 🔧 工程与优化", *others, ""]
+          if docs:
+              sections += ["### 📚 文档与运维", *docs, ""]
+          if not (feats or fixes or others or docs):
+              sections += ["- 例行维护与多端构建发布。", ""]
+
+          sections += [
+              "---",
+              "",
+              "## IPAFetch 多端安装包",
+              "",
+              f"- **安卓伴侣壳**：`IPAFetch-android-{tag}.apk`（下载后自动流式校验 Mach-O 加密与 ARM64 架构，支持移交 `dev.idroid.panel` 或保存至下载目录）",
+              f"- **iOS / iPadOS 无签名壳**：`IPAFetch-unsigned-{tag}.ipa`（适配 iDroid、TrollStore、SideStore、AltStore 与 PlayCover，含完整图标与启动页）",
+              f"- **Web 纯静态包**：`IPAFetch-web-{tag}.zip`（解压即可部署到任意静态服务器）",
+              "",
+              "- 官网与下载中心：https://ipafetch.zhangxz.cn/",
+              "- 在线网页版（备用）：https://therenery.github.io/IPAFetch/",
+          ]
+
+          with open("release_notes.md", "w", encoding="utf-8") as fh:
+              fh.write("\n".join(sections) + "\n")
+          PYEOF
+
+          cat release_notes.md
           if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
             gh release upload "$TAG" artifacts/* --clobber --repo "$GH_REPO"
             gh release edit "$TAG" --notes-file release_notes.md --repo "$GH_REPO"
