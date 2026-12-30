@@ -8,5 +8,10 @@
   "policeNumber": "",
   "policeUrl": "https://beian.mps.gov.cn/",
   "contactEmail": "",
-  "contactUrl": ""
+  "contactUrl": "",
+  "analytics": {
+    "cloudflareToken": "",
+    "umamiScriptUrl": "",
+    "umamiWebsiteId": ""
+  }
 }

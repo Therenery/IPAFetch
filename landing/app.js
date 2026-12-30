@@ -410,6 +410,30 @@
 
   applyLanguage(currentLang);
 
+  function initAnalytics(analytics) {
+    if (!analytics || typeof analytics !== 'object') return;
+    var cfToken = typeof analytics.cloudflareToken === 'string' ? analytics.cloudflareToken.trim() : '';
+    if (cfToken && /^[a-zA-Z0-9_-]{8,128}$/.test(cfToken)) {
+      var cfScript = document.createElement('script');
+      cfScript.defer = true;
+      cfScript.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      cfScript.setAttribute('data-cf-beacon', JSON.stringify({ token: cfToken }));
+      cfScript.setAttribute('data-analytics-provider', 'cloudflare');
+      document.head.appendChild(cfScript);
+    }
+
+    var umamiUrl = typeof analytics.umamiScriptUrl === 'string' ? analytics.umamiScriptUrl.trim() : '';
+    var umamiId = typeof analytics.umamiWebsiteId === 'string' ? analytics.umamiWebsiteId.trim() : '';
+    if (umamiUrl && umamiId && /^https:\/\/[^\s]+$/i.test(umamiUrl) && /^[a-zA-Z0-9_-]{6,128}$/.test(umamiId)) {
+      var umamiScript = document.createElement('script');
+      umamiScript.defer = true;
+      umamiScript.src = umamiUrl;
+      umamiScript.setAttribute('data-website-id', umamiId);
+      umamiScript.setAttribute('data-analytics-provider', 'umami');
+      document.head.appendChild(umamiScript);
+    }
+  }
+
   fetch('./site.config.json', { cache: 'no-cache' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (cfg) {
@@ -428,6 +452,7 @@
         for (var k = 0; k < repoLinks.length; k++) repoLinks[k].href = cfg.githubRepoUrl;
       }
       renderFooterRecords(cfg);
+      initAnalytics(cfg.analytics);
     })
     .catch(function () {});
 

@@ -4,12 +4,18 @@
 
 ## 在线地址与下载
 
-- 官网与高速下载：`https://ipafetch.zhangxz.cn/`
-- 在线网页版：`https://therenery.github.io/IPAFetch/`
+- 官网与下载中心：`https://ipafetch.zhangxz.cn/`
+- 备用在线网页版（GitHub Pages）：`https://therenery.github.io/IPAFetch/`
 - 最新 Release：`https://github.com/Therenery/IPAFetch/releases/latest`
-- 安卓伴侣壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.2/IPAFetch-android-v0.6.2.apk`
-- iOS 与 iPadOS 无签名壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.2/IPAFetch-unsigned-v0.6.2.ipa`
-- Web 纯静态包：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.2/IPAFetch-web-v0.6.2.zip`
+- 安卓伴侣壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.4/IPAFetch-android-v0.6.4.apk`
+- iOS 与 iPadOS 无签名壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.4/IPAFetch-unsigned-v0.6.4.ipa`
+- Web 纯静态包：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.4/IPAFetch-web-v0.6.4.zip`
+
+<!-- 实机截图预留目录：将截图放入 docs/screenshots/ 后取消下方注释即可展示
+![发现页](docs/screenshots/01-discover.png)
+![软件源](docs/screenshots/02-sources.png)
+![追踪列表](docs/screenshots/03-tracker.png)
+-->
 
 ## 核心特性
 
@@ -20,6 +26,8 @@
 - **Obtainium 式防限流追踪**：支持单条查新、15 分钟冷却队列、`ETag` 304 条件请求与可选本地 GitHub Token。
 - **详情页与追踪页下拉刷新**：发现页、追踪订阅页以及应用与更新详情弹窗均统一使用无锁死阻尼下拉刷新，支持连续多次触发；追踪页下拉会强制检查全部订阅并复用 `ETag` 304 条件请求与限流保护。
 - **逐级返回栈与双击防误退**：前端统一协调关闭弹窗、返回子视图与切换首页；安卓端拦截系统返回键并在首页根部启用 2 秒内双击退出提示。
+- **双层未加密与架构防呆**：前端按真实来源诚实标注「开源明文」「第三方源」「官方加密」三态徽章；安卓伴侣壳在移交 `dev.idroid.panel` 前通过 `ZipFile` 流式读取主程序 Mach-O 头部（不解压整包），校验 `LC_ENCRYPTION_INFO` / `LC_ENCRYPTION_INFO_64` 的 `cryptid` 与 `ARM64` 架构并弹出防呆确认。
+- **客户端可选 GitHub 下载加速**：静态索引始终保留纯净 GitHub 直链；用户可在「网络与下载设置」中按需开启并填写自定义 `https://` 加速前缀，仅重写 GitHub Releases 与 Raw 直链，关闭即恢复直连。
 - **iDroid 双通道落盘与沙盒预警**：安卓伴侣壳优先尝试移交 `dev.idroid.panel` 导入，异常时降级至共享与选择器，同时提供保存至系统 `Downloads/IPAFetch/` 的次级按钮；对依赖系统级权限或注入的工具在 iDroid 环境下给出琥珀色预警。
 - **PWA 自动更新**：前端启用 `autoUpdate` 与新版 Service Worker 自动接管重载，确保网页版及时同步最新版本。
 

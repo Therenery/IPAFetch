@@ -9,6 +9,8 @@
 - `icpNumber` / `policeNumber`：备案号，留空时页脚自动隐藏。
 - `webAppUrl`：在线网页版地址，默认指向 GitHub Pages，如有自建站可替换。
 - `contactEmail` / `contactUrl`：可选联系方式，留空自动隐藏。
+- `analytics.cloudflareToken`：可选 Cloudflare Web Analytics Token，留空不加载任何外部统计脚本。
+- `analytics.umamiScriptUrl` / `analytics.umamiWebsiteId`：可选自建 Umami 统计地址与站点 ID（仅支持 `https://`），留空零外部请求。
 
 同步将 `index.html` 内的 `canonical`、`og:url` 与 `robots.txt`、`sitemap.xml` 替换为正式域名。
 
