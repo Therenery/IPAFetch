@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-29T06:00:25.350667Z",
-  "totalCount": 388,
+  "generatedAt": "2026-12-30T05:02:22.062637Z",
+  "totalCount": 390,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -13070,6 +13070,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-vendettaapp-vendetta",
+      "name": "vendetta",
+      "repo": "vendettaapp/vendetta",
+      "repoUrl": "https://github.com/vendettaapp/vendetta",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android",
+        "ios",
+        "manga",
+        "manga-downloader",
+        "manga-reader",
+        "mangadownloader"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "FOSS Manga Tracker / Reader for iOS / Android",
+      "stars": 8,
+      "iconUrl": "https://avatars.githubusercontent.com/u/373243229?v=4",
+      "version": "v0.1.2",
+      "releaseName": "Vendetta v0.1.2",
+      "publishedAt": "2026-12-28T23:22:16Z",
+      "releaseUrl": "https://github.com/vendettaapp/vendetta/releases/tag/v0.1.2",
+      "releaseNotes": "More than 170 new features including MyAnimeList added as a tracker. 🎉\n\n### 🔧 Fixed\n\n- **iPhone: vibrating with a \"Downloading\" message every few seconds**, even without any downloads. Sorry about that one, and thank you for the report\n- **iOS 17, iOS 18 and Android 8:** the app could close as soon as you opened it. If 0.1.1 didn't start for you, please try this version\n- **Imported scores** on MangaBaka were ten times too low, 8 out of 100 instead of 80. If you imported your library there, plea...",
+      "assets": [
+        {
+          "name": "Vendetta-v0.1.2.ipa",
+          "downloadUrl": "https://github.com/vendettaapp/vendetta/releases/download/v0.1.2/Vendetta-v0.1.2.ipa",
+          "size": 67561806,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-skyblue997-xplus-ios",
       "name": "XPlus-iOS",
       "repo": "SkyBlue997/XPlus-iOS",
@@ -13898,6 +13936,44 @@
           "name": "Folia.ipa",
           "downloadUrl": "https://github.com/leiting2327/folia-major-ios/releases/download/ipa-1792233516/Folia.ipa",
           "size": 11228613,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-kuchie-app-kuchie",
+      "name": "Kuchie",
+      "repo": "kuchie-app/Kuchie",
+      "repoUrl": "https://github.com/kuchie-app/Kuchie",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "flutter",
+        "ios",
+        "manga",
+        "manga-reader",
+        "mihon",
+        "suwayomi"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "An iPhone reader for manga and webtoons, with Local and Suwayomi server collections and Mihon extension stores.",
+      "stars": 6,
+      "iconUrl": "https://avatars.githubusercontent.com/u/357042201?v=4",
+      "version": "v2.6.0",
+      "releaseName": "Kuchie 2.6.0",
+      "publishedAt": "2026-12-19T12:40:51Z",
+      "releaseUrl": "https://github.com/kuchie-app/Kuchie/releases/tag/v2.6.0",
+      "releaseNotes": "Sharper pages, a Continue reading widget, and trackers that work in Local and Server mode.\n\n### Reader\n- Sharpen pages: Off, Auto, Low, Medium or High, in Settings › Reader, the reader's settings sheet and a new toolbar button. Auto is the default and sharpens only pages shown larger than their own pixels, so pages at their own size cost nothing extra.\n- Each page is sharpened once on the GPU and kept. JPEG blocks and noise are not boosted, and lines get no halo. Translation still reads the orig...",
+      "assets": [
+        {
+          "name": "Kuchie-v2.6.0-unsigned.ipa",
+          "downloadUrl": "https://github.com/kuchie-app/Kuchie/releases/download/v2.6.0/Kuchie-v2.6.0-unsigned.ipa",
+          "size": 99201999,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
