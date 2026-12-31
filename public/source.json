@@ -17,13 +17,21 @@
       "iconURL": "https://therenery.github.io/IPAFetch/icons/icon-512.png",
       "tintColor": "#3B82F6",
       "category": "utilities",
-      "version": "0.6.4",
-      "versionDate": "2026-12-30T16:42:43Z",
-      "versionDescription": "## 本版本更新内容（自 `v0.6.3` 以来）\n\n### ✨ 新特性\n- feat(mirror): add optional client-side GitHub download mirror and network settings (77ee46b)\n- feat(drm): add 3-state DRM badges and Android streaming Mach-O inspector (6c7d1d4)\n- feat(discover,tracker,search): add no-repeat shuffle & blocklist, AltStore/Gist source export, release cache, atom fallback, and IPA precheck (467f4df)\n- feat(ui,server): add GPL-3.0 license, mobile-first tracker/discover refactor, and default 6h index sync (2c2693d)\n\n### 🔧 工程与优化\n- chore(release): bump version to v0.6.4 (build 15) (8dc554f)\n- ci(release,community): auto-generate real release notes, run Android JVM tests, and add issue forms (be41a56)\n\n### 📚 文档与运维\n- docs(landing,readme): add optional zero-overhead analytics config and align homepage to ipafetch.zhangxz.cn (329970b)\n\n---\n\n## IPAFetch 多端安装包\n\n- **安卓伴侣壳**：`IPAFetch-android-v0.6.4.apk`（下载后自动流式校验 Mach-O 加密与 ARM64 架构，支持移交 `dev.idroid.panel` 或保存至下载目录）\n- **iOS / iPadOS 无签名壳**：`IPAFetch-unsigned-v0.6.4.ipa`（适配 iDroid、TrollStore、SideStore、AltStore 与 PlayCover，含完整图标与启动页）\n- **Web 纯静态包**：`IPAFetch-web-v0.6.4.zip`（解压即可部署到任意静态服务器）\n\n- 官网与下载中心：https://ipafetch.zhangxz.cn/\n- 在线网页版（备用）：https://therenery.github.io/IPAFetch/",
-      "downloadURL": "https://github.com/Therenery/IPAFetch/releases/download/v0.6.4/IPAFetch-unsigned-v0.6.4.ipa",
+      "version": "0.6.5",
+      "versionDate": "2026-12-31T05:51:36Z",
+      "versionDescription": "## 本版本更新内容（自 `v0.6.4` 以来）\n\n### ✨ 新特性\n- feat(tracker,templates,disclaimer): add App Store tracking, custom HTTPS templates, Firefox jump, and onboarding quiz (69f6668)\n- feat(android): add bplist00 metadata parser, local IPA handoff, and Firefox bridge (43ff86d)\n\n### 🐛 问题修复\n- fix(detail,stars): fix same-version UI copy, hide block button when tracked, and sync repo stars (38f0c7b)\n\n### 🔧 工程与优化\n- chore(release): bump version to v0.6.5 (build 16) (f6f6eba)\n\n---\n\n## IPAFetch 多端安装包\n\n- **安卓伴侣壳**：`IPAFetch-android-v0.6.5.apk`（下载后自动流式校验 Mach-O 加密与 ARM64 架构，支持移交 `dev.idroid.panel` 或保存至下载目录）\n- **iOS / iPadOS 无签名壳**：`IPAFetch-unsigned-v0.6.5.ipa`（适配 iDroid、TrollStore、SideStore、AltStore 与 PlayCover，含完整图标与启动页）\n- **Web 纯静态包**：`IPAFetch-web-v0.6.5.zip`（解压即可部署到任意静态服务器）\n\n- 官网与下载中心：https://ipafetch.zhangxz.cn/\n- 在线网页版（备用）：https://therenery.github.io/IPAFetch/",
+      "downloadURL": "https://github.com/Therenery/IPAFetch/releases/download/v0.6.5/IPAFetch-unsigned-v0.6.5.ipa",
       "size": 171602,
       "minOSVersion": "15.0",
       "versions": [
+        {
+          "version": "0.6.5",
+          "date": "2026-12-31T05:51:36Z",
+          "localizedDescription": "## 本版本更新内容（自 `v0.6.4` 以来）\n\n### ✨ 新特性\n- feat(tracker,templates,disclaimer): add App Store tracking, custom HTTPS templates, Firefox jump, and onboarding quiz (69f6668)\n- feat(android): add bplist00 metadata parser, local IPA handoff, and Firefox bridge (43ff86d)\n\n### 🐛 问题修复\n- fix(detail,stars): fix same-version UI copy, hide block button when tracked, and sync repo stars (38f0c7b)\n\n### 🔧 工程与优化\n- chore(release): bump version to v0.6.5 (build 16) (f6f6eba)\n\n---\n\n## IPAFetch 多端安装包\n\n- **安卓伴侣壳**：`IPAFetch-android-v0.6.5.apk`（下载后自动流式校验 Mach-O 加密与 ARM64 架构，支持移交 `dev.idroid.panel` 或保存至下载目录）\n- **iOS / iPadOS 无签名壳**：`IPAFetch-unsigned-v0.6.5.ipa`（适配 iDroid、TrollStore、SideStore、AltStore 与 PlayCover，含完整图标与启动页）\n- **Web 纯静态包**：`IPAFetch-web-v0.6.5.zip`（解压即可部署到任意静态服务器）\n\n- 官网与下载中心：https://ipafetch.zhangxz.cn/\n- 在线网页版（备用）：https://therenery.github.io/IPAFetch/",
+          "downloadURL": "https://github.com/Therenery/IPAFetch/releases/download/v0.6.5/IPAFetch-unsigned-v0.6.5.ipa",
+          "size": 171602,
+          "minOSVersion": "15.0"
+        },
         {
           "version": "0.6.4",
           "date": "2026-12-30T16:42:43Z",
@@ -65,13 +73,13 @@
   ],
   "news": [
     {
-      "title": "IPAFetch v0.6.4 已发布",
-      "identifier": "ipafetch-release-0.6.4",
+      "title": "IPAFetch v0.6.5 已发布",
+      "identifier": "ipafetch-release-0.6.5",
       "caption": "点击升级即可体验最新改进与修复。",
-      "date": "2026-12-30T16:42:43Z",
+      "date": "2026-12-31T05:51:36Z",
       "tintColor": "#3B82F6",
       "notify": false,
-      "url": "https://github.com/Therenery/IPAFetch/releases/tag/v0.6.4"
+      "url": "https://github.com/Therenery/IPAFetch/releases/tag/v0.6.5"
     }
   ]
 }

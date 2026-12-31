@@ -1,24 +1,24 @@
 {
-  "version": "0.6.4",
-  "tag": "v0.6.4",
-  "releaseDate": "2026-12-30",
-  "notes": "新增双层 Mach-O 验壳防呆与三态诚实标注、客户端可选 GitHub 下载加速前缀、自动生成真实 Release 更新日志及社区 Issue 表单，并补充官网可选统计配置。",
-  "notes_en": "Added 3-state honest DRM badges with Android streaming Mach-O inspection, optional client-side GitHub download mirror prefix, auto-generated categorized release notes, community Issue forms, and optional zero-overhead analytics config.",
+  "version": "0.6.5",
+  "tag": "v0.6.5",
+  "releaseDate": "2026-12-31",
+  "notes": "升级 bplist00 元数据解析与系统本地 IPA 验壳中转，支持 App Store 商业应用独立追踪与已装版本回写、自定义 https 外部跳转模板与 Firefox 主次外跳、首次免责选择题，并修复同版本按钮文案、已追踪态防误触及星标同步。",
+  "notes_en": "Added bplist00 metadata parsing, system-wide local IPA inspection and handoff, official App Store version tracking with local version sync, empty-by-default HTTPS external templates with Firefox browser preference, one-time disclaimer quiz, and detail sheet UI/star fixes.",
   "android": {
-    "filename": "IPAFetch-android-v0.6.4.apk",
-    "size": 2768803,
-    "sha256": "1567293a28e2e64e6f65d562810b4a4c76828543a58803f5e62843d6eed4605b",
-    "url": "/downloads/IPAFetch-android-v0.6.4.apk",
-    "fallbackUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.6.4/IPAFetch-android-v0.6.4.apk",
+    "filename": "IPAFetch-android-v0.6.5.apk",
+    "size": 2777987,
+    "sha256": "1fe55ce355c866bb3def8a4d551bc4814c5d051cd43df24c135d84764f462b9a",
+    "url": "/downloads/IPAFetch-android-v0.6.5.apk",
+    "fallbackUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.6.5/IPAFetch-android-v0.6.5.apk",
     "minOS": "Android 7.0 及以上",
     "minOS_en": "Android 7.0+"
   },
   "ios": {
-    "filename": "IPAFetch-unsigned-v0.6.4.ipa",
+    "filename": "IPAFetch-unsigned-v0.6.5.ipa",
     "size": 171602,
-    "sha256": "774af430613b33f1062dc8852db05cc7f08db8427cc140ece0f378e822820829",
-    "url": "/downloads/IPAFetch-unsigned-v0.6.4.ipa",
-    "fallbackUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.6.4/IPAFetch-unsigned-v0.6.4.ipa",
+    "sha256": "3f1020fa60907e88ba521a0c71a954a402ac7542fa2bfa9d57babae9f5a45a0e",
+    "url": "/downloads/IPAFetch-unsigned-v0.6.5.ipa",
+    "fallbackUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.6.5/IPAFetch-unsigned-v0.6.5.ipa",
     "minOS": "iOS 15.0 / iPadOS 15.0 及以上",
     "minOS_en": "iOS 15.0 / iPadOS 15.0+"
   }
