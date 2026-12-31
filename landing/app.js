@@ -529,12 +529,12 @@
         trigger.classList.remove('is-placeholder');
         trigger.disabled = false;
       };
-      markMissing();
+      markLoaded();
       img.addEventListener('load', function () {
         if (img.naturalWidth > 0) markLoaded();
       });
       img.addEventListener('error', markMissing);
-      if (img.complete && img.naturalWidth > 0) markLoaded();
+      if (img.complete && img.naturalWidth === 0) markMissing();
 
       trigger.addEventListener('click', function () {
         if (img.hidden || !img.complete || img.naturalWidth === 0) return;
