@@ -188,6 +188,134 @@ class IpaDrmInspectorTest {
         }
     }
 
+    private fun buildBinaryPlist(entries: List<Pair<String, String>>): ByteArray {
+        // Object layout: 0 = root dict, followed by keys and values (ASCII or UTF-16BE strings)
+        val objects = ArrayList<ByteArray>()
+        val keyRefs = ArrayList<Int>()
+        val valRefs = ArrayList<Int>()
+
+        fun encodeString(text: String): ByteArray {
+            val isAscii = text.all { it.code in 0..127 }
+            val body = if (isAscii) {
+                text.toByteArray(Charsets.ISO_8859_1)
+            } else {
+                text.toByteArray(Charsets.UTF_16BE)
+            }
+            val charCount = text.length
+            val typeNibble = if (isAscii) 0x50 else 0x60
+            val out = ByteArrayOutputStream()
+            if (charCount < 15) {
+                out.write(typeNibble or charCount)
+            } else {
+                out.write(typeNibble or 0x0F)
+                out.write(0x10) // 1-byte unsigned length
+                out.write(charCount)
+            }
+            out.write(body)
+            return out.toByteArray()
+        }
+
+        // Placeholder for root dict at index 0
+        objects.add(ByteArray(0))
+        for ((k, v) in entries) {
+            keyRefs.add(objects.size)
+            objects.add(encodeString(k))
+            valRefs.add(objects.size)
+            objects.add(encodeString(v))
+        }
+
+        val dictOut = ByteArrayOutputStream()
+        dictOut.write(0xD0 or entries.size)
+        for (kr in keyRefs) dictOut.write(kr)
+        for (vr in valRefs) dictOut.write(vr)
+        objects[0] = dictOut.toByteArray()
+
+        val payload = ByteArrayOutputStream()
+        payload.write("bplist00".toByteArray(Charsets.ISO_8859_1))
+        val offsets = IntArray(objects.size)
+        for (i in objects.indices) {
+            offsets[i] = payload.size()
+            payload.write(objects[i])
+        }
+
+        val offsetTableOffset = payload.size()
+        val offsetSize = 2 // uint16 big endian
+        for (off in offsets) {
+            payload.write((off shr 8) and 0xFF)
+            payload.write(off and 0xFF)
+        }
+
+        // 32-byte trailer
+        val trailer = ByteBuffer.allocate(32).order(ByteOrder.BIG_ENDIAN)
+        trailer.put(ByteArray(6)) // unused
+        trailer.put(offsetSize.toByte())
+        trailer.put(1.toByte()) // objectRefSize = 1 byte
+        trailer.putLong(objects.size.toLong())
+        trailer.putLong(0L) // topObject index
+        trailer.putLong(offsetTableOffset.toLong())
+        payload.write(trailer.array())
+        return payload.toByteArray()
+    }
+
+    @Test
+    fun xmlPlistExtractsMetadataAndVersion() {
+        val plist = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <plist version="1.0"><dict>
+              <key>CFBundleExecutable</key><string>SampleApp</string>
+              <key>CFBundleIdentifier</key><string>com.example.sample</string>
+              <key>CFBundleShortVersionString</key><string>2.4.1</string>
+              <key>CFBundleVersion</key><string>241</string>
+              <key>CFBundleDisplayName</key><string>Sample 中文</string>
+            </dict></plist>
+        """.trimIndent().toByteArray(Charsets.UTF_8)
+        val ipa = writeTempIpa(
+            mapOf(
+                "Payload/SampleApp.app/Info.plist" to plist,
+                "Payload/SampleApp.app/SampleApp" to buildThinMachO64(CPU_TYPE_ARM64, 0)
+            )
+        )
+        try {
+            val report = IpaDrmInspector.inspect(ipa)
+            assertEquals(IpaDrmStatus.DECRYPTED, report.status)
+            assertEquals("com.example.sample", report.bundleId)
+            assertEquals("2.4.1", report.version)
+            assertEquals("Sample 中文", report.appName)
+            assertEquals("Payload/SampleApp.app/SampleApp", report.executableEntry)
+        } finally {
+            ipa.delete()
+        }
+    }
+
+    @Test
+    fun binaryPlist00ExtractsMetadataAndExecutable() {
+        val bplist = buildBinaryPlist(
+            listOf(
+                "CFBundleExecutable" to "RealMainBin",
+                "CFBundleIdentifier" to "com.demo.bplistapp",
+                "CFBundleShortVersionString" to "3.1.0-beta.2",
+                "CFBundleDisplayName" to "测试应用"
+            )
+        )
+        val ipa = writeTempIpa(
+            mapOf(
+                "Payload/BplistApp.app/Info.plist" to bplist,
+                "Payload/BplistApp.app/RealMainBin" to buildThinMachO64(CPU_TYPE_ARM64, 0),
+                "Payload/BplistApp.app/OtherLargerFake" to ByteArray(512)
+            )
+        )
+        try {
+            val report = IpaDrmInspector.inspect(ipa)
+            assertEquals(IpaDrmStatus.DECRYPTED, report.status)
+            assertEquals("Payload/BplistApp.app/RealMainBin", report.executableEntry)
+            assertEquals("com.demo.bplistapp", report.bundleId)
+            assertEquals("3.1.0-beta.2", report.version)
+            assertEquals("测试应用", report.appName)
+        } finally {
+            ipa.delete()
+        }
+    }
+
     @Test
     fun corruptedArchiveFallsBackToUnknown() {
         val file = File.createTempFile("ipafetch-corrupt-", ".ipa")

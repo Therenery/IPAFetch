@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import android.text.InputType
 import android.util.TypedValue
 import android.view.ViewGroup
@@ -64,6 +65,7 @@ class MainActivity : AppCompatActivity() {
         private const val PROGRESS_STEP_PERCENT = 2
         private const val MAX_REDIRECTS = 5
         private const val BUFFER_SIZE = 16 * 1024
+        private const val FIREFOX_PACKAGE = "org.mozilla.firefox"
     }
 
     private lateinit var webView: WebView
@@ -77,9 +79,18 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var safeLeftPx = 0
     @Volatile private var safeRightPx = 0
     @Volatile private var pendingDeepLink: String? = null
+    @Volatile private var pendingLocalIpaUri: Uri? = null
     private var webPageReady = false
     private var lastClipboardCandidate: String? = null
     private var lastBackPressAt = 0L
+
+    private val localIpaPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            inspectAndHandoffLocalUri(uri)
+        }
+    }
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -169,20 +180,22 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
-        captureDeepLink(intent)
+        captureIncomingIntent(intent)
         webView.loadUrl(getServerUrl())
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        captureDeepLink(intent)
+        captureIncomingIntent(intent)
         dispatchPendingDeepLink()
+        processPendingLocalIpa()
     }
 
     override fun onResume() {
         super.onResume()
         dispatchPendingDeepLink()
+        processPendingLocalIpa()
         if (webPageReady) {
             window.decorView.postDelayed({ checkClipboardForSourceCandidate() }, 250L)
         }
@@ -359,10 +372,245 @@ class MainActivity : AppCompatActivity() {
             cleanUrl.endsWith(".apk")
     }
 
-    private fun captureDeepLink(intent: Intent?) {
-        val data = intent?.data ?: return
-        if (data.scheme?.equals("ipafetch", ignoreCase = true) == true) {
+    private fun captureIncomingIntent(intent: Intent?) {
+        if (intent == null) return
+        val action = intent.action
+        val data = intent.data
+        if (data != null && data.scheme?.equals("ipafetch", ignoreCase = true) == true) {
             pendingDeepLink = data.toString()
+            return
+        }
+
+        if (action == Intent.ACTION_VIEW && data != null) {
+            val scheme = data.scheme?.lowercase(Locale.ROOT).orEmpty()
+            if (scheme == "content" || scheme == "file") {
+                pendingLocalIpaUri = data
+            }
+            return
+        }
+
+        if (action == Intent.ACTION_SEND) {
+            val streamUri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(Intent.EXTRA_STREAM)
+            }
+            if (streamUri != null) {
+                pendingLocalIpaUri = streamUri
+            }
+        }
+    }
+
+    private fun processPendingLocalIpa() {
+        val uri = pendingLocalIpaUri ?: return
+        pendingLocalIpaUri = null
+        inspectAndHandoffLocalUri(uri)
+    }
+
+    private fun resolveDisplayName(uri: Uri): String {
+        try {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (idx >= 0) {
+                        val name = cursor.getString(idx)?.trim()
+                        if (!name.isNullOrEmpty()) return sanitizeFileName(name)
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            // 忽略元数据查询异常，回退 URI 路径名
+        }
+        val segment = uri.lastPathSegment?.substringAfterLast('/')?.trim().orEmpty()
+        return sanitizeFileName(if (segment.isNotEmpty()) segment else "local_app.ipa")
+    }
+
+    private fun inspectAndHandoffLocalUri(uri: Uri) {
+        if (!isDownloading.compareAndSet(false, true)) {
+            showToast("当前已有任务进行中，请稍候")
+            return
+        }
+
+        val displayName = resolveDisplayName(uri)
+        val sourceUrl = uri.toString()
+        downloadExecutor.execute {
+            var tempFile: File? = null
+            try {
+                val downloadDir = File(cacheDir, DOWNLOAD_CACHE_DIR)
+                if (!downloadDir.exists()) {
+                    downloadDir.mkdirs()
+                }
+                cleanOldDownloads(downloadDir)
+
+                val targetFile = File(downloadDir, displayName)
+                val partFile = File(downloadDir, "$displayName.part")
+                if (partFile.exists()) partFile.delete()
+                tempFile = partFile
+
+                emitDownloadEvent("progress", 0, "正在读取本地安装包", sourceUrl, displayName)
+                val inputStream = contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("无法读取所选本地文件")
+                BufferedInputStream(inputStream, BUFFER_SIZE).use { input ->
+                    FileOutputStream(partFile).use { output ->
+                        val buffer = ByteArray(BUFFER_SIZE)
+                        while (true) {
+                            if (activityDestroyed.get() || Thread.currentThread().isInterrupted) {
+                                throw InterruptedException("导入已取消")
+                            }
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            output.write(buffer, 0, read)
+                        }
+                        output.flush()
+                    }
+                }
+
+                if (targetFile.exists()) targetFile.delete()
+                if (!partFile.renameTo(targetFile)) {
+                    partFile.copyTo(targetFile, overwrite = true)
+                    partFile.delete()
+                }
+                tempFile = null
+
+                handleInspectedPackage(targetFile, sourceUrl, displayName)
+            } catch (e: Exception) {
+                tempFile?.delete()
+                if (!activityDestroyed.get()) {
+                    val reason = e.message?.takeIf { it.isNotBlank() } ?: "本地导入失败"
+                    emitDownloadEvent("error", null, reason, sourceUrl, displayName)
+                    showToast("导入失败：$reason")
+                }
+            } finally {
+                isDownloading.set(false)
+            }
+        }
+    }
+
+    private fun handleInspectedPackage(targetFile: File, url: String, safeName: String) {
+        val isApkFile = targetFile.name.lowercase(Locale.ROOT).endsWith(".apk")
+        if (isApkFile) {
+            emitDownloadEvent("done", 100, "下载完成，正在拉起系统安装器", url, safeName)
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    openDownloadedFile(targetFile, null)
+                }
+            }
+            return
+        }
+
+        val report = IpaDrmInspector.inspect(targetFile)
+        when (report.status) {
+            IpaDrmStatus.DECRYPTED -> {
+                emitDownloadEvent("done", 100, "已通过明文校验，正在移交 iDroid", url, safeName)
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        showToast("已通过明文校验，正在移交 iDroid")
+                        openDownloadedFile(targetFile, report)
+                    }
+                }
+            }
+            IpaDrmStatus.UNKNOWN -> {
+                emitDownloadEvent("done", 100, "下载完成，正在打开安装工具", url, safeName)
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        openDownloadedFile(targetFile, report)
+                    }
+                }
+            }
+            IpaDrmStatus.ENCRYPTED -> {
+                emitDownloadEvent("done", 100, "检测到 FairPlay 加密包，等待确认", url, safeName)
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        showDrmWarningDialog(
+                            title = "检测到 FairPlay 加密包",
+                            message = "该安装包仍带有苹果官方 DRM 加密（cryptid 非 0），在 iDroid 或常规侧载环境中无法直接运行，建议更换已脱壳版本。",
+                            targetFile = targetFile,
+                            report = report
+                        )
+                    }
+                }
+            }
+            IpaDrmStatus.UNSUPPORTED_32BIT -> {
+                emitDownloadEvent("done", 100, "检测到 32 位应用，等待确认", url, safeName)
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        showDrmWarningDialog(
+                            title = "检测到远古 32 位应用",
+                            message = "该安装包不包含 64 位 ARM64 架构，无法在现代 iOS / iDroid 环境中运行。",
+                            targetFile = targetFile,
+                            report = report
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun isFirefoxInstalled(): Boolean {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getPackageInfo(
+                    FIREFOX_PACKAGE,
+                    PackageManager.PackageInfoFlags.of(0L)
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getPackageInfo(FIREFOX_PACKAGE, 0)
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openExternalUrlWithPreference(rawUrl: String, preferFirefox: Boolean) {
+        val trimmed = rawUrl.trim()
+        val lower = trimmed.lowercase(Locale.ROOT)
+        if (!lower.startsWith("http://") && !lower.startsWith("https://")) {
+            showToast("仅支持打开 http 或 https 链接")
+            return
+        }
+        val uri = try {
+            Uri.parse(trimmed)
+        } catch (_: Exception) {
+            showToast("链接格式无效")
+            return
+        }
+
+        if (preferFirefox && isFirefoxInstalled()) {
+            val ffIntent = Intent(Intent.ACTION_VIEW, uri).apply {
+                setPackage(FIREFOX_PACKAGE)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            try {
+                startActivity(ffIntent)
+                return
+            } catch (_: Exception) {
+                // 异常时回退系统默认浏览器
+            }
+        }
+        openExternalUrl(uri)
+    }
+
+    private fun emitLocalInstallCallback(file: File, report: IpaDrmReport) {
+        if (activityDestroyed.get()) return
+        val payload = JSONObject().apply {
+            if (!report.bundleId.isNullOrBlank()) put("bundleId", report.bundleId)
+            if (!report.version.isNullOrBlank()) put("version", report.version)
+            if (!report.appName.isNullOrBlank()) put("name", report.appName)
+            put("drmStatus", report.status.name)
+            put("filename", file.name)
+        }
+        val safeJson = payload.toString()
+            .replace("\u2028", "\\u2028")
+            .replace("\u2029", "\\u2029")
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                val script =
+                    "window.__ipafetchLocalInstallCallback && window.__ipafetchLocalInstallCallback($safeJson)"
+                webView.evaluateJavascript(script, null)
+            }
         }
     }
 
@@ -809,60 +1057,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 tempFile = null
 
-                val isApkFile = targetFile.name.lowercase(Locale.ROOT).endsWith(".apk")
-                if (isApkFile) {
-                    emitDownloadEvent("done", 100, "下载完成，正在拉起系统安装器", url, safeName)
-                    runOnUiThread {
-                        if (!isFinishing && !isDestroyed) {
-                            openDownloadedFile(targetFile)
-                        }
-                    }
-                } else {
-                    val report = IpaDrmInspector.inspect(targetFile)
-                    when (report.status) {
-                        IpaDrmStatus.DECRYPTED -> {
-                            emitDownloadEvent("done", 100, "已通过明文校验，正在移交 iDroid", url, safeName)
-                            runOnUiThread {
-                                if (!isFinishing && !isDestroyed) {
-                                    showToast("已通过明文校验，正在移交 iDroid")
-                                    openDownloadedFile(targetFile)
-                                }
-                            }
-                        }
-                        IpaDrmStatus.UNKNOWN -> {
-                            emitDownloadEvent("done", 100, "下载完成，正在打开安装工具", url, safeName)
-                            runOnUiThread {
-                                if (!isFinishing && !isDestroyed) {
-                                    openDownloadedFile(targetFile)
-                                }
-                            }
-                        }
-                        IpaDrmStatus.ENCRYPTED -> {
-                            emitDownloadEvent("done", 100, "检测到 FairPlay 加密包，等待确认", url, safeName)
-                            runOnUiThread {
-                                if (!isFinishing && !isDestroyed) {
-                                    showDrmWarningDialog(
-                                        title = "检测到 FairPlay 加密包",
-                                        message = "该安装包仍带有苹果官方 DRM 加密（cryptid 非 0），在 iDroid 或常规侧载环境中无法直接运行，建议更换已脱壳版本。",
-                                        targetFile = targetFile
-                                    )
-                                }
-                            }
-                        }
-                        IpaDrmStatus.UNSUPPORTED_32BIT -> {
-                            emitDownloadEvent("done", 100, "检测到 32 位应用，等待确认", url, safeName)
-                            runOnUiThread {
-                                if (!isFinishing && !isDestroyed) {
-                                    showDrmWarningDialog(
-                                        title = "检测到远古 32 位应用",
-                                        message = "该安装包不包含 64 位 ARM64 架构，无法在现代 iOS / iDroid 环境中运行。",
-                                        targetFile = targetFile
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                handleInspectedPackage(targetFile, url, safeName)
             } catch (e: Exception) {
                 tempFile?.delete()
                 if (!activityDestroyed.get()) {
@@ -1010,7 +1205,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showDrmWarningDialog(title: String, message: String, targetFile: File) {
+    private fun showDrmWarningDialog(
+        title: String,
+        message: String,
+        targetFile: File,
+        report: IpaDrmReport
+    ) {
         AlertDialog.Builder(this)
             .setTitle(title)
             .setMessage(message)
@@ -1018,13 +1218,16 @@ class MainActivity : AppCompatActivity() {
                 dialog.dismiss()
             }
             .setNegativeButton("仍然尝试移交") { _, _ ->
-                openDownloadedFile(targetFile)
+                openDownloadedFile(targetFile, report)
             }
             .setCancelable(true)
             .show()
     }
 
-    private fun openDownloadedFile(file: File) {
+    private fun openDownloadedFile(file: File, report: IpaDrmReport? = null) {
+        if (report != null) {
+            emitLocalInstallCallback(file, report)
+        }
         val uri = try {
             FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
         } catch (_: Exception) {
@@ -1205,6 +1408,35 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (!isFinishing && !isDestroyed) {
                     showSettingsDialog()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun pickLocalIpa() {
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    try {
+                        localIpaPickerLauncher.launch(arrayOf("*/*"))
+                    } catch (_: ActivityNotFoundException) {
+                        showToast("未找到可用的文件选择器")
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getExternalBrowserInfo(): String {
+            return JSONObject().apply {
+                put("firefoxInstalled", isFirefoxInstalled())
+            }.toString()
+        }
+
+        @JavascriptInterface
+        fun openExternalUrl(url: String, preferFirefox: Boolean) {
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    openExternalUrlWithPreference(url, preferFirefox)
                 }
             }
         }

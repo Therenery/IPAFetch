@@ -5,6 +5,11 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <queries>
+        <package android:name="org.mozilla.firefox" />
+        <package android:name="dev.idroid.panel" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -27,6 +32,40 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="ipafetch" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/vnd.iphone.ipa" />
+                <data android:mimeType="application/x-ios-app" />
+                <data android:host="*" />
+                <data android:pathPattern=".*\\.ipa" />
+                <data android:pathPattern=".*\\.IPA" />
+                <data android:pathPattern=".*\\.tipa" />
+                <data android:pathPattern=".*\\.TIPA" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="*/*" />
+                <data android:host="*" />
+                <data android:pathPattern=".*\\.ipa" />
+                <data android:pathPattern=".*\\.IPA" />
+                <data android:pathPattern=".*\\.tipa" />
+                <data android:pathPattern=".*\\.TIPA" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/vnd.iphone.ipa" />
+                <data android:mimeType="application/x-ios-app" />
             </intent-filter>
         </activity>
 
