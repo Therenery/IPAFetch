@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:42:43Z",
+  "generatedAt": "2026-12-31T05:01:19.232026Z",
   "totalCount": 34,
   "failedRepos": [],
   "apps": [
@@ -23,13 +23,13 @@
         "侧载"
       ],
       "description": "免费开源的跨平台音乐流媒体播放器，无广告且支持歌词同步。",
-      "stars": 51639,
+      "stars": 51658,
       "iconUrl": "https://avatars.githubusercontent.com/u/263316120?v=4",
       "version": "v6.3.0",
       "releaseName": "Spotube v6.3.0",
       "publishedAt": "2026-12-25T16:44:32Z",
       "releaseUrl": "https://github.com/team-spotube/spotube/releases/tag/v6.3.0",
-      "releaseNotes": "### Features\n\n- **plugin**: Add WebView-based plugin configuration API and UI\n- **lyrics**: Animated word-synced lyrics view and syllable timing in the plugin API\n- **player**: Show animated lyrics in the expanded-player preview card\n- **playback**: Add match scoring guardrails, cross-script parallel ISRC & album-art dHash tiebreaker\n- **ios**: Implement CoreGraphics album-art dHash decoder for platform parity\n- **playback**: Lazy AddToQueue/PlayNext chaining and remote-control scroll paging\n- **desktop**: Replace vlcj with Rust audio engine\n- **desktop**: Replace vlcj with Rust audio engine\n-...",
+      "releaseNotes": "### Features\n\n- **plugin**: Add WebView-based plugin configuration API and UI\n- **lyrics**: Animated word-synced lyrics view and syllable timing in the plugin API\n- **player**: Show animated lyrics in the expanded-player preview card\n- **playback**: Add match scoring guardrails, cross-script parallel ISRC & album-art dHash tiebreaker\n- **ios**: Implement CoreGraphics album-art dHash decoder for platform parity\n- **playback**: Lazy AddToQueue/PlayNext chaining and remote-control scroll paging\n- **desktop**: Replace vlcj with Rust audio engine\n- **desktop**: Replace vlcj with Rust audio engine\n- Cross-platform network connectivity monitor and automatic playback recovery ([#3350](https://github.com/team-spotube/spotube/issues/3350))\n- Cache DASH and HLS tracks while they play\n- Play and measure MPEG-TS on desktop\n- Have the next DASH or HLS track cached and measured before it plays\n- Add local logs, crash reports and GitHub issue reporting\n\n### Bug Fixes\n\n- **ios**: Replace JVM-only MutableMap.putIfAbsent in RealNewPipeAudioAPI\n- **plugin**: Harden plugin id derivation, update identity checks, and HTTP logging\n- **desktop**: Pin Rust 1.99.1, fix light titlebar controls, and bundle VLC equalizer plugin\n- **desktop**: Reduce GPU memory from Skiko cache and coverflow layers\n- **desktop**: Scale GPU cache limit with display size\n- **desktop**: Make first play reliable and use native PulseAudio output on Linux\n- **desktop**: Address rust audio engine review findings\n- **desktop**: St...",
       "assets": [
         {
           "name": "Spotube-ios.ipa",
@@ -62,7 +62,7 @@
         "侧载"
       ],
       "description": "基于自定义规则的开源番剧采集与观看应用，支持弹幕与超分辨率。",
-      "stars": 47276,
+      "stars": 47343,
       "iconUrl": "https://avatars.githubusercontent.com/u/34627277?v=4",
       "version": "2.5.2",
       "releaseName": "2.5.2",
@@ -101,13 +101,13 @@
         "侧载"
       ],
       "description": "基于 QEMU 的 iOS 与 macOS 开源虚拟机及远程控制客户端。",
-      "stars": 37688,
+      "stars": 37704,
       "iconUrl": "https://avatars.githubusercontent.com/u/49966544?v=4",
       "version": "v5.0.9-2",
       "releaseName": "v5.0.9",
       "publishedAt": "2026-11-18T09:03:04Z",
       "releaseUrl": "https://github.com/utmapp/UTM/releases/tag/v5.0.9-2",
-      "releaseNotes": "## Highlights\n* (macOS) **DirectX graphics support for Windows**: Modern accelerated graphics for Windows 11 is now available on UTM for the first time. The driver is still experimental and games compatibility is currently limited.\n* **Vulkan 1.3 graphics support for Linux**: Vulkan 1.3 is now supported on Linux guests with VirtIO Venus drivers in Mesa. Additionally, OpenGL 4.1 is supported with the new Apple Core OpenGL backend (macOS only).\n* **Snapshots**: Save your VM at any point and go back to it later from the new Snapshots tab. Works with QEMU VMs on macOS and iOS 26, and with Apple Vi...",
+      "releaseNotes": "## Highlights\n* (macOS) **DirectX graphics support for Windows**: Modern accelerated graphics for Windows 11 is now available on UTM for the first time. The driver is still experimental and games compatibility is currently limited.\n* **Vulkan 1.3 graphics support for Linux**: Vulkan 1.3 is now supported on Linux guests with VirtIO Venus drivers in Mesa. Additionally, OpenGL 4.1 is supported with the new Apple Core OpenGL backend (macOS only).\n* **Snapshots**: Save your VM at any point and go back to it later from the new Snapshots tab. Works with QEMU VMs on macOS and iOS 26, and with Apple Virtualization VMs on macOS 27.\n* (macOS) **Apple Virtualization on macOS 27**: Pass USB devices through to your VM, turn on Secure Boot for Linux, run a VM without saving changes, and let VMs talk to each other with new networking modes.\n* (macOS) **Smoother displays**: VMs now follow your display's refresh rate, so motion is fluid at up to 120 Hz on ProMotion displays.\n* **More reliable USB**: Fast external SSDs can now be shared with a VM, and disconnecting a drive no longer freezes UTM. On macOS, drives are safely unmounted before they are handed to a VM.\n* (iOS) **Better touch controls**: Gestures respond immediately, with new middle-click and right-drag actions and a new drag-to-scroll touch mode.\n* (iOS) **iPhone Duo**: Fold your iPhone Duo like a laptop, and the bottom half becomes a keyboard or touchpad for your VM.\n\n## Notes\n* Suspended VMs may not resume correctly after updating...",
       "assets": [
         {
           "name": "UTM-HV.ipa",
@@ -147,18 +147,18 @@
         "侧载"
       ],
       "description": "使用 Flutter 编写的开源第三方 B 站客户端，支持弹幕、动态与离线缓存。",
-      "stars": 22929,
+      "stars": 22988,
       "iconUrl": "https://avatars.githubusercontent.com/u/114972867?v=4",
-      "version": "2.2.2-pre2",
-      "releaseName": "2.2.2-pre2",
-      "publishedAt": "2026-12-27T13:25:45Z",
-      "releaseUrl": "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/tag/2.2.2-pre2",
-      "releaseNotes": "修复 #3796 #3824\n修复 #3801 by @prolet1966\n修复 #3792 by @ShionjiArt\n修复 #3773 by @xiaquwan1001\n\n直播支持长按点赞点亮灯牌 #3776 co-by @Rim-World",
+      "version": "2.2.2-pre3",
+      "releaseName": "2.2.2-pre3",
+      "publishedAt": "2026-12-30T06:08:53Z",
+      "releaseUrl": "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/tag/2.2.2-pre3",
+      "releaseNotes": "修复直播间点赞 #3857\n修复 #3831 #3842 #3847\n修复重载评论时回顶 #3867\n修复 bug #3879 by @qianyouwu\n修复`粗体`跟随自定义字体粗细 #3805\n修复 DLNA, test #3822 by @qwe795138426\n修复 iOS 27 滑动卡顿 #3886 by @yddxyi\n修复下载文件写入方式 #3827 by @huocai250\n修复动态加载检查 offset #3828 by @huocai250\n修复登录输入时错误隐藏输入法 #3869 by @xiaquwan1001\n修复图片大图链接，支持关闭查看大图时显示加载进度条 #3868\n修复 WBI key #3826 by @huocai250 #3889 by @MiohalationM\n修复空检查 #3875 by @MiohalationM #3891 by @xiaquwan1001\n修复返回上一个视频后，晚到的播放地址不再替换当前视频 #3830 by @ShionjiArt\n\n桌面端隐藏标题栏时支持拖拽窗口 #3367\n增加 AppStream metainfo 文件 #3834 by @guoyunhe\n番剧复制链接时可选是否带播放进度 #3862 by @mmy-001\n本地黑名单UID框支持换行符分隔导入多条UID #3839 by @AoiAihana\n搜索放开结束时间可选范围，自动重置未改动起始时间 #3860 by @Alann454",
       "assets": [
         {
-          "name": "PiliPlus_ios_2.2.2+5726.ipa",
-          "downloadUrl": "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.2-pre2/PiliPlus_ios_2.2.2%2B5726.ipa",
-          "size": 25155285,
+          "name": "PiliPlus_ios_2.2.2+5765.ipa",
+          "downloadUrl": "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.2-pre3/PiliPlus_ios_2.2.2%2B5765.ipa",
+          "size": 25433314,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -186,19 +186,19 @@
         "侧载"
       ],
       "description": "一站式开源弹幕追番平台，支持 Bangumi 进度同步与离线缓存。",
-      "stars": 22924,
+      "stars": 22946,
       "iconUrl": "https://avatars.githubusercontent.com/u/166622089?v=4",
-      "version": "v6.5.1",
-      "releaseName": "6.5.1",
-      "publishedAt": "2026-12-30T00:22:07Z",
-      "releaseUrl": "https://github.com/open-ani/animeko/releases/tag/v6.5.1",
-      "releaseNotes": "- 修复 macOS 13.3 至 15.3 系统上无法播放视频的问题\n\n----\n\n**Full Changelog**: https://github.com/open-ani/animeko/compare/v6.5.0...v6.5.1\n\n[//]: # (ANI-SERVER-MAGIC-SEPARATOR)\n\n[//]: # (注意: api server 依赖这个特殊分隔符)\n\n[//]: # (对于所有可用的变量列表, 参考 CI release.yml 的 step release-notes)\n\n[github-win-x64]: https://github.com/open-ani/ani/releases/download/v6.5.1/ani-6.5.1-windows-x86_64.zip\n\n[github-win-aarch64]: https://github.com/open-ani/ani/releases/download/v6.5.1/ani-6.5.1-windows-aarch64.zip\n\n[github-mac-aarch64]: https://github.com/open-ani/ani/releases/download/v6.5.1/ani-6.5.1-macos-aarch64.dmg\n\n[github-android]...",
+      "version": "v6.6.0-beta01",
+      "releaseName": "6.6.0-beta01",
+      "publishedAt": "2026-12-30T23:24:33Z",
+      "releaseUrl": "https://github.com/open-ani/animeko/releases/tag/v6.6.0-beta01",
+      "releaseNotes": "- 新增从哔哩哔哩导入追番和观看进度，扫码登录后自动对应 Bangumi 条目，预览修改并确认后写入收藏 (#3824, #3825 by @leng-yue)\n- 桌面端画质增强新增「均衡」档，效果和性能开销介于「性能优先」与「最高质量」之间\n- 播放器的图标按钮在鼠标悬停或长按时显示功能提示\n- macOS 支持选择和播放带内封字幕的资源，不再将其标记为不支持播放\n- 修复播放页在后台刷新条目信息后重新查询数据源并重新加载视频的问题，暂停中的视频不会再自行开始播放\n\n----\n\n- 画质增强和画面比例菜单的标题与选项更易区分，当前选中项以主题色和对勾标出\n- 降低资源标题匹配时的内存开销 (#3787 by @zolicat)\n- 修复播放时后台查询数据源失败可能导致闪退的问题，动漫花园搜索到末页后不再继续请求下一页 (#3827 by @Mystery406)\n- 修复 iOS 打开选择数据源、弹幕列表、投屏、弹幕设置和「查看全部」等弹窗时可能闪退的问题\n- 修复宽屏下点击海报样式的搜索结果可能闪退的问题 (#3792 by @Claniel)\n- 修复宽屏搜索页已是列表布局时，选择被截断的搜索结果可能闪退的问题\n- 修复条目首次加载被中断后缺少剧集、无法选集播放的问题 (#3807 by @vaz1306011)\n- 修复收藏页和「继续观看」刷新中途被打断后，条目缺少剧集、无法选集播放的问题\n- 修复数据源订阅更新失败后要等一小时才重试的问题，新安装时网络尚未就绪也能很快获取在线数据源 (#3344 by @GrahamZen)\n- 修复 Windows 上缓存目录设在网络映射盘时，启动后被改回 C 盘的问题\n- 修复部分数据源中 sp02 等特殊剧集编号丢失的问题，并改进特殊剧集的排序 (#3833 by @ShiroKSH)\n- 修复缓存下载的播放链接过期后任务长时间停在 0 速度的问题，现在会直接显示下载失败 (#3828 by @huocai250)\n- 修复重新开始失败的下载任务后仍显示上次错误信息的问题 (#3790 by @zolicat)\n- 修复调整弹幕字号等设置或跳转进度后，本应显示的顶部和底部弹幕消失的问题 (#3789 by @zolicat)\n- 修复部分 Linux 系统无法打开默认浏览器，Bangumi 登录等授权页面只能手动复制链接的问题 (#3798 by @Mystery406)\n- 修复部分 Linux 桌面环境下 Dock 和应用切换器中缺少应用图标、名称显示异常的问题 (#3776 by @JingYu520626)\n- 桌面端打包时校验全部类的字节码，避免发布版打开部分界面时闪退 (#3826 by @leng-yue)\n- iOS 最低支持版本降至 15.1，不支持画质增强的旧设备自动使用原生播放\n- macOS 最低支持版本调整为 13.3\n\n**Full Changelog**: https://github.com/open-ani/animeko/compare/v6.5.0...v6.6.0-beta01\n\n[//]: # (ANI-SERVER-MAGIC-SEPARATOR)\n\n[//]: # (注意: api server 依赖这个特殊分隔符)\n\n[//]: # (对于所有可用的变量列表, 参考 CI release.yml 的 step release-notes)\n\n[github-win-x64]: https://github.com/open-ani/ani/rele...",
       "assets": [
         {
-          "name": "ani-6.5.1.ipa",
-          "downloadUrl": "https://github.com/open-ani/animeko/releases/download/v6.5.1/ani-6.5.1.ipa",
-          "size": 49913460,
-          "contentType": "application/octet-stream",
+          "name": "ani-6.6.0-beta01.ipa",
+          "downloadUrl": "https://github.com/open-ani/animeko/releases/download/v6.6.0-beta01/ani-6.6.0-beta01.ipa",
+          "size": 50146247,
+          "contentType": "application/x-iphone",
           "format": "ipa"
         }
       ],
@@ -225,7 +225,7 @@
         "TrollStore"
       ],
       "description": "运行在 iOS 上的开源 Alpine Linux 终端模拟器，支持 apk 包管理。",
-      "stars": 20947,
+      "stars": 20952,
       "iconUrl": "https://avatars.githubusercontent.com/u/38895825?v=4",
       "version": "builds/813",
       "releaseName": "Build 813",
@@ -262,7 +262,7 @@
         "侧载"
       ],
       "description": "在单一容器内免安装运行多个 iOS 应用，突破免费签名数量限制。",
-      "stars": 16194,
+      "stars": 16260,
       "iconUrl": "https://avatars.githubusercontent.com/u/206676373?v=4",
       "version": "nightly",
       "releaseName": "Nightly Release @ 20261227",
@@ -289,6 +289,43 @@
       "customDescription": "在单一容器内免安装运行多个 iOS 应用，突破免费签名数量限制。"
     },
     {
+      "id": "altstore",
+      "name": "AltStore",
+      "repo": "altstoreio/AltStore",
+      "repoUrl": "https://github.com/altstoreio/AltStore",
+      "category": "实用工具",
+      "compatibility": "playable",
+      "compatNotes": "经典开源侧载商店，适合常规真机配合 AltServer 使用。",
+      "tags": [
+        "侧载",
+        "商店",
+        "软件源",
+        "工具"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "经典的开源 iOS 应用侧载商店，支持自定义软件源订阅与自动续签。",
+      "stars": 15450,
+      "iconUrl": "https://avatars.githubusercontent.com/u/83258927?v=4",
+      "version": "v2.3",
+      "releaseName": "AltStore Classic 2.3",
+      "publishedAt": "2026-09-30T20:16:23Z",
+      "releaseUrl": "https://github.com/altstoreio/AltStore/releases/tag/v2.3",
+      "releaseNotes": "### New\n\nRemote AltServer\n* Supports sideloading apps without a computer\n* Install, refresh, and (de-)activate apps from anywhere with a WiFi connection\n* Tap “Set up Remote AltServer” in AltStore settings to get started\n* Thanks @jkcoxson and the entire SideStore team for making this possible!\n\nLiquid Glass UI\n* Updated design to fit at home on iOS 26\n\n### Improved\n\n* Includes `ALT_CLASSIC_VER` header with current build version when fetching sources\n* Uses app's tint color as background color when loading app icon\n* Improved error messages for better troubleshooting guidance\n* Raised minimum iOS version to 17.4\n\n### Fixed\n* Fixed unreadable text in light mode for some news alerts (thanks @partyknightsdev!)\n* Fixed showing empty text view for updates with no description\n* Fixed extra space above version description for app updates\n* Fixed category cells not being accessible with VoiceOver\n* Fixed My Apps tab badge count showing incorrect number of app updates\n* Fixed memory leak due to strong-reference cycle in news tab",
+      "assets": [
+        {
+          "name": "AltStore_Classic_Notarized_2_3.ipa",
+          "downloadUrl": "https://github.com/altstoreio/AltStore/releases/download/v2.3/AltStore_Classic_Notarized_2_3.ipa",
+          "size": 40616419,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok",
+      "customDescription": "经典的开源 iOS 应用侧载商店，支持自定义软件源订阅与自动续签。"
+    },
+    {
       "id": "ppsspp",
       "name": "PPSSPP",
       "repo": "hrydgard/ppsspp",
@@ -308,7 +345,7 @@
         "侧载"
       ],
       "description": "开源 PSP 掌机模拟器，支持高分辨率渲染、金手指与即时存档。",
-      "stars": 15432,
+      "stars": 15439,
       "iconUrl": "https://avatars.githubusercontent.com/u/130929?v=4",
       "version": "v2.0.2",
       "releaseName": "v2.0.2",
@@ -326,43 +363,6 @@
       ],
       "fetchStatus": "ok",
       "customDescription": "开源 PSP 掌机模拟器，支持高分辨率渲染、金手指与即时存档。"
-    },
-    {
-      "id": "altstore",
-      "name": "AltStore",
-      "repo": "altstoreio/AltStore",
-      "repoUrl": "https://github.com/altstoreio/AltStore",
-      "category": "实用工具",
-      "compatibility": "playable",
-      "compatNotes": "经典开源侧载商店，适合常规真机配合 AltServer 使用。",
-      "tags": [
-        "侧载",
-        "商店",
-        "软件源",
-        "工具"
-      ],
-      "platforms": [
-        "侧载"
-      ],
-      "description": "经典的开源 iOS 应用侧载商店，支持自定义软件源订阅与自动续签。",
-      "stars": 15425,
-      "iconUrl": "https://avatars.githubusercontent.com/u/83258927?v=4",
-      "version": "v2.3",
-      "releaseName": "AltStore Classic 2.3",
-      "publishedAt": "2026-09-30T20:16:23Z",
-      "releaseUrl": "https://github.com/altstoreio/AltStore/releases/tag/v2.3",
-      "releaseNotes": "### New\n\nRemote AltServer\n* Supports sideloading apps without a computer\n* Install, refresh, and (de-)activate apps from anywhere with a WiFi connection\n* Tap “Set up Remote AltServer” in AltStore settings to get started\n* Thanks @jkcoxson and the entire SideStore team for making this possible!\n\nLiquid Glass UI\n* Updated design to fit at home on iOS 26\n\n### Improved\n\n* Includes `ALT_CLASSIC_VER` header with current build version when fetching sources\n* Uses app's tint color as background color when loading app icon\n* Improved error messages for better troubleshooting guidance\n* Raised minimum...",
-      "assets": [
-        {
-          "name": "AltStore_Classic_Notarized_2_3.ipa",
-          "downloadUrl": "https://github.com/altstoreio/AltStore/releases/download/v2.3/AltStore_Classic_Notarized_2_3.ipa",
-          "size": 40616419,
-          "contentType": "application/octet-stream",
-          "format": "ipa"
-        }
-      ],
-      "fetchStatus": "ok",
-      "customDescription": "经典的开源 iOS 应用侧载商店，支持自定义软件源订阅与自动续签。"
     },
     {
       "id": "pilipala",
@@ -384,7 +384,7 @@
         "侧载"
       ],
       "description": "基于 Flutter 开发的开源 B 站第三方客户端，界面简洁流畅。",
-      "stars": 13637,
+      "stars": 13633,
       "iconUrl": "https://avatars.githubusercontent.com/u/25545225?v=4",
       "version": "v1.0.27.0402",
       "releaseName": "v1.0.27.0402",
@@ -423,13 +423,13 @@
         "侧载"
       ],
       "description": "经典暗黑破坏神 1 开源重制引擎，适配触屏操控与现代高分屏。",
-      "stars": 10147,
+      "stars": 10153,
       "iconUrl": "https://avatars.githubusercontent.com/u/40645014?v=4",
       "version": "1.5.5",
       "releaseName": "1.5.5",
       "publishedAt": "2025-10-30T17:00:17Z",
       "releaseUrl": "https://github.com/diasurgical/DevilutionX/releases/tag/1.5.5",
-      "releaseNotes": "### Features\n\n#### Multiplayer\n\n- Adjust multiplayer game speeds\n- Validate character names\n\n#### Controls\n\n- Enable CTRL + mouse scroll wheel for map zoom\n\n#### Platforms\n\n- Android: Check if a file browser is installed when importing data\n- Android: Show \"Import Data\" on the setup screen\n- iOS: Add support for multiplayer via ZeroTier\n- Linux: Align icon with Android\n\n#### Translations\n\n- Update Polish\n- Update Russian\n\n#### Stability / Performance / System\n\n- Fix crash when a TCP connection times out\n- Guard against stash corruption\n- Improve text input handling\n\n### Bug Fixes\n\n#### Platfor...",
+      "releaseNotes": "### Features\n\n#### Multiplayer\n\n- Adjust multiplayer game speeds\n- Validate character names\n\n#### Controls\n\n- Enable CTRL + mouse scroll wheel for map zoom\n\n#### Platforms\n\n- Android: Check if a file browser is installed when importing data\n- Android: Show \"Import Data\" on the setup screen\n- iOS: Add support for multiplayer via ZeroTier\n- Linux: Align icon with Android\n\n#### Translations\n\n- Update Polish\n- Update Russian\n\n#### Stability / Performance / System\n\n- Fix crash when a TCP connection times out\n- Guard against stash corruption\n- Improve text input handling\n\n### Bug Fixes\n\n#### Platforms\n\n- Android: Prevent demo and translation files from being cleared each week\n- Tiger: Fix icon\n\n#### Controls\n\n- Correct scroll descriptions when using a gamepad\n\n#### Gameplay\n\n- Add Murphy to Crippling Shrines\n- Make Auto Refill Belt work properly\n- Make ears usable\n- Prevent attacking dead monsters\n\n#### Stability / Performance / System\n\n- Fix incorrect CLX rendering",
       "assets": [
         {
           "name": "devilutionx-iOS.ipa",
@@ -460,13 +460,13 @@
         "侧载"
       ],
       "description": "AltStore 开源分支，支持在设备端免电脑刷新签名与管理软件源。",
-      "stars": 8426,
+      "stars": 8458,
       "iconUrl": "https://avatars.githubusercontent.com/u/105070799?v=4",
       "version": "nightly",
       "releaseName": "Nightly",
       "publishedAt": "2023-01-04T14:07:28Z",
       "releaseUrl": "https://github.com/SideStore/SideStore/releases/tag/nightly",
-      "releaseNotes": "This is an ⚠️ **EXPERIMENTAL** ⚠️ Nightly build for commit [cd260851ae99bf1fc946b123db24e89c8cd21dc6](https://github.com/SideStore/SideStore/commit/cd260851ae99bf1fc946b123db24e89c8cd21dc6).\n\nNightly builds are **extremely experimental builds only meant to be used by developers and beta testers. They often contain bugs and experimental features. Use at your own risk!**\n\n## Build Info\n\nBuilt at (UTC): `Tue Oct 27 04:19:32 2026`\nBuilt at (UTC date): `2026-10-27`\nCommit SHA: `cd260851ae99bf1fc946b123db24e89c8cd21dc6`\nVersion: `0.7.0-20261027.1507+cd260851`\n#### What's Changed:\n- Update SDK to 27....",
+      "releaseNotes": "This is an ⚠️ **EXPERIMENTAL** ⚠️ Nightly build for commit [cd260851ae99bf1fc946b123db24e89c8cd21dc6](https://github.com/SideStore/SideStore/commit/cd260851ae99bf1fc946b123db24e89c8cd21dc6).\n\nNightly builds are **extremely experimental builds only meant to be used by developers and beta testers. They often contain bugs and experimental features. Use at your own risk!**\n\n## Build Info\n\nBuilt at (UTC): `Tue Oct 27 04:19:32 2026`\nBuilt at (UTC date): `2026-10-27`\nCommit SHA: `cd260851ae99bf1fc946b123db24e89c8cd21dc6`\nVersion: `0.7.0-20261027.1507+cd260851`\n#### What's Changed:\n- Update SDK to 27.2 and runner to xcode-27\n\n#### Full Changelog: [d97ec133...cd260851](https://github.com/SideStore/SideStore/compare/d97ec133719d79916675bdaf722b82a8d091d545...cd260851ae99bf1fc946b123db24e89c8cd21dc6)",
       "assets": [
         {
           "name": "SideStore.ipa",
@@ -497,7 +497,7 @@
         "侧载"
       ],
       "description": "开源半越狱环境管理工具，支持 iOS 15 及以上受支持机型。",
-      "stars": 7779,
+      "stars": 7818,
       "iconUrl": "https://avatars.githubusercontent.com/u/18235760?v=4",
       "version": "3.0.13",
       "releaseName": "3.0.13",
@@ -542,25 +542,25 @@
         "侧载"
       ],
       "description": "多平台复古主机模拟器前端，覆盖 PS1、PSP、Sega 与任天堂经典主机。",
-      "stars": 6448,
+      "stars": 6449,
       "iconUrl": "https://avatars.githubusercontent.com/u/37421993?v=4",
       "version": "alpha",
-      "releaseName": "Provenance Alpha (ad50498)",
-      "publishedAt": "2026-12-30T04:10:25Z",
+      "releaseName": "Provenance Alpha (fb96238)",
+      "publishedAt": "2026-12-31T05:00:31Z",
       "releaseUrl": "https://github.com/Provenance-Emu/Provenance/releases/tag/alpha",
-      "releaseNotes": "## Alpha Build `ad50498`\n\n**Automated alpha build from `develop` branch**\n\n| | |\n|---|---|\n| **Commit** | [`ad50498`](https://github.com/Provenance-Emu/Provenance/commit/ad50498d09dbb66397cb6ebf5225f40bd736d8f3) |\n| **Built** | 2026-12-30 04:09 UTC |\n| **CI Run** | [View build log](https://github.com/Provenance-Emu/Provenance/actions/runs/52668517790) |\n| **Bundle ID** | `org.provenance-emu.provenance.alpha` |\n\n> **Note:** This alpha build uses a separate bundle ID so it can be installed alongside the stable release.\n\n### Commits since last alpha\n```\nad50498d0 fix: adopt PVUI Plus restore and...",
+      "releaseNotes": "## Alpha Build `fb96238`\n\n**Automated alpha build from `develop` branch**\n\n| | |\n|---|---|\n| **Commit** | [`fb96238`](https://github.com/Provenance-Emu/Provenance/commit/fb962385d2d5d86cfbb4ab93f1e54d11e4ab49df) |\n| **Built** | 2026-12-31 04:58 UTC |\n| **CI Run** | [View build log](https://github.com/Provenance-Emu/Provenance/actions/runs/52901485051) |\n| **Bundle ID** | `org.provenance-emu.provenance.alpha` |\n\n> **Note:** This alpha build uses a separate bundle ID so it can be installed alongside the stable release.\n\n### Commits since last alpha\n```\nfb962385d [Agent] fix: prevent duplicate SwiftPM framework identifiers in focused apps (#4220)\n```\n\n### Merged PRs\n- #4220: [Agent] fix: prevent duplicate SwiftPM framework identifiers in focused apps\n\n---\nThese builds are unsigned and intended for sideloading via AltStore/SideStore.\nInstall the **Provenance Alpha** app (separate from stable) by adding the\n[sideload feed](https://provenance-emu.com/apps.json) — or tap\n[Add to AltStore](https://provenance-emu.com/altstore) /\n[Add to SideStore](https://provenance-emu.com/sidestore) on your device to add it directly.\n\n### Which iOS IPA?\n\n| File | App IDs used | Trade-off |\n|---|---|---|\n| `Provenance-iOS-NoExtensions.ipa` | **1** | No widgets, Spotlight, QuickLook, stickers, or Files.app ROM provider. Import ROMs via the built-in web server. |\n| `Provenance-iOS.ipa` | **~9** | Everything included. |\n\nA free Apple ID can register only **10 App IDs per 7 days**, and every\nembedded ext...",
       "assets": [
         {
           "name": "Provenance-iOS-NoExtensions.ipa",
           "downloadUrl": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS-NoExtensions.ipa",
-          "size": 828091710,
+          "size": 828006391,
           "contentType": "application/octet-stream",
           "format": "ipa"
         },
         {
           "name": "Provenance-iOS.ipa",
           "downloadUrl": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS.ipa",
-          "size": 1239672691,
+          "size": 1239588140,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -587,13 +587,13 @@
         "侧载"
       ],
       "description": "一体化复古游戏机模拟器，支持 NES、SNES、GBA、NDS 与 N64。",
-      "stars": 6347,
+      "stars": 6351,
       "iconUrl": "https://avatars.githubusercontent.com/u/705880?v=4",
       "version": "v1.6",
       "releaseName": "Delta 1.6",
       "publishedAt": "2024-07-11T01:08:23Z",
       "releaseUrl": "https://github.com/rileytestut/Delta/releases/tag/v1.6",
-      "releaseNotes": "## New\n\nApp Icon\n* Brand new legally-compliant app icon (thanks Caroline Moore!)\n* Includes alternative app icons designed by community members:\n* \"Halogenide\" by Sebastiaan de With\n* \"Ketchup\" by Ben McCarthy\n* \"Microchip\" by Sean Fletcher\n\niPad Support\n* Play games full screen on iPad's beautiful display\n* Brand new controller skins designed specifically for iPad (thanks Caroline Moore!)\n* Supports multiple windows in Stage Manager and Split View\n* Automatically pauses games when switching windows (optional)\n\nHandoff\n* Seamlessly switch between iPhone and iPad\n* Continues playing exactly whe...",
+      "releaseNotes": "## New\n\nApp Icon\n* Brand new legally-compliant app icon (thanks Caroline Moore!)\n* Includes alternative app icons designed by community members:\n* \"Halogenide\" by Sebastiaan de With\n* \"Ketchup\" by Ben McCarthy\n* \"Microchip\" by Sean Fletcher\n\niPad Support\n* Play games full screen on iPad's beautiful display\n* Brand new controller skins designed specifically for iPad (thanks Caroline Moore!)\n* Supports multiple windows in Stage Manager and Split View\n* Automatically pauses games when switching windows (optional)\n\nHandoff\n* Seamlessly switch between iPhone and iPad\n* Continues playing exactly where you left off\n* Also supports Delta on Apple Silicon Macs via Mac App Store\n\nmelonDS 0.9.5\n* Improves DS game compatibility & performance\n* BIOS files are now optional!\n* Supports \"inserting\" GBA games into DS dual-slot\n* Increased Fast Forward speed to 3x (A15 processor or later)\n\nMenu Button Gestures\n* Use gestures while holding menu button to perform quick actions\n* Menu + Horizontal Swipe: Fast Forward\n* Menu + Any Button: Hold Button\n* Menu + Double-Tap: Quick Save\n* Menu + Long-Press: Quick Load\n\nExperimental Features\n* New section in Settings for features by third-party contributors\n* Features are WIP and should be used at user’s discretion\n* Available for Patrons on \"Beta Access\" tier or higher\n\nSave States\n* Sort save states by name\n* View all incompatible screenshots on a separate screen\n* Export save states to import into other emulators\n\n“Display Full Screen” AirPlay Settin...",
       "assets": [
         {
           "name": "Delta_1_6.ipa",
@@ -625,13 +625,13 @@
         "TrollStore"
       ],
       "description": "免费开源的设备端 iOS 应用签名与 AltStore 源管理工具。",
-      "stars": 5526,
+      "stars": 5539,
       "iconUrl": "https://avatars.githubusercontent.com/u/97859147?v=4",
       "version": "v2.10.1",
       "releaseName": "Feather v2.10.1",
       "publishedAt": "2026-12-09T05:49:34Z",
       "releaseUrl": "https://github.com/claration/feather/releases/tag/v2.10.1",
-      "releaseNotes": "Thank you for all your feedback and contributions!\n\n> [!TIP]\n> For `idevice` configuration, you can use [Impactor](https://github.com/claration/Impactor?tab=readme-ov-file#pairing-file) for easily retrieving a pairing file for installing!\n\n## What's Changed\n* Added app update checker inside of library.\n* Added option to merge entitlements inside of signing options.\n* Added option to force disable Liquid Glass in signing options by @ssalggnikool  in #678\n* Added Korean localization by @seomin0610 in #674\n* Added an alert before initiating a download via URL scheme.\n* Added minimum iOS informati...",
+      "releaseNotes": "Thank you for all your feedback and contributions!\n\n> [!TIP]\n> For `idevice` configuration, you can use [Impactor](https://github.com/claration/Impactor?tab=readme-ov-file#pairing-file) for easily retrieving a pairing file for installing!\n\n## What's Changed\n* Added app update checker inside of library.\n* Added option to merge entitlements inside of signing options.\n* Added option to force disable Liquid Glass in signing options by @ssalggnikool  in #678\n* Added Korean localization by @seomin0610 in #674\n* Added an alert before initiating a download via URL scheme.\n* Added minimum iOS information within app details by @Am1nCmd in #721\n* Added MikeBuildsApps as a default source.\n* Fixed Mac Catalyst importing issues by @Nyasami in #763\n* Fixed crash when checking certificate revocation.\n* Removed unused settings bundle.\n\n## New Contributors\n* @seomin0610 made their first contribution in https://github.com/claration/Feather/pull/674\n\n**Full Changelog**: https://github.com/claration/Feather/compare/v2.9.0...v2.10.1",
       "assets": [
         {
           "name": "Feather.ipa",
@@ -664,7 +664,7 @@
         "侧载"
       ],
       "description": "原生 Swift 开发的开源漫画阅读器，支持扩展图源与本地缓存。",
-      "stars": 4979,
+      "stars": 4984,
       "iconUrl": "https://avatars.githubusercontent.com/u/97767528?v=4",
       "version": "v0.9.1",
       "releaseName": "v0.9.1",
@@ -702,13 +702,13 @@
         "TrollStore"
       ],
       "description": "开源 iOS App Store 应用检索、下载与安装辅助工具。",
-      "stars": 4591,
+      "stars": 4677,
       "iconUrl": "https://avatars.githubusercontent.com/u/138592982?v=4",
       "version": "v2.3.5",
       "releaseName": "iPadn v2.3.5",
       "publishedAt": "2026-11-23T15:22:43Z",
       "releaseUrl": "https://github.com/mengangs/ipadn/releases/tag/v2.3.5",
-      "releaseNotes": "## iPadn 2.3.5\n\n**目录 / Contents**：[简体中文](#-核心修复与优化) · [TestFlight 说明与免责](#-testflight-实验性说明与免责声明) · [English](#english) · [TestFlight Notice](#testflight-experimental-notice--disclaimer)\n\n本次为 **v2.3.5** 稳定性修复与体验升级版：根治 **iOS 16.0–16.2 强链接符号闪退**、**iOS 27.2 beta 2 历史版本加载闪退** 与 **iPadOS 全屏/专业模式导航栏异常**；**TestFlight 现支持切换下载 Apple TV 等多平台测试包**并统一展示单色客户端标识，同时修复大型/多变体游戏误报「产物校验失败，已清理」及详情页顶部虚化异常；在「设置 › 外观与图标」开放**自定义全部 177 个 Apple 商店地区**（支持搜索筛选、勾选、拖拽排序与国旗展示）；并修复 FairPlay 高熵插件误拒、登录 `5020`/2FA 提示、未购免费应用首次获取旧版报错与「应用包」批量导入打断问题。安装包均未签名，请使用自用签名工具签名后安装。\n\n### 🔧 核心修复与优化\n\n- **修复 iOS 16/27 闪退与 iPadOS 专业模式导航异常**\n  -...",
+      "releaseNotes": "## iPadn 2.3.5\n\n**目录 / Contents**：[简体中文](#-核心修复与优化) · [TestFlight 说明与免责](#-testflight-实验性说明与免责声明) · [English](#english) · [TestFlight Notice](#testflight-experimental-notice--disclaimer)\n\n本次为 **v2.3.5** 稳定性修复与体验升级版：根治 **iOS 16.0–16.2 强链接符号闪退**、**iOS 27.2 beta 2 历史版本加载闪退** 与 **iPadOS 全屏/专业模式导航栏异常**；**TestFlight 现支持切换下载 Apple TV 等多平台测试包**并统一展示单色客户端标识，同时修复大型/多变体游戏误报「产物校验失败，已清理」及详情页顶部虚化异常；在「设置 › 外观与图标」开放**自定义全部 177 个 Apple 商店地区**（支持搜索筛选、勾选、拖拽排序与国旗展示）；并修复 FairPlay 高熵插件误拒、登录 `5020`/2FA 提示、未购免费应用首次获取旧版报错与「应用包」批量导入打断问题。安装包均未签名，请使用自用签名工具签名后安装。\n\n### 🔧 核心修复与优化\n\n- **修复 iOS 16/27 闪退与 iPadOS 专业模式导航异常**\n  - 移除强链接 iOS 17+/18+ 的 `UnevenRoundedRectangle` 与全部 `.onGeometryChange` 调用，改用向后兼容路径与几何读取实现，根治 iOS 16.0 / 16.0.2 / 16.2 打开界面或卡片时因动态符号缺失导致的闪退。\n  - 修复 iOS 27.2 beta 2 在应用详情页加载历史版本时偶发崩溃的问题（修正版本行布局优先级与骨架屏几何回调防抖阈值）。\n  - 修复 iPadOS 全屏及开启「专业模式」后导航栏切换错乱、标题丢失与工具栏按钮跨标签泄露的问题，改为按当前活动标签隔离独立导航栈。\n- **TestFlight 支持 Apple TV 多平台下载、校验修复与顶部优化**\n  - TestFlight 详情页新增多平台切换（如 `iOS` / `Apple TV`），支持直接下载 Apple TV（tvOS）测试包，并与同一应用的 iOS 测试包独立索引、互不覆盖。\n  - 在「下载」「应用包」「存储空间」「包体详情」「解密详情」等全应用页面为 Apple TV 等非 iPhone 包并列展示单色客户端图标（紧邻单色 TestFlight 图标）；点击 TestFlight 任务与安装包详情均可查看来源、客户端与对应最低系统版本（如 `tvOS`）；Apple TV 测试包下载后与常规商店包一致不显示「安装」按钮且不触发自动安装。\n  - 修复 TestFlight 下载大型/多变体游戏（如多架构或超大二进制包）误报「产物校验失败，已清理」的问题：改用流式读取 Mach-O 头部前缀并兼容 FAT 32/64 位架构 `cryptid` 校验，修正替换 SINF 计数与完整变体（`packages.full`）筛选逻辑。\n  - 修复进入 TestFlight 应用详情页时顶部状态栏与封面衔接处出现浅色虚化断层的显示异常，改用不透明模糊与导航栏原生外观平滑衔接。\n- **设置开放自定义 177 个商店地区（支持搜索筛选与排序）**\n  - 在「设置 › 外观与图标 › 商店地区」开放自定义管理搜索页显示的...",
       "assets": [
         {
           "name": "iPadn-2.3.5-lite-unsigned.ipa",
@@ -748,7 +748,7 @@
         "侧载"
       ],
       "description": "注重隐私的开源视频播放器，支持接入 Invidious 与 Piped 实例。",
-      "stars": 3895,
+      "stars": 3897,
       "iconUrl": "https://avatars.githubusercontent.com/u/93869658?v=4",
       "version": "2.0.0-beta.278",
       "releaseName": "2.0.0-beta.278",
@@ -786,7 +786,7 @@
         "TrollStore"
       ],
       "description": "开源的设备端 iOS 调试器与 JIT 开启工具，适配模拟器与虚拟机场景。",
-      "stars": 3691,
+      "stars": 3701,
       "iconUrl": "https://avatars.githubusercontent.com/u/311607461?v=4",
       "version": "3.4.0",
       "releaseName": "3.4.0",
@@ -825,13 +825,13 @@
         "TrollStore"
       ],
       "description": "开源 iOS BitTorrent 下载器，支持磁力链接、种子管理与边下边看。",
-      "stars": 3473,
+      "stars": 3483,
       "iconUrl": "https://avatars.githubusercontent.com/u/9553519?v=4",
       "version": "v2.3.0-1",
       "releaseName": "v2.3.0-1",
       "publishedAt": "2026-12-01T13:25:01Z",
       "releaseUrl": "https://github.com/XITRIX/iTorrent/releases/tag/v2.3.0-1",
-      "releaseNotes": "## What’s new:\n- iPhone Duo support.\n- iPhone Duo oriented VLC mode, in tabletop mode, watch on the top half and keep VLC’s playback controls within reach on the bottom half.\n- Pinch to fill. Pinch out in VLC to fill the screen, then pinch in to fit the whole picture again.\n- Tamil and Turkish are now available in iTorrent.\n\n## Improvements:\n- Polished navigation and toolbars for iOS 27.\n- Refreshed download Live Activities on the Lock Screen.\n- Updated libtorrent to 2.1.2 \n- Improved Picture in Picture and AirPlay playback in VLC.\n- Refreshed the Patreon supporters list.\n\n## Fixes:\n- Fixed fa...",
+      "releaseNotes": "## What’s new:\n- iPhone Duo support.\n- iPhone Duo oriented VLC mode, in tabletop mode, watch on the top half and keep VLC’s playback controls within reach on the bottom half.\n- Pinch to fill. Pinch out in VLC to fill the screen, then pinch in to fit the whole picture again.\n- Tamil and Turkish are now available in iTorrent.\n\n## Improvements:\n- Polished navigation and toolbars for iOS 27.\n- Refreshed download Live Activities on the Lock Screen.\n- Updated libtorrent to 2.1.2 \n- Improved Picture in Picture and AirPlay playback in VLC.\n- Refreshed the Patreon supporters list.\n\n## Fixes:\n- Fixed false download-complete notifications when reopening the app.\n- Fixed crashes when browsing torrent files or managing trackers.\n- Improved stability when switching background download modes.\n\nFull Changelog [v2.2.0-1…v2.3.0-1](https://github.com/XITRIX/iTorrent/compare/v2.2.0-1...v2.3.0-1)",
       "assets": [
         {
           "name": "iTorrent.ipa",
@@ -862,7 +862,7 @@
         "侧载"
       ],
       "description": "在 iOS 设备端辅助部署与安装 SideStore 的轻量开源工具。",
-      "stars": 3365,
+      "stars": 3407,
       "iconUrl": "https://avatars.githubusercontent.com/u/182496942?v=4",
       "version": "v2.7.4",
       "releaseName": "v2.7.4",
@@ -901,13 +901,13 @@
         "TrollStore"
       ],
       "description": "移动端开源 Minecraft Java 版启动器，支持多版本与模组加载。",
-      "stars": 3307,
+      "stars": 3308,
       "iconUrl": "https://avatars.githubusercontent.com/u/69146964?v=4",
       "version": "v2.2",
       "releaseName": "v2.2 Deepslate",
       "publishedAt": "2023-05-06T20:56:25Z",
       "releaseUrl": "https://github.com/PojavLauncherTeam/PojavLauncher_iOS/releases/tag/v2.2",
-      "releaseNotes": "_Added in Minecraft 1.17, Deepslate makes up the foundation of a Minecraft world, just above bedrock. We chose this name because of the majority of changes in this version targeting core changes._\n\n----\nWith this release of PojavLauncher, we refined features, fixed bugs, and implemented small additions to existing ones to buff user experience. While there are not many notable changes to discuss here, there are some we can show:\n- Implemented a controller configurator\n- Increased reliability in various places\n- Added haptics to the on-screen controls\n- Switched to new input methods to speed up...",
+      "releaseNotes": "_Added in Minecraft 1.17, Deepslate makes up the foundation of a Minecraft world, just above bedrock. We chose this name because of the majority of changes in this version targeting core changes._\n\n----\nWith this release of PojavLauncher, we refined features, fixed bugs, and implemented small additions to existing ones to buff user experience. While there are not many notable changes to discuss here, there are some we can show:\n- Implemented a controller configurator\n- Increased reliability in various places\n- Added haptics to the on-screen controls\n- Switched to new input methods to speed up control times\n- Secured demo mode\n- Added new preferences to control more of the app\n- Resolve various issues with windowing in older versions\n- and many, many more!\n----\n\nThis is the last major release of PojavLauncher that will support iOS 12 and 13. Important security patches and bug fixes will be applied when required for a limited time, however take note that issues encountered will not be considered high priority. See more information in #547.\n\n---\nA full commit changelog is available [here](https://github.com/PojavLauncherTeam/PojavLauncher_iOS/compare/v2.1.3...v2.2).",
       "assets": [
         {
           "name": "net.kdt.pojavlauncher-2.2-ios.ipa",
@@ -976,13 +976,13 @@
         "侧载"
       ],
       "description": "适用于 iOS 14.0 至 16.6.1 设备的开源 TrollStore 巨魔商店安装器。",
-      "stars": 1915,
+      "stars": 1916,
       "iconUrl": "https://avatars.githubusercontent.com/u/63724031?v=4",
       "version": "1.0.3",
       "releaseName": "1.0.3",
       "publishedAt": "2024-09-12T18:27:05Z",
       "releaseUrl": "https://github.com/alfiecg24/TrollInstallerX/releases/tag/1.0.3",
-      "releaseNotes": "# TrollInstallerX v1.0.3\n\n## Changes:\n* Update for Xcode 15.4+ compilation (fixes #25)\n* Added a temporary fix for yellow iPhone 14 (Plus) devices on iOS 16.3, please use `TrollInstallerX-20D50.ipa` (fixes #33)\n* Removing confusing logging around exploit deinitialisation (e.g. #11)\n* Fix arm64e devices on iOS 15.7.x that couldn't download the kernelcache by updating libgrabkernel2 (should, in theory, fix #21)\n\n**Note**: A8 devices on iOS 15.2+ will not be supported until a future release of TrollInstallerX. Furthermore, support for arm64e (A12+) devices on early iOS 17.0 betas is not planned,...",
+      "releaseNotes": "# TrollInstallerX v1.0.3\n\n## Changes:\n* Update for Xcode 15.4+ compilation (fixes #25)\n* Added a temporary fix for yellow iPhone 14 (Plus) devices on iOS 16.3, please use `TrollInstallerX-20D50.ipa` (fixes #33)\n* Removing confusing logging around exploit deinitialisation (e.g. #11)\n* Fix arm64e devices on iOS 15.7.x that couldn't download the kernelcache by updating libgrabkernel2 (should, in theory, fix #21)\n\n**Note**: A8 devices on iOS 15.2+ will not be supported until a future release of TrollInstallerX. Furthermore, support for arm64e (A12+) devices on early iOS 17.0 betas is not planned, unless someone else would like to implement it. You can now use [TrollRestore](https://github.com/JJTech0130/TrollRestore) for both of these cases.\n\n# DO NOT DOWNLOAD THE 20D50 IPA UNLESS YOU HAVE A YELLOW IPHONE 14 (PLUS) ON IOS 16.3.",
       "assets": [
         {
           "name": "TrollInstallerX-20D50.ipa",
@@ -1020,7 +1020,7 @@
         "TrollStore"
       ],
       "description": "基于 RootHide 的开源 iOS 引导环境包，使用 TIPA 格式分发。",
-      "stars": 1728,
+      "stars": 1729,
       "iconUrl": "https://avatars.githubusercontent.com/u/134120506?v=4",
       "version": "2.2.1",
       "releaseName": "2.2.1",
@@ -1133,7 +1133,7 @@
         "TrollStore"
       ],
       "description": "轻量级悬浮实时网速监测工具，适合 TrollStore 巨魔环境使用。",
-      "stars": 862,
+      "stars": 864,
       "iconUrl": "https://avatars.githubusercontent.com/u/5410705?v=4",
       "version": "v2.0-13",
       "releaseName": "v2.0-13",
@@ -1179,7 +1179,7 @@
         "侧载"
       ],
       "description": "专为 iOS 设计的漫画阅读器，支持扩展源导入与离线阅读。",
-      "stars": 795,
+      "stars": 796,
       "iconUrl": "https://avatars.githubusercontent.com/u/64667922?v=4",
       "version": "v0.9-r223",
       "releaseName": "Paperback 0.9 (223)",
@@ -1328,7 +1328,7 @@
       "releaseName": "Beta 0.2",
       "publishedAt": "2023-11-28T22:55:37Z",
       "releaseUrl": "https://github.com/c22dev/TrollBox/releases/tag/0.2",
-      "releaseNotes": "## TrollBox 0.2 \n### SOME DIRTY COW TWEAKS IN /SYSTEM MIGHT NOT WORK WITH KFD DEVICES\n#### What's new ?\n- Improved LocSim picker\n   - Allows to Choose Location by tapping on the map by @felipecn in https://github.com/c22dev/TrollBox/pull/26\n- Added TrollStore 2 support (this requires TrollStore v2.0.7 to work)\n#### What was fixed ?\n- Last fix was in august, so I forgot.\n\nIf there is an issue, please report it asap.\n**I removed TrollBox16, as it's not useful anymore.**\n**Full Changelog**: https://github.com/c22dev/TrollBox/compare/0.1...0.2\n# If you are having issues with older versions, please...",
+      "releaseNotes": "## TrollBox 0.2 \n### SOME DIRTY COW TWEAKS IN /SYSTEM MIGHT NOT WORK WITH KFD DEVICES\n#### What's new ?\n- Improved LocSim picker\n   - Allows to Choose Location by tapping on the map by @felipecn in https://github.com/c22dev/TrollBox/pull/26\n- Added TrollStore 2 support (this requires TrollStore v2.0.7 to work)\n#### What was fixed ?\n- Last fix was in august, so I forgot.\n\nIf there is an issue, please report it asap.\n**I removed TrollBox16, as it's not useful anymore.**\n**Full Changelog**: https://github.com/c22dev/TrollBox/compare/0.1...0.2\n# If you are having issues with older versions, please try [this modified IPA]( https://c22code.repl.co/db/trollbox/testing/TrollBox.tipa)",
       "assets": [
         {
           "name": "TrollBox.tipa",
@@ -1361,7 +1361,7 @@
         "侧载"
       ],
       "description": "去中心化 IPA 追踪与软件源聚合器自身无签名客户端，支持下载接管与自定义域名。",
-      "stars": 6,
+      "stars": 7,
       "iconUrl": "./logo.svg",
       "version": "v0.6.4",
       "releaseName": "IPAFetch v0.6.4",

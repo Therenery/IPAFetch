@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-30T05:02:22.062637Z",
-  "totalCount": 390,
+  "generatedAt": "2026-12-31T05:04:54.934060Z",
+  "totalCount": 395,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -2304,6 +2304,58 @@
           "name": "LiveContainer-SideStore-3.8.15-Ultimate.ipa",
           "downloadUrl": "https://github.com/123huaiyy/LiveContainer-Ultimate/releases/download/v3.8.15.6-ultimate/LiveContainer-SideStore-3.8.15-Ultimate.ipa",
           "size": 81999475,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-never88gone-thlredguo",
+      "name": "THLRedGuo",
+      "repo": "never88gone/THLRedGuo",
+      "repoUrl": "https://github.com/never88gone/THLRedGuo",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android-tv",
+        "apple-tv",
+        "arkts",
+        "carplay",
+        "flutter",
+        "harmonyos"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "全平台端侧独立短剧播放器 | Short-drama player for iOS, CarPlay, Android, Android TV, Apple tvOS, HarmonyOS NEXT, Windows & macOS",
+      "stars": 473,
+      "iconUrl": "https://avatars.githubusercontent.com/u/6715486?v=4",
+      "version": "v1.0.0",
+      "releaseName": "糖葫芦Haw v1.0.0 (Build 263641619)",
+      "publishedAt": "2026-11-07T15:12:04Z",
+      "releaseUrl": "https://github.com/never88gone/THLRedGuo/releases/tag/v1.0.0",
+      "releaseNotes": "## 糖葫芦Haw (THLRedLook) v1.0.0 正式发布\n\n> 🕒 **最近滚动更新**：2026-12-30 16:35 (北京时间) · **最新构建号**：`Build 263641619` · **Git 提交**：`dbc90d8d76ad8b714e6b8939b07cfb6599c4c6f4`\n> 💡 *本项目采用持续集成，每次提交均自动构建各端安装包并更新发布。若页面缓存显示较早时间，请以本说明和安装包构建号为准。*\n\n全平台独立运行的短剧与流媒体聚合播放器，内置官方标准规范的数据源，支持端侧独立解析与在线播放。无需注册登录，开箱即用。\n\n### 📦 最新跨平台安装包直接下载（Build 263641619）\n\n#### 📱 Android (手机 / 平板 / 电视盒子)\n- [THLRedLook-1.0.0+263641620-arm64-v8a.apk](https://github.com/never88gone/THLRedGuo/releases/download/v1.0.0/THLRedLook-1.0.0%2B263641620-arm6...",
+      "assets": [
+        {
+          "name": "THLRedLook-1.0.0+263641624-ios.ipa",
+          "downloadUrl": "https://github.com/never88gone/THLRedGuo/releases/download/v1.0.0/THLRedLook-1.0.0%2B263641624-ios.ipa",
+          "size": 48200618,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "THLRedLook-1.0.0-tvos-signed.ipa",
+          "downloadUrl": "https://github.com/never88gone/THLRedGuo/releases/download/v1.0.0/THLRedLook-1.0.0-tvos-signed.ipa",
+          "size": 63810188,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "THLRedLook-1.0.0-tvos-unsigned.ipa",
+          "downloadUrl": "https://github.com/never88gone/THLRedGuo/releases/download/v1.0.0/THLRedLook-1.0.0-tvos-unsigned.ipa",
+          "size": 59567619,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -11656,6 +11708,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-lauranthao-echonest",
+      "name": "EchoNest",
+      "repo": "lauranthao/EchoNest",
+      "repoUrl": "https://github.com/lauranthao/EchoNest",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "ios",
+        "jellyfin",
+        "music-player",
+        "navidrome",
+        "subsonic",
+        "swiftui"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "EchoNest 回声巢 — 本地+音乐服务器+云盘音乐播放器 | Local, server & cloud music player",
+      "stars": 11,
+      "iconUrl": "https://avatars.githubusercontent.com/u/357117313?v=4",
+      "version": "v0.1.0-build103",
+      "releaseName": "v0.1.0-build103",
+      "publishedAt": "2026-12-30T03:38:35Z",
+      "releaseUrl": "https://github.com/lauranthao/EchoNest/releases/tag/v0.1.0-build103",
+      "releaseNotes": "## What's Changed\n* Gaizao by @lauranthao in https://github.com/lauranthao/EchoNest/pull/5\n\n**Full Changelog**: https://github.com/lauranthao/EchoNest/compare/v0.1.0-build82...v0.1.0-build103",
+      "assets": [
+        {
+          "name": "EchoNest-0.1.0-build103.ipa",
+          "downloadUrl": "https://github.com/lauranthao/EchoNest/releases/download/v0.1.0-build103/EchoNest-0.1.0-build103.ipa",
+          "size": 15941520,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-brainer-00-eirenyu",
       "name": "EirenYu",
       "repo": "Brainer-00/EirenYu",
@@ -13139,6 +13229,40 @@
           "name": "X+_webapp.ipa",
           "downloadUrl": "https://github.com/SkyBlue997/XPlus-iOS/releases/download/v1.0/X%2B_webapp.ipa",
           "size": 46553,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-ezvxxx-dopaminepw",
+      "name": "DopaminePW",
+      "repo": "ezvxxx/DopaminePW",
+      "repoUrl": "https://github.com/ezvxxx/DopaminePW",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "实用工具",
+        "开源"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Dopamine fork: Terminus ANE kernel R/W for A13 (H12) on iOS 27.0-27.2.1 - iPhone 11 / 11 Pro / 11 Pro Max / SE 2 and iPad 9. Offsets from signed lara-f2 profiles, ad-hoc IPAs built on GitHub Actions.",
+      "stars": 7,
+      "iconUrl": "https://avatars.githubusercontent.com/u/256554898?v=4",
+      "version": "main-latest",
+      "releaseName": "Latest main build",
+      "publishedAt": "2026-12-28T11:50:20Z",
+      "releaseUrl": "https://github.com/ezvxxx/DopaminePW/releases/tag/main-latest",
+      "releaseNotes": "Ad-hoc signed Dopamine IPA from main commit [2a1fa24fe0dd4de8d6371d237c81f9318fca58bc](https://github.com/ezvxxx/DopaminePW/commit/2a1fa24fe0dd4de8d6371d237c81f9318fca58bc). A13 (H12) iOS 27.0-27.2.1: iPhone12,1 / 12,3 / 12,5 / 12,8 + iPad12,1 / 12,2. 27.0/27.0.1 (24A435/24A437/24A446) run the lara-f2 F2 engine; 27.1/27.2/27.2.1 (24B115/24B119/24B156) run Terminus. Install via TrollStore or re-sign for your device. Device-validated: iPhone12,3 / 12,5 on 24B119; other builds and iPads are build-v...",
+      "assets": [
+        {
+          "name": "Dopamine.ipa",
+          "downloadUrl": "https://github.com/ezvxxx/DopaminePW/releases/download/main-latest/Dopamine.ipa",
+          "size": 60214642,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -15029,6 +15153,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-hlyu3-spektracam",
+      "name": "SpektraCam",
+      "repo": "HLyu3/SpektraCam",
+      "repoUrl": "https://github.com/HLyu3/SpektraCam",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "analog",
+        "camera-app",
+        "darkroom",
+        "film-camera",
+        "film-emulation",
+        "film-filter"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Spektra Cam：iPhone / iPad 上的胶片相机与暗房，基于 SpektraLab 胶片物理引擎。A physically based film camera and darkroom for iPhone and iPad, built on the SpektraLab film engine.",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/307895705?v=4",
+      "version": "v2.2.5",
+      "releaseName": "Spektra Cam 2.2.5",
+      "publishedAt": "2026-12-28T21:25:38Z",
+      "releaseUrl": "https://github.com/HLyu3/SpektraCam/releases/tag/v2.2.5",
+      "releaseNotes": "这一版换上了上游正式版 2.5.0 的胶片引擎，底片页的缩放重做，开着片边也能全尺寸导出，还修了很多问题。\n- **引擎**：和上游 SpektraLab 2.5.0 同一套胶片计算，冲洗更快。\n- **底片页**：缩放重做，像系统相册一样跟着手指走，一排 1 / 3 / 5 / 15 张；点开的照片从它的格子里放大出来，往下拉或捏小就回去；长按弹出的预览图，再点一下直接打开。\n- **星级**：给照片打 1–5 星（查看页、长按菜单、多选栏），可以按星级筛选；挑片时可以只留几星以上的。\n- **编辑**：放大照片时，屏幕上的部分按完整清晰度重新冲洗；拖滑杆时画面实时变化；局部调整、水印、修复放大后也能操作。\n- **修复**（取景 › 修复）：可以自动查找灰尘和划痕，新增仿制和涂抹，取样的位置可以自己选。自动查找有时会把电线、树枝也当成划痕，不要的点掉就行。\n- **日期后背**：印的是拍摄那天的日期和这张照片自己的拍摄数据（以前是导入那天）；日期的顺序、大小、亮度可以调，也可以手写。片边上印的是每款胶片真实的边字。\n- **导出**：开着片边也能全尺寸导出（iPhone 17 Pr...",
+      "assets": [
+        {
+          "name": "SpektraCam-2.2.5-unsigned.ipa",
+          "downloadUrl": "https://github.com/HLyu3/SpektraCam/releases/download/v2.2.5/SpektraCam-2.2.5-unsigned.ipa",
+          "size": 27768792,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-qiusan108-velaipa",
       "name": "VelaIPA",
       "repo": "qiusan108/VelaIPA",
@@ -15060,6 +15222,65 @@
           "name": "VelaIPA-v0.1.19-unsigned.ipa",
           "downloadUrl": "https://github.com/qiusan108/VelaIPA/releases/download/v0.1.19/VelaIPA-v0.1.19-unsigned.ipa",
           "size": 356142,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-yorinapp-yorin-ios",
+      "name": "yorin-ios",
+      "repo": "yorinapp/yorin-ios",
+      "repoUrl": "https://github.com/yorinapp/yorin-ios",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "anime",
+        "ios",
+        "ipa",
+        "manga",
+        "sidestore",
+        "yorin"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Yorin for iPhone and iPad: release IPAs and the SideStore source. Code lives in yorinapp/yorin.",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/364180136?v=4",
+      "version": "v0.23.4-97",
+      "releaseName": "Yorin 0.23.4 (97)",
+      "publishedAt": "2026-12-30T22:43:56Z",
+      "releaseUrl": "https://github.com/yorinapp/yorin-ios/releases/tag/v0.23.4-97",
+      "releaseNotes": "## Yorin 0.23.4 (97)\n\nMore kinds of repository links, one row per source, and Suggestions on series pages.\n\n### New\n\n- **Adding repositories:** almost every repository link now works, including folder links, project pages and app install links, with one Add repository screen and a pick list.\n- **More formats:** Paperback, Mana, Suwatte, Seanime, IReader, Sora and Hayase repositories. Kotatsu, Shosetsu, Tsundoku and other IReader extensions work through a Yorin Server 0.1.13 or newer.\n- **Seanime...",
+      "assets": [
+        {
+          "name": "app.yorin.ios.friends.ipa",
+          "downloadUrl": "https://github.com/yorinapp/yorin-ios/releases/download/v0.23.4-97/app.yorin.ios.friends.ipa",
+          "size": 70395919,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "app.yorin.ios.ipa",
+          "downloadUrl": "https://github.com/yorinapp/yorin-ios/releases/download/v0.23.4-97/app.yorin.ios.ipa",
+          "size": 64133740,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "Yorin-Friends.ipa",
+          "downloadUrl": "https://github.com/yorinapp/yorin-ios/releases/download/v0.23.4-97/Yorin-Friends.ipa",
+          "size": 70395919,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        },
+        {
+          "name": "Yorin.ipa",
+          "downloadUrl": "https://github.com/yorinapp/yorin-ios/releases/download/v0.23.4-97/Yorin.ipa",
+          "size": 64133740,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
