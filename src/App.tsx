@@ -32,7 +32,17 @@ import {
   sniffGitHubRepo,
 } from './lib/github';
 import { lookupAppStoreApp } from './lib/itunes';
-import { hasNativeSettingsBridge, isAndroidCompanion, openNativeSettings } from './lib/nativeBridge';
+import {
+  getExternalBrowserInfo,
+  hasNativeSettingsBridge,
+  isAndroidCompanion,
+  openExternalUrlNative,
+  openNativeSettings,
+  subscribeLocalInstall,
+} from './lib/nativeBridge';
+import { fetchOfficialAppStoreVersion } from './lib/itunesLookup';
+import type { ExternalJumpTemplate } from './lib/externalTemplates';
+import type { TrackedAppStoreItem } from './types/app';
 import { applyPwaUpdate, checkPwaUpdate, initPwaUpdater } from './lib/pwaUpdate';
 import {
   ALL_OPEN_SOURCE_CHANNEL_IDS,
@@ -40,18 +50,23 @@ import {
   getLocalDateKey,
   incrementBotDailyCount,
   isBootstrapSeeded,
+  isDisclaimerAccepted,
   loadActiveTgBotId,
   loadAppTemplates,
   loadBlockedFeedIds,
   loadCustomRepos,
   loadDeviceProfile,
   loadEnabledChannels,
+  loadExternalTemplates,
   loadGitHubMirrorConfig,
   loadLastSyncAt,
+  loadPreferFirefox,
   loadSearchTemplates,
   loadTelegramBots,
+  loadTrackedAppStore,
   loadTrackedRepos,
   markBootstrapSeeded,
+  markDisclaimerAccepted,
   markOnboardingCompleted,
   normalizeTelegramBot,
   parseAndMergeBackupJson,
@@ -60,10 +75,13 @@ import {
   saveBlockedFeedIds,
   saveDeviceProfile,
   saveEnabledChannels,
+  saveExternalTemplates,
   saveGitHubMirrorConfig,
   saveLastSyncAt,
+  savePreferFirefox,
   saveSearchTemplates,
   saveTelegramBots,
+  saveTrackedAppStore,
   saveTrackedRepos,
   shouldShowOnboarding,
 } from './lib/storage';
@@ -77,6 +95,8 @@ import { TabBar } from './components/TabBar';
 import type { TabId } from './components/TabBar';
 import { AppDetailSheet } from './components/AppDetailSheet';
 import type { SheetItem } from './components/AppDetailSheet';
+import { DisclaimerQuizModal } from './components/DisclaimerQuizModal';
+import { ExternalJumpModal } from './components/ExternalJumpModal';
 import { GuideModal } from './components/GuideModal';
 import { ImportConfirmModal } from './components/ImportConfirmModal';
 import { NetworkSettingsModal } from './components/NetworkSettingsModal';
@@ -129,6 +149,22 @@ export function App() {
   }>({ mode: 'local', seq: 0 });
 
   const [tracked, setTracked] = useState<TrackedRepo[]>(() => loadTrackedRepos());
+  const [trackedAppStore, setTrackedAppStore] = useState<TrackedAppStoreItem[]>(() =>
+    loadTrackedAppStore()
+  );
+  const [externalTemplates, setExternalTemplates] = useState<ExternalJumpTemplate[]>(() =>
+    loadExternalTemplates()
+  );
+  const [preferFirefox, setPreferFirefox] = useState<boolean>(() => loadPreferFirefox());
+  const [disclaimerAccepted, setDisclaimerAccepted] = useState<boolean>(() =>
+    isDisclaimerAccepted()
+  );
+  const pendingDisclaimerActionRef = useRef<(() => void) | null>(null);
+  const [disclaimerOpen, setDisclaimerOpen] = useState(false);
+  const [pendingExternalJump, setPendingExternalJump] = useState<{
+    url: string;
+    label?: string;
+  } | null>(null);
   const [checking, setChecking] = useState(false);
   const [checkingRepoId, setCheckingRepoId] = useState<string | null>(null);
   const [checkProgress, setCheckProgress] = useState<{ current: number; total: number } | null>(null);
@@ -228,6 +264,34 @@ export function App() {
   useEffect(() => {
     saveTrackedRepos(tracked);
   }, [tracked]);
+
+  useEffect(() => {
+    saveTrackedAppStore(trackedAppStore);
+  }, [trackedAppStore]);
+
+  useEffect(() => {
+    saveExternalTemplates(externalTemplates);
+  }, [externalTemplates]);
+
+  useEffect(() => {
+    savePreferFirefox(preferFirefox);
+  }, [preferFirefox]);
+
+  useEffect(() => {
+    if (apps.length === 0) return;
+    setTracked((prev) => {
+      let changed = false;
+      const next = prev.map((t) => {
+        const hit = apps.find((a) => (a.repo || '').toLowerCase() === (t.repo || '').toLowerCase());
+        if (hit && hit.stars > 0 && hit.stars !== t.stars) {
+          changed = true;
+          return { ...t, stars: hit.stars };
+        }
+        return t;
+      });
+      return changed ? next : prev;
+    });
+  }, [apps]);
 
   useEffect(() => {
     let cancelled = false;
@@ -662,6 +726,185 @@ export function App() {
   const allRepos = useMemo(() => {
     return [...presetRepos, ...customRepos];
   }, [presetRepos, customRepos]);
+
+  const requireDisclaimerThen = useCallback(
+    (action: () => void) => {
+      if (disclaimerAccepted || isDisclaimerAccepted()) {
+        action();
+        return;
+      }
+      pendingDisclaimerActionRef.current = action;
+      setDisclaimerOpen(true);
+    },
+    [disclaimerAccepted]
+  );
+
+  const handleDisclaimerConfirm = useCallback(() => {
+    markDisclaimerAccepted();
+    setDisclaimerAccepted(true);
+    setDisclaimerOpen(false);
+    const fn = pendingDisclaimerActionRef.current;
+    pendingDisclaimerActionRef.current = null;
+    fn?.();
+  }, []);
+
+  const handleDisclaimerCancel = useCallback(() => {
+    pendingDisclaimerActionRef.current = null;
+    setDisclaimerOpen(false);
+  }, []);
+
+  const handleRequestExternalJump = useCallback(
+    (url: string, label?: string) => {
+      const trimmed = (url || '').trim();
+      if (!/^https?:\/\//i.test(trimmed)) return;
+      const info = getExternalBrowserInfo();
+      if (preferFirefox && info.firefoxInstalled) {
+        openExternalUrlNative(trimmed, true);
+        return;
+      }
+      setPendingExternalJump({ url: trimmed, label });
+    },
+    [preferFirefox]
+  );
+
+  const handleAddExternalTemplate = useCallback(
+    (tpl: ExternalJumpTemplate) => {
+      setExternalTemplates((prev) => {
+        const key = tpl.urlTemplate.trim().toLowerCase();
+        if (prev.some((item) => item.urlTemplate.trim().toLowerCase() === key)) {
+          return prev;
+        }
+        return [...prev, tpl];
+      });
+      showToast(`已添加外部模板 ${tpl.name}`);
+    },
+    [showToast]
+  );
+
+  const handleRemoveExternalTemplate = useCallback(
+    (id: string) => {
+      setExternalTemplates((prev) => prev.filter((item) => item.id !== id));
+      showToast('已删除外部模板');
+    },
+    [showToast]
+  );
+
+  const handleTrackAppStore = useCallback(
+    (app: AppStoreApp) => {
+      const itemId = `${app.country}:${app.id}`;
+      const nowIso = new Date().toISOString();
+      setTrackedAppStore((prev) => {
+        if (prev.some((entry) => entry.id === itemId)) {
+          showToast(`${app.name} 已在官方追踪列表`);
+          return prev;
+        }
+        showToast(`已加入官方追踪 ${app.name}`);
+        return [
+          {
+            id: itemId,
+            trackId: app.id,
+            bundleId: app.bundleId || '',
+            country: app.country,
+            name: app.name,
+            developer: app.developer || '',
+            iconUrl: app.iconUrl || '',
+            storeUrl: app.storeUrl || `https://apps.apple.com/${app.country}/app/id${app.id}`,
+            installedVersion: '',
+            officialVersion: app.version || '',
+            fileSizeBytes: app.fileSizeBytes || 0,
+            addedAt: nowIso,
+            lastCheckedAt: nowIso,
+          },
+          ...prev,
+        ];
+      });
+    },
+    [showToast]
+  );
+
+  const handleRemoveTrackedAppStore = useCallback(
+    (id: string) => {
+      setTrackedAppStore((prev) => prev.filter((item) => item.id !== id));
+      showToast('已移除商业应用追踪');
+    },
+    [showToast]
+  );
+
+  const handleUpdateInstalledVersion = useCallback((id: string, version: string) => {
+    setTrackedAppStore((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, installedVersion: version.trim() } : item))
+    );
+  }, []);
+
+  const handleCheckAppStoreSingle = useCallback(
+    async (id: string) => {
+      const target = trackedAppStore.find((item) => item.id === id);
+      if (!target) return;
+      setCheckingRepoId(`appstore:${id}`);
+      try {
+        const snap = await fetchOfficialAppStoreVersion(target.trackId, target.country);
+        if (!snap) {
+          showToast(`未获取到 ${target.name} 官方版本信息`);
+          return;
+        }
+        const nowIso = new Date().toISOString();
+        setTrackedAppStore((prev) =>
+          prev.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  bundleId: snap.bundleId || item.bundleId,
+                  name: snap.name || item.name,
+                  iconUrl: snap.iconUrl || item.iconUrl,
+                  officialVersion: snap.version || item.officialVersion,
+                  releaseNotes: snap.releaseNotes || item.releaseNotes,
+                  currentVersionReleaseDate:
+                    snap.currentVersionReleaseDate ?? item.currentVersionReleaseDate,
+                  fileSizeBytes: snap.fileSizeBytes || item.fileSizeBytes,
+                  storeUrl: snap.storeUrl || item.storeUrl,
+                  lastCheckedAt: nowIso,
+                  errorMessage: undefined,
+                }
+              : item
+          )
+        );
+        showToast(`${target.name} 官方最新 ${snap.version || '未知'}`);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : '官方版本检查失败';
+        showToast(message);
+      } finally {
+        setCheckingRepoId(null);
+      }
+    },
+    [trackedAppStore, showToast]
+  );
+
+  useEffect(() => {
+    return subscribeLocalInstall((ev) => {
+      const bundleId = (ev.bundleId || '').trim().toLowerCase();
+      const version = (ev.version || '').trim();
+      if (!bundleId || !version) return;
+      setTrackedAppStore((prev) => {
+        let matchedName = '';
+        const next = prev.map((item) => {
+          if ((item.bundleId || '').trim().toLowerCase() === bundleId) {
+            matchedName = item.name;
+            return { ...item, installedVersion: version };
+          }
+          return item;
+        });
+        if (matchedName) {
+          showToast(`已同步本地已装版本：${matchedName} ${version}`);
+        }
+        return matchedName ? next : prev;
+      });
+    });
+  }, [showToast]);
+
+  const trackedAppStoreIds = useMemo(
+    () => new Set(trackedAppStore.map((item) => item.id)),
+    [trackedAppStore]
+  );
 
   const trackedRepoNames = useMemo(() => {
     return new Set(tracked.map((item) => item.repo.toLowerCase()));
@@ -1205,7 +1448,7 @@ export function App() {
 
   const handleCheckUpdates = useCallback(
     async (forceAll = false) => {
-      if (checking || checkingRepoId || tracked.length === 0) return;
+      if (checking || checkingRepoId || (tracked.length === 0 && trackedAppStore.length === 0)) return;
 
       const COOLDOWN_MS = 15 * 60 * 1000;
       const now = Date.now();
@@ -1216,13 +1459,14 @@ export function App() {
             return !Number.isFinite(lastMs) || now - lastMs >= COOLDOWN_MS;
           });
 
-      if (queue.length === 0) {
+      const appStoreQueue = [...trackedAppStore];
+      if (queue.length === 0 && appStoreQueue.length === 0) {
         showToast('全部订阅在 15 分钟内已检查过，可点击强制全查');
         return;
       }
 
       setChecking(true);
-      setCheckProgress({ current: 0, total: queue.length });
+      setCheckProgress({ current: 0, total: queue.length + appStoreQueue.length });
 
       let updatedCount = 0;
       let atomUpdatedCount = 0;
@@ -1232,9 +1476,46 @@ export function App() {
       const skippedCount = tracked.length - queue.length;
 
       try {
+        for (let i = 0; i < appStoreQueue.length; i += 1) {
+          const entry = appStoreQueue[i];
+          setCheckProgress({ current: i + 1, total: queue.length + appStoreQueue.length });
+          try {
+            const snap = await fetchOfficialAppStoreVersion(entry.trackId, entry.country);
+            if (snap) {
+              const changed = Boolean(snap.version && snap.version !== entry.officialVersion);
+              if (changed) updatedCount += 1;
+              setTrackedAppStore((prev) =>
+                prev.map((item) =>
+                  item.id === entry.id
+                    ? {
+                        ...item,
+                        bundleId: snap.bundleId || item.bundleId,
+                        name: snap.name || item.name,
+                        iconUrl: snap.iconUrl || item.iconUrl,
+                        officialVersion: snap.version || item.officialVersion,
+                        releaseNotes: snap.releaseNotes || item.releaseNotes,
+                        currentVersionReleaseDate:
+                          snap.currentVersionReleaseDate ?? item.currentVersionReleaseDate,
+                        fileSizeBytes: snap.fileSizeBytes || item.fileSizeBytes,
+                        storeUrl: snap.storeUrl || item.storeUrl,
+                        lastCheckedAt: new Date().toISOString(),
+                        errorMessage: undefined,
+                      }
+                    : item
+                )
+              );
+            }
+          } catch {
+            failedCount += 1;
+          }
+        }
+
         for (let i = 0; i < queue.length; i += 1) {
           const existing = queue[i];
-          setCheckProgress({ current: i + 1, total: queue.length });
+          setCheckProgress({
+            current: appStoreQueue.length + i + 1,
+            total: queue.length + appStoreQueue.length,
+          });
           try {
             const preferApk =
               isAndroidCompanion() && existing.repo.toLowerCase() === 'therenery/ipafetch';
@@ -1291,7 +1572,7 @@ export function App() {
         setCheckProgress(null);
       }
     },
-    [checking, checkingRepoId, tracked, showToast]
+    [checking, checkingRepoId, tracked, trackedAppStore, showToast]
   );
 
   const handleExportBackup = useCallback(() => {
@@ -1302,7 +1583,12 @@ export function App() {
       appTemplates,
       telegramBots,
       blockedFeedIds,
-      githubMirror
+      githubMirror,
+      {
+        trackedAppStore,
+        externalTemplates,
+        preferFirefox,
+      }
     );
     const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -1316,12 +1602,15 @@ export function App() {
     showToast('已导出完整备份');
   }, [
     tracked,
+    trackedAppStore,
     customRepos,
     searchTemplates,
     appTemplates,
+    externalTemplates,
     telegramBots,
     blockedFeedIds,
     githubMirror,
+    preferFirefox,
     showToast,
   ]);
 
@@ -1336,21 +1625,34 @@ export function App() {
           appTemplates,
           telegramBots,
           blockedFeedIds,
-          githubMirror
+          githubMirror,
+          {
+            trackedAppStore,
+            externalTemplates,
+            preferFirefox,
+          }
         );
         setTracked(result.tracked);
+        setTrackedAppStore(result.trackedAppStore);
         setCustomRepos(result.customRepos);
         setSearchTemplates(result.searchTemplates);
         setAppTemplates(result.appTemplates);
+        setExternalTemplates(result.externalTemplates);
         setTelegramBots(result.telegramBots);
         setBlockedFeedIds(result.blockedFeedIds);
         if (result.updatedGithubMirror) {
           setGithubMirror(result.githubMirror);
         }
+        if (result.updatedPreferFirefox) {
+          setPreferFirefox(result.preferFirefox);
+        }
 
         const parts: string[] = [];
         if (result.addedTracked > 0) {
           parts.push(`新增 ${result.addedTracked} 条追踪`);
+        }
+        if (result.addedTrackedAppStore > 0) {
+          parts.push(`新增 ${result.addedTrackedAppStore} 条官方追踪`);
         }
         if (result.addedRepos > 0) {
           parts.push(`新增 ${result.addedRepos} 个软件源`);
@@ -1361,6 +1663,9 @@ export function App() {
         if (result.addedAppTemplates > 0) {
           parts.push(`新增 ${result.addedAppTemplates} 个外部模板`);
         }
+        if (result.addedExternalTemplates > 0) {
+          parts.push(`新增 ${result.addedExternalTemplates} 个自定义跳转模板`);
+        }
         if (result.addedBots > 0) {
           parts.push(`新增 ${result.addedBots} 个机器人`);
         }
@@ -1369,6 +1674,9 @@ export function App() {
         }
         if (result.updatedGithubMirror) {
           parts.push('已同步下载加速配置');
+        }
+        if (result.updatedPreferFirefox) {
+          parts.push('已同步 Firefox 外跳偏好');
         }
 
         if (parts.length > 0) {
@@ -1383,12 +1691,15 @@ export function App() {
     },
     [
       tracked,
+      trackedAppStore,
       customRepos,
       searchTemplates,
       appTemplates,
+      externalTemplates,
       telegramBots,
       blockedFeedIds,
       githubMirror,
+      preferFirefox,
       showToast,
     ]
   );
@@ -1582,6 +1893,8 @@ export function App() {
     onboardingOpen,
     guideOpen,
     networkSettingsOpen,
+    disclaimerOpen,
+    pendingExternalJump,
     sheetItem,
     activeTab,
   });
@@ -1591,6 +1904,8 @@ export function App() {
     onboardingOpen,
     guideOpen,
     networkSettingsOpen,
+    disclaimerOpen,
+    pendingExternalJump,
     sheetItem,
     activeTab,
   };
@@ -1598,6 +1913,14 @@ export function App() {
   useEffect(() => {
     const handleBack = (): boolean => {
       const s = backStateRef.current;
+      if (s.disclaimerOpen) {
+        handleDisclaimerCancel();
+        return true;
+      }
+      if (s.pendingExternalJump) {
+        setPendingExternalJump(null);
+        return true;
+      }
       if (s.pendingImport) {
         if (!s.confirmImporting) {
           setPendingImport(null);
@@ -1813,6 +2136,8 @@ export function App() {
             onSelectTracked={handleSelectTracked}
             onTrackRepo={handleAddTracked}
             trackedRepoNames={trackedRepoNames}
+            onTrackAppStore={handleTrackAppStore}
+            trackedAppStoreIds={trackedAppStoreIds}
             searchTemplates={searchTemplates}
             onAddTemplate={handleAddTemplate}
             onRemoveTemplate={handleRemoveTemplate}
@@ -1842,6 +2167,7 @@ export function App() {
             openPackSignal={openPackSignal}
             onRequestConfirmImport={openImportConfirm}
             onTrackGithubRepo={handleTrackGithubRepoSlug}
+            requireDisclaimerThen={requireDisclaimerThen}
             backHandlerRef={reposBackHandlerRef}
           />
         )}
@@ -1849,6 +2175,30 @@ export function App() {
         {activeTab === 'tracker' && (
           <TrackerTab
             tracked={tracked}
+            trackedAppStore={trackedAppStore}
+            onRemoveAppStore={handleRemoveTrackedAppStore}
+            onCheckAppStoreSingle={handleCheckAppStoreSingle}
+            onSelectTrackedAppStore={(entry) =>
+              setSheetItem({
+                kind: 'appStore',
+                app: {
+                  id: entry.trackId,
+                  bundleId: entry.bundleId,
+                  name: entry.name,
+                  developer: entry.developer,
+                  iconUrl: entry.iconUrl,
+                  category: '官方目录',
+                  country: entry.country,
+                  version: entry.officialVersion,
+                  description: entry.releaseNotes || '',
+                  fileSizeBytes: entry.fileSizeBytes || 0,
+                  storeUrl: entry.storeUrl,
+                  priceLabel: '',
+                },
+              })
+            }
+            externalTemplates={externalTemplates}
+            onRequestExternalJump={handleRequestExternalJump}
             onAdd={handleAddTracked}
             onRemove={handleRemoveTracked}
             onCheckUpdates={handleCheckUpdates}
@@ -1920,8 +2270,29 @@ export function App() {
         isTracked={
           sheetItem?.kind === 'tracked'
             ? trackedRepoNames.has(sheetItem.item.repo.toLowerCase())
+            : sheetItem?.kind === 'catalog'
+              ? trackedRepoNames.has(sheetItem.app.repo.toLowerCase())
+              : false
+        }
+        onTrackAppStore={handleTrackAppStore}
+        isTrackedAppStore={
+          sheetItem?.kind === 'appStore'
+            ? trackedAppStoreIds.has(`${sheetItem.app.country}:${sheetItem.app.id}`)
             : false
         }
+        trackedAppStoreEntry={
+          sheetItem?.kind === 'appStore'
+            ? trackedAppStore.find(
+                (entry) => entry.id === `${sheetItem.app.country}:${sheetItem.app.id}`
+              ) ?? null
+            : null
+        }
+        onUpdateInstalledVersion={handleUpdateInstalledVersion}
+        externalTemplates={externalTemplates}
+        onAddExternalTemplate={handleAddExternalTemplate}
+        onRemoveExternalTemplate={handleRemoveExternalTemplate}
+        requireDisclaimerThen={requireDisclaimerThen}
+        onRequestExternalJump={handleRequestExternalJump}
         isBlocked={(() => {
           if (!sheetItem || sheetItem.kind === 'appStore') return false;
           const key =
@@ -1984,7 +2355,33 @@ export function App() {
         onClose={() => setNetworkSettingsOpen(false)}
         mirror={githubMirror}
         onSaveMirror={setGithubMirror}
+        preferFirefox={preferFirefox}
+        onTogglePreferFirefox={setPreferFirefox}
+        externalTemplates={externalTemplates}
+        onAddExternalTemplate={handleAddExternalTemplate}
+        onRemoveExternalTemplate={handleRemoveExternalTemplate}
+        requireDisclaimerThen={requireDisclaimerThen}
         onToast={showToast}
+      />
+
+      <DisclaimerQuizModal
+        open={disclaimerOpen}
+        onConfirm={handleDisclaimerConfirm}
+        onCancel={handleDisclaimerCancel}
+      />
+
+      <ExternalJumpModal
+        open={Boolean(pendingExternalJump)}
+        url={pendingExternalJump?.url || ''}
+        label={pendingExternalJump?.label}
+        onClose={() => setPendingExternalJump(null)}
+        onJump={(useFirefox) => {
+          const target = pendingExternalJump?.url;
+          setPendingExternalJump(null);
+          if (target) {
+            openExternalUrlNative(target, useFirefox);
+          }
+        }}
       />
 
       <GuideModal
@@ -2007,7 +2404,15 @@ export function App() {
         pending={pendingImport}
         importing={confirmImporting}
         error={confirmImportError}
-        onConfirm={() => void handleConfirmPendingImport()}
+        onConfirm={() => {
+          if (pendingImport && (pendingImport.kind === 'add-repo' || pendingImport.kind === 'subscribe' || pendingImport.kind === 'import')) {
+            requireDisclaimerThen(() => {
+              void handleConfirmPendingImport();
+            });
+          } else {
+            void handleConfirmPendingImport();
+          }
+        }}
         onCancel={() => {
           if (!confirmImporting) {
             setPendingImport(null);

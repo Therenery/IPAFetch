@@ -679,10 +679,32 @@ export async function checkTrackedRepoUpdate(
   }
   const changed = Boolean(version) && version !== existing.version;
 
+  // 顺带使用 ETag 条件请求刷新仓库真实星标（失败静默降级）
+  let refreshedStars = existing.stars;
+  let refreshedRepoEtag = existing.etag;
+  try {
+    const repoHeaders: Record<string, string> = {};
+    if (existing.etag) {
+      repoHeaders['If-None-Match'] = existing.etag;
+    }
+    const repoRes = await fetchGitHubApi(`/repos/${parsedRepo}`, repoHeaders);
+    if (repoRes.response.status === 200) {
+      const repoJson = (await repoRes.response.json()) as RawGitHubRepo;
+      if (typeof repoJson.stargazers_count === 'number' && Number.isFinite(repoJson.stargazers_count)) {
+        refreshedStars = repoJson.stargazers_count;
+      }
+      refreshedRepoEtag = repoRes.response.headers.get('etag') || refreshedRepoEtag;
+    }
+  } catch {
+    // 星标刷新失败不影响版本检查结果
+  }
+
   return {
     status: changed ? 'updated' : 'unchanged',
     repo: {
       ...existing,
+      stars: refreshedStars,
+      etag: refreshedRepoEtag,
       version,
       releaseName: matched.release.name?.trim() || version,
       publishedAt: matched.release.published_at ?? existing.publishedAt,

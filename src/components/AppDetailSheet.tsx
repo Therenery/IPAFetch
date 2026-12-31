@@ -40,6 +40,7 @@ import type {
   ExternalAppTemplate,
   ReleaseAsset,
   TelegramBotConfig,
+  TrackedAppStoreItem,
   TrackedRepo,
 } from '../types/app';
 import { findCollisionMatches } from '../lib/collision';
@@ -48,6 +49,7 @@ import { formatBytes, formatRelativeTime, formatStars } from '../lib/format';
 import { getQuickInstallLinks, resolveDownloadAction } from '../lib/idroidScheme';
 import { lookupAppStoreApp } from '../lib/itunes';
 import {
+  getNativeShellVersion,
   isAndroidCompanion,
   isApkAsset,
   isIOSNativeShell,
@@ -66,6 +68,9 @@ import {
   renderBotPayload,
   validateTemplateInput,
 } from '../lib/templates';
+import type { ExternalJumpTemplate } from '../lib/externalTemplates';
+import { renderExternalTemplateUrl, validateExternalTemplate } from '../lib/externalTemplates';
+import { resolveVersionActionUi } from '../lib/versionUi';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 import { DrmBadge } from './DrmBadge';
@@ -106,6 +111,15 @@ interface AppDetailSheetProps {
   deviceProfile?: DeviceProfile | null;
   githubMirror?: GitHubMirrorConfig | null;
   onRefreshItem?: (item: SheetItem) => Promise<void>;
+  onTrackAppStore?: (app: AppStoreApp) => void;
+  isTrackedAppStore?: boolean;
+  trackedAppStoreEntry?: TrackedAppStoreItem | null;
+  onUpdateInstalledVersion?: (id: string, version: string) => void;
+  externalTemplates?: ExternalJumpTemplate[];
+  onAddExternalTemplate?: (tpl: ExternalJumpTemplate) => void;
+  onRemoveExternalTemplate?: (id: string) => void;
+  requireDisclaimerThen?: (action: () => void) => void;
+  onRequestExternalJump?: (url: string, label?: string) => void;
 }
 
 const EMPTY_CATALOG_APPS: AppEntry[] = [];
@@ -208,6 +222,15 @@ export function AppDetailSheet({
   deviceProfile = null,
   githubMirror = null,
   onRefreshItem,
+  onTrackAppStore,
+  isTrackedAppStore = false,
+  trackedAppStoreEntry = null,
+  onUpdateInstalledVersion,
+  externalTemplates = [],
+  onAddExternalTemplate,
+  onRemoveExternalTemplate,
+  requireDisclaimerThen,
+  onRequestExternalJump,
 }: AppDetailSheetProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [selectedCollisionIdx, setSelectedCollisionIdx] = useState(0);
@@ -230,6 +253,7 @@ export function AppDetailSheet({
   const [appTplName, setAppTplName] = useState('');
   const [appTplUrl, setAppTplUrl] = useState('');
   const [appTplError, setAppTplError] = useState<string | null>(null);
+  const [installedVerDraft, setInstalledVerDraft] = useState('');
   const [nativeDownloadState, setNativeDownloadState] = useState<{
     url: string;
     status: 'progress' | 'done' | 'error';
@@ -342,9 +366,14 @@ export function AppDetailSheet({
     setAppTplName('');
     setAppTplUrl('');
     setAppTplError(null);
+    setInstalledVerDraft(trackedAppStoreEntry?.installedVersion || '');
     pull.reset();
     setNativeDownloadState(null);
   }, [itemKey, iosNativeShell]);
+
+  useEffect(() => {
+    setInstalledVerDraft(trackedAppStoreEntry?.installedVersion || '');
+  }, [trackedAppStoreEntry?.installedVersion]);
 
   const collisionMatches: CollisionMatch[] = useMemo(() => {
     if (!item || item.kind !== 'appStore') {
@@ -475,7 +504,7 @@ export function AppDetailSheet({
         className={`pointer-events-none absolute left-1/2 top-2.5 h-1.5 w-10 -translate-x-1/2 rounded-full bg-slate-300 dark:bg-zinc-700 ${hideHandleOnDesktop ? 'md:hidden' : ''}`}
       />
       <div className="flex items-center gap-1.5">
-      {onToggleBlock && item && item.kind !== 'appStore' && (
+      {onToggleBlock && item && item.kind !== 'appStore' && !isTracked && (
         <button
           type="button"
           onClick={onToggleBlock}
@@ -823,6 +852,31 @@ export function AppDetailSheet({
 
     const handleSubmitAppTemplate = (event: React.FormEvent) => {
       event.preventDefault();
+      if (onAddExternalTemplate) {
+        const validation = validateExternalTemplate(appTplName, appTplUrl);
+        if (!validation.valid) {
+          setAppTplError(validation.error || '模板格式无效');
+          return;
+        }
+        setAppTplError(null);
+        const doAdd = () => {
+          onAddExternalTemplate({
+            id: `ext-tpl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: appTplName.trim(),
+            urlTemplate: appTplUrl.trim(),
+          });
+          setAppTplName('');
+          setAppTplUrl('');
+          setShowAddAppTemplate(false);
+        };
+        if (requireDisclaimerThen) {
+          requireDisclaimerThen(doAdd);
+        } else {
+          doAdd();
+        }
+        return;
+      }
+
       const validation = validateTemplateInput(appTplName, appTplUrl);
       if (!validation.valid) {
         setAppTplError(validation.error || '模板格式无效');
@@ -830,17 +884,36 @@ export function AppDetailSheet({
       }
       setAppTplError(null);
       if (onAddAppTemplate) {
-        onAddAppTemplate({
-          id: `app-tpl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          name: appTplName.trim(),
-          urlTemplate: appTplUrl.trim(),
-          isPreset: false,
-        });
+        const doAdd = () => {
+          onAddAppTemplate({
+            id: `app-tpl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: appTplName.trim(),
+            urlTemplate: appTplUrl.trim(),
+            isPreset: false,
+          });
+          setAppTplName('');
+          setAppTplUrl('');
+          setShowAddAppTemplate(false);
+        };
+        if (requireDisclaimerThen) {
+          requireDisclaimerThen(doAdd);
+        } else {
+          doAdd();
+        }
       }
-      setAppTplName('');
-      setAppTplUrl('');
-      setShowAddAppTemplate(false);
     };
+
+    const renderedExternalTemplates = externalTemplates
+      .map((tpl) => {
+        const href = renderExternalTemplateUrl(tpl.urlTemplate, {
+          trackId: app.id,
+          bundleId: app.bundleId,
+          name: app.name,
+          country: app.country,
+        });
+        return href ? { tpl, href } : null;
+      })
+      .filter((entry): entry is { tpl: ExternalJumpTemplate; href: string } => entry !== null);
 
     return (
       <div
@@ -1159,6 +1232,58 @@ export function AppDetailSheet({
               </div>
             </div>
 
+              {onTrackAppStore && (
+                <button
+                  type="button"
+                  data-detail-track-appstore="true"
+                  onClick={() => onTrackAppStore(app)}
+                  className={`mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition active:scale-95 ${
+                    isTrackedAppStore
+                      ? 'bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/25 dark:bg-emerald-400/20 dark:text-emerald-300'
+                      : 'bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500'
+                  }`}
+                >
+                  {isTrackedAppStore ? (
+                    <>
+                      <BookmarkCheck className="h-3.5 w-3.5" />
+                      <span>已加入官方追踪</span>
+                    </>
+                  ) : (
+                    <>
+                      <BookmarkPlus className="h-3.5 w-3.5" />
+                      <span>加入追踪</span>
+                    </>
+                  )}
+                </button>
+              )}
+
+              {isTrackedAppStore && trackedAppStoreEntry && onUpdateInstalledVersion && (
+                <div className="mt-2.5 flex items-center gap-2 rounded-xl bg-slate-50 px-2.5 py-2 ring-1 ring-slate-200/80 dark:bg-zinc-800/60 dark:ring-zinc-700">
+                  <span className="shrink-0 text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                    本地已装版本
+                  </span>
+                  <input
+                    type="text"
+                    value={installedVerDraft}
+                    onChange={(e) => setInstalledVerDraft(e.target.value)}
+                    placeholder="如 1.2.3"
+                    data-installed-version-input="true"
+                    className="min-w-0 flex-1 rounded-lg border-0 bg-white px-2 py-1 font-mono text-[11px] text-slate-800 ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-700"
+                  />
+                  <button
+                    type="button"
+                    data-installed-version-save="true"
+                    onClick={() => {
+                      onUpdateInstalledVersion(trackedAppStoreEntry.id, installedVerDraft.trim());
+                      onToast('已更新本地已装版本');
+                    }}
+                    className="shrink-0 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-slate-900 active:scale-95 dark:bg-zinc-200 dark:text-zinc-900"
+                  >
+                    保存
+                  </button>
+                </div>
+              )}
+
             <div
               data-drm-banner="official-encrypted"
               className={`mt-4 flex items-start gap-2 rounded-2xl border px-3.5 py-3 text-xs leading-relaxed ${getDrmBadgeInfo('official-encrypted').bannerClassName}`}
@@ -1358,9 +1483,43 @@ export function AppDetailSheet({
                 </button>
               )}
 
-              {renderedTemplates.length === 0 ? (
+              {renderedExternalTemplates.length > 0 && (
+                <div className="mb-2.5 space-y-2">
+                  {renderedExternalTemplates.map(({ tpl, href }) => (
+                    <div key={tpl.id} className="flex items-stretch gap-1.5">
+                      <button
+                        type="button"
+                        data-external-template-jump={tpl.id}
+                        onClick={() => {
+                          if (onRequestExternalJump) {
+                            onRequestExternalJump(href, tpl.name);
+                          } else {
+                            window.open(href, '_blank', 'noopener,noreferrer');
+                          }
+                        }}
+                        className="flex w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-200/90 transition hover:bg-slate-100 active:scale-[0.99] dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700/80 dark:hover:bg-zinc-800"
+                      >
+                        <span className="truncate">{tpl.name}</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                      </button>
+                      {onRemoveExternalTemplate && (
+                        <button
+                          type="button"
+                          onClick={() => onRemoveExternalTemplate(tpl.id)}
+                          aria-label={`删除模板 ${tpl.name}`}
+                          className="flex w-10 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 transition hover:bg-red-50 hover:text-red-500 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {renderedTemplates.length === 0 && renderedExternalTemplates.length === 0 ? (
                 <p className="rounded-xl bg-slate-100/70 px-3.5 py-2.5 text-xs text-slate-400 dark:bg-zinc-900/60 dark:text-zinc-500">
-                  暂无外部获取模板，可在下方新增。
+                  暂无自定义外部跳转模板，可在下方新增 https:// 占位符模板。
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -1836,6 +1995,11 @@ export function AppDetailSheet({
   }
 
   const data = item.kind === 'catalog' ? item.app : item.item;
+  const matchedCatalog = catalogApps.find(
+    (entry) => (entry.repo || '').toLowerCase() === (data.repo || '').toLowerCase()
+  );
+  const displayStars =
+    matchedCatalog && matchedCatalog.stars > data.stars ? matchedCatalog.stars : data.stars;
   const assets: ReleaseAsset[] = data.assets ?? [];
   const safeIndex = selectedIndex < assets.length ? selectedIndex : 0;
   const selectedAsset: ReleaseAsset | null = assets.length > 0 ? assets[safeIndex] : null;
@@ -1845,6 +2009,26 @@ export function AppDetailSheet({
   const selectedIsApk = isApkAsset(selectedAsset);
   const downloadAction = effectiveSelectedAsset ? resolveDownloadAction(effectiveSelectedAsset) : null;
   const releaseHref = data.releaseUrl || data.repoUrl;
+  const nativeVersion =
+    data.repo.toLowerCase() === 'therenery/ipafetch' ? getNativeShellVersion() : null;
+  const versionUi = resolveVersionActionUi({
+    currentVersion:
+      item.kind === 'tracked'
+        ? nativeVersion && selectedIsApk
+          ? nativeVersion
+          : item.item.version
+        : nativeVersion && selectedIsApk
+          ? nativeVersion
+          : undefined,
+    remoteVersion:
+      item.kind === 'tracked' && item.item.latestVersion
+        ? item.item.latestVersion
+        : data.version,
+    hasUpdateFlag:
+      item.kind === 'tracked'
+        ? Boolean(item.item.hasUpdate && item.item.latestVersion)
+        : Boolean(nativeVersion && selectedIsApk && nativeVersion !== data.version.replace(/^v(?=\d)/i, '')),
+  });
 
   return (
     <div
@@ -1894,8 +2078,11 @@ export function AppDetailSheet({
                 {item.kind === 'catalog' && <CompatBadge status={item.app.compatibility} />}
                 <DrmBadge kind="open-source" />
                 {item.kind === 'tracked' && item.item.hasUpdate && item.item.latestVersion && (
-                  <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700 dark:bg-zinc-800 dark:text-zinc-200">
-                    {item.item.version || '旧版本'} → {item.item.latestVersion}
+                  <span
+                    data-version-status-badge="true"
+                    className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700 dark:bg-zinc-800 dark:text-zinc-200"
+                  >
+                    {versionUi.statusBadgeText}
                   </span>
                 )}
               </div>
@@ -1927,7 +2114,7 @@ export function AppDetailSheet({
                 Star
               </span>
               <span className="mt-1 w-full truncate text-xs font-semibold text-slate-800 dark:text-zinc-100">
-                {formatStars(data.stars)}
+                {formatStars(displayStars)}
               </span>
             </div>
           </div>
@@ -2051,7 +2238,7 @@ export function AppDetailSheet({
                     className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.99] dark:bg-emerald-500 dark:hover:bg-emerald-400"
                   >
                     <Download className="h-4 w-4" />
-                    <span>下载并更新安卓版 APK</span>
+                    <span data-apk-action-label="true">{versionUi.apkActionLabel}</span>
                     <span className="text-xs font-normal text-emerald-100">
                       {formatBytes(selectedAsset.size)}
                     </span>
