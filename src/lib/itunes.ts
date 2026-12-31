@@ -1,5 +1,6 @@
 import type { AppStoreApp, AppStoreCountry } from '../types/app';
 import { detectGatewayBase } from './gateway';
+import { hasNativeFetchBridge, nativeFetchText } from './nativeBridge';
 
 export type AppStoreGenre = 'all' | '6014' | '6002' | '6005' | '6016' | '6007' | '6008';
 
@@ -399,7 +400,19 @@ export async function fetchAppStoreTop(
     setCache(topCache, cacheKey, apps);
     return apps;
   } catch {
-    // 直连失败后回退公共 CORS 代理
+    // 直连失败后尝试原生免跨域拉取或公共 CORS 代理
+  }
+
+  if (hasNativeFetchBridge()) {
+    try {
+      const rawText = await nativeFetchText(directUrl, FETCH_TIMEOUT_MS);
+      const nativePayload = JSON.parse(rawText) as unknown;
+      const apps = parseRssPayload(nativePayload, country);
+      setCache(topCache, cacheKey, apps);
+      return apps;
+    } catch {
+      // 原生桥接失败后回退公共 CORS 代理
+    }
   }
 
   const proxiedUrl = `${PUBLIC_CORS_PROXY}${encodeURIComponent(directUrl)}`;

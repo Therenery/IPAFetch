@@ -9,6 +9,7 @@ export const DEFAULT_CORS_PROXIES: string[] = [
 
 const FETCH_TIMEOUT_MS = 12000;
 const MAX_EXPANDED_URLS = 15;
+const MAX_BATCH_CONCURRENCY = 4;
 
 export interface BatchImportResult {
   succeeded: AltStoreRepoEntry[];
@@ -593,9 +594,23 @@ export function normalizeAltStoreJson(
   };
 }
 
+function summarizeErrors(errors: string[], limit = 2): string {
+  const unique: string[] = [];
+  for (const item of errors) {
+    const trimmed = item.trim();
+    if (trimmed && !unique.includes(trimmed)) {
+      unique.push(trimmed);
+    }
+    if (unique.length >= limit) {
+      break;
+    }
+  }
+  return unique.join('；');
+}
+
 async function fetchTextWithTimeout(url: string, timeoutMs: number): Promise<string> {
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(url, {
       method: 'GET',
@@ -608,8 +623,13 @@ async function fetchTextWithTimeout(url: string, timeoutMs: number): Promise<str
       throw new Error(`HTTP ${response.status}`);
     }
     return await response.text();
+  } catch (err) {
+    if (err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError') {
+      throw new Error(`请求超时（${Math.round(timeoutMs / 1000)} 秒）`);
+    }
+    throw err;
   } finally {
-    window.clearTimeout(timer);
+    clearTimeout(timer);
   }
 }
 
@@ -666,7 +686,8 @@ async function fetchRawTextWithFallback(
     }
   }
 
-  const detail = errors.length > 0 ? `，详情：${errors[0]}` : '';
+  const summary = summarizeErrors(errors);
+  const detail = summary ? `，详情：${summary}` : '';
   const channelLabel = hasNativeFetchBridge()
     ? '原生直连、网关与代理通道'
     : gatewayProxyUrl
@@ -751,7 +772,8 @@ export async function fetchAltStoreSource(
     }
   }
 
-  const detail = errors.length > 0 ? `，详情：${errors[0]}` : '';
+  const summary = summarizeErrors(errors);
+  const detail = summary ? `，详情：${summary}` : '';
   const channelLabel = hasNativeFetchBridge()
     ? '原生直连、网关与代理通道'
     : gatewayProxyUrl
@@ -767,24 +789,46 @@ export async function fetchAltStoreSource(
 
 async function importUrlsConcurrently(
   urls: string[],
-  proxies: string[] = DEFAULT_CORS_PROXIES
+  proxies: string[] = DEFAULT_CORS_PROXIES,
+  concurrency = MAX_BATCH_CONCURRENCY
 ): Promise<BatchImportResult> {
   const succeeded: AltStoreRepoEntry[] = [];
   const failed: Array<{ url: string; reason: string }> = [];
+  if (urls.length === 0) {
+    return { succeeded, failed };
+  }
 
-  const settled = await Promise.allSettled(
-    urls.map((targetUrl) => fetchAltStoreSource(targetUrl, proxies))
-  );
+  const outcomes: Array<
+    | { ok: true; entry: AltStoreRepoEntry }
+    | { ok: false; url: string; reason: string }
+  > = new Array(urls.length);
 
-  settled.forEach((outcome, index) => {
-    const targetUrl = urls[index];
-    if (outcome.status === 'fulfilled') {
-      succeeded.push(outcome.value);
-    } else {
-      const reason = outcome.reason instanceof Error ? outcome.reason.message : '导入失败';
-      failed.push({ url: targetUrl, reason });
+  let nextIndex = 0;
+  const workerCount = Math.min(Math.max(1, concurrency), urls.length);
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (nextIndex < urls.length) {
+      const current = nextIndex;
+      nextIndex += 1;
+      const targetUrl = urls[current];
+      try {
+        const entry = await fetchAltStoreSource(targetUrl, proxies);
+        outcomes[current] = { ok: true, entry };
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : '导入失败';
+        outcomes[current] = { ok: false, url: targetUrl, reason };
+      }
     }
   });
+
+  await Promise.all(workers);
+
+  for (const outcome of outcomes) {
+    if (outcome.ok) {
+      succeeded.push(outcome.entry);
+    } else {
+      failed.push({ url: outcome.url, reason: outcome.reason });
+    }
+  }
 
   return { succeeded, failed };
 }

@@ -10,6 +10,8 @@ import { hasNativeFetchBridge, nativeFetchText } from './nativeBridge';
 import { loadGitHubPat } from './storage';
 
 const GITHUB_DIRECT_BASE = 'https://api.github.com';
+const GITHUB_FETCH_TIMEOUT_MS = 12_000;
+const GITHUB_RETRY_BACKOFF_MS = 400;
 const RELEASE_CACHE_KEY = 'ipafetch_release_cache_v1';
 const RELEASE_CACHE_TTL_MS = 15 * 60 * 1000;
 const RELEASE_CACHE_MAX_ENTRIES = 200;
@@ -322,6 +324,56 @@ function resolveRequestBase(baseUrl: string): string {
   return baseUrl.startsWith('/api/') ? `.${baseUrl}` : baseUrl;
 }
 
+function isAbortError(err: unknown): boolean {
+  return Boolean(err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError');
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+export async function fetchWithTimeoutAndRetry(
+  url: string,
+  init: RequestInit,
+  timeoutMs = GITHUB_FETCH_TIMEOUT_MS,
+  retries = 1
+): Promise<Response> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, {
+        ...init,
+        signal: controller.signal,
+      });
+      if (
+        attempt < retries &&
+        (response.status === 502 || response.status === 503 || response.status === 504)
+      ) {
+        await delay(GITHUB_RETRY_BACKOFF_MS);
+        continue;
+      }
+      return response;
+    } catch (err) {
+      lastError = err;
+      if (attempt < retries) {
+        await delay(GITHUB_RETRY_BACKOFF_MS);
+        continue;
+      }
+      if (isAbortError(err)) {
+        throw new Error(`GitHub API 请求超时（${Math.round(timeoutMs / 1000)} 秒），请检查网络后重试`);
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('GitHub API 请求失败');
+}
+
 async function fetchGitHubApi(
   path: string,
   extraHeaders?: Record<string, string>
@@ -334,7 +386,7 @@ async function fetchGitHubApi(
 
   // 用户本地配置 PAT 时直连 GitHub 官方接口，避免令牌经过第三方网关
   if (pat) {
-    const response = await fetch(`${GITHUB_DIRECT_BASE}${path}`, {
+    const response = await fetchWithTimeoutAndRetry(`${GITHUB_DIRECT_BASE}${path}`, {
       headers: {
         ...baseHeaders,
         Authorization: `Bearer ${pat}`,
@@ -347,16 +399,22 @@ async function fetchGitHubApi(
   const { baseUrl, usingGateway } = await getGitHubApiBase();
   const primaryBase = usingGateway ? resolveRequestBase(baseUrl) : baseUrl;
   try {
-    const response = await fetch(`${primaryBase}${path}`, { headers: baseHeaders });
+    const response = await fetchWithTimeoutAndRetry(`${primaryBase}${path}`, {
+      headers: baseHeaders,
+    });
     if (usingGateway && response.status >= 500) {
-      const fallbackRes = await fetch(`${GITHUB_DIRECT_BASE}${path}`, { headers: baseHeaders });
+      const fallbackRes = await fetchWithTimeoutAndRetry(`${GITHUB_DIRECT_BASE}${path}`, {
+        headers: baseHeaders,
+      });
       return { response: fallbackRes, rateLimit: recordRateLimit(fallbackRes, 'direct') };
     }
     const source = usingGateway ? 'gateway' : 'direct';
     return { response, rateLimit: recordRateLimit(response, source) };
   } catch (err) {
     if (usingGateway) {
-      const fallbackRes = await fetch(`${GITHUB_DIRECT_BASE}${path}`, { headers: baseHeaders });
+      const fallbackRes = await fetchWithTimeoutAndRetry(`${GITHUB_DIRECT_BASE}${path}`, {
+        headers: baseHeaders,
+      });
       return { response: fallbackRes, rateLimit: recordRateLimit(fallbackRes, 'direct') };
     }
     throw err;
@@ -506,9 +564,24 @@ function parseResetAtFromResponse(response: Response): number | null {
   return Number.isFinite(sec) && sec > 0 ? sec * 1000 : null;
 }
 
+export function isRateLimitResponse(response: Response): boolean {
+  if (response.status === 429) {
+    return true;
+  }
+  if (response.status === 403) {
+    const remaining = response.headers.get('x-ratelimit-remaining');
+    const retryAfter = response.headers.get('retry-after');
+    return remaining === '0' || Boolean(retryAfter);
+  }
+  return false;
+}
+
 function throwForResponseStatus(response: Response, targetLabel: string): void {
-  if (response.status === 403 || response.status === 429) {
+  if (isRateLimitResponse(response)) {
     throw new GitHubRateLimitError(parseResetAtFromResponse(response));
+  }
+  if (response.status === 403) {
+    throw new Error(`访问被 GitHub 拒绝（403），请检查本地 PAT 权限或确认仓库 ${targetLabel} 为公开状态`);
   }
   if (response.status === 404) {
     throw new Error(`未找到仓库 ${targetLabel}，请核对仓库名称`);
@@ -741,7 +814,7 @@ export async function exploreGitHubIpaRepos(
     `/search/repositories?q=${query}&sort=updated&order=desc&per_page=${safePerPage}&page=${safePage}`
   );
 
-  if (response.status === 403 || response.status === 429) {
+  if (isRateLimitResponse(response)) {
     return { items: [], hasMore: false, rateLimited: true };
   }
   if (!response.ok) {
@@ -780,8 +853,11 @@ export async function searchGitHubIpaRepos(query: string): Promise<GitHubSearchR
     `/search/repositories?q=${encoded}&sort=stars&per_page=12`
   );
 
-  if (response.status === 403 || response.status === 429) {
+  if (isRateLimitResponse(response)) {
     throw new GitHubRateLimitError(parseResetAtFromResponse(response));
+  }
+  if (response.status === 403) {
+    throw new Error('GitHub 搜索被拒绝（403），请检查本地 PAT 权限或稍后重试');
   }
   if (!response.ok) {
     throw new Error(`GitHub 搜索失败，状态码 ${response.status}`);
