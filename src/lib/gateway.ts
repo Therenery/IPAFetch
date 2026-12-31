@@ -3,13 +3,13 @@ const HEALTH_TIMEOUT_MS = 1800;
 let gatewayBasePromise: Promise<string | null> | null = null;
 
 async function probeGatewayBase(): Promise<string | null> {
-  const configured = (import.meta.env.VITE_API_BASE || '').trim().replace(/\/+$/, '');
+  const configured = (import.meta.env?.VITE_API_BASE || '').trim().replace(/\/+$/, '');
   if (configured) {
     return configured;
   }
 
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), HEALTH_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), HEALTH_TIMEOUT_MS);
   try {
     const res = await fetch('./api/health', {
       method: 'GET',
@@ -29,7 +29,7 @@ async function probeGatewayBase(): Promise<string | null> {
   } catch {
     return null;
   } finally {
-    window.clearTimeout(timer);
+    clearTimeout(timer);
   }
 }
 
