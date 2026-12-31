@@ -11,11 +11,16 @@
 - iOS 与 iPadOS 无签名壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.5/IPAFetch-unsigned-v0.6.5.ipa`
 - Web 纯静态包：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.5/IPAFetch-web-v0.6.5.zip`
 
-<!-- 实机截图预留目录：将截图放入 docs/screenshots/ 后取消下方注释即可展示
-![发现页](docs/screenshots/01-discover.png)
-![软件源](docs/screenshots/02-sources.png)
-![追踪列表](docs/screenshots/03-tracker.png)
--->
+### 平台安装分流指引
+
+- **iDroid（安卓）用户**：请直接安装 **Android APK**，内置源聚合、流式 Mach-O 验壳并一键直传 `dev.idroid.panel`，无需也不要在 iDroid 容器内安装 IPA 版。
+- **iOS / iPadOS 真机用户**：请下载 **IPA** 安装包，配合 TrollStore / SideStore / LiveContainer / Feather 使用。
+
+### 界面预览
+
+| 发现页 | 跨源搜索 | 应用详情与防呆 | 软件源管理 |
+| :---: | :---: | :---: | :---: |
+| ![发现页](landing/assets/screenshots/discover.png) | ![跨源搜索](landing/assets/screenshots/search.png) | ![应用详情](landing/assets/screenshots/detail.png) | ![软件源](landing/assets/screenshots/repos.png) |
 
 ## 核心特性
 

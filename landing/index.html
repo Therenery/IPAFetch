@@ -69,7 +69,7 @@
         </a>
         <nav class="header-nav" aria-label="Main navigation">
           <a href="#features" data-i18n="navFeatures">功能</a>
-          <a href="#screenshots" data-i18n="navScreenshots" hidden>界面</a>
+          <a href="#screenshots" data-i18n="navScreenshots">界面</a>
           <a href="#downloads" data-i18n="navDownloads">下载</a>
           <a href="#faq" data-i18n="navNotes">说明</a>
           <a
@@ -263,24 +263,23 @@
         </div>
       </section>
 
-      <section id="screenshots" class="section section-alt" hidden>
+      <section id="screenshots" class="section section-alt">
         <div class="container">
           <div class="section-head">
             <h2 data-i18n="shotsTitle">界面预览</h2>
-            <p data-i18n="shotsSub">适配手机、平板与桌面浏览器。</p>
+            <p data-i18n="shotsSub">深色模式实机界面，适配手机、平板与桌面浏览器。</p>
           </div>
 
           <div class="shots-grid">
             <figure class="shot-card" data-shot-card>
               <button type="button" class="shot-trigger" data-shot-trigger aria-label="Discover screenshot">
                 <img
-                  src="./assets/screenshots/01-discover.png"
-                  alt="Discover"
+                  src="./assets/screenshots/discover.png"
+                  alt="发现页界面"
                   loading="lazy"
                   data-shot-img
-                  hidden
                 />
-                <div class="shot-placeholder" data-shot-placeholder>
+                <div class="shot-placeholder" data-shot-placeholder hidden>
                   <span class="ph-badge" data-i18n="shot1Badge">发现</span>
                   <strong data-i18n="shot1Title">开源应用列表</strong>
                   <span data-i18n="shotPending">截图待补充</span>
@@ -290,57 +289,54 @@
             </figure>
 
             <figure class="shot-card" data-shot-card>
-              <button type="button" class="shot-trigger" data-shot-trigger aria-label="Sources screenshot">
+              <button type="button" class="shot-trigger" data-shot-trigger aria-label="Search screenshot">
                 <img
-                  src="./assets/screenshots/02-sources.png"
-                  alt="Sources"
+                  src="./assets/screenshots/search.png"
+                  alt="跨源搜索界面"
                   loading="lazy"
                   data-shot-img
-                  hidden
                 />
-                <div class="shot-placeholder" data-shot-placeholder>
-                  <span class="ph-badge" data-i18n="shot2Badge">软件源</span>
-                  <strong data-i18n="shot2Title">源管理与版本归并</strong>
+                <div class="shot-placeholder" data-shot-placeholder hidden>
+                  <span class="ph-badge" data-i18n="shot2Badge">搜索</span>
+                  <strong data-i18n="shot2Title">跨源聚合搜索</strong>
                   <span data-i18n="shotPending">截图待补充</span>
                 </div>
               </button>
-              <figcaption data-i18n="shot2Cap">软件源</figcaption>
+              <figcaption data-i18n="shot2Cap">跨源搜索</figcaption>
             </figure>
 
             <figure class="shot-card" data-shot-card>
-              <button type="button" class="shot-trigger" data-shot-trigger aria-label="Tracker screenshot">
+              <button type="button" class="shot-trigger" data-shot-trigger aria-label="Detail screenshot">
                 <img
-                  src="./assets/screenshots/03-tracker.png"
-                  alt="Tracker"
+                  src="./assets/screenshots/detail.png"
+                  alt="应用详情与三态防呆"
                   loading="lazy"
                   data-shot-img
-                  hidden
                 />
-                <div class="shot-placeholder" data-shot-placeholder>
-                  <span class="ph-badge" data-i18n="shot3Badge">追踪</span>
-                  <strong data-i18n="shot3Title">版本检查列表</strong>
+                <div class="shot-placeholder" data-shot-placeholder hidden>
+                  <span class="ph-badge" data-i18n="shot3Badge">详情</span>
+                  <strong data-i18n="shot3Title">详情与三态防呆</strong>
                   <span data-i18n="shotPending">截图待补充</span>
                 </div>
               </button>
-              <figcaption data-i18n="shot3Cap">更新追踪</figcaption>
+              <figcaption data-i18n="shot3Cap">应用详情</figcaption>
             </figure>
 
             <figure class="shot-card" data-shot-card>
-              <button type="button" class="shot-trigger" data-shot-trigger aria-label="iPad screenshot">
+              <button type="button" class="shot-trigger" data-shot-trigger aria-label="Repos screenshot">
                 <img
-                  src="./assets/screenshots/04-ipad.png"
-                  alt="iPad"
+                  src="./assets/screenshots/repos.png"
+                  alt="软件源管理界面"
                   loading="lazy"
                   data-shot-img
-                  hidden
                 />
-                <div class="shot-placeholder" data-shot-placeholder>
-                  <span class="ph-badge" data-i18n="shot4Badge">iPad</span>
-                  <strong data-i18n="shot4Title">平板宽屏布局</strong>
+                <div class="shot-placeholder" data-shot-placeholder hidden>
+                  <span class="ph-badge" data-i18n="shot4Badge">软件源</span>
+                  <strong data-i18n="shot4Title">多格式源管理</strong>
                   <span data-i18n="shotPending">截图待补充</span>
                 </div>
               </button>
-              <figcaption data-i18n="shot4Cap">iPad 界面</figcaption>
+              <figcaption data-i18n="shot4Cap">软件源</figcaption>
             </figure>
           </div>
         </div>
@@ -351,7 +347,15 @@
           <div class="section-head">
             <h2 data-i18n="dlTitle">下载</h2>
             <p id="release-summary">
-              修复下拉刷新状态复位问题，新增追踪列表下拉检查更新，支持按应用自动合并多版本记录。
+              升级 bplist00 元数据解析与系统本地 IPA 验壳中转，支持 App Store 商业应用独立追踪、自定义外部跳转模板与 Firefox 主次外跳。
+            </p>
+          </div>
+
+          <div class="idroid-callout" style="margin-bottom: 1.5rem;" data-platform-split="true">
+            <span class="idroid-callout-tag" data-i18n="splitTag">安装分流</span>
+            <p data-i18n="splitDesc">
+              <strong>iDroid（安卓）用户</strong>：请直接安装 <strong>Android APK</strong>（支持源聚合、Mach-O 验壳并一键直传 iDroid，无需也不要在 iDroid 容器内安装 IPA 版）。<br />
+              <strong>iOS / iPadOS 真机用户</strong>：请下载 <strong>IPA</strong> 安装包，配合 TrollStore / SideStore / LiveContainer / Feather 使用。
             </p>
           </div>
 
