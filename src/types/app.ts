@@ -204,15 +204,43 @@ export interface ExternalAppTemplate {
   isPreset?: boolean;
 }
 
+export interface TrackedAppStoreItem {
+  id: string; // `${country}:${trackId}`
+  trackId: string;
+  bundleId: string;
+  country: AppStoreCountry;
+  name: string;
+  developer: string;
+  iconUrl: string;
+  storeUrl: string;
+  installedVersion: string;
+  officialVersion: string;
+  releaseNotes?: string;
+  currentVersionReleaseDate?: string | null;
+  fileSizeBytes?: number;
+  addedAt: string;
+  lastCheckedAt: string;
+  errorMessage?: string;
+}
+
+export interface ExternalJumpTemplateItem {
+  id: string;
+  name: string;
+  urlTemplate: string;
+}
+
 export interface IPAFetchBackup {
   version: 2;
   exportedAt: string;
   tracked: TrackedRepo[];
+  trackedAppStore?: TrackedAppStoreItem[];
   customRepos: AltStoreRepoEntry[];
   searchTemplates: ExternalSearchTemplate[];
   appTemplates?: ExternalAppTemplate[];
+  externalTemplates?: ExternalJumpTemplateItem[];
   telegramBots?: TelegramBotConfig[];
   blockedFeedIds?: string[];
+  preferFirefox?: boolean;
   githubMirror?: {
     enabled: boolean;
     prefix: string;

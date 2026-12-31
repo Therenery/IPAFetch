@@ -20,7 +20,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import type { GitHubRateLimitInfo, TrackedRepo } from '../types/app';
+import type { GitHubRateLimitInfo, TrackedAppStoreItem, TrackedRepo } from '../types/app';
 import {
   generateAltStoreSourceFromTracked,
   syncTrackedSourceToGist,
@@ -32,6 +32,10 @@ import {
   sniffGitHubRepo,
   subscribeRateLimit,
 } from '../lib/github';
+import { hasNewerOfficialVersion } from '../lib/itunesLookup';
+import { isAndroidCompanion, triggerPickLocalIpa } from '../lib/nativeBridge';
+import type { ExternalJumpTemplate } from '../lib/externalTemplates';
+import { renderExternalTemplateUrl } from '../lib/externalTemplates';
 import {
   clearGitHubPat,
   loadAltStoreGistSync,
@@ -45,6 +49,12 @@ import { AppIcon } from './AppIcon';
 
 interface TrackerTabProps {
   tracked: TrackedRepo[];
+  trackedAppStore?: TrackedAppStoreItem[];
+  onRemoveAppStore?: (id: string) => void;
+  onCheckAppStoreSingle?: (id: string) => Promise<void>;
+  onSelectTrackedAppStore?: (item: TrackedAppStoreItem) => void;
+  externalTemplates?: ExternalJumpTemplate[];
+  onRequestExternalJump?: (url: string, label?: string) => void;
   onAdd: (repo: TrackedRepo) => void;
   onRemove: (id: string) => void;
   onCheckUpdates: (forceAll?: boolean) => Promise<void>;
@@ -75,6 +85,12 @@ const QUICK_TRACK_REPOS = [
 
 export function TrackerTab({
   tracked,
+  trackedAppStore = [],
+  onRemoveAppStore,
+  onCheckAppStoreSingle,
+  onSelectTrackedAppStore,
+  externalTemplates = [],
+  onRequestExternalJump,
   onAdd,
   onRemove,
   onCheckUpdates,
@@ -316,7 +332,7 @@ export function TrackerTab({
 
   const pull = usePullToRefresh({
     onRefresh: async () => {
-      if (tracked.length === 0 || checkingRepoId) {
+      if ((tracked.length === 0 && trackedAppStore.length === 0) || checkingRepoId) {
         return;
       }
       await onCheckUpdates(true);
@@ -394,9 +410,9 @@ export function TrackerTab({
               <span className="whitespace-nowrap md:hidden">IPAFetch</span>
               <span className="hidden whitespace-nowrap text-[24px] md:inline">追踪订阅</span>
             </h1>
-            {tracked.length > 0 && (
+            {(tracked.length + trackedAppStore.length) > 0 && (
               <span className="hidden rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300 sm:inline-flex">
-                {tracked.length} 项
+                {tracked.length + trackedAppStore.length} 项
               </span>
             )}
           </div>
@@ -405,7 +421,7 @@ export function TrackerTab({
             <button
               type="button"
               onClick={() => void onCheckUpdates(false)}
-              disabled={checking || Boolean(checkingRepoId) || tracked.length === 0}
+              disabled={checking || Boolean(checkingRepoId) || (tracked.length === 0 && trackedAppStore.length === 0)}
               className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 dark:hover:bg-zinc-800"
             >
               <RefreshCw
@@ -497,6 +513,26 @@ export function TrackerTab({
                   <button
                     type="button"
                     role="menuitem"
+                    data-tracker-import-local-ipa="true"
+                    onClick={() => {
+                      setMoreMenuOpen(false);
+                      if (!triggerPickLocalIpa()) {
+                        onToast(
+                          isAndroidCompanion()
+                            ? '当前伴侣壳暂不支持本地选包'
+                            : '请在安卓伴侣壳内使用本地 IPA 验壳与移交'
+                        );
+                      }
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  >
+                    <Package className="h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400" />
+                    <span>导入本地 IPA</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
                     onClick={() => {
                       setMoreMenuOpen(false);
                       setGistError(null);
@@ -583,7 +619,129 @@ export function TrackerTab({
       </header>
 
       <div className="space-y-4 px-4 pt-1 pb-6">
-        {tracked.length === 0 ? (
+        {trackedAppStore.length > 0 && (
+          <section className="space-y-2.5" data-tracked-appstore-section="true">
+            <div className="flex items-center justify-between px-0.5">
+              <h2 className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                商业应用官方追踪 · {trackedAppStore.length} 项
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {trackedAppStore.map((item) => {
+                const hasNewer = hasNewerOfficialVersion(item.installedVersion, item.officialVersion);
+                const firstTpl = externalTemplates[0];
+                const jumpUrl = firstTpl
+                  ? renderExternalTemplateUrl(firstTpl.urlTemplate, {
+                      trackId: item.trackId,
+                      bundleId: item.bundleId,
+                      name: item.name,
+                      country: item.country,
+                    })
+                  : null;
+                const singleChecking = checkingRepoId === `appstore:${item.id}`;
+                return (
+                  <div
+                    key={item.id}
+                    data-tracked-appstore-card={item.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => onSelectTrackedAppStore?.(item)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onSelectTrackedAppStore?.(item);
+                      }
+                    }}
+                    className="flex cursor-pointer items-center gap-3 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200/70 transition hover:ring-sky-200 active:scale-[0.99] dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-sky-500/40"
+                  >
+                    <AppIcon src={item.iconUrl} name={item.name} size="md" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-zinc-50">
+                          {item.name}
+                        </h3>
+                        <span className="shrink-0 rounded bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">
+                          官方目录
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate font-mono text-[10px] text-slate-400 dark:text-zinc-500">
+                        {item.bundleId || `ID ${item.trackId}`}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                        <span
+                          data-appstore-version-compare={item.id}
+                          className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                            hasNewer
+                              ? 'bg-amber-500/15 text-amber-800 dark:bg-amber-400/20 dark:text-amber-200'
+                              : 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300'
+                          }`}
+                        >
+                          {item.installedVersion
+                            ? hasNewer
+                              ? `已装 ${item.installedVersion} → 官方 ${item.officialVersion}`
+                              : `已装 ${item.installedVersion}（官方最新）`
+                            : item.officialVersion
+                              ? `官方 ${item.officialVersion}`
+                              : '待检查'}
+                        </span>
+                        {hasNewer && (
+                          <button
+                            type="button"
+                            data-appstore-update-jump={item.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (jumpUrl && onRequestExternalJump) {
+                                onRequestExternalJump(jumpUrl, firstTpl.name);
+                              } else {
+                                onToast('请先在「网络与下载设置」中添加自定义外部跳转模板');
+                              }
+                            }}
+                            className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold text-white transition hover:bg-blue-700 active:scale-95 dark:bg-blue-500"
+                          >
+                            获取更新
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-0.5">
+                      {onCheckAppStoreSingle && (
+                        <button
+                          type="button"
+                          disabled={checking || Boolean(checkingRepoId)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void onCheckAppStoreSingle(item.id);
+                          }}
+                          aria-label={`检查 ${item.name} 官方版本`}
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-sky-50 hover:text-sky-600 active:scale-95 disabled:opacity-50 dark:text-zinc-500 dark:hover:bg-sky-500/15 dark:hover:text-sky-400"
+                        >
+                          <RefreshCw
+                            className={`h-3.5 w-3.5 ${singleChecking ? 'animate-spin text-sky-500' : ''}`}
+                          />
+                        </button>
+                      )}
+                      {onRemoveAppStore && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onRemoveAppStore(item.id);
+                          }}
+                          aria-label={`移除 ${item.name}`}
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-red-50 hover:text-red-600 active:scale-95 dark:text-zinc-500 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {tracked.length === 0 && trackedAppStore.length === 0 ? (
           <div className="rounded-3xl bg-white px-5 py-8 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
               <Package className="h-6 w-6" />
@@ -651,10 +809,14 @@ export function TrackerTab({
               </div>
             </div>
           </div>
-        ) : (
+        ) : tracked.length === 0 ? null : (
           <section className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             {tracked.map((item) => {
               const singleChecking = checkingRepoId === item.id;
+              const isSameVersion =
+                Boolean(item.version && item.latestVersion) &&
+                item.version.replace(/^v(?=\d)/i, '').toLowerCase() ===
+                  item.latestVersion!.replace(/^v(?=\d)/i, '').toLowerCase();
               return (
                 <div
                   key={item.id}
@@ -692,7 +854,7 @@ export function TrackerTab({
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-400 dark:text-zinc-500">
                       <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {item.hasUpdate && item.latestVersion
+                        {item.hasUpdate && item.latestVersion && !isSameVersion
                           ? `${item.version || '未知版本'} → ${item.latestVersion}`
                           : item.version || '未知版本'}
                       </span>

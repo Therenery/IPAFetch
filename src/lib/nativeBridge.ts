@@ -8,6 +8,18 @@ export interface NativeDownloadEvent {
   savedPath?: string;
 }
 
+export interface LocalInstallEvent {
+  bundleId?: string;
+  version?: string;
+  name?: string;
+  drmStatus?: string;
+  filename?: string;
+}
+
+export interface ExternalBrowserInfo {
+  firefoxInstalled: boolean;
+}
+
 interface IPAFetchAndroidBridge {
   downloadAndOpen: (url: string, filename: string) => void;
   downloadAndInstallApk?: (url: string, filename: string) => void;
@@ -16,6 +28,9 @@ interface IPAFetchAndroidBridge {
   fetchText?: (requestId: string, url: string) => void;
   getAppVersion?: () => string;
   openSettings?: () => void;
+  pickLocalIpa?: () => void;
+  getExternalBrowserInfo?: () => string;
+  openExternalUrl?: (url: string, preferFirefox: boolean) => void;
 }
 
 interface IPAFetchIOSMessageHandler {
@@ -31,6 +46,7 @@ declare global {
       };
     };
     __ipafetchNativeDownloadCallback?: (event: NativeDownloadEvent | string) => void;
+    __ipafetchLocalInstallCallback?: (event: LocalInstallEvent | string) => void;
     __IPAFETCH_PENDING_DEEPLINK__?: string | null;
     __IPAFETCH_NATIVE_FETCH_CB__?: (requestId: string, ok: boolean, textOrError: string) => void;
     __IPAFETCH_HANDLE_BACK__?: () => boolean;
@@ -266,6 +282,92 @@ export function nativeFetchText(url: string, timeoutMs = 15_000): Promise<string
       reject(err instanceof Error ? err : new Error('原生网络请求启动失败'));
     }
   });
+}
+
+export function triggerPickLocalIpa(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  if (typeof window.IPAFetchAndroid?.pickLocalIpa === 'function') {
+    window.IPAFetchAndroid.pickLocalIpa();
+    return true;
+  }
+  return false;
+}
+
+export function getExternalBrowserInfo(): ExternalBrowserInfo {
+  if (typeof window === 'undefined') {
+    return { firefoxInstalled: false };
+  }
+  try {
+    if (typeof window.IPAFetchAndroid?.getExternalBrowserInfo === 'function') {
+      const raw = window.IPAFetchAndroid.getExternalBrowserInfo();
+      const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      return { firefoxInstalled: Boolean(parsed?.firefoxInstalled) };
+    }
+  } catch {
+    // 忽略异常回退为未检测
+  }
+  return { firefoxInstalled: false };
+}
+
+export function openExternalUrlNative(url: string, preferFirefox: boolean): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  const trimmed = (url || '').trim();
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return false;
+  }
+  if (typeof window.IPAFetchAndroid?.openExternalUrl === 'function') {
+    window.IPAFetchAndroid.openExternalUrl(trimmed, Boolean(preferFirefox));
+    return true;
+  }
+  if (isIOSNativeShell()) {
+    window.webkit!.messageHandlers!.ipafetch!.postMessage({
+      action: 'openURL',
+      url: trimmed,
+    });
+    return true;
+  }
+  window.open(trimmed, '_blank', 'noopener,noreferrer');
+  return true;
+}
+
+const localInstallListeners = new Set<(event: LocalInstallEvent) => void>();
+
+function ensureLocalInstallCallback(): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  window.__ipafetchLocalInstallCallback = (raw) => {
+    let parsed: LocalInstallEvent | null = null;
+    if (typeof raw === 'string') {
+      try {
+        parsed = JSON.parse(raw) as LocalInstallEvent;
+      } catch {
+        parsed = null;
+      }
+    } else if (raw && typeof raw === 'object') {
+      parsed = raw;
+    }
+    if (!parsed) {
+      return;
+    }
+    for (const listener of localInstallListeners) {
+      listener(parsed);
+    }
+  };
+}
+
+export function subscribeLocalInstall(
+  listener: (event: LocalInstallEvent) => void
+): () => void {
+  ensureLocalInstallCallback();
+  localInstallListeners.add(listener);
+  return () => {
+    localInstallListeners.delete(listener);
+  };
 }
 
 export async function readClipboardTextSafe(): Promise<string> {

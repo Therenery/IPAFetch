@@ -34,7 +34,7 @@ import type { IPAFetchConfigPack } from '../lib/configPack';
 import { parseClipboardSourceCandidate } from '../lib/deepLink';
 import type { ParsedDeepLink } from '../lib/deepLink';
 import { formatBytes, formatRelativeTime } from '../lib/format';
-import { readClipboardTextSafe } from '../lib/nativeBridge';
+import { isAndroidCompanion, readClipboardTextSafe, triggerPickLocalIpa } from '../lib/nativeBridge';
 import {
   decodeSourceInput,
   detectAndDecodeSourceInput,
@@ -71,6 +71,7 @@ interface ReposTabProps {
   openPackSignal?: number;
   onRequestConfirmImport?: (link: ParsedDeepLink) => void;
   onTrackGithubRepo?: (repoSlug: string) => Promise<void>;
+  requireDisclaimerThen?: (action: () => void) => void;
   backHandlerRef?: MutableRefObject<(() => boolean) | null>;
 }
 
@@ -143,6 +144,7 @@ export function ReposTab({
   openPackSignal = 0,
   onRequestConfirmImport,
   onTrackGithubRepo,
+  requireDisclaimerThen,
   backHandlerRef,
 }: ReposTabProps) {
   const [sourceInput, setSourceInput] = useState('');
@@ -309,8 +311,7 @@ export function ReposTab({
     }
   };
 
-  const handleAddSubmit = async (event: FormEvent) => {
-    event.preventDefault();
+  const executeAddSubmit = async () => {
     const raw = sourceInput.trim();
     if (!raw) {
       setInputError('请输入软件源链接、source[...]、IPAFETCH: 口令或配置包 JSON');
@@ -407,6 +408,22 @@ export function ReposTab({
     }
   };
 
+  const handleAddSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!sourceInput.trim()) {
+      setInputError('请输入软件源链接、source[...]、IPAFETCH: 口令或配置包 JSON');
+      setBatchResult(null);
+      return;
+    }
+    if (requireDisclaimerThen) {
+      requireDisclaimerThen(() => {
+        void executeAddSubmit();
+      });
+    } else {
+      void executeAddSubmit();
+    }
+  };
+
   const handleSingleRefresh = async (url: string) => {
     setRefreshingUrl(url);
     try {
@@ -426,7 +443,7 @@ export function ReposTab({
     setAppQuery('');
   };
 
-  const handleImportPackSubmit = async () => {
+  const executeImportPackSubmit = async () => {
     if (!packInput.trim()) {
       setPackError('请输入配置包 JSON 链接或粘贴 JSON 内容');
       setPackFeedback(null);
@@ -455,6 +472,21 @@ export function ReposTab({
       onToast(message);
     } finally {
       setImportingPack(false);
+    }
+  };
+
+  const handleImportPackSubmit = () => {
+    if (!packInput.trim()) {
+      setPackError('请输入配置包 JSON 链接或粘贴 JSON 内容');
+      setPackFeedback(null);
+      return;
+    }
+    if (requireDisclaimerThen) {
+      requireDisclaimerThen(() => {
+        void executeImportPackSubmit();
+      });
+    } else {
+      void executeImportPackSubmit();
     }
   };
 
@@ -670,6 +702,23 @@ export function ReposTab({
             >
               <Share2 className="h-3.5 w-3.5" />
               <span>导出分享包</span>
+            </button>
+            <button
+              type="button"
+              data-import-local-ipa="true"
+              onClick={() => {
+                if (!triggerPickLocalIpa()) {
+                  onToast(
+                    isAndroidCompanion()
+                      ? '当前伴侣壳暂不支持本地选包'
+                      : '请在安卓伴侣壳内使用本地 IPA 验壳与移交'
+                  );
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-50 active:scale-95 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 dark:hover:bg-zinc-800"
+            >
+              <FileDown className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
+              <span>导入本地 IPA</span>
             </button>
           </div>
 

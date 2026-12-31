@@ -28,28 +28,13 @@ export const LEGACY_PRESET_TEMPLATE_IDS = new Set<string>([
   'preset-appstore',
   'preset-decrypt-day',
   'preset-decryptday',
+  'preset-armconverter',
+  'preset-bing-ipa',
+  'preset-github-ipa',
 ]);
 
-export const DEFAULT_APP_TEMPLATES: ExternalAppTemplate[] = [
-  {
-    id: 'preset-armconverter',
-    name: 'ARMConverter 脱壳商店 · 需免费注册',
-    urlTemplate: 'https://armconverter.com/decryptedappstore/{country}/{name}',
-    isPreset: true,
-  },
-  {
-    id: 'preset-bing-ipa',
-    name: '全网搜未加密 IPA',
-    urlTemplate: 'https://www.bing.com/search?q={name}+{bundleId}+decrypted+ipa',
-    isPreset: true,
-  },
-  {
-    id: 'preset-github-ipa',
-    name: 'GitHub 搜开源版或插件',
-    urlTemplate: 'https://github.com/search?q={name}+ipa&type=repositories',
-    isPreset: true,
-  },
-];
+// 默认外部模板列表严格保持为空，不硬编码任何第三方商业站或砸壳站域名。
+export const DEFAULT_APP_TEMPLATES: ExternalAppTemplate[] = [];
 
 export interface AppTemplateContext {
   id?: string;

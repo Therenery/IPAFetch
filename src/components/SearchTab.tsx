@@ -52,6 +52,8 @@ interface SearchTabProps {
   onSelectTracked: (item: TrackedRepo) => void;
   onTrackRepo: (repo: TrackedRepo) => void;
   trackedRepoNames: Set<string>;
+  onTrackAppStore?: (app: AppStoreApp) => void;
+  trackedAppStoreIds?: Set<string>;
   searchTemplates: ExternalSearchTemplate[];
   onAddTemplate: (tpl: ExternalSearchTemplate) => void;
   onRemoveTemplate: (id: string) => void;
@@ -93,6 +95,8 @@ export function SearchTab({
   onSelectTracked,
   onTrackRepo,
   trackedRepoNames,
+  onTrackAppStore,
+  trackedAppStoreIds,
   searchTemplates,
   onAddTemplate,
   onRemoveTemplate,
@@ -854,6 +858,23 @@ export function SearchTab({
                                 {app.country.toUpperCase()}
                               </span>
                               <DrmBadge kind="official-encrypted" compact />
+                              {onTrackAppStore && (
+                                <button
+                                  type="button"
+                                  data-track-appstore-btn={`${app.country}:${app.id}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onTrackAppStore(app);
+                                  }}
+                                  className={`ml-auto inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold transition active:scale-95 ${
+                                    trackedAppStoreIds?.has(`${app.country}:${app.id}`)
+                                      ? 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300'
+                                      : 'bg-blue-500/10 text-blue-700 hover:bg-blue-500/20 dark:bg-blue-400/15 dark:text-blue-300'
+                                  }`}
+                                >
+                                  {trackedAppStoreIds?.has(`${app.country}:${app.id}`) ? '已追踪' : '加入追踪'}
+                                </button>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -931,6 +952,23 @@ export function SearchTab({
                           ID {app.id}
                         </span>
                         <DrmBadge kind="official-encrypted" compact />
+                        {onTrackAppStore && (
+                          <button
+                            type="button"
+                            data-track-appstore-btn={`${app.country}:${app.id}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onTrackAppStore(app);
+                            }}
+                            className={`ml-auto inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold transition active:scale-95 ${
+                              trackedAppStoreIds?.has(`${app.country}:${app.id}`)
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300'
+                                : 'bg-blue-500/10 text-blue-700 hover:bg-blue-500/20 dark:bg-blue-400/15 dark:text-blue-300'
+                            }`}
+                          >
+                            {trackedAppStoreIds?.has(`${app.country}:${app.id}`) ? '已追踪' : '加入追踪'}
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>

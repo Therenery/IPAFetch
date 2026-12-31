@@ -2,11 +2,13 @@ import type {
   AltStoreApp,
   AltStoreRepoEntry,
   AltStoreVersion,
+  AppStoreCountry,
   ExternalAppTemplate,
   ExternalSearchTemplate,
   IPAFetchBackup,
   ReleaseAsset,
   TelegramBotConfig,
+  TrackedAppStoreItem,
   TrackedRepo,
 } from '../types/app';
 import {
@@ -14,6 +16,11 @@ import {
   DEFAULT_TELEGRAM_BOTS,
   LEGACY_PRESET_TEMPLATE_IDS,
 } from './templates';
+import {
+  DEFAULT_EXTERNAL_TEMPLATES,
+  normalizeExternalTemplate,
+} from './externalTemplates';
+import type { ExternalJumpTemplate } from './externalTemplates';
 import {
   DEFAULT_GITHUB_MIRROR_CONFIG,
   normalizeMirrorPrefix,
@@ -310,6 +317,10 @@ export const LAST_SYNC_AT_KEY = 'ipafetch_last_sync_at_v1';
 export const DISCOVER_MODE_STORAGE_KEY = 'ipafetch_discover_mode_v1';
 export const GITHUB_PAT_STORAGE_KEY = 'ipafetch_github_pat_v1';
 export const GITHUB_MIRROR_STORAGE_KEY = 'ipafetch_github_mirror_v1';
+export const EXTERNAL_TEMPLATES_STORAGE_KEY = 'ipafetch_external_templates_v1';
+export const TRACKED_APPSTORE_STORAGE_KEY = 'ipafetch_tracked_appstore_v1';
+export const PREFER_FIREFOX_STORAGE_KEY = 'ipafetch_prefer_firefox_v1';
+export const DISCLAIMER_ACCEPTED_KEY = 'ipafetch_disclaimer_accepted_v1';
 export const BLOCKED_FEED_IDS_KEY = 'ipafetch_blocked_feed_ids_v1';
 export const SEEN_DISCOVER_IDS_KEY = 'ipafetch_seen_discover_ids_v1';
 export const ALTSTORE_GIST_SYNC_KEY = 'ipafetch_altstore_gist_sync_v1';
@@ -414,6 +425,130 @@ export function saveAltStoreGistSync(state: AltStoreGistSyncState | null): void 
     }
   } catch {
     // 浏览器隐私模式或空间已满时忽略写入异常
+  }
+}
+
+export function isDisclaimerAccepted(): boolean {
+  try {
+    return window.localStorage.getItem(DISCLAIMER_ACCEPTED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markDisclaimerAccepted(): void {
+  try {
+    window.localStorage.setItem(DISCLAIMER_ACCEPTED_KEY, '1');
+  } catch {
+    // 忽略隐私模式异常
+  }
+}
+
+export function loadPreferFirefox(): boolean {
+  try {
+    return window.localStorage.getItem(PREFER_FIREFOX_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function savePreferFirefox(prefer: boolean): void {
+  try {
+    window.localStorage.setItem(PREFER_FIREFOX_STORAGE_KEY, prefer ? '1' : '0');
+  } catch {
+    // 忽略隐私模式异常
+  }
+}
+
+export function loadExternalTemplates(): ExternalJumpTemplate[] {
+  try {
+    const raw = window.localStorage.getItem(EXTERNAL_TEMPLATES_STORAGE_KEY);
+    if (!raw) {
+      return [...DEFAULT_EXTERNAL_TEMPLATES];
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [...DEFAULT_EXTERNAL_TEMPLATES];
+    }
+    return parsed
+      .map((item) => normalizeExternalTemplate(item))
+      .filter((item): item is ExternalJumpTemplate => item !== null);
+  } catch {
+    return [...DEFAULT_EXTERNAL_TEMPLATES];
+  }
+}
+
+export function saveExternalTemplates(templates: ExternalJumpTemplate[]): void {
+  const safe = templates
+    .map((item) => normalizeExternalTemplate(item))
+    .filter((item): item is ExternalJumpTemplate => item !== null);
+  try {
+    window.localStorage.setItem(EXTERNAL_TEMPLATES_STORAGE_KEY, JSON.stringify(safe));
+  } catch {
+    // 忽略隐私模式异常
+  }
+}
+
+function normalizeTrackedAppStoreItem(raw: unknown): TrackedAppStoreItem | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const rec = raw as Partial<TrackedAppStoreItem>;
+  const trackId = typeof rec.trackId === 'string' ? rec.trackId.trim() : '';
+  const name = typeof rec.name === 'string' ? rec.name.trim() : '';
+  if (!/^\d{4,15}$/.test(trackId) || !name) return null;
+  const country: AppStoreCountry =
+    rec.country === 'us' || rec.country === 'hk' || rec.country === 'jp' ? rec.country : 'cn';
+  const nowIso = new Date().toISOString();
+  return {
+    id: `${country}:${trackId}`,
+    trackId,
+    bundleId: typeof rec.bundleId === 'string' ? rec.bundleId.trim() : '',
+    country,
+    name,
+    developer: typeof rec.developer === 'string' ? rec.developer.trim() : '',
+    iconUrl: typeof rec.iconUrl === 'string' ? rec.iconUrl.trim() : '',
+    storeUrl:
+      typeof rec.storeUrl === 'string' && rec.storeUrl.trim()
+        ? rec.storeUrl.trim()
+        : `https://apps.apple.com/${country}/app/id${trackId}`,
+    installedVersion: typeof rec.installedVersion === 'string' ? rec.installedVersion.trim() : '',
+    officialVersion: typeof rec.officialVersion === 'string' ? rec.officialVersion.trim() : '',
+    ...(typeof rec.releaseNotes === 'string' && rec.releaseNotes
+      ? { releaseNotes: rec.releaseNotes }
+      : {}),
+    ...(typeof rec.currentVersionReleaseDate === 'string' || rec.currentVersionReleaseDate === null
+      ? { currentVersionReleaseDate: rec.currentVersionReleaseDate }
+      : {}),
+    ...(typeof rec.fileSizeBytes === 'number' && Number.isFinite(rec.fileSizeBytes) && rec.fileSizeBytes > 0
+      ? { fileSizeBytes: rec.fileSizeBytes }
+      : {}),
+    addedAt: typeof rec.addedAt === 'string' && rec.addedAt ? rec.addedAt : nowIso,
+    lastCheckedAt:
+      typeof rec.lastCheckedAt === 'string' && rec.lastCheckedAt ? rec.lastCheckedAt : nowIso,
+    ...(typeof rec.errorMessage === 'string' && rec.errorMessage
+      ? { errorMessage: rec.errorMessage }
+      : {}),
+  };
+}
+
+export function loadTrackedAppStore(): TrackedAppStoreItem[] {
+  try {
+    const raw = window.localStorage.getItem(TRACKED_APPSTORE_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => normalizeTrackedAppStoreItem(item))
+      .filter((item): item is TrackedAppStoreItem => item !== null);
+  } catch {
+    return [];
+  }
+}
+
+export function saveTrackedAppStore(items: TrackedAppStoreItem[]): void {
+  try {
+    window.localStorage.setItem(TRACKED_APPSTORE_STORAGE_KEY, JSON.stringify(items));
+  } catch {
+    // 忽略隐私模式异常
   }
 }
 
@@ -978,7 +1113,12 @@ export function exportBackupJson(
   appTemplates?: ExternalAppTemplate[],
   telegramBots?: TelegramBotConfig[],
   blockedFeedIds?: string[],
-  githubMirror?: GitHubMirrorConfig
+  githubMirror?: GitHubMirrorConfig,
+  extras?: {
+    trackedAppStore?: TrackedAppStoreItem[];
+    externalTemplates?: ExternalJumpTemplate[];
+    preferFirefox?: boolean;
+  }
 ): string {
   const normalizedMirror = githubMirror?.prefix
     ? normalizeMirrorPrefix(githubMirror.prefix)
@@ -996,6 +1136,15 @@ export function exportBackupJson(
       : {}),
     ...(normalizedMirror
       ? { githubMirror: { enabled: Boolean(githubMirror?.enabled), prefix: normalizedMirror } }
+      : {}),
+    ...(Array.isArray(extras?.trackedAppStore) && extras!.trackedAppStore.length > 0
+      ? { trackedAppStore: extras!.trackedAppStore }
+      : {}),
+    ...(Array.isArray(extras?.externalTemplates) && extras!.externalTemplates.length > 0
+      ? { externalTemplates: extras!.externalTemplates }
+      : {}),
+    ...(typeof extras?.preferFirefox === 'boolean'
+      ? { preferFirefox: extras.preferFirefox }
       : {}),
   };
   return JSON.stringify(payload, null, 2);
@@ -1086,22 +1235,33 @@ export function parseAndMergeBackupJson(
   existingAppTemplates: ExternalAppTemplate[] = [],
   existingBots: TelegramBotConfig[] = [],
   existingBlockedFeedIds: string[] = [],
-  existingGithubMirror: GitHubMirrorConfig = { ...DEFAULT_GITHUB_MIRROR_CONFIG }
+  existingGithubMirror: GitHubMirrorConfig = { ...DEFAULT_GITHUB_MIRROR_CONFIG },
+  existingExtras?: {
+    trackedAppStore?: TrackedAppStoreItem[];
+    externalTemplates?: ExternalJumpTemplate[];
+    preferFirefox?: boolean;
+  }
 ): {
   tracked: TrackedRepo[];
+  trackedAppStore: TrackedAppStoreItem[];
   customRepos: AltStoreRepoEntry[];
   searchTemplates: ExternalSearchTemplate[];
   appTemplates: ExternalAppTemplate[];
+  externalTemplates: ExternalJumpTemplate[];
   telegramBots: TelegramBotConfig[];
   blockedFeedIds: string[];
   githubMirror: GitHubMirrorConfig;
+  preferFirefox: boolean;
   addedTracked: number;
+  addedTrackedAppStore: number;
   addedRepos: number;
   addedTemplates: number;
   addedAppTemplates: number;
+  addedExternalTemplates: number;
   addedBots: number;
   addedBlockedFeedIds: number;
   updatedGithubMirror: boolean;
+  updatedPreferFirefox: boolean;
 } {
   let parsed: unknown;
   try {
@@ -1136,8 +1296,20 @@ export function parseAndMergeBackupJson(
   }
 
   const blockedSet = new Set<string>(normalizeStringIdList(existingBlockedFeedIds));
+  const appStoreMap = new Map<string, TrackedAppStoreItem>();
+  for (const item of existingExtras?.trackedAppStore ?? []) {
+    appStoreMap.set(item.id, item);
+  }
+  const externalTplMap = new Map<string, ExternalJumpTemplate>();
+  for (const item of existingExtras?.externalTemplates ?? []) {
+    externalTplMap.set(item.urlTemplate.trim().toLowerCase(), item);
+  }
   let githubMirror: GitHubMirrorConfig = { ...existingGithubMirror };
   let updatedGithubMirror = false;
+  let preferFirefox = Boolean(existingExtras?.preferFirefox);
+  let updatedPreferFirefox = false;
+  let addedTrackedAppStore = 0;
+  let addedExternalTemplates = 0;
 
   let addedTracked = 0;
   let addedRepos = 0;
@@ -1281,6 +1453,44 @@ export function parseAndMergeBackupJson(
           validCount += 1;
         }
       }
+      if (Array.isArray(obj.trackedAppStore)) {
+        recognizedAnySection = true;
+        for (const rawItem of obj.trackedAppStore) {
+          const normalized = normalizeTrackedAppStoreItem(rawItem);
+          if (!normalized) continue;
+          validCount += 1;
+          const prev = appStoreMap.get(normalized.id);
+          if (prev) {
+            appStoreMap.set(normalized.id, {
+              ...prev,
+              ...normalized,
+              installedVersion: normalized.installedVersion || prev.installedVersion,
+            });
+          } else {
+            appStoreMap.set(normalized.id, normalized);
+            addedTrackedAppStore += 1;
+          }
+        }
+      }
+      if (Array.isArray(obj.externalTemplates)) {
+        recognizedAnySection = true;
+        for (const rawTpl of obj.externalTemplates) {
+          const normalized = normalizeExternalTemplate(rawTpl);
+          if (!normalized) continue;
+          validCount += 1;
+          const key = normalized.urlTemplate.trim().toLowerCase();
+          if (!externalTplMap.has(key)) {
+            externalTplMap.set(key, normalized);
+            addedExternalTemplates += 1;
+          }
+        }
+      }
+      if (typeof obj.preferFirefox === 'boolean') {
+        recognizedAnySection = true;
+        preferFirefox = obj.preferFirefox;
+        updatedPreferFirefox = true;
+        validCount += 1;
+      }
     } else if (Array.isArray(obj.repos)) {
       mergeTrackedList(obj.repos);
     }
@@ -1293,36 +1503,48 @@ export function parseAndMergeBackupJson(
   if (validCount === 0) {
     return {
       tracked: Array.from(trackedMap.values()),
+      trackedAppStore: Array.from(appStoreMap.values()),
       customRepos: Array.from(repoMap.values()),
       searchTemplates: Array.from(templateMap.values()),
       appTemplates: Array.from(appTemplateMap.values()),
+      externalTemplates: Array.from(externalTplMap.values()),
       telegramBots: Array.from(botMap.values()),
       blockedFeedIds: Array.from(blockedSet),
       githubMirror,
+      preferFirefox,
       addedTracked: 0,
+      addedTrackedAppStore: 0,
       addedRepos: 0,
       addedTemplates: 0,
       addedAppTemplates: 0,
+      addedExternalTemplates: 0,
       addedBots: 0,
       addedBlockedFeedIds: 0,
       updatedGithubMirror: false,
+      updatedPreferFirefox: false,
     };
   }
 
   return {
     tracked: Array.from(trackedMap.values()),
+    trackedAppStore: Array.from(appStoreMap.values()),
     customRepos: Array.from(repoMap.values()),
     searchTemplates: Array.from(templateMap.values()),
     appTemplates: Array.from(appTemplateMap.values()),
+    externalTemplates: Array.from(externalTplMap.values()),
     telegramBots: Array.from(botMap.values()),
     blockedFeedIds: Array.from(blockedSet),
     githubMirror,
+    preferFirefox,
     addedTracked,
+    addedTrackedAppStore,
     addedRepos,
     addedTemplates,
     addedAppTemplates,
+    addedExternalTemplates,
     addedBots,
     addedBlockedFeedIds,
     updatedGithubMirror,
+    updatedPreferFirefox,
   };
 }

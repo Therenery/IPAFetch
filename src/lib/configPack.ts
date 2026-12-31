@@ -1,5 +1,6 @@
 import type { AltStoreRepoEntry, ExternalAppTemplate, TelegramBotConfig } from '../types/app';
 import { DEFAULT_CORS_PROXIES } from './altstore';
+import { validateExternalTemplate } from './externalTemplates';
 import { buildGatewayProxyUrl } from './gateway';
 import { hasNativeFetchBridge, nativeFetchText } from './nativeBridge';
 import { validateTemplateInput } from './templates';
@@ -16,6 +17,7 @@ export interface IPAFetchConfigPack {
   description?: string;
   repos: string[];
   templates: ConfigPackTemplateItem[];
+  externalTemplates?: ConfigPackTemplateItem[];
   bots?: TelegramBotConfig[];
 }
 
@@ -124,7 +126,28 @@ export function parseConfigPackJson(rawText: string): IPAFetchConfigPack {
     });
   }
 
-  if (repos.length === 0 && templates.length === 0 && bots.length === 0) {
+  const externalTemplates: ConfigPackTemplateItem[] = [];
+  const seenExternalTemplates = new Set<string>();
+  if (Array.isArray(obj.externalTemplates)) {
+    for (const item of obj.externalTemplates) {
+      if (!item || typeof item !== 'object') continue;
+      const rec = item as Record<string, unknown>;
+      const tName = typeof rec.name === 'string' ? rec.name.trim() : '';
+      const tUrl = typeof rec.urlTemplate === 'string' ? rec.urlTemplate.trim() : '';
+      if (!validateExternalTemplate(tName, tUrl).valid) continue;
+      const key = tUrl.toLowerCase();
+      if (seenExternalTemplates.has(key)) continue;
+      seenExternalTemplates.add(key);
+      externalTemplates.push({ name: tName, urlTemplate: tUrl });
+    }
+  }
+
+  if (
+    repos.length === 0 &&
+    templates.length === 0 &&
+    externalTemplates.length === 0 &&
+    bots.length === 0
+  ) {
     throw new Error('配置包中未包含有效的软件源、查询模板或机器人配置');
   }
 
@@ -135,6 +158,7 @@ export function parseConfigPackJson(rawText: string): IPAFetchConfigPack {
     description,
     repos,
     templates,
+    ...(externalTemplates.length > 0 ? { externalTemplates } : {}),
     ...(bots.length > 0 ? { bots } : {}),
   };
 }
@@ -204,7 +228,8 @@ export function buildShareableConfigPack(
   appTemplates: ExternalAppTemplate[],
   name = '我的 IPAFetch 配置包',
   description = '包含自定义软件源、外部查询模板与机器人池，可在 IPAFetch 软件源页一键导入。',
-  telegramBots?: TelegramBotConfig[]
+  telegramBots?: TelegramBotConfig[],
+  externalTemplates?: ConfigPackTemplateItem[]
 ): IPAFetchConfigPack {
   const repos = Array.from(
     new Set(customRepos.map((r) => r.sourceUrl.trim()).filter((u) => isValidHttpUrl(u)))
@@ -212,6 +237,11 @@ export function buildShareableConfigPack(
   const templates = appTemplates
     .filter((t) => !t.isPreset && validateTemplateInput(t.name, t.urlTemplate).valid)
     .map((t) => ({ name: t.name.trim(), urlTemplate: t.urlTemplate.trim() }));
+  const cleanExternalTemplates = Array.isArray(externalTemplates)
+    ? externalTemplates
+        .filter((t) => validateExternalTemplate(t.name, t.urlTemplate).valid)
+        .map((t) => ({ name: t.name.trim(), urlTemplate: t.urlTemplate.trim() }))
+    : [];
   const bots = Array.isArray(telegramBots)
     ? telegramBots.map((b) => ({
         id: b.id,
@@ -231,6 +261,7 @@ export function buildShareableConfigPack(
     description,
     repos,
     templates,
+    ...(cleanExternalTemplates.length > 0 ? { externalTemplates: cleanExternalTemplates } : {}),
     ...(bots && bots.length > 0 ? { bots } : {}),
   };
 }
