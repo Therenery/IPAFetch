@@ -371,13 +371,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun readClipboardTextInternal(): String = try {
-        val manager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        val clip = manager?.primaryClip ?: return ""
-        if (clip.itemCount <= 0) return ""
-        clip.getItemAt(0)?.coerceToText(this)?.toString()?.trim().orEmpty()
-    } catch (_: Exception) {
-        ""
+    private fun readClipboardTextInternal(): String {
+        return try {
+            val manager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            val clip = manager?.primaryClip ?: return ""
+            if (clip.itemCount <= 0) return ""
+            clip.getItemAt(0)?.coerceToText(this)?.toString()?.trim().orEmpty()
+        } catch (_: Exception) {
+            ""
+        }
     }
 
     private fun isClipboardSourceCandidate(text: String): Boolean {
