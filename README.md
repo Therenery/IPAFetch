@@ -1,6 +1,10 @@
+中文 | [English](README_EN.md)
+
 # IPAFetch
 
-去中心化 IPA 追踪与全生态软件源聚合器，面向 **iDroid**、**TrollStore**、**SideStore**、**AltStore** 与 **PlayCover** 用户。项目采用纯静态前端 PWA 加双端轻量原生壳架构，零付费后端依赖，不托管任何商业安装包文件。
+> 跨平台 IPA 发现、版本追踪与软件源聚合器（PWA + Android / iOS 原生壳），与同名旧项目 `drewg233/ipafetch` 无关。
+
+直连源站的 IPA 发现、版本追踪与多源聚合工具（PWA + Android/iOS 轻量原生壳），面向 iDroid、TrollStore、SideStore、AltStore 与 PlayCover 用户，零付费后端依赖，不托管任何第三方安装包。
 
 ## 在线地址与下载
 
@@ -10,6 +14,8 @@
 - 安卓伴侣壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.6/IPAFetch-android-v0.6.6.apk`
 - iOS 与 iPadOS 无签名壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.6/IPAFetch-unsigned-v0.6.6.ipa`
 - Web 纯静态包：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.6/IPAFetch-web-v0.6.6.zip`
+
+Android 与 iOS 原生壳默认加载 `https://therenery.github.io/IPAFetch/`，用户可在应用内设置中切换为自建站点或网关。
 
 ### 平台安装分流指引
 
@@ -23,34 +29,42 @@
 | :---: | :---: | :---: | :---: |
 | ![发现页](landing/assets/screenshots/discover.png) | ![跨源搜索](landing/assets/screenshots/search.png) | ![应用详情](landing/assets/screenshots/detail.png) | ![软件源](landing/assets/screenshots/repos.png) |
 
-## 核心特性
+## 功能介绍
 
-- **多源聚合与动态发现**：统一聚合人工精选 GitHub 开源仓库、预置 AltStore 源、自动发现开源索引及用户自定义外部源，支持每次点击刷新动态轮换前排内容。
-- **全生态软件源免跨域直连**：Android 与 iOS 原生壳提供安全 `fetchText` 异步拉取桥接，绕开浏览器跨域拦截；统一解析 AltStore v1/v2、SideStore、TrollApps、Feather、ESign、KSign、GBox、Scarlet 分类格式及 PlayCover 列表格式。
-- **万能整段文本提取**：可从夹杂中文说明与换行的分享文本中提取 `altstore://`、`sidestore://`、`trollapps://`、`feather://`、`scarlet://`、`esign://`、`ksign://`、`gbox://`、`ipafetch://` 协议链接、`source[...]` 口令、`IPAFETCH:` 紧凑口令、Base64 源列表及裸露 GitHub 仓库地址。
-- **`ipafetch://` 一键深链与安全确认**：支持 `ipafetch://subscribe?url=...`、`ipafetch://import?key=...`、`ipafetch://add-repo?url=...` 与同名网页查询参数；所有深链与剪贴板导入在写入本地前均会弹出确认框。
-- **Obtainium 式防限流追踪**：支持单条查新、15 分钟冷却队列、`ETag` 304 条件请求与可选本地 GitHub Token。
-- **详情页与追踪页下拉刷新**：发现页、追踪订阅页以及应用与更新详情弹窗均统一使用无锁死阻尼下拉刷新，支持连续多次触发；追踪页下拉会强制检查全部订阅并复用 `ETag` 304 条件请求与限流保护。
-- **逐级返回栈与双击防误退**：前端统一协调关闭弹窗、返回子视图与切换首页；安卓端拦截系统返回键并在首页根部启用 2 秒内双击退出提示。
-- **双层未加密与架构防呆**：前端按真实来源诚实标注「开源明文」「第三方源」「官方加密」三态徽章；Android 与 iOS 双端原生壳在移交或分享前均会流式读取压缩包内的 `Info.plist` 与主程序 Mach-O 头部，不解压整包，校验 `LC_ENCRYPTION_INFO` 与 `LC_ENCRYPTION_INFO_64` 的 `cryptid` 与 `ARM64` 架构并弹出防呆确认，同时自动回写包名与版本号至追踪列表。
-- **全系统本地 IPA 中转与官方版本追踪**：安卓端注册 `.ipa / .tipa` 系统 `ACTION_VIEW` 与 `ACTION_SEND` 接收并提供「导入本地 IPA」按钮，自动识别 `dev.idroid.panel` 并规避 `SendActivity` 选择冲突；双端验壳放行后均自动回调 `bundleId` 与版本号回写至 App Store 官方追踪列表。支持用户自定义 `https://` 占位符外部跳转模板，默认为空，并支持检测 Firefox 进行外跳引导。
-- **客户端可选 GitHub 下载加速**：静态索引始终保留纯净 GitHub 直链；用户可在「网络与下载设置」中按需开启并填写自定义 `https://` 加速前缀，仅重写 GitHub Releases 与 Raw 直链，关闭即恢复直连。
-- **iDroid 双通道落盘与沙盒预警**：安卓伴侣壳优先尝试移交 `dev.idroid.panel` 导入，异常时降级至共享与选择器，同时提供保存至系统 `Downloads/IPAFetch/` 的次级按钮；对依赖系统级权限或注入的工具在 iDroid 环境下给出琥珀色预警。
-- **PWA 自动更新**：前端启用 `autoUpdate` 与新版 Service Worker 自动接管重载，确保网页版及时同步最新版本。
+### 四个主界面
+
+1. **发现（Discover）**：聚合人工精选 GitHub 开源仓库、预置软件源与自动发现开源索引，支持分类浏览、刷新换一批与屏蔽列表。
+2. **搜索（Search）**：跨已订阅软件源检索 + App Store 官方应用检索（iTunes 接口）；支持用户自定义 `https://` 外部跳转模板（默认为空，支持 `{trackId}`、`{bundleId}`、`{name}`、`{country}` 占位符），安卓端支持检测并优先唤起 Firefox。
+3. **软件源（Repos）**：支持多格式源解析（AltStore / SideStore / TrollApps / Feather / ESign / KSign / GBox / Scarlet / PlayCover）、整段文本智能提取（协议链接、裸 GitHub 仓库、`source[...]`、Base64、`IPAFETCH:` 口令、`ipafetch-pack` 配置包）以及 `ipafetch://` 深链与网页参数导入，写入前均弹确认框。
+4. **追踪（Tracker）**：Obtainium 式 GitHub Releases 更新追踪（`ETag` 304、15 分钟冷却队列、可选本地 GitHub Token）+ App Store 官方版本追踪；支持将追踪列表导出为标准 AltStore 软件源 JSON 并同步至个人 GitHub Gist。
+
+### 核心特色机制
+
+- **安装前双层防呆**：前端「开源明文 / 第三方源 / 官方加密」三态徽章 + iDroid 沙盒高权限工具预警（Filza、TrollFools、TrollDecrypt、Bootstrap 等）；Android/iOS 双端原生壳下载或接收本地 `.ipa`/`.tipa` 时流式读取 `Info.plist`（XML + `bplist00`）与主 Mach-O 头部，不解压整包，校验 `LC_ENCRYPTION_INFO`/`LC_ENCRYPTION_INFO_64` 的 `cryptid` 与 `ARM64` 架构，放行后自动回写 `bundleId` 与版本号至追踪列表。
+- **与 iDroid 及系统生态衔接**：Android 壳接管系统 `.ipa`/`.tipa`（`ACTION_VIEW` / `ACTION_SEND`）并优先直传 `dev.idroid.panel`，支持降级分享与另存至 `Downloads/IPAFetch/`；iOS 无签名壳验壳后唤起系统分享面板交给 `iDroid` 或侧载工具。
+- **网络与隐私可控**：首次场景引导与免责认知测验、可选本地 GitHub 下载加速前缀（仅重写 Releases/Raw 直链）、PWA 自动更新。
+
+### 运行形态与部署方式
+
+- **Web PWA**：纯静态单页应用，可直接托管在 GitHub Pages 或任意静态服务器上，支持离线缓存与自动更新。
+- **双端轻量原生壳**：Android（Kotlin + WebView）与 iOS/iPadOS（SwiftUI + WKWebView）壳提供同源受控的 `fetchText` 原生直连、流式验壳、深链接收与系统安装移交。
+- **可选 `server/` 网关**：Node.js 轻量化服务，提供静态托管、安全 `/api/proxy` 跨域代理以及 `/api/github` 与 `/api/itunes` 缓存接口，适合自建部署。
 
 ## 目录结构
 
 - `src/`：React + TypeScript + Tailwind CSS 前端应用。
 - `server/`：可选自有服务器轻量化网关，提供静态托管、安全 CORS 代理与 GitHub/iTunes 缓存接口。
 - `android/`：Kotlin + Gradle 安卓伴侣壳工程，支持深链、免跨域桥接、返回键逐级拦截与双通道落盘。
-- `ios/`：SwiftUI + XcodeGen iOS 与 iPadOS 无签名壳工程，支持全面屏启动页、深链与免跨域桥接。
-- `scripts/`：索引抓取、分段开源 IPA 发现爬虫、`public/source.json` 生成与同步脚本。
+- `ios/`：SwiftUI + XcodeGen iOS 与 iPadOS 无签名壳工程，支持全面屏启动页、深链、免跨域桥接与 Swift 单元测试。
+- `scripts/`：索引抓取、分段开源 IPA 发现爬虫、`public/source.json` 生成、版本号同步与校验脚本。
 - `landing/`：独立纯静态国内宣传官网，含完整 SEO 元信息、Nginx 配置与 Docker 部署套件。
 
 ## 本地开发与构建
 
 ```bash
 npm install
+npm run check:version
+npm run test:unit
 npm run dev
 npm run build
 npm run test:server
