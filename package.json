@@ -11,7 +11,9 @@
     "build:server": "tsc -p server/tsconfig.json",
     "start:server": "node dist-server/index.js",
     "test:unit": "node --experimental-strip-types --import ./scripts/ts-resolve-hook.mjs --test src/lib/__tests__/*.test.ts",
-    "test:server": "npm run build:server && node --test dist-server/security.test.js"
+    "test:server": "npm run build:server && node --test dist-server/security.test.js",
+    "sync:version": "node scripts/sync_version.mjs",
+    "check:version": "node scripts/sync_version.mjs --check"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
