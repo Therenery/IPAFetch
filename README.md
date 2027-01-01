@@ -7,9 +7,9 @@
 - 官网与下载中心：`https://ipafetch.zhangxz.cn/`
 - 备用在线网页版（GitHub Pages）：`https://therenery.github.io/IPAFetch/`
 - 最新 Release：`https://github.com/Therenery/IPAFetch/releases/latest`
-- 安卓伴侣壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.5/IPAFetch-android-v0.6.5.apk`
-- iOS 与 iPadOS 无签名壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.5/IPAFetch-unsigned-v0.6.5.ipa`
-- Web 纯静态包：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.5/IPAFetch-web-v0.6.5.zip`
+- 安卓伴侣壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.6/IPAFetch-android-v0.6.6.apk`
+- iOS 与 iPadOS 无签名壳：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.6/IPAFetch-unsigned-v0.6.6.ipa`
+- Web 纯静态包：`https://github.com/Therenery/IPAFetch/releases/download/v0.6.6/IPAFetch-web-v0.6.6.zip`
 
 ### 平台安装分流指引
 
