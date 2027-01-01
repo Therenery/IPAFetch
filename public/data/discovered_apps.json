@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-31T05:04:54.934060Z",
-  "totalCount": 395,
+  "generatedAt": "2027-01-01T05:28:30.511603Z",
+  "totalCount": 398,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -11298,6 +11298,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-maiduchung2004-arkysuite",
+      "name": "arkysuite",
+      "repo": "maiduchung2004/arkysuite",
+      "repoUrl": "https://github.com/maiduchung2004/arkysuite",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android",
+        "arena",
+        "arterna",
+        "bluestacks",
+        "e7",
+        "emulator"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Free, open-source Epic Seven tools for Windows (Steam/STOVE & BlueStacks 5) and Android/IOS. English & Vietnamese. Unofficial.",
+      "stars": 14,
+      "iconUrl": "https://avatars.githubusercontent.com/u/267453516?v=4",
+      "version": "v1.11.0",
+      "releaseName": "Arkysuite 1.11.0",
+      "publishedAt": "2026-12-30T15:33:03Z",
+      "releaseUrl": "https://github.com/maiduchung2004/arkysuite/releases/tag/v1.11.0",
+      "releaseNotes": "Arkysuite 1.11.0 adds Auto Arena for PC, Speed Chase in Gear Check, redesigned Draft Helper and Secret Shop Planner tabs, dynamic VietQR donations, and stability fixes across PC, Android, and iPhone.\n\n- **Auto Arena (PC):** Automates NPC and Players modes on Steam / STOVE and BlueStacks 5 with opponent hero filters, Quick Battle fallback, and optional refreshes.\n- **Gear Check (PC):** Adds Speed Chase mode, official slot icons, a two-column set picker, and improved Enhance Equipment reading down...",
+      "assets": [
+        {
+          "name": "Arkysuite.ipa",
+          "downloadUrl": "https://github.com/maiduchung2004/arkysuite/releases/download/v1.11.0/Arkysuite.ipa",
+          "size": 6434236,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-coolerwave-coolerhermes",
       "name": "CoolerHermes",
       "repo": "Coolerwave/CoolerHermes",
@@ -12726,6 +12764,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-zerowarnings-asabunko",
+      "name": "Asabunko",
+      "repo": "ZeroWarnings/Asabunko",
+      "repoUrl": "https://github.com/ZeroWarnings/Asabunko",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "aidoku",
+        "altstore",
+        "cbz",
+        "comics",
+        "epub",
+        "ios"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "A calm reader for manga, comics, light novels, and web novels, with OPDS, LNReader, Suwayomi, Aidoku, and Paperback sources. iOS, sideloaded.",
+      "stars": 8,
+      "iconUrl": "https://avatars.githubusercontent.com/u/376149978?v=4",
+      "version": "v3.3.0",
+      "releaseName": "Asabunko v3.3.0",
+      "publishedAt": "2026-12-31T18:02:21Z",
+      "releaseUrl": "https://github.com/ZeroWarnings/Asabunko/releases/tag/v3.3.0",
+      "releaseNotes": "See CHANGELOG.md. The IPA is not signed. Sign and install it with AltStore, SideStore, Sideloadly, or TrollStore. The newest IPA is always at https://github.com/Stiven-Gjekaj/Asabunko/releases/latest/download/Asabunko.ipa",
+      "assets": [
+        {
+          "name": "Asabunko.ipa",
+          "downloadUrl": "https://github.com/ZeroWarnings/Asabunko/releases/download/v3.3.0/Asabunko.ipa",
+          "size": 4359723,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-atelierstore-atelier",
       "name": "Atelier",
       "repo": "atelierstore/Atelier",
@@ -14028,6 +14104,44 @@
           "size": 28656027,
           "contentType": "application/octet-stream",
           "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-tjcfyf-encore-lite-ipa-ios15",
+      "name": "Encore-Lite-IPA-iOS15",
+      "repo": "tjcfyf/Encore-Lite-IPA-iOS15",
+      "repoUrl": "https://github.com/tjcfyf/Encore-Lite-IPA-iOS15",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "compatibility",
+        "encore-lite",
+        "ios15",
+        "ipa",
+        "sideload",
+        "trollstore"
+      ],
+      "platforms": [
+        "TrollStore"
+      ],
+      "description": "在 iOS 15 未越狱 / TrollStore 环境下把高版本 IPA 独立转换为可本地运行包的转换工具。基于 nildeveloper/Encore-Lite-IPA 改编，核心兼容库与补丁引擎来自 px86-dev/Encore-Lite（GPL-3.0）。",
+      "stars": 6,
+      "iconUrl": "https://avatars.githubusercontent.com/u/50829298?v=4",
+      "version": "v0.3.10-ios15",
+      "releaseName": "Encore-Lite-IPA-iOS15 v0.3.10（iOS 15 / TrollStore）",
+      "publishedAt": "2027-01-01T03:24:05Z",
+      "releaseUrl": "https://github.com/tjcfyf/Encore-Lite-IPA-iOS15/releases/tag/v0.3.10-ios15",
+      "releaseNotes": "## Encore-Lite-IPA-iOS15 v0.3.10（iOS 15 / TrollStore）\n\n在未越狱的 **iOS 15** 设备（实测 **iPhone 12 / iOS 15.4.1 / TrollStore**）上，本地把高版本 IPA 转换为可独立运行的 IPA。\n\n### 下载与安装\n- 下载附件 **`Encore-IPA-0.3.10-iOS15-TrollStore.tipa`**，用 **TrollStore** 安装。\n- `.sha256` 文件为对应安装包的 SHA-256 校验值。\n\n### 使用步骤\n1. TrollStore 安装上面的 `.tipa`。\n2. 打开 **Encore IPA**，从「文件」选择一份**已解密（无加密）的原始 IPA**（本工具不负责脱壳/解密，请使用你拥有合法使用权和修改权限的包）。\n3. 点击「处理并导出」，保持前台运行。\n4. 将导出的新 IPA 存到「文件」，再用 **TrollStore** 安装运行。\n\n### 0.3.10 主要改动\n- 内置官方 0.6.12 组件（含 iOS 15 `EA1...",
+      "assets": [
+        {
+          "name": "Encore-IPA-0.3.10-iOS15-TrollStore.tipa",
+          "downloadUrl": "https://github.com/tjcfyf/Encore-Lite-IPA-iOS15/releases/download/v0.3.10-ios15/Encore-IPA-0.3.10-iOS15-TrollStore.tipa",
+          "size": 14395074,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
         }
       ],
       "fetchStatus": "ok"

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T05:51:36Z",
+  "generatedAt": "2027-01-01T05:24:52.938915Z",
   "totalCount": 34,
   "failedRepos": [],
   "apps": [
@@ -23,7 +23,7 @@
         "侧载"
       ],
       "description": "免费开源的跨平台音乐流媒体播放器，无广告且支持歌词同步。",
-      "stars": 51658,
+      "stars": 51681,
       "iconUrl": "https://avatars.githubusercontent.com/u/263316120?v=4",
       "version": "v6.3.0",
       "releaseName": "Spotube v6.3.0",
@@ -62,7 +62,7 @@
         "侧载"
       ],
       "description": "基于自定义规则的开源番剧采集与观看应用，支持弹幕与超分辨率。",
-      "stars": 47343,
+      "stars": 47411,
       "iconUrl": "https://avatars.githubusercontent.com/u/34627277?v=4",
       "version": "2.5.2",
       "releaseName": "2.5.2",
@@ -101,7 +101,7 @@
         "侧载"
       ],
       "description": "基于 QEMU 的 iOS 与 macOS 开源虚拟机及远程控制客户端。",
-      "stars": 37704,
+      "stars": 37717,
       "iconUrl": "https://avatars.githubusercontent.com/u/49966544?v=4",
       "version": "v5.0.9-2",
       "releaseName": "v5.0.9",
@@ -147,7 +147,7 @@
         "侧载"
       ],
       "description": "使用 Flutter 编写的开源第三方 B 站客户端，支持弹幕、动态与离线缓存。",
-      "stars": 22988,
+      "stars": 23027,
       "iconUrl": "https://avatars.githubusercontent.com/u/114972867?v=4",
       "version": "2.2.2-pre3",
       "releaseName": "2.2.2-pre3",
@@ -186,7 +186,7 @@
         "侧载"
       ],
       "description": "一站式开源弹幕追番平台，支持 Bangumi 进度同步与离线缓存。",
-      "stars": 22946,
+      "stars": 22978,
       "iconUrl": "https://avatars.githubusercontent.com/u/166622089?v=4",
       "version": "v6.6.0-beta01",
       "releaseName": "6.6.0-beta01",
@@ -225,7 +225,7 @@
         "TrollStore"
       ],
       "description": "运行在 iOS 上的开源 Alpine Linux 终端模拟器，支持 apk 包管理。",
-      "stars": 20952,
+      "stars": 20960,
       "iconUrl": "https://avatars.githubusercontent.com/u/38895825?v=4",
       "version": "builds/813",
       "releaseName": "Build 813",
@@ -262,25 +262,25 @@
         "侧载"
       ],
       "description": "在单一容器内免安装运行多个 iOS 应用，突破免费签名数量限制。",
-      "stars": 16260,
+      "stars": 16302,
       "iconUrl": "https://avatars.githubusercontent.com/u/206676373?v=4",
       "version": "nightly",
-      "releaseName": "Nightly Release @ 20261227",
-      "publishedAt": "2026-12-27T13:27:13Z",
+      "releaseName": "Nightly Release @ 20261231",
+      "publishedAt": "2026-12-31T17:40:14Z",
       "releaseUrl": "https://github.com/LiveContainer/LiveContainer/releases/tag/nightly",
-      "releaseNotes": "> [!NOTE]\n> LiveContainer+SideStore ipa has been updated to fix the signing in issue\n> The fix is by BariStore (from itzzArshad's repo). We will switch back to SideStore's official fix once they've done it\n\n**Commit:** [527ea7ec64b4a2ac9de4016cc7d20969a32e81f1](https://github.com/LiveContainer/LiveContainer/commit/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1)\n**Message:** allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).",
+      "releaseNotes": "**Commit:** [9e6197ddd64550d3a03fcfaead6dba5ca06fbe3a](https://github.com/LiveContainer/LiveContainer/commit/9e6197ddd64550d3a03fcfaead6dba5ca06fbe3a)\n**Message:** Add back list view, show version number in app settings, fix unable to send insecure requests, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/53009779278/attempts/1).",
       "assets": [
         {
           "name": "LiveContainer+SideStore.ipa",
           "downloadUrl": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer%2BSideStore.ipa",
-          "size": 22123736,
+          "size": 22145596,
           "contentType": "application/octet-stream",
           "format": "ipa"
         },
         {
           "name": "LiveContainer.ipa",
           "downloadUrl": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
-          "size": 3088770,
+          "size": 3110633,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -306,7 +306,7 @@
         "侧载"
       ],
       "description": "经典的开源 iOS 应用侧载商店，支持自定义软件源订阅与自动续签。",
-      "stars": 15450,
+      "stars": 15470,
       "iconUrl": "https://avatars.githubusercontent.com/u/83258927?v=4",
       "version": "v2.3",
       "releaseName": "AltStore Classic 2.3",
@@ -345,7 +345,7 @@
         "侧载"
       ],
       "description": "开源 PSP 掌机模拟器，支持高分辨率渲染、金手指与即时存档。",
-      "stars": 15439,
+      "stars": 15445,
       "iconUrl": "https://avatars.githubusercontent.com/u/130929?v=4",
       "version": "v2.0.2",
       "releaseName": "v2.0.2",
@@ -384,7 +384,7 @@
         "侧载"
       ],
       "description": "基于 Flutter 开发的开源 B 站第三方客户端，界面简洁流畅。",
-      "stars": 13633,
+      "stars": 13631,
       "iconUrl": "https://avatars.githubusercontent.com/u/25545225?v=4",
       "version": "v1.0.27.0402",
       "releaseName": "v1.0.27.0402",
@@ -423,19 +423,19 @@
         "侧载"
       ],
       "description": "经典暗黑破坏神 1 开源重制引擎，适配触屏操控与现代高分屏。",
-      "stars": 10153,
+      "stars": 10159,
       "iconUrl": "https://avatars.githubusercontent.com/u/40645014?v=4",
-      "version": "1.5.5",
-      "releaseName": "1.5.5",
-      "publishedAt": "2025-10-30T17:00:17Z",
-      "releaseUrl": "https://github.com/diasurgical/DevilutionX/releases/tag/1.5.5",
-      "releaseNotes": "### Features\n\n#### Multiplayer\n\n- Adjust multiplayer game speeds\n- Validate character names\n\n#### Controls\n\n- Enable CTRL + mouse scroll wheel for map zoom\n\n#### Platforms\n\n- Android: Check if a file browser is installed when importing data\n- Android: Show \"Import Data\" on the setup screen\n- iOS: Add support for multiplayer via ZeroTier\n- Linux: Align icon with Android\n\n#### Translations\n\n- Update Polish\n- Update Russian\n\n#### Stability / Performance / System\n\n- Fix crash when a TCP connection times out\n- Guard against stash corruption\n- Improve text input handling\n\n### Bug Fixes\n\n#### Platforms\n\n- Android: Prevent demo and translation files from being cleared each week\n- Tiger: Fix icon\n\n#### Controls\n\n- Correct scroll descriptions when using a gamepad\n\n#### Gameplay\n\n- Add Murphy to Crippling Shrines\n- Make Auto Refill Belt work properly\n- Make ears usable\n- Prevent attacking dead monsters\n\n#### Stability / Performance / System\n\n- Fix incorrect CLX rendering",
+      "version": "1.5.6",
+      "releaseName": "1.5.6",
+      "publishedAt": "2026-12-31T05:09:07Z",
+      "releaseUrl": "https://github.com/diasurgical/DevilutionX/releases/tag/1.5.6",
+      "releaseNotes": "### Features\n\n#### Platforms\n\n- Android: Size the game correctly when the on-screen keyboard is hidden\n\n### Bug Fixes\n\n#### Gameplay\n\n- Diablo: Correct Diablo's armor class\n- Diablo: Monsters on Nightmare and Hell gets half the health bonus in Single Player\n- Hellfire: Crypt decorations are no longer placed over doors and set pieces\n- Hellfire: Quick and Fast Attack now also speed up bow attacks\n- Hellfire: Use Hellfire's own default quick messages\n- Spawn: Items no longer roll affixes and unique items that are not in the shareware version\n- Fix Cost of Wisdom shrine resetting base mana to 0\n- Fix crash when loading a save with invalid light sources\n\n#### Multiplayer\n\n- Fix potential item deletion when dropping a large amount of items and leaving the level\n- Fix Resurrect beams appearing on levels it wasn't cast on\n- Fix Resurrect leaving players in an invalid state\n- Fix crash when a remote player changes equipment mid-action\n- Fix connection issues during the ZeroTier handshake\n- Fix crash when reopening the chat box after closing it with text selected\n- Fix crashes and memory corruption caused by malformed network messages from other players\n- Fix golems being invisible to joining players if an earlier golem had died on the level\n\n#### Graphics / Audio\n\n- Bring back the Upscale option in the settings menu\n- Fix the screen freezing when changing the resolution\n- Fix crash when Integer Scaling is enabled and the resolution is larger than the display\n- Fix stray pixels in som...",
       "assets": [
         {
           "name": "devilutionx-iOS.ipa",
-          "downloadUrl": "https://github.com/diasurgical/DevilutionX/releases/download/1.5.5/devilutionx-iOS.ipa",
-          "size": 8603944,
-          "contentType": "binary/octet-stream",
+          "downloadUrl": "https://github.com/diasurgical/DevilutionX/releases/download/1.5.6/devilutionx-iOS.ipa",
+          "size": 8507624,
+          "contentType": "application/octet-stream",
           "format": "ipa"
         }
       ],
@@ -460,7 +460,7 @@
         "侧载"
       ],
       "description": "AltStore 开源分支，支持在设备端免电脑刷新签名与管理软件源。",
-      "stars": 8458,
+      "stars": 8483,
       "iconUrl": "https://avatars.githubusercontent.com/u/105070799?v=4",
       "version": "nightly",
       "releaseName": "Nightly",
@@ -497,7 +497,7 @@
         "侧载"
       ],
       "description": "开源半越狱环境管理工具，支持 iOS 15 及以上受支持机型。",
-      "stars": 7818,
+      "stars": 7853,
       "iconUrl": "https://avatars.githubusercontent.com/u/18235760?v=4",
       "version": "3.0.13",
       "releaseName": "3.0.13",
@@ -542,25 +542,25 @@
         "侧载"
       ],
       "description": "多平台复古主机模拟器前端，覆盖 PS1、PSP、Sega 与任天堂经典主机。",
-      "stars": 6449,
+      "stars": 6450,
       "iconUrl": "https://avatars.githubusercontent.com/u/37421993?v=4",
       "version": "alpha",
-      "releaseName": "Provenance Alpha (fb96238)",
-      "publishedAt": "2026-12-31T05:00:31Z",
+      "releaseName": "Provenance Alpha (dd7374e)",
+      "publishedAt": "2026-12-31T19:21:27Z",
       "releaseUrl": "https://github.com/Provenance-Emu/Provenance/releases/tag/alpha",
-      "releaseNotes": "## Alpha Build `fb96238`\n\n**Automated alpha build from `develop` branch**\n\n| | |\n|---|---|\n| **Commit** | [`fb96238`](https://github.com/Provenance-Emu/Provenance/commit/fb962385d2d5d86cfbb4ab93f1e54d11e4ab49df) |\n| **Built** | 2026-12-31 04:58 UTC |\n| **CI Run** | [View build log](https://github.com/Provenance-Emu/Provenance/actions/runs/52901485051) |\n| **Bundle ID** | `org.provenance-emu.provenance.alpha` |\n\n> **Note:** This alpha build uses a separate bundle ID so it can be installed alongside the stable release.\n\n### Commits since last alpha\n```\nfb962385d [Agent] fix: prevent duplicate SwiftPM framework identifiers in focused apps (#4220)\n```\n\n### Merged PRs\n- #4220: [Agent] fix: prevent duplicate SwiftPM framework identifiers in focused apps\n\n---\nThese builds are unsigned and intended for sideloading via AltStore/SideStore.\nInstall the **Provenance Alpha** app (separate from stable) by adding the\n[sideload feed](https://provenance-emu.com/apps.json) — or tap\n[Add to AltStore](https://provenance-emu.com/altstore) /\n[Add to SideStore](https://provenance-emu.com/sidestore) on your device to add it directly.\n\n### Which iOS IPA?\n\n| File | App IDs used | Trade-off |\n|---|---|---|\n| `Provenance-iOS-NoExtensions.ipa` | **1** | No widgets, Spotlight, QuickLook, stickers, or Files.app ROM provider. Import ROMs via the built-in web server. |\n| `Provenance-iOS.ipa` | **~9** | Everything included. |\n\nA free Apple ID can register only **10 App IDs per 7 days**, and every\nembedded ext...",
+      "releaseNotes": "## Alpha Build `dd7374e`\n\n**Automated alpha build from `develop` branch**\n\n| | |\n|---|---|\n| **Commit** | [`dd7374e`](https://github.com/Provenance-Emu/Provenance/commit/dd7374ed1367e8f7aac1548647ec4ff68bf4881d) |\n| **Built** | 2026-12-31 19:19 UTC |\n| **CI Run** | [View build log](https://github.com/Provenance-Emu/Provenance/actions/runs/53020857528) |\n| **Bundle ID** | `org.provenance-emu.provenance.alpha` |\n\n> **Note:** This alpha build uses a separate bundle ID so it can be installed alongside the stable release.\n\n### Commits since last alpha\n```\ndd7374ed1 feat: integrate PVOnboarding 1.0 in Provenance (#4225)\n5fb13ad73 [Agent] build(cores): update core engines (#4218)\nd1c16e335 [Agent] build(deps): update shared packages (#4216)\n```\n\n### Merged PRs\n- #4216: [Agent] build(deps): update shared packages\n- #4218: [Agent] build(cores): update core engines\n- #4225: feat: integrate PVOnboarding 1.0 in Provenance\n\n---\nThese builds are unsigned and intended for sideloading via AltStore/SideStore.\nInstall the **Provenance Alpha** app (separate from stable) by adding the\n[sideload feed](https://provenance-emu.com/apps.json) — or tap\n[Add to AltStore](https://provenance-emu.com/altstore) /\n[Add to SideStore](https://provenance-emu.com/sidestore) on your device to add it directly.\n\n### Which iOS IPA?\n\n| File | App IDs used | Trade-off |\n|---|---|---|\n| `Provenance-iOS-NoExtensions.ipa` | **1** | No widgets, Spotlight, QuickLook, stickers, or Files.app ROM provider. Import ROMs via th...",
       "assets": [
         {
           "name": "Provenance-iOS-NoExtensions.ipa",
           "downloadUrl": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS-NoExtensions.ipa",
-          "size": 828006391,
+          "size": 828130095,
           "contentType": "application/octet-stream",
           "format": "ipa"
         },
         {
           "name": "Provenance-iOS.ipa",
           "downloadUrl": "https://github.com/Provenance-Emu/Provenance/releases/download/alpha/Provenance-iOS.ipa",
-          "size": 1239588140,
+          "size": 1239711909,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -587,7 +587,7 @@
         "侧载"
       ],
       "description": "一体化复古游戏机模拟器，支持 NES、SNES、GBA、NDS 与 N64。",
-      "stars": 6351,
+      "stars": 6355,
       "iconUrl": "https://avatars.githubusercontent.com/u/705880?v=4",
       "version": "v1.6",
       "releaseName": "Delta 1.6",
@@ -625,7 +625,7 @@
         "TrollStore"
       ],
       "description": "免费开源的设备端 iOS 应用签名与 AltStore 源管理工具。",
-      "stars": 5539,
+      "stars": 5556,
       "iconUrl": "https://avatars.githubusercontent.com/u/97859147?v=4",
       "version": "v2.10.1",
       "releaseName": "Feather v2.10.1",
@@ -664,7 +664,7 @@
         "侧载"
       ],
       "description": "原生 Swift 开发的开源漫画阅读器，支持扩展图源与本地缓存。",
-      "stars": 4984,
+      "stars": 4989,
       "iconUrl": "https://avatars.githubusercontent.com/u/97767528?v=4",
       "version": "v0.9.1",
       "releaseName": "v0.9.1",
@@ -702,7 +702,7 @@
         "TrollStore"
       ],
       "description": "开源 iOS App Store 应用检索、下载与安装辅助工具。",
-      "stars": 4677,
+      "stars": 4736,
       "iconUrl": "https://avatars.githubusercontent.com/u/138592982?v=4",
       "version": "v2.3.5",
       "releaseName": "iPadn v2.3.5",
@@ -786,7 +786,7 @@
         "TrollStore"
       ],
       "description": "开源的设备端 iOS 调试器与 JIT 开启工具，适配模拟器与虚拟机场景。",
-      "stars": 3701,
+      "stars": 3717,
       "iconUrl": "https://avatars.githubusercontent.com/u/311607461?v=4",
       "version": "3.4.0",
       "releaseName": "3.4.0",
@@ -825,7 +825,7 @@
         "TrollStore"
       ],
       "description": "开源 iOS BitTorrent 下载器，支持磁力链接、种子管理与边下边看。",
-      "stars": 3483,
+      "stars": 3486,
       "iconUrl": "https://avatars.githubusercontent.com/u/9553519?v=4",
       "version": "v2.3.0-1",
       "releaseName": "v2.3.0-1",
@@ -862,7 +862,7 @@
         "侧载"
       ],
       "description": "在 iOS 设备端辅助部署与安装 SideStore 的轻量开源工具。",
-      "stars": 3407,
+      "stars": 3430,
       "iconUrl": "https://avatars.githubusercontent.com/u/182496942?v=4",
       "version": "v2.7.4",
       "releaseName": "v2.7.4",
@@ -976,7 +976,7 @@
         "侧载"
       ],
       "description": "适用于 iOS 14.0 至 16.6.1 设备的开源 TrollStore 巨魔商店安装器。",
-      "stars": 1916,
+      "stars": 1921,
       "iconUrl": "https://avatars.githubusercontent.com/u/63724031?v=4",
       "version": "1.0.3",
       "releaseName": "1.0.3",
@@ -1096,7 +1096,7 @@
         "TrollStore"
       ],
       "description": "灵感来自 ipatool 的开源图形化 IPA 获取客户端。",
-      "stars": 1083,
+      "stars": 1086,
       "iconUrl": "https://avatars.githubusercontent.com/u/23465014?v=4",
       "version": "v1.4",
       "releaseName": "DLiPA v1.4",
@@ -1363,16 +1363,16 @@
       "description": "去中心化 IPA 追踪与软件源聚合器自身无签名客户端，支持下载接管与自定义域名。",
       "stars": 7,
       "iconUrl": "./logo.svg",
-      "version": "v0.6.5",
-      "releaseName": "IPAFetch v0.6.5",
-      "publishedAt": "2026-12-31T05:51:36Z",
-      "releaseUrl": "https://github.com/Therenery/IPAFetch/releases/tag/v0.6.5",
-      "releaseNotes": "## 本版本更新内容（自 `v0.6.4` 以来）\n\n### ✨ 新特性\n- feat(tracker,templates,disclaimer): add App Store tracking, custom HTTPS templates, Firefox jump, and onboarding quiz (69f6668)\n- feat(android): add bplist00 metadata parser, local IPA handoff, and Firefox bridge (43ff86d)\n\n### 🐛 问题修复\n- fix(detail,stars): fix same-version UI copy, hide block button when tracked, and sync repo stars (38f0c7b)\n\n### 🔧 工程与优化\n- chore(release): bump version to v0.6.5 (build 16) (f6f6eba)\n\n---\n\n## IPAFetch 多端安装包\n\n- **安卓伴侣壳**：`IPAFetch-android-v0.6.5.apk`（下载后自动流式校验 Mach-O 加密与 ARM64 架构，支持移交 `dev.idroid.panel` 或保存至下载目录）\n- **iOS / iPadOS 无签名壳**：`IPAFetch-unsigned-v0.6.5.ipa`（适配 iDroid、TrollStore、SideStore、AltStore 与 PlayCover，含完整图标与启动页）\n- **Web 纯静态包**：`IPAFetch-web-v0.6.5.zip`（解压即可部署到任意静态服务器）\n\n- 官网与下载中心：https://ipafetch.zhangxz.cn/\n- 在线网页版（备用）：https://therenery.github.io/IPAFetch/",
+      "version": "v0.6.6",
+      "releaseName": "IPAFetch v0.6.6",
+      "publishedAt": "2027-01-01T03:22:16Z",
+      "releaseUrl": "https://github.com/Therenery/IPAFetch/releases/tag/v0.6.6",
+      "releaseNotes": "## 本版本更新内容（自 `v0.6.5` 以来）\n\n### ✨ 新特性\n- feat(ios,android): add iOS streaming IPA inspection, cache cleanup, and iDroid v0.15.1 handoff fixes (0d50060)\n\n### 🐛 问题修复\n- fix(android): use block body in readClipboardTextInternal for Kotlin compiler (5b48689)\n- fix(landing): load screenshot images eagerly so hidden lazy imgs are never stuck on placeholder (b4018db)\n\n### 🔧 工程与优化\n- chore(release): bump version to v0.6.6 (build 17) (3827308)\n- chore(ci): upgrade ci-verify actions to Node 24 compatible versions (bb53f68)\n- refactor(android): extract download, handoff, settings, and JS bridge collaborators from MainActivity (1ea8cf0)\n- refactor(web): split App.tsx into domain hooks and AppDetailSheet into detail subcomponents (23b154b)\n- test(core): add unit tests for sourceKey, altstore, github, and storage (2578da3)\n- chore(resilience): merge hardening improvements from feat/audit-resilience-upgrade (3bd61e5)\n\n### 📚 文档与运维\n- docs(facade): archive root reports, add iDroid/iOS split guide, and capture 4 UI screenshots (b8957b0)\n\n---\n\n## IPAFetch 多端安装包\n\n- **安卓伴侣壳**：`IPAFetch-android-v0.6.6.apk`（下载后自动流式校验 Mach-O 加密与 ARM64 架构，支持移交 `dev.idroid.panel` 或保存至下载目录）\n- **iOS / iPadOS 无签名壳**：`IPAFetch-unsigned-v0.6.6.ipa`（适配 iDroid、TrollStore、SideStore、AltStore 与 PlayCover，含完整图标与启动页）\n- **Web 纯静态包**：`IPAFetch-web-v0.6.6.zip`（解压即可部署到任意静态服务器）\n\n- 官网与下载中心：https://ipafetch.zhangxz.cn/\n- 在线网页版（备用）：https://therenery.github.io/IPAFetch/",
       "assets": [
         {
-          "name": "IPAFetch-unsigned-v0.6.5.ipa",
-          "downloadUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.6.5/IPAFetch-unsigned-v0.6.5.ipa",
-          "size": 171602,
+          "name": "IPAFetch-unsigned-v0.6.6.ipa",
+          "downloadUrl": "https://github.com/Therenery/IPAFetch/releases/download/v0.6.6/IPAFetch-unsigned-v0.6.6.ipa",
+          "size": 219103,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
