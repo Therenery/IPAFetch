@@ -37,3 +37,12 @@ jobs:
       - name: Run Android JVM unit tests and compile debug APK
         working-directory: android
         run: gradle testDebugUnitTest assembleDebug --no-daemon --stacktrace
+
+  ios:
+    name: iOS Unit Tests (IpaPackageInspector)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run IpaPackageInspector Swift unit tests
+        working-directory: ios
+        run: swift test --verbose
