@@ -11,6 +11,8 @@ targets:
       - Sources
       - path: Resources
         buildPhase: resources
+    dependencies:
+      - sdk: libz.tbd
     info:
       path: Sources/Info.plist
       properties:

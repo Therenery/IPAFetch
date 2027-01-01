@@ -2,7 +2,9 @@ package com.therenery.ipafetch
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.os.Build
 import android.text.InputType
 import android.util.TypedValue
 import android.widget.EditText
@@ -16,14 +18,44 @@ object MainSettingsStore {
     const val KEY_SERVER_URL = "server_url"
     const val KEY_TARGET_PACKAGE = "target_package"
     const val DEFAULT_SERVER_URL = "https://therenery.github.io/IPAFetch/"
+    const val DEFAULT_IDROID_PACKAGE = "dev.idroid.panel"
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun getServerUrl(context: Context): String =
         prefs(context).getString(KEY_SERVER_URL, null)?.trim()?.ifEmpty { null } ?: DEFAULT_SERVER_URL
 
-    fun getTargetPackageName(context: Context): String =
+    fun getConfiguredTargetPackageName(context: Context): String =
         prefs(context).getString(KEY_TARGET_PACKAGE, null)?.trim().orEmpty()
+
+    fun isPackageInstalled(context: Context, packageName: String): Boolean {
+        return try {
+            val pm = context.packageManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0L))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(packageName, 0)
+            }
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun getTargetPackageName(context: Context): String {
+        val configured = getConfiguredTargetPackageName(context)
+        if (configured.isNotEmpty()) {
+            return configured
+        }
+        return if (isPackageInstalled(context, DEFAULT_IDROID_PACKAGE)) {
+            DEFAULT_IDROID_PACKAGE
+        } else {
+            ""
+        }
+    }
 
     fun save(context: Context, serverUrl: String, targetPackage: String) {
         prefs(context).edit()
@@ -58,8 +90,8 @@ object MainSettingsStore {
         val pkgInput = EditText(activity).apply {
             inputType = InputType.TYPE_CLASS_TEXT
             isSingleLine = true
-            hint = "留空则使用系统打开方式"
-            setText(getTargetPackageName(activity))
+            hint = "留空则自动识别已安装的 iDroid，否则用系统选择"
+            setText(getConfiguredTargetPackageName(activity))
         }
         val presetButton = TextView(activity).apply {
             text = "填入 iDroid 包名 dev.idroid.panel"
@@ -67,7 +99,7 @@ object MainSettingsStore {
             setTextColor(Color.parseColor("#2563EB"))
             setPadding(0, densityDp(6), 0, densityDp(4))
             setOnClickListener {
-                pkgInput.setText("dev.idroid.panel")
+                pkgInput.setText(DEFAULT_IDROID_PACKAGE)
                 showToast("已填入 iDroid 包名")
             }
         }

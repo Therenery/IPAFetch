@@ -31,8 +31,8 @@ const PROFILE_OPTIONS: Array<{
 }> = [
   {
     id: 'idroid',
-    title: 'iDroid 安卓侧载运行 iOS',
-    description: '优先提示安卓伴侣直传与沙盒权限兼容信息。',
+    title: 'iDroid 运行 iOS',
+    description: '覆盖容器内 iDroid Assistant 分享安装与安卓伴侣直传引导。',
     icon: Smartphone,
   },
   {

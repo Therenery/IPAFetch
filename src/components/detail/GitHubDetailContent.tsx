@@ -499,7 +499,7 @@ export function GitHubDetailContent(props: GitHubDetailContentProps) {
                   </div>
                   <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
                     {iosNativeShell
-                      ? 'iDroid 容器内下载后将自动唤起系统分享面板，配合官方 iDroid Assistant 可直接分享安装（若未显示可先「保存到“文件”」再从文件分享）；安卓桌面端支持伴侣 APK 一键直传。'
+                      ? 'iDroid 容器内下载完成后会自动流式验壳并弹出系统分享面板，选 iDroid 即可通过官方 iDroid Assistant 安装并回写追踪；若未显示入口，可先保存到「文件」再分享。'
                       : '仅在已安装对应侧载工具的 iOS 设备上可用；iDroid、Mac 或常规用户请直接使用上方主下载按钮。未来 iDroid 原生唤起接口已预留。'}
                   </p>
                 </div>

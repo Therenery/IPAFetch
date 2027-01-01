@@ -378,16 +378,15 @@ struct WebViewContainer: UIViewRepresentable {
             completionHandler: @escaping (URL?) -> Void
         ) {
             let key = ObjectIdentifier(download)
-            let safeName = sanitizeFilename(suggestedFilename)
-            let destination = FileManager.default.temporaryDirectory.appendingPathComponent(safeName)
+            let sourceURLObj = download.originalRequest?.url ?? response.url
+            let target = DownloadCacheManager.makeDestination(
+                suggestedFilename: suggestedFilename,
+                sourceURL: sourceURLObj
+            )
+            let safeName = target.filename
+            let destination = target.url
 
-            if FileManager.default.fileExists(atPath: destination.path) {
-                try? FileManager.default.removeItem(at: destination)
-            }
-
-            let sourceURL = download.originalRequest?.url?.absoluteString
-                ?? response.url?.absoluteString
-                ?? ""
+            let sourceURL = sourceURLObj?.absoluteString ?? ""
             downloadMetas[key] = DownloadMeta(
                 destination: destination,
                 filename: safeName,
@@ -432,16 +431,83 @@ struct WebViewContainer: UIViewRepresentable {
                 url: meta.sourceURL,
                 message: nil
             )
-            DispatchQueue.main.async { [weak self] in
-                self?.onDownloadBanner?(
-                    DownloadBannerState(
-                        phase: .saved,
-                        filename: meta.filename,
-                        progress: 100,
-                        message: "已准备就绪，请选择保存或分享位置"
+
+            guard DownloadCacheManager.isPackageFilename(meta.filename) else {
+                DispatchQueue.main.async { [weak self] in
+                    self?.onDownloadBanner?(
+                        DownloadBannerState(
+                            phase: .saved,
+                            filename: meta.filename,
+                            progress: 100,
+                            message: "已准备就绪，请选择保存或分享位置"
+                        )
                     )
-                )
-                self?.presentShareSheet(for: meta.destination)
+                    self?.presentShareSheet(for: meta.destination)
+                }
+                return
+            }
+
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let report = IpaPackageInspector.inspect(fileURL: meta.destination)
+                DispatchQueue.main.async { [weak self] in
+                    guard let self else { return }
+                    switch report.status {
+                    case .encrypted:
+                        self.onDownloadBanner?(
+                            DownloadBannerState(
+                                phase: .saved,
+                                filename: meta.filename,
+                                progress: 100,
+                                message: "检测到 FairPlay 加密包，请确认是否继续"
+                            )
+                        )
+                        self.presentDrmWarningAlert(
+                            title: "检测到 FairPlay 加密包",
+                            message: "该安装包仍带有苹果官方 DRM 加密，cryptid 非 0，在 iDroid 或常规侧载环境中无法直接运行，建议更换已脱壳版本。",
+                            fileURL: meta.destination,
+                            filename: meta.filename,
+                            report: report
+                        )
+                    case .unsupported32Bit:
+                        self.onDownloadBanner?(
+                            DownloadBannerState(
+                                phase: .saved,
+                                filename: meta.filename,
+                                progress: 100,
+                                message: "检测到 32 位应用，请确认是否继续"
+                            )
+                        )
+                        self.presentDrmWarningAlert(
+                            title: "检测到远古 32 位应用",
+                            message: "该安装包不包含 64 位 ARM64 架构，无法在现代 iOS 或 iDroid 环境中运行。",
+                            fileURL: meta.destination,
+                            filename: meta.filename,
+                            report: report
+                        )
+                    case .decrypted:
+                        self.onDownloadBanner?(
+                            DownloadBannerState(
+                                phase: .saved,
+                                filename: meta.filename,
+                                progress: 100,
+                                message: "已通过明文校验，请选择 iDroid 或其他工具安装"
+                            )
+                        )
+                        self.emitLocalInstallCallback(filename: meta.filename, report: report)
+                        self.presentShareSheet(for: meta.destination)
+                    case .unknown:
+                        self.onDownloadBanner?(
+                            DownloadBannerState(
+                                phase: .saved,
+                                filename: meta.filename,
+                                progress: 100,
+                                message: "已准备就绪，请选择保存或分享位置"
+                            )
+                        )
+                        self.emitLocalInstallCallback(filename: meta.filename, report: report)
+                        self.presentShareSheet(for: meta.destination)
+                    }
+                }
             }
         }
 
@@ -561,13 +627,34 @@ struct WebViewContainer: UIViewRepresentable {
             return host == "t.me" || host == "telegram.me"
         }
 
-        private func sanitizeFilename(_ rawName: String) -> String {
-            let component = (rawName as NSString).lastPathComponent
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            if component.isEmpty || component == "." || component == ".." {
-                return "app.ipa"
+        private func emitLocalInstallCallback(filename: String, report: IpaPackageReport) {
+            var payload: [String: Any] = [
+                "drmStatus": report.status.rawValue,
+                "filename": filename,
+            ]
+            if let bundleId = report.bundleId, !bundleId.isEmpty {
+                payload["bundleId"] = bundleId
             }
-            return component
+            if let version = report.version, !version.isEmpty {
+                payload["version"] = version
+            }
+            if let appName = report.appName, !appName.isEmpty {
+                payload["name"] = appName
+            }
+            guard
+                let data = try? JSONSerialization.data(withJSONObject: payload),
+                var jsonString = String(data: data, encoding: .utf8)
+            else {
+                return
+            }
+            jsonString = jsonString
+                .replacingOccurrences(of: "\u{2028}", with: "\\u2028")
+                .replacingOccurrences(of: "\u{2029}", with: "\\u2029")
+
+            let script = "window.__ipafetchLocalInstallCallback && window.__ipafetchLocalInstallCallback(\(jsonString));"
+            DispatchQueue.main.async { [weak self] in
+                self?.webView?.evaluateJavaScript(script, completionHandler: nil)
+            }
         }
 
         private func performNativeFetchText(requestId: String, rawURL: String) {
@@ -581,11 +668,15 @@ struct WebViewContainer: UIViewRepresentable {
                 return
             }
 
+            let appVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let userAgentVersion = (appVersion?.isEmpty == false) ? appVersion! : "0.0.0"
+
             var request = URLRequest(url: url)
             request.httpMethod = "GET"
             request.timeoutInterval = 15
             request.setValue("application/json, text/plain;q=0.9, */*;q=0.8", forHTTPHeaderField: "Accept")
-            request.setValue("IPAFetch-iOS/0.6.1", forHTTPHeaderField: "User-Agent")
+            request.setValue("IPAFetch-iOS/\(userAgentVersion)", forHTTPHeaderField: "User-Agent")
 
             let maxBytes = 10 * 1024 * 1024
             let task = URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
@@ -670,6 +761,11 @@ struct WebViewContainer: UIViewRepresentable {
                 activityItems: [fileURL],
                 applicationActivities: nil
             )
+            activityController.completionWithItemsHandler = { _, completed, _, _ in
+                if !completed {
+                    DownloadCacheManager.removeFile(at: fileURL)
+                }
+            }
 
             // 为 iPad 弹出层设置锚点，避免缺少源视图引发崩溃
             if let popover = activityController.popoverPresentationController {
@@ -684,6 +780,33 @@ struct WebViewContainer: UIViewRepresentable {
             }
 
             presenter.present(activityController, animated: true)
+        }
+
+        private func presentDrmWarningAlert(
+            title: String,
+            message: String,
+            fileURL: URL,
+            filename: String,
+            report: IpaPackageReport
+        ) {
+            guard let presenter = topViewController() else {
+                return
+            }
+
+            let alert = UIAlertController(
+                title: title,
+                message: message,
+                preferredStyle: .alert
+            )
+            alert.addAction(UIAlertAction(title: "取消", style: .cancel) { _ in
+                DownloadCacheManager.removeFile(at: fileURL)
+            })
+            alert.addAction(UIAlertAction(title: "仍然分享", style: .destructive) { [weak self] _ in
+                guard let self else { return }
+                self.emitLocalInstallCallback(filename: filename, report: report)
+                self.presentShareSheet(for: fileURL)
+            })
+            presenter.present(alert, animated: true)
         }
 
         private func presentErrorAlert(message: String) {

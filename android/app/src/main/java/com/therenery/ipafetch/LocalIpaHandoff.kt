@@ -2,6 +2,7 @@ package com.therenery.ipafetch
 
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -29,6 +30,11 @@ class LocalIpaHandoff(
     private val onDeepLink: (String) -> Unit,
     private val showToast: (String) -> Unit
 ) {
+    companion object {
+        private const val IDROID_PACKAGE = "dev.idroid.panel"
+        private const val IDROID_INSTALL_ACTIVITY = "dev.idroid.panel.InstallActivity"
+    }
+
     @Volatile private var pendingLocalIpaUri: Uri? = null
 
     fun captureIncomingIntent(intent: Intent?) {
@@ -235,6 +241,25 @@ class LocalIpaHandoff(
                 // 降级尝试 ACTION_SEND 移交
             } catch (_: Exception) {
                 // 降级尝试 ACTION_SEND 移交
+            }
+
+            if (targetPackage == IDROID_PACKAGE) {
+                val explicitSendIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/octet-stream"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    component = ComponentName(IDROID_PACKAGE, IDROID_INSTALL_ACTIVITY)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                try {
+                    activity.startActivity(explicitSendIntent)
+                    return
+                } catch (_: ActivityNotFoundException) {
+                    // 目标组件不存在时回退至仅指定包名
+                } catch (_: SecurityException) {
+                    // 目标组件无法直达时回退至仅指定包名
+                } catch (_: Exception) {
+                    // 目标组件异常时回退至仅指定包名
+                }
             }
 
             val directSendIntent = Intent(Intent.ACTION_SEND).apply {

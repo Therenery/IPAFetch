@@ -27,6 +27,12 @@ struct IPAFetchApp: App {
     @State private var pendingDeepLink: String?
     @State private var deepLinkSeq = 0
 
+    init() {
+        DispatchQueue.global(qos: .utility).async {
+            DownloadCacheManager.pruneOldDownloads()
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             ZStack(alignment: .top) {

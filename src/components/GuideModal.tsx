@@ -47,9 +47,9 @@ const INSTALL_GUIDES = [
   {
     device: 'iDroid',
     steps: [
-      '安卓桌面端：安装 IPAFetch 伴侣 APK，点击主下载按钮即可下载并一键移交 iDroid 安装。',
-      'iOS 容器内：先在 iDroid 安卓设置里安装官方 iDroid Assistant；在 iOS 版 IPAFetch 下载完 IPA 后，从系统分享面板选 iDroid（或先「保存到“文件”」再分享给 iDroid）确认安装。',
-      '若手动导入，也可在 iDroid 设置 → 安装 IPA 中直接选取本地文件。',
+      'iOS 容器内路线，推荐一站式体验：先在 iDroid 中安装官方 iDroid Assistant，再安装 IPAFetch iOS 版。搜包下载后会自动流式验壳并弹出系统分享面板，选 iDroid 即可安装并自动回写追踪。',
+      '安卓桌面端路线：安装 IPAFetch 伴侣 APK，会自动识别本机 dev.idroid.panel；点击主下载按钮即可完成验壳并一键移交安装。',
+      '手动导入兜底：若分享面板未显示 iDroid 入口，可先保存到「文件」再从文件分享至 iDroid，或在 iDroid 设置 → 安装 IPA 中选取本地文件。',
     ],
   },
   {
