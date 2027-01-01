@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -51,6 +52,7 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var safeLeftPx = 0
     @Volatile private var safeRightPx = 0
     @Volatile private var pendingDeepLink: String? = null
+    @Volatile private var currentPageUrl: String? = null
     private var webPageReady = false
     private var lastClipboardCandidate: String? = null
     private var lastBackPressAt = 0L
@@ -101,6 +103,9 @@ class MainActivity : AppCompatActivity() {
             downloadManager = downloadManager,
             readClipboardTextInternal = ::readClipboardTextInternal,
             readAppVersionName = ::readAppVersionName,
+            getCurrentPageUrl = { currentPageUrl },
+            getAllowedServerUrl = ::getServerUrl,
+            emitNativeFetchCallback = ::emitNativeFetchCallback,
             onOpenSettings = ::showSettingsDialog,
             onPickLocalIpa = {
                 try {
@@ -185,7 +190,9 @@ class MainActivity : AppCompatActivity() {
         })
 
         localIpaHandoff.captureIncomingIntent(intent)
-        webView.loadUrl(getServerUrl())
+        val initialUrl = getServerUrl()
+        currentPageUrl = initialUrl
+        webView.loadUrl(initialUrl)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -264,8 +271,21 @@ class MainActivity : AppCompatActivity() {
                 return false
             }
 
+            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                currentPageUrl = url
+            }
+
+            override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+                super.doUpdateVisitedHistory(view, url, isReload)
+                if (!url.isNullOrBlank()) {
+                    currentPageUrl = url
+                }
+            }
+
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                currentPageUrl = url ?: view?.url
                 webPageReady = true
                 injectSafeAreaInsets()
                 dispatchPendingDeepLink()
@@ -457,7 +477,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showSettingsDialog() {
-        MainSettingsStore.showDialog(this, { url -> webView.loadUrl(url) }, ::showToast)
+        MainSettingsStore.showDialog(
+            this,
+            { url ->
+                currentPageUrl = url
+                webView.loadUrl(url)
+            },
+            ::showToast
+        )
     }
 
     private fun getServerUrl(): String = MainSettingsStore.getServerUrl(this)

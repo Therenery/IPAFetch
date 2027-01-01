@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import android.webkit.JavascriptInterface
 import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONObject
@@ -15,21 +16,37 @@ class WebAppJsBridge(
     private val downloadManager: IpaDownloadManager,
     private val readClipboardTextInternal: () -> String,
     private val readAppVersionName: () -> String,
+    private val getCurrentPageUrl: () -> String?,
+    private val getAllowedServerUrl: () -> String,
+    private val emitNativeFetchCallback: (requestId: String, ok: Boolean, textOrError: String) -> Unit,
     private val onOpenSettings: () -> Unit,
     private val onPickLocalIpa: () -> Unit,
     private val showToast: (String) -> Unit
 ) {
     companion object {
         const val FIREFOX_PACKAGE = "org.mozilla.firefox"
+        private const val TAG = "IPAFetchJsBridge"
+    }
+
+    private fun isTrustedOrigin(action: String): Boolean {
+        val pageUrl = getCurrentPageUrl()
+        val allowedUrl = getAllowedServerUrl()
+        val allowed = WebOriginGuard.isSameOrigin(pageUrl, allowedUrl)
+        if (!allowed) {
+            Log.w(TAG, "Blocked cross-origin JS bridge call: $action from $pageUrl")
+        }
+        return allowed
     }
 
     @JavascriptInterface
     fun downloadAndOpen(url: String, filename: String) {
+        if (!isTrustedOrigin("downloadAndOpen")) return
         downloadManager.startNativeDownload(url, filename)
     }
 
     @JavascriptInterface
     fun downloadAndInstallApk(url: String, filename: String) {
+        if (!isTrustedOrigin("downloadAndInstallApk")) return
         val safeName = if (filename.lowercase(Locale.ROOT).endsWith(".apk")) {
             filename
         } else {
@@ -40,16 +57,22 @@ class WebAppJsBridge(
 
     @JavascriptInterface
     fun downloadToPublicDownloads(url: String, filename: String) {
+        if (!isTrustedOrigin("downloadToPublicDownloads")) return
         downloadManager.startPublicDownload(url, filename)
     }
 
     @JavascriptInterface
     fun readClipboardText(): String {
+        if (!isTrustedOrigin("readClipboardText")) return ""
         return readClipboardTextInternal()
     }
 
     @JavascriptInterface
     fun fetchText(requestId: String, url: String) {
+        if (!isTrustedOrigin("fetchText")) {
+            emitNativeFetchCallback(requestId, false, "非同源页面禁止调用原生请求")
+            return
+        }
         downloadManager.startNativeFetchText(requestId, url)
     }
 
@@ -60,6 +83,7 @@ class WebAppJsBridge(
 
     @JavascriptInterface
     fun openSettings() {
+        if (!isTrustedOrigin("openSettings")) return
         activity.runOnUiThread {
             if (!activity.isFinishing && !activity.isDestroyed) {
                 onOpenSettings()
@@ -69,6 +93,7 @@ class WebAppJsBridge(
 
     @JavascriptInterface
     fun pickLocalIpa() {
+        if (!isTrustedOrigin("pickLocalIpa")) return
         activity.runOnUiThread {
             if (!activity.isFinishing && !activity.isDestroyed) {
                 onPickLocalIpa()
@@ -85,6 +110,7 @@ class WebAppJsBridge(
 
     @JavascriptInterface
     fun openExternalUrl(url: String, preferFirefox: Boolean) {
+        if (!isTrustedOrigin("openExternalUrl")) return
         activity.runOnUiThread {
             if (!activity.isFinishing && !activity.isDestroyed) {
                 openExternalUrlWithPreference(url, preferFirefox)

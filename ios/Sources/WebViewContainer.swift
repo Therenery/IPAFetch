@@ -29,6 +29,7 @@ struct WebViewContainer: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator {
         Coordinator(
+            configuredServerURLString: urlString,
             onOpenSettings: onOpenSettings,
             onDownloadBanner: onDownloadBanner,
             onDeepLinkDispatched: onDeepLinkDispatched
@@ -62,6 +63,7 @@ struct WebViewContainer: UIViewRepresentable {
         }
 
         context.coordinator.webView = webView
+        context.coordinator.configuredServerURLString = urlString
         context.coordinator.lastLoadedURLString = urlString
         context.coordinator.lastReloadTrigger = reloadTrigger
         loadURL(urlString, in: webView)
@@ -71,6 +73,7 @@ struct WebViewContainer: UIViewRepresentable {
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
         context.coordinator.webView = uiView
+        context.coordinator.configuredServerURLString = urlString
         context.coordinator.onOpenSettings = onOpenSettings
         context.coordinator.onDownloadBanner = onDownloadBanner
         context.coordinator.onDeepLinkDispatched = onDeepLinkDispatched
@@ -128,6 +131,7 @@ struct WebViewContainer: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
         weak var webView: WKWebView?
+        var configuredServerURLString: String
         var lastLoadedURLString: String?
         var lastReloadTrigger: Int = 0
         var lastDeepLinkSeq: Int = 0
@@ -143,10 +147,12 @@ struct WebViewContainer: UIViewRepresentable {
         private var lastInjectedInsets: UIEdgeInsets?
 
         init(
+            configuredServerURLString: String,
             onOpenSettings: (() -> Void)? = nil,
             onDownloadBanner: ((DownloadBannerState?) -> Void)? = nil,
             onDeepLinkDispatched: (() -> Void)? = nil
         ) {
+            self.configuredServerURLString = configuredServerURLString
             self.onOpenSettings = onOpenSettings
             self.onDownloadBanner = onDownloadBanner
             self.onDeepLinkDispatched = onDeepLinkDispatched
@@ -230,11 +236,54 @@ struct WebViewContainer: UIViewRepresentable {
             downloadMetas.removeAll()
         }
 
+        private func isAllowedOrigin(_ origin: WKSecurityOrigin) -> Bool {
+            let trimmed = configuredServerURLString.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard
+                let components = URLComponents(string: trimmed),
+                let expectedScheme = components.scheme?.lowercased(),
+                expectedScheme == "http" || expectedScheme == "https",
+                let expectedHost = components.host?.lowercased(),
+                !expectedHost.isEmpty
+            else {
+                return false
+            }
+
+            let expectedPort = components.port ?? (expectedScheme == "https" ? 443 : 80)
+            let originProto = origin.protocol.lowercased()
+            let originHost = origin.host.lowercased()
+            guard originProto == "http" || originProto == "https", !originHost.isEmpty else {
+                return false
+            }
+            let originPort = origin.port == 0 ? (originProto == "https" ? 443 : 80) : origin.port
+            return originProto == expectedScheme && originHost == expectedHost && originPort == expectedPort
+        }
+
         func userContentController(
             _ userContentController: WKUserContentController,
             didReceive message: WKScriptMessage
         ) {
             guard message.name == WebViewContainer.messageHandlerName else {
+                return
+            }
+
+            let origin = message.frameInfo.securityOrigin
+            guard isAllowedOrigin(origin) else {
+                NSLog(
+                    "[IPAFetch] Blocked cross-origin WKScriptMessage from %@://%@:%ld",
+                    origin.protocol,
+                    origin.host,
+                    origin.port
+                )
+                if let payload = message.body as? [String: Any],
+                   let action = payload["action"] as? String,
+                   action == "fetchText",
+                   let requestId = payload["requestId"] as? String {
+                    emitNativeFetchCallback(
+                        requestId: requestId,
+                        ok: false,
+                        payload: "非同源页面禁止调用原生请求"
+                    )
+                }
                 return
             }
 
@@ -255,7 +304,9 @@ struct WebViewContainer: UIViewRepresentable {
                 }
                 if action == "openURL",
                    let rawURL = payload["url"] as? String,
-                   let url = URL(string: rawURL) {
+                   let url = URL(string: rawURL),
+                   let scheme = url.scheme?.lowercased(),
+                   scheme == "http" || scheme == "https" {
                     openExternalURL(url)
                     return
                 }
@@ -679,39 +730,14 @@ struct WebViewContainer: UIViewRepresentable {
             request.setValue("IPAFetch-iOS/\(userAgentVersion)", forHTTPHeaderField: "User-Agent")
 
             let maxBytes = 10 * 1024 * 1024
-            let task = URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
-                guard let self else { return }
-                if let error {
-                    self.emitNativeFetchCallback(
-                        requestId: requestId,
-                        ok: false,
-                        payload: error.localizedDescription
-                    )
-                    return
-                }
-                guard let http = response as? HTTPURLResponse else {
-                    self.emitNativeFetchCallback(requestId: requestId, ok: false, payload: "无效的网络响应")
-                    return
-                }
-                guard (200...299).contains(http.statusCode) else {
-                    self.emitNativeFetchCallback(requestId: requestId, ok: false, payload: "HTTP \(http.statusCode)")
-                    return
-                }
-                guard let data else {
-                    self.emitNativeFetchCallback(requestId: requestId, ok: false, payload: "响应内容为空")
-                    return
-                }
-                if data.count > maxBytes {
-                    self.emitNativeFetchCallback(requestId: requestId, ok: false, payload: "响应体积超过 10MB 上限")
-                    return
-                }
-                guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else {
-                    self.emitNativeFetchCallback(requestId: requestId, ok: false, payload: "文本解码失败")
-                    return
-                }
-                self.emitNativeFetchCallback(requestId: requestId, ok: true, payload: text)
+            let fetcher = StreamingTextFetcher(
+                request: request,
+                maxBytes: maxBytes,
+                maxRedirects: 5
+            ) { [weak self] ok, payload in
+                self?.emitNativeFetchCallback(requestId: requestId, ok: ok, payload: payload)
             }
-            task.resume()
+            fetcher.start()
         }
 
         private func emitNativeFetchCallback(requestId: String, ok: Bool, payload: String) {
@@ -839,5 +865,146 @@ private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
         didReceive message: WKScriptMessage
     ) {
         delegate?.userContentController(userContentController, didReceive: message)
+    }
+}
+
+/// 基于 URLSessionDataDelegate 的流式文本抓取器，在接收阶段实时强制 10MB 上限与重定向限制。
+private final class StreamingTextFetcher: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
+    private let request: URLRequest
+    private let maxBytes: Int
+    private let maxRedirects: Int
+    private let completion: (Bool, String) -> Void
+
+    private var session: URLSession?
+    private var dataTask: URLSessionDataTask?
+    private var receivedData = Data()
+    private var redirectCount = 0
+    private var finished = false
+
+    init(
+        request: URLRequest,
+        maxBytes: Int,
+        maxRedirects: Int,
+        completion: @escaping (Bool, String) -> Void
+    ) {
+        self.request = request
+        self.maxBytes = maxBytes
+        self.maxRedirects = maxRedirects
+        self.completion = completion
+        super.init()
+    }
+
+    func start() {
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 1
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 15
+        config.timeoutIntervalForResource = 30
+        let createdSession = URLSession(configuration: config, delegate: self, delegateQueue: queue)
+        let task = createdSession.dataTask(with: request)
+        self.session = createdSession
+        self.dataTask = task
+        task.resume()
+    }
+
+    private func finish(ok: Bool, payload: String, cancelTask: Bool = false) {
+        guard !finished else { return }
+        finished = true
+        if cancelTask {
+            dataTask?.cancel()
+            session?.invalidateAndCancel()
+        } else {
+            session?.finishTasksAndInvalidate()
+        }
+        dataTask = nil
+        session = nil
+        completion(ok, payload)
+    }
+
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping (URLRequest?) -> Void
+    ) {
+        guard !finished else {
+            completionHandler(nil)
+            return
+        }
+        guard
+            let nextURL = request.url,
+            let scheme = nextURL.scheme?.lowercased(),
+            scheme == "http" || scheme == "https"
+        else {
+            completionHandler(nil)
+            finish(ok: false, payload: "重定向协议不受支持", cancelTask: true)
+            return
+        }
+        redirectCount += 1
+        if redirectCount > maxRedirects {
+            completionHandler(nil)
+            finish(ok: false, payload: "重定向次数过多", cancelTask: true)
+            return
+        }
+        completionHandler(request)
+    }
+
+    func urlSession(
+        _ session: URLSession,
+        dataTask: URLSessionDataTask,
+        didReceive response: URLResponse,
+        completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
+    ) {
+        guard !finished else {
+            completionHandler(.cancel)
+            return
+        }
+        guard let http = response as? HTTPURLResponse else {
+            completionHandler(.cancel)
+            finish(ok: false, payload: "无效的网络响应", cancelTask: true)
+            return
+        }
+        guard (200...299).contains(http.statusCode) else {
+            completionHandler(.cancel)
+            finish(ok: false, payload: "HTTP \(http.statusCode)", cancelTask: true)
+            return
+        }
+        if http.expectedContentLength > Int64(maxBytes) {
+            completionHandler(.cancel)
+            finish(ok: false, payload: "响应体积超过 10MB 上限", cancelTask: true)
+            return
+        }
+        completionHandler(.allow)
+    }
+
+    func urlSession(
+        _ session: URLSession,
+        dataTask: URLSessionDataTask,
+        didReceive data: Data
+    ) {
+        guard !finished else { return }
+        if receivedData.count + data.count > maxBytes {
+            finish(ok: false, payload: "响应体积超过 10MB 上限", cancelTask: true)
+            return
+        }
+        receivedData.append(data)
+    }
+
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        didCompleteWithError error: Error?
+    ) {
+        guard !finished else { return }
+        if let error {
+            finish(ok: false, payload: error.localizedDescription)
+            return
+        }
+        guard let text = String(data: receivedData, encoding: .utf8) ?? String(data: receivedData, encoding: .isoLatin1) else {
+            finish(ok: false, payload: "文本解码失败")
+            return
+        }
+        finish(ok: true, payload: text)
     }
 }
