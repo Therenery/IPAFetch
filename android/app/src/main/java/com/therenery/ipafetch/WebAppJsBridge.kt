@@ -6,8 +6,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.util.Log
-import android.webkit.JavascriptInterface
 import androidx.appcompat.app.AppCompatActivity
+import androidx.webkit.JavaScriptReplyProxy
 import org.json.JSONObject
 import java.util.Locale
 
@@ -38,13 +38,78 @@ class WebAppJsBridge(
         return allowed
     }
 
-    @JavascriptInterface
+    fun buildRuntimeInfoScript(): String {
+        val info = JSONObject().apply {
+            put("version", readAppVersionName())
+            put("firefoxInstalled", isFirefoxInstalled())
+        }
+        val safeJson = info.toString()
+            .replace("\u2028", "\\u2028")
+            .replace("\u2029", "\\u2029")
+        return "(function(){ window.__IPAFETCH_ANDROID_INFO__ = $safeJson; })();"
+    }
+
+    fun handleWebMessage(rawData: String?, replyProxy: JavaScriptReplyProxy) {
+        if (rawData.isNullOrBlank()) return
+        val payload = try {
+            JSONObject(rawData)
+        } catch (_: Exception) {
+            Log.w(TAG, "Ignored malformed web message payload")
+            return
+        }
+
+        val action = payload.optString("action", "").trim()
+        when (action) {
+            "downloadAndOpen" -> {
+                val url = payload.optString("url", "")
+                val filename = payload.optString("filename", "app.ipa")
+                downloadAndOpen(url, filename)
+            }
+            "downloadAndInstallApk" -> {
+                val url = payload.optString("url", "")
+                val filename = payload.optString("filename", "app.apk")
+                downloadAndInstallApk(url, filename)
+            }
+            "downloadToPublicDownloads" -> {
+                val url = payload.optString("url", "")
+                val filename = payload.optString("filename", "app.ipa")
+                downloadToPublicDownloads(url, filename)
+            }
+            "readClipboardText" -> {
+                val requestId = payload.optString("requestId", "")
+                val text = readClipboardText()
+                val reply = JSONObject().apply {
+                    put("type", "clipboard")
+                    put("requestId", requestId)
+                    put("text", text)
+                }.toString()
+                replyProxy.postMessage(reply)
+            }
+            "fetchText" -> {
+                val requestId = payload.optString("requestId", "")
+                val url = payload.optString("url", "")
+                if (requestId.isNotEmpty()) {
+                    fetchText(requestId, url)
+                }
+            }
+            "openSettings" -> openSettings()
+            "pickLocalIpa" -> pickLocalIpa()
+            "openExternalUrl" -> {
+                val url = payload.optString("url", "")
+                val preferFirefox = payload.optBoolean("preferFirefox", false)
+                openExternalUrl(url, preferFirefox)
+            }
+            else -> {
+                Log.w(TAG, "Ignored unknown web message action: $action")
+            }
+        }
+    }
+
     fun downloadAndOpen(url: String, filename: String) {
         if (!isTrustedOrigin("downloadAndOpen")) return
         downloadManager.startNativeDownload(url, filename)
     }
 
-    @JavascriptInterface
     fun downloadAndInstallApk(url: String, filename: String) {
         if (!isTrustedOrigin("downloadAndInstallApk")) return
         val safeName = if (filename.lowercase(Locale.ROOT).endsWith(".apk")) {
@@ -55,19 +120,16 @@ class WebAppJsBridge(
         downloadManager.startNativeDownload(url, safeName)
     }
 
-    @JavascriptInterface
     fun downloadToPublicDownloads(url: String, filename: String) {
         if (!isTrustedOrigin("downloadToPublicDownloads")) return
         downloadManager.startPublicDownload(url, filename)
     }
 
-    @JavascriptInterface
     fun readClipboardText(): String {
         if (!isTrustedOrigin("readClipboardText")) return ""
         return readClipboardTextInternal()
     }
 
-    @JavascriptInterface
     fun fetchText(requestId: String, url: String) {
         if (!isTrustedOrigin("fetchText")) {
             emitNativeFetchCallback(requestId, false, "非同源页面禁止调用原生请求")
@@ -76,12 +138,6 @@ class WebAppJsBridge(
         downloadManager.startNativeFetchText(requestId, url)
     }
 
-    @JavascriptInterface
-    fun getAppVersion(): String {
-        return readAppVersionName()
-    }
-
-    @JavascriptInterface
     fun openSettings() {
         if (!isTrustedOrigin("openSettings")) return
         activity.runOnUiThread {
@@ -91,7 +147,6 @@ class WebAppJsBridge(
         }
     }
 
-    @JavascriptInterface
     fun pickLocalIpa() {
         if (!isTrustedOrigin("pickLocalIpa")) return
         activity.runOnUiThread {
@@ -101,14 +156,6 @@ class WebAppJsBridge(
         }
     }
 
-    @JavascriptInterface
-    fun getExternalBrowserInfo(): String {
-        return JSONObject().apply {
-            put("firefoxInstalled", isFirefoxInstalled())
-        }.toString()
-    }
-
-    @JavascriptInterface
     fun openExternalUrl(url: String, preferFirefox: Boolean) {
         if (!isTrustedOrigin("openExternalUrl")) return
         activity.runOnUiThread {

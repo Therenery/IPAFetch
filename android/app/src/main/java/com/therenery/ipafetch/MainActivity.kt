@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.URLUtil
@@ -29,6 +30,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.webkit.ScriptHandler
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 import java.io.File
 import java.util.Locale
@@ -37,7 +41,16 @@ import java.util.concurrent.atomic.AtomicBoolean
 class MainActivity : AppCompatActivity() {
 
     companion object {
-        private const val JS_BRIDGE_NAME = "IPAFetchAndroid"
+        private const val TAG = "IPAFetchMain"
+        private const val WEB_MESSAGE_OBJECT_NAME = "IPAFetchAndroidMsg"
+        private val ALLOWED_EXTERNAL_SCHEMES = setOf(
+            "ipafetch",
+            "idroid",
+            "altstore",
+            "sidestore",
+            "tg",
+            "apple-magnifier"
+        )
     }
 
     private lateinit var webView: WebView
@@ -45,6 +58,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var localIpaHandoff: LocalIpaHandoff
     private lateinit var jsBridge: WebAppJsBridge
 
+    private var documentStartScriptHandler: ScriptHandler? = null
+    private var webMessageListenerBound = false
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val activityDestroyed = AtomicBoolean(false)
     @Volatile private var safeTopPx = 0
@@ -220,12 +235,53 @@ class MainActivity : AppCompatActivity() {
             downloadManager.shutdown()
         }
         if (::webView.isInitialized) {
-            webView.removeJavascriptInterface(JS_BRIDGE_NAME)
+            unbindWebMessageBridge(webView)
             (webView.parent as? ViewGroup)?.removeView(webView)
             webView.stopLoading()
             webView.destroy()
         }
         super.onDestroy()
+    }
+
+    private fun unbindWebMessageBridge(target: WebView) {
+        documentStartScriptHandler?.remove()
+        documentStartScriptHandler = null
+        if (webMessageListenerBound && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.removeWebMessageListener(target, WEB_MESSAGE_OBJECT_NAME)
+            webMessageListenerBound = false
+        }
+    }
+
+    private fun bindWebMessageBridge(target: WebView, serverUrl: String) {
+        unbindWebMessageBridge(target)
+        val originRule = WebOriginGuard.toOriginRule(serverUrl) ?: return
+        val allowedRules = setOf(originRule)
+
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(
+                target,
+                WEB_MESSAGE_OBJECT_NAME,
+                allowedRules
+            ) { _, message, sourceOrigin, isMainFrame, replyProxy ->
+                val allowedUrl = getServerUrl()
+                if (!isMainFrame || !WebOriginGuard.isSameOrigin(sourceOrigin.toString(), allowedUrl)) {
+                    Log.w(TAG, "Blocked untrusted web message from origin=$sourceOrigin isMainFrame=$isMainFrame")
+                    return@addWebMessageListener
+                }
+                jsBridge.handleWebMessage(message.data, replyProxy)
+            }
+            webMessageListenerBound = true
+        } else {
+            Log.w(TAG, "WebView does not support WEB_MESSAGE_LISTENER")
+        }
+
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            documentStartScriptHandler = WebViewCompat.addDocumentStartJavaScript(
+                target,
+                jsBridge.buildRuntimeInfoScript(),
+                allowedRules
+            )
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -235,15 +291,15 @@ class MainActivity : AppCompatActivity() {
         settings.domStorageEnabled = true
         @Suppress("DEPRECATION")
         settings.databaseEnabled = true
-        settings.allowFileAccess = true
+        settings.allowFileAccess = false
         settings.allowContentAccess = true
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         settings.useWideViewPort = true
         settings.loadWithOverviewMode = true
 
         CookieManager.getInstance().setAcceptCookie(true)
-        CookieManager.getInstance().setAcceptThirdPartyCookies(target, true)
-        target.addJavascriptInterface(jsBridge, JS_BRIDGE_NAME)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(target, false)
+        bindWebMessageBridge(target, getServerUrl())
 
         target.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
@@ -252,19 +308,29 @@ class MainActivity : AppCompatActivity() {
             ): Boolean {
                 val uri = request?.url ?: return false
                 val scheme = uri.scheme?.lowercase(Locale.ROOT).orEmpty()
-                if (scheme == "about" || scheme == "blob" || scheme == "data" || scheme == "javascript") {
+                val isMainFrame = request.isForMainFrame
+                if (scheme == "about" || scheme == "blob") {
                     return false
                 }
+                if (scheme == "javascript" || scheme == "data") {
+                    return true
+                }
                 if (scheme != "http" && scheme != "https") {
-                    jsBridge.openExternalUrl(uri)
+                    if (isMainFrame && scheme in ALLOWED_EXTERNAL_SCHEMES) {
+                        jsBridge.openExternalUrl(uri)
+                    } else {
+                        Log.w(TAG, "Blocked external scheme: $scheme isMainFrame=$isMainFrame")
+                    }
                     return true
                 }
                 val host = uri.host?.lowercase(Locale.ROOT).orEmpty()
                 if (host == "t.me" || host == "telegram.me") {
-                    jsBridge.openExternalUrl(uri)
+                    if (isMainFrame) {
+                        jsBridge.openExternalUrl(uri)
+                    }
                     return true
                 }
-                if (request.isForMainFrame && !request.isRedirect && shouldOpenInExternalBrowser(uri)) {
+                if (isMainFrame && shouldOpenInExternalBrowser(uri)) {
                     jsBridge.openExternalUrl(uri)
                     return true
                 }
@@ -287,6 +353,9 @@ class MainActivity : AppCompatActivity() {
                 super.onPageFinished(view, url)
                 currentPageUrl = url ?: view?.url
                 webPageReady = true
+                if (WebOriginGuard.isSameOrigin(currentPageUrl, getServerUrl())) {
+                    evaluateJs(jsBridge.buildRuntimeInfoScript())
+                }
                 injectSafeAreaInsets()
                 dispatchPendingDeepLink()
             }
@@ -350,9 +419,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun shouldOpenInExternalBrowser(uri: Uri): Boolean {
-        val targetHost = uri.host?.lowercase(Locale.ROOT) ?: return false
-        val configuredHost = Uri.parse(getServerUrl()).host?.lowercase(Locale.ROOT)
-        if (configuredHost != null && targetHost == configuredHost) return false
+        if (WebOriginGuard.isSameOrigin(uri.toString(), getServerUrl())) return false
         if (isGithubStaticPackageUrl(uri)) return false
         return true
     }
@@ -480,6 +547,7 @@ class MainActivity : AppCompatActivity() {
         MainSettingsStore.showDialog(
             this,
             { url ->
+                bindWebMessageBridge(webView, url)
                 currentPageUrl = url
                 webView.loadUrl(url)
             },

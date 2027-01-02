@@ -33,6 +33,16 @@ interface IPAFetchAndroidBridge {
   openExternalUrl?: (url: string, preferFirefox: boolean) => void;
 }
 
+interface IPAFetchAndroidMessagePort {
+  postMessage: (message: string) => void;
+  onmessage?: ((event: { data: unknown }) => void) | null;
+}
+
+interface IPAFetchAndroidRuntimeInfo {
+  version?: string;
+  firefoxInstalled?: boolean;
+}
+
 interface IPAFetchIOSMessageHandler {
   postMessage: (message: unknown) => void;
 }
@@ -40,6 +50,8 @@ interface IPAFetchIOSMessageHandler {
 declare global {
   interface Window {
     IPAFetchAndroid?: IPAFetchAndroidBridge;
+    IPAFetchAndroidMsg?: IPAFetchAndroidMessagePort;
+    __IPAFETCH_ANDROID_INFO__?: IPAFetchAndroidRuntimeInfo;
     webkit?: {
       messageHandlers?: {
         ipafetch?: IPAFetchIOSMessageHandler;
@@ -50,6 +62,66 @@ declare global {
     __IPAFETCH_PENDING_DEEPLINK__?: string | null;
     __IPAFETCH_NATIVE_FETCH_CB__?: (requestId: string, ok: boolean, textOrError: string) => void;
     __IPAFETCH_HANDLE_BACK__?: () => boolean;
+  }
+}
+
+const pendingClipboardRequests = new Map<
+  string,
+  {
+    resolve: (text: string) => void;
+    timer: number;
+  }
+>();
+
+let clipboardListenerAttached = false;
+let clipboardCounter = 0;
+
+function hasAndroidMessageBridge(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.IPAFetchAndroidMsg?.postMessage === 'function'
+  );
+}
+
+function ensureAndroidMessageListener(): void {
+  if (clipboardListenerAttached || !hasAndroidMessageBridge()) {
+    return;
+  }
+  clipboardListenerAttached = true;
+  window.IPAFetchAndroidMsg!.onmessage = (event) => {
+    let parsed: { type?: string; requestId?: string; text?: string } | null = null;
+    if (typeof event?.data === 'string') {
+      try {
+        parsed = JSON.parse(event.data) as { type?: string; requestId?: string; text?: string };
+      } catch {
+        parsed = null;
+      }
+    } else if (event?.data && typeof event.data === 'object') {
+      parsed = event.data as { type?: string; requestId?: string; text?: string };
+    }
+    if (!parsed || parsed.type !== 'clipboard' || !parsed.requestId) {
+      return;
+    }
+    const entry = pendingClipboardRequests.get(parsed.requestId);
+    if (!entry) {
+      return;
+    }
+    pendingClipboardRequests.delete(parsed.requestId);
+    window.clearTimeout(entry.timer);
+    entry.resolve(typeof parsed.text === 'string' ? parsed.text.trim() : '');
+  };
+}
+
+function postAndroidMessage(payload: Record<string, unknown>): boolean {
+  if (!hasAndroidMessageBridge()) {
+    return false;
+  }
+  try {
+    ensureAndroidMessageListener();
+    window.IPAFetchAndroidMsg!.postMessage(JSON.stringify(payload));
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -77,7 +149,8 @@ export function isApkAsset(
 export function isAndroidCompanion(): boolean {
   return (
     typeof window !== 'undefined' &&
-    typeof window.IPAFetchAndroid?.downloadAndOpen === 'function'
+    (hasAndroidMessageBridge() ||
+      typeof window.IPAFetchAndroid?.downloadAndOpen === 'function')
   );
 }
 
@@ -93,6 +166,7 @@ export function hasNativeSettingsBridge(): boolean {
     return false;
   }
   return (
+    hasAndroidMessageBridge() ||
     typeof window.IPAFetchAndroid?.openSettings === 'function' ||
     typeof window.webkit?.messageHandlers?.ipafetch?.postMessage === 'function'
   );
@@ -101,6 +175,9 @@ export function hasNativeSettingsBridge(): boolean {
 export function openNativeSettings(): boolean {
   if (typeof window === 'undefined') {
     return false;
+  }
+  if (postAndroidMessage({ action: 'openSettings' })) {
+    return true;
   }
   if (typeof window.IPAFetchAndroid?.openSettings === 'function') {
     window.IPAFetchAndroid.openSettings();
@@ -116,6 +193,10 @@ export function openNativeSettings(): boolean {
 export function getNativeShellVersion(): string | null {
   if (typeof window === 'undefined') {
     return null;
+  }
+  const injected = window.__IPAFETCH_ANDROID_INFO__?.version;
+  if (typeof injected === 'string' && injected.trim().length > 0) {
+    return injected.trim();
   }
   try {
     if (typeof window.IPAFetchAndroid?.getAppVersion === 'function') {
@@ -169,8 +250,14 @@ export function triggerAndroidDownload(url: string, filename: string): boolean {
   }
   ensureGlobalCallback();
   const safeName = filename.trim() || 'app.ipa';
-  window.IPAFetchAndroid!.downloadAndOpen(url, safeName);
-  return true;
+  if (postAndroidMessage({ action: 'downloadAndOpen', url, filename: safeName })) {
+    return true;
+  }
+  if (typeof window.IPAFetchAndroid?.downloadAndOpen === 'function') {
+    window.IPAFetchAndroid.downloadAndOpen(url, safeName);
+    return true;
+  }
+  return false;
 }
 
 export function triggerAndroidApkInstall(url: string, filename: string): boolean {
@@ -180,25 +267,34 @@ export function triggerAndroidApkInstall(url: string, filename: string): boolean
   ensureGlobalCallback();
   const rawName = filename.trim() || 'app.apk';
   const safeName = rawName.toLowerCase().endsWith('.apk') ? rawName : `${rawName}.apk`;
+  if (postAndroidMessage({ action: 'downloadAndInstallApk', url, filename: safeName })) {
+    return true;
+  }
   if (typeof window.IPAFetchAndroid?.downloadAndInstallApk === 'function') {
     window.IPAFetchAndroid.downloadAndInstallApk(url, safeName);
     return true;
   }
-  window.IPAFetchAndroid!.downloadAndOpen(url, safeName);
-  return true;
+  if (typeof window.IPAFetchAndroid?.downloadAndOpen === 'function') {
+    window.IPAFetchAndroid.downloadAndOpen(url, safeName);
+    return true;
+  }
+  return false;
 }
 
 export function triggerAndroidPublicDownload(url: string, filename: string): boolean {
   if (!isAndroidCompanion()) {
     return false;
   }
-  if (typeof window.IPAFetchAndroid?.downloadToPublicDownloads !== 'function') {
-    return false;
-  }
   ensureGlobalCallback();
   const safeName = filename.trim() || 'app.ipa';
-  window.IPAFetchAndroid.downloadToPublicDownloads(url, safeName);
-  return true;
+  if (postAndroidMessage({ action: 'downloadToPublicDownloads', url, filename: safeName })) {
+    return true;
+  }
+  if (typeof window.IPAFetchAndroid?.downloadToPublicDownloads === 'function') {
+    window.IPAFetchAndroid.downloadToPublicDownloads(url, safeName);
+    return true;
+  }
+  return false;
 }
 
 export function hasNativeFetchBridge(): boolean {
@@ -206,6 +302,7 @@ export function hasNativeFetchBridge(): boolean {
     return false;
   }
   return (
+    hasAndroidMessageBridge() ||
     typeof window.IPAFetchAndroid?.fetchText === 'function' ||
     typeof window.webkit?.messageHandlers?.ipafetch?.postMessage === 'function'
   );
@@ -261,6 +358,9 @@ export function nativeFetchText(url: string, timeoutMs = 15_000): Promise<string
     pendingNativeFetches.set(requestId, { resolve, reject, timer });
 
     try {
+      if (postAndroidMessage({ action: 'fetchText', requestId, url })) {
+        return;
+      }
       if (typeof window.IPAFetchAndroid?.fetchText === 'function') {
         window.IPAFetchAndroid.fetchText(requestId, url);
         return;
@@ -288,6 +388,9 @@ export function triggerPickLocalIpa(): boolean {
   if (typeof window === 'undefined') {
     return false;
   }
+  if (postAndroidMessage({ action: 'pickLocalIpa' })) {
+    return true;
+  }
   if (typeof window.IPAFetchAndroid?.pickLocalIpa === 'function') {
     window.IPAFetchAndroid.pickLocalIpa();
     return true;
@@ -298,6 +401,9 @@ export function triggerPickLocalIpa(): boolean {
 export function getExternalBrowserInfo(): ExternalBrowserInfo {
   if (typeof window === 'undefined') {
     return { firefoxInstalled: false };
+  }
+  if (typeof window.__IPAFETCH_ANDROID_INFO__?.firefoxInstalled === 'boolean') {
+    return { firefoxInstalled: window.__IPAFETCH_ANDROID_INFO__.firefoxInstalled };
   }
   try {
     if (typeof window.IPAFetchAndroid?.getExternalBrowserInfo === 'function') {
@@ -318,6 +424,9 @@ export function openExternalUrlNative(url: string, preferFirefox: boolean): bool
   const trimmed = (url || '').trim();
   if (!/^https?:\/\//i.test(trimmed)) {
     return false;
+  }
+  if (postAndroidMessage({ action: 'openExternalUrl', url: trimmed, preferFirefox: Boolean(preferFirefox) })) {
+    return true;
   }
   if (typeof window.IPAFetchAndroid?.openExternalUrl === 'function') {
     window.IPAFetchAndroid.openExternalUrl(trimmed, Boolean(preferFirefox));
@@ -373,6 +482,30 @@ export function subscribeLocalInstall(
 export async function readClipboardTextSafe(): Promise<string> {
   if (typeof window === 'undefined') {
     return '';
+  }
+  if (hasAndroidMessageBridge()) {
+    ensureAndroidMessageListener();
+    clipboardCounter += 1;
+    const requestId = `cb_${Date.now()}_${clipboardCounter}`;
+    const nativeText = await new Promise<string>((resolve) => {
+      const timer = window.setTimeout(() => {
+        pendingClipboardRequests.delete(requestId);
+        resolve('');
+      }, 1500);
+      pendingClipboardRequests.set(requestId, { resolve, timer });
+      try {
+        window.IPAFetchAndroidMsg!.postMessage(
+          JSON.stringify({ action: 'readClipboardText', requestId })
+        );
+      } catch {
+        window.clearTimeout(timer);
+        pendingClipboardRequests.delete(requestId);
+        resolve('');
+      }
+    });
+    if (nativeText) {
+      return nativeText;
+    }
   }
   if (typeof window.IPAFetchAndroid?.readClipboardText === 'function') {
     try {

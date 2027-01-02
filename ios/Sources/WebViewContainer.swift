@@ -236,6 +236,35 @@ struct WebViewContainer: UIViewRepresentable {
             downloadMetas.removeAll()
         }
 
+        private static let allowedExternalSchemes: Set<String> = [
+            "ipafetch",
+            "idroid",
+            "altstore",
+            "sidestore",
+            "tg",
+            "apple-magnifier",
+        ]
+
+        private func isSameOriginURL(_ url: URL) -> Bool {
+            let trimmed = configuredServerURLString.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard
+                let expected = URLComponents(string: trimmed),
+                let expectedScheme = expected.scheme?.lowercased(),
+                expectedScheme == "http" || expectedScheme == "https",
+                let expectedHost = expected.host?.lowercased(),
+                !expectedHost.isEmpty,
+                let targetScheme = url.scheme?.lowercased(),
+                targetScheme == "http" || targetScheme == "https",
+                let targetHost = url.host?.lowercased(),
+                !targetHost.isEmpty
+            else {
+                return false
+            }
+            let expectedPort = expected.port ?? (expectedScheme == "https" ? 443 : 80)
+            let targetPort = url.port ?? (targetScheme == "https" ? 443 : 80)
+            return targetScheme == expectedScheme && targetHost == expectedHost && targetPort == expectedPort
+        }
+
         private func isAllowedOrigin(_ origin: WKSecurityOrigin) -> Bool {
             let trimmed = configuredServerURLString.trimmingCharacters(in: .whitespacesAndNewlines)
             guard
@@ -263,6 +292,11 @@ struct WebViewContainer: UIViewRepresentable {
             didReceive message: WKScriptMessage
         ) {
             guard message.name == WebViewContainer.messageHandlerName else {
+                return
+            }
+
+            guard message.frameInfo.isMainFrame else {
+                NSLog("[IPAFetch] Blocked subframe WKScriptMessage")
                 return
             }
 
@@ -330,22 +364,34 @@ struct WebViewContainer: UIViewRepresentable {
             }
 
             let scheme = url.scheme?.lowercased() ?? ""
+            let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
 
-            if scheme.isEmpty || scheme == "about" || scheme == "blob" || scheme == "data" || scheme == "javascript" {
+            if scheme.isEmpty || scheme == "about" || scheme == "blob" {
                 decisionHandler(.allow)
                 return
             }
 
-            // 非 http 与 https 协议转交系统打开，覆盖 tg、apple-magnifier、sidestore、altstore 与 idroid
+            if scheme == "data" || scheme == "javascript" {
+                decisionHandler(isMainFrame ? .cancel : .allow)
+                return
+            }
+
+            // 仅主框架允许唤起白名单内的外部协议，覆盖 ipafetch、idroid、altstore、sidestore、tg 与 apple-magnifier
             if scheme != "http" && scheme != "https" {
-                openExternalURL(url)
+                if isMainFrame && Self.allowedExternalSchemes.contains(scheme) {
+                    openExternalURL(url)
+                } else {
+                    NSLog("[IPAFetch] Blocked external scheme: %@ isMainFrame=%d", scheme, isMainFrame ? 1 : 0)
+                }
                 decisionHandler(.cancel)
                 return
             }
 
-            // Telegram 网页链接直接交由系统打开，便于唤起 Telegram 客户端
+            // Telegram 网页链接仅允许主框架交由系统打开
             if isTelegramWebURL(url) {
-                openExternalURL(url)
+                if isMainFrame {
+                    openExternalURL(url)
+                }
                 decisionHandler(.cancel)
                 return
             }
@@ -404,11 +450,22 @@ struct WebViewContainer: UIViewRepresentable {
         ) -> WKWebView? {
             if navigationAction.targetFrame == nil, let url = navigationAction.request.url {
                 let scheme = url.scheme?.lowercased() ?? ""
-                if (!scheme.isEmpty && scheme != "http" && scheme != "https") || isTelegramWebURL(url) {
-                    openExternalURL(url)
-                } else {
-                    webView.load(navigationAction.request)
+                if scheme.isEmpty || scheme == "javascript" || scheme == "data" || scheme == "blob" || scheme == "about" {
+                    return nil
                 }
+                if scheme != "http" && scheme != "https" {
+                    if Self.allowedExternalSchemes.contains(scheme) {
+                        openExternalURL(url)
+                    } else {
+                        NSLog("[IPAFetch] Blocked popup external scheme: %@", scheme)
+                    }
+                    return nil
+                }
+                if isTelegramWebURL(url) || !isSameOriginURL(url) {
+                    openExternalURL(url)
+                    return nil
+                }
+                webView.load(navigationAction.request)
             }
             return nil
         }

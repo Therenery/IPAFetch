@@ -380,4 +380,62 @@ final class IpaPackageInspectorTests: XCTestCase {
             .appendingPathComponent("ipafetch-missing-\(UUID().uuidString).ipa")
         XCTAssertEqual(IpaPackageInspector.inspect(fileURL: missingURL).status, .unknown)
     }
+
+    func testFatWithCorruptedArm64SliceReturnsUnknown() throws {
+        let armv7 = buildThinMachO32(cpuType: cpuTypeARM, cryptId: 0)
+        let corruptedArm64 = Data(repeating: 0x41, count: 64)
+        let fat = buildFatBinary(slices: [
+            (cpuTypeARM, armv7),
+            (cpuTypeARM64, corruptedArm64),
+        ])
+        let ipa = try writeTempIpa(entries: [
+            ("Payload/BadFat.app/Info.plist", xmlPlist(execName: "BadFat"), false),
+            ("Payload/BadFat.app/BadFat", fat, false),
+        ])
+        defer { try? FileManager.default.removeItem(at: ipa) }
+
+        let report = IpaPackageInspector.inspect(fileURL: ipa)
+        XCTAssertEqual(report.status, .unknown)
+    }
+
+    func testFatWithOutOfBoundsOffsetReturnsUnknown() throws {
+        var header = Data()
+        appendUInt32BE(&header, fatMagic)
+        appendUInt32BE(&header, 1)
+        appendUInt32BE(&header, cpuTypeARM64)
+        appendUInt32BE(&header, 0) // cpusubtype
+        appendUInt32BE(&header, 0x7FFF_0000) // offset far beyond file size and cap
+        appendUInt32BE(&header, 64)
+        appendUInt32BE(&header, 0) // align
+
+        let ipa = try writeTempIpa(entries: [
+            ("Payload/OobFat.app/Info.plist", xmlPlist(execName: "OobFat"), false),
+            ("Payload/OobFat.app/OobFat", header, false),
+        ])
+        defer { try? FileManager.default.removeItem(at: ipa) }
+
+        let report = IpaPackageInspector.inspect(fileURL: ipa)
+        XCTAssertEqual(report.status, .unknown)
+    }
+
+    func testExcessiveNcmdsReturnsUnknown() throws {
+        var out = Data()
+        appendUInt32LE(&out, mhMagic64)
+        appendUInt32LE(&out, cpuTypeARM64)
+        appendUInt32LE(&out, 0) // cpusubtype
+        appendUInt32LE(&out, 2) // MH_EXECUTE
+        appendUInt32LE(&out, 5000) // exceeds maxLoadCommands (4096)
+        appendUInt32LE(&out, 0) // sizeofcmds
+        appendUInt32LE(&out, 0) // flags
+        appendUInt32LE(&out, 0) // reserved
+
+        let ipa = try writeTempIpa(entries: [
+            ("Payload/ManyCmds.app/Info.plist", xmlPlist(execName: "ManyCmds"), false),
+            ("Payload/ManyCmds.app/ManyCmds", out, false),
+        ])
+        defer { try? FileManager.default.removeItem(at: ipa) }
+
+        let report = IpaPackageInspector.inspect(fileURL: ipa)
+        XCTAssertEqual(report.status, .unknown)
+    }
 }

@@ -1,14 +1,23 @@
 package com.therenery.ipafetch
 
+import android.util.Xml
+import org.w3c.dom.Element
+import org.w3c.dom.Node
+import org.xml.sax.EntityResolver
+import org.xml.sax.InputSource
+import org.xmlpull.v1.XmlPullParser
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.EOFException
 import java.io.File
 import java.io.InputStream
+import java.io.StringReader
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
+import javax.xml.parsers.DocumentBuilderFactory
 
 enum class IpaDrmStatus {
     DECRYPTED,
@@ -36,6 +45,9 @@ object IpaDrmInspector {
     private const val MAX_INFO_PLIST_BYTES = 512 * 1024
     private const val MAX_HEADER_READ_BYTES = 128 * 1024
     private const val MAX_FAT_ARCH_COUNT = 16
+    private const val MAX_FAT_SLICE_OFFSET = 512L * 1024L * 1024L
+    private const val MAX_ZIP_ENTRIES = 100_000
+    private const val MAX_LOAD_COMMANDS = 4096
     private const val MAX_BPLIST_OBJECTS = 8192
 
     private const val MH_MAGIC = 0xFEEDFACE.toInt()
@@ -80,9 +92,6 @@ object IpaDrmInspector {
         "CFBundleName"
     )
 
-    private val XML_PAIR_REGEX =
-        Regex("<key>\\s*([^<]+?)\\s*</key>\\s*<string>\\s*([^<]*?)\\s*</string>")
-
     fun inspect(ipaFile: File): IpaDrmReport {
         if (!ipaFile.exists() || !ipaFile.isFile || ipaFile.length() < 22L) {
             return IpaDrmReport(IpaDrmStatus.UNKNOWN, detail = "文件不存在或体积异常")
@@ -122,7 +131,9 @@ object IpaDrmInspector {
     private fun findPrimaryAppPrefix(zip: ZipFile): String? {
         val candidates = LinkedHashSet<String>()
         val entries = zip.entries()
-        while (entries.hasMoreElements()) {
+        var count = 0
+        while (entries.hasMoreElements() && count < MAX_ZIP_ENTRIES) {
+            count += 1
             val name = entries.nextElement().name
             if (!name.startsWith("Payload/")) continue
             val rest = name.removePrefix("Payload/")
@@ -155,7 +166,9 @@ object IpaDrmInspector {
         var bestEntry: ZipEntry? = null
         var bestSize = -1L
         val entries = zip.entries()
-        while (entries.hasMoreElements()) {
+        var count = 0
+        while (entries.hasMoreElements() && count < MAX_ZIP_ENTRIES) {
+            count += 1
             val entry = entries.nextElement()
             if (entry.isDirectory) continue
             val name = entry.name
@@ -212,28 +225,18 @@ object IpaDrmInspector {
             bytes[7] == '0'.code.toByte()
     }
 
-    private fun decodeXmlEntities(raw: String): String {
-        return raw
-            .replace("&amp;", "&")
-            .replace("&lt;", "<")
-            .replace("&gt;", ">")
-            .replace("&quot;", "\"")
-            .replace("&apos;", "'")
-            .trim()
-    }
-
     private fun parseXmlPlistMetadata(bytes: ByteArray): InfoPlistMetadata? {
-        val text = String(bytes, Charsets.UTF_8)
-        val map = HashMap<String, String>()
-        for (match in XML_PAIR_REGEX.findAll(text)) {
-            val key = decodeXmlEntities(match.groupValues[1])
-            if (key in PLIST_TARGET_KEYS && !map.containsKey(key)) {
-                val value = decodeXmlEntities(match.groupValues[2])
-                if (value.isNotEmpty()) {
-                    map[key] = value
-                }
-            }
+        val map = try {
+            parseXmlPlistWithPullParser(bytes)
+        } catch (_: RuntimeException) {
+            // Android JVM 单元测试环境下 android.util.Xml 未实现时回退至安全 DOM 解析
+            parseXmlPlistWithDom(bytes)
+        } catch (_: LinkageError) {
+            parseXmlPlistWithDom(bytes)
+        } catch (_: Exception) {
+            return null
         }
+
         if (map.isEmpty()) return null
         return InfoPlistMetadata(
             executable = map["CFBundleExecutable"],
@@ -243,6 +246,111 @@ object IpaDrmInspector {
             displayName = map["CFBundleDisplayName"],
             bundleName = map["CFBundleName"]
         )
+    }
+
+    private fun parseXmlPlistWithPullParser(bytes: ByteArray): HashMap<String, String> {
+        val parser = Xml.newPullParser()
+        val map = HashMap<String, String>()
+        parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
+        parser.setInput(ByteArrayInputStream(bytes), "UTF-8")
+
+        var dictDepth = 0
+        var pendingKey: String? = null
+        var event = parser.eventType
+        while (event != XmlPullParser.END_DOCUMENT) {
+            when (event) {
+                XmlPullParser.START_TAG -> {
+                    val tag = parser.name
+                    if (tag == "dict") {
+                        dictDepth += 1
+                        if (dictDepth > 1) {
+                            pendingKey = null
+                        }
+                    } else if (dictDepth == 1 && tag == "key") {
+                        val keyText = parser.nextText().trim()
+                        pendingKey = if (keyText in PLIST_TARGET_KEYS) keyText else null
+                    } else if (dictDepth == 1 && tag == "string") {
+                        val valueText = parser.nextText().trim()
+                        val key = pendingKey
+                        if (key != null && !map.containsKey(key) && valueText.isNotEmpty()) {
+                            map[key] = valueText
+                        }
+                        pendingKey = null
+                    } else if (dictDepth == 1) {
+                        pendingKey = null
+                    }
+                }
+                XmlPullParser.END_TAG -> {
+                    if (parser.name == "dict" && dictDepth > 0) {
+                        dictDepth -= 1
+                        pendingKey = null
+                    }
+                }
+            }
+            event = parser.next()
+        }
+        return map
+    }
+
+    private fun parseXmlPlistWithDom(bytes: ByteArray): HashMap<String, String> {
+        val map = HashMap<String, String>()
+        val factory = DocumentBuilderFactory.newInstance().apply {
+            isNamespaceAware = false
+            isValidating = false
+            isExpandEntityReferences = false
+            try {
+                setFeature("http://apache.org/xml/features/disallow-doctype-decl", false)
+                setFeature("http://xml.org/sax/features/external-general-entities", false)
+                setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+                setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+            } catch (_: Exception) {
+                // 忽略部分实现不支持的特性开关
+            }
+        }
+        val builder = factory.newDocumentBuilder().apply {
+            setEntityResolver(EntityResolver { _, _ -> InputSource(StringReader("")) })
+        }
+        val doc = builder.parse(ByteArrayInputStream(bytes))
+        val root = doc.documentElement ?: return map
+        var rootDict: Element? = null
+        if (root.tagName == "dict") {
+            rootDict = root
+        } else {
+            val topChildren = root.childNodes
+            for (i in 0 until topChildren.length) {
+                val node = topChildren.item(i)
+                if (node.nodeType == Node.ELEMENT_NODE && (node as Element).tagName == "dict") {
+                    rootDict = node
+                    break
+                }
+            }
+        }
+        val dict = rootDict ?: return map
+        var pendingKey: String? = null
+        val children = dict.childNodes
+        for (i in 0 until children.length) {
+            val node = children.item(i)
+            if (node.nodeType != Node.ELEMENT_NODE) continue
+            val elem = node as Element
+            when (elem.tagName) {
+                "key" -> {
+                    val keyText = elem.textContent?.trim().orEmpty()
+                    pendingKey = if (keyText in PLIST_TARGET_KEYS) keyText else null
+                }
+                "string" -> {
+                    val valueText = elem.textContent?.trim().orEmpty()
+                    val key = pendingKey
+                    if (key != null && !map.containsKey(key) && valueText.isNotEmpty()) {
+                        map[key] = valueText
+                    }
+                    pendingKey = null
+                }
+                else -> {
+                    pendingKey = null
+                }
+            }
+        }
+        return map
     }
 
     /**
@@ -406,24 +514,37 @@ object IpaDrmInspector {
     private data class SliceInfo(
         val cpuType: Int,
         val hasEncryptionInfo: Boolean,
-        val cryptId: Int
+        val cryptId: Int,
+        val isUnparsed: Boolean = false
     )
 
     private fun evaluateSlices(entryName: String, slices: List<SliceInfo>): IpaDrmReport {
-        val arm64Slices = slices.filter { it.cpuType == CPU_TYPE_ARM64 }
-        if (arm64Slices.isEmpty()) {
-            val has32Bit = slices.any { it.cpuType == CPU_TYPE_ARM }
-            val detail = if (has32Bit) "仅包含 32 位 ARM 架构" else "不包含 ARM64 架构切片"
-            return IpaDrmReport(IpaDrmStatus.UNSUPPORTED_32BIT, entryName, detail)
+        val encryptedArm64 = slices.firstOrNull {
+            !it.isUnparsed && it.cpuType == CPU_TYPE_ARM64 && it.hasEncryptionInfo && it.cryptId != 0
         }
-
-        val encryptedArm64 = arm64Slices.firstOrNull { it.hasEncryptionInfo && it.cryptId != 0 }
         if (encryptedArm64 != null) {
             return IpaDrmReport(
                 IpaDrmStatus.ENCRYPTED,
                 entryName,
                 "ARM64 切片检测到 cryptid=${encryptedArm64.cryptId}"
             )
+        }
+
+        val hasUnparsedArm64OrUnknown = slices.any {
+            it.isUnparsed && (it.cpuType == CPU_TYPE_ARM64 || it.cpuType == 0)
+        }
+        if (hasUnparsedArm64OrUnknown) {
+            return IpaDrmReport(IpaDrmStatus.UNKNOWN, entryName, "ARM64 切片解析失败或偏移越界")
+        }
+
+        val arm64Slices = slices.filter { !it.isUnparsed && it.cpuType == CPU_TYPE_ARM64 }
+        if (arm64Slices.isEmpty()) {
+            if (slices.any { it.isUnparsed }) {
+                return IpaDrmReport(IpaDrmStatus.UNKNOWN, entryName, "部分架构切片解析失败")
+            }
+            val has32Bit = slices.any { it.cpuType == CPU_TYPE_ARM }
+            val detail = if (has32Bit) "仅包含 32 位 ARM 架构" else "不包含 ARM64 架构切片"
+            return IpaDrmReport(IpaDrmStatus.UNSUPPORTED_32BIT, entryName, detail)
         }
 
         return IpaDrmReport(IpaDrmStatus.DECRYPTED, entryName, "已通过 ARM64 明文校验")
@@ -453,6 +574,7 @@ object IpaDrmInspector {
             return emptyList()
         }
 
+        val entrySize = entry.size
         val results = ArrayList<SliceInfo>(rawArchCount)
         for (i in 0 until rawArchCount) {
             val base = 8 + i * entryStructSize
@@ -462,7 +584,13 @@ object IpaDrmInspector {
             } else {
                 buf.getInt(base + 8).toLong() and 0xFFFFFFFFL
             }
-            if (offset <= 0L) continue
+            val offsetValid = offset > 0L &&
+                offset <= MAX_FAT_SLICE_OFFSET &&
+                (entrySize < 0L || offset < entrySize)
+            if (!offsetValid) {
+                results.add(SliceInfo(cpuType = cpuType, hasEncryptionInfo = false, cryptId = 0, isUnparsed = true))
+                continue
+            }
 
             val sliceHeader = try {
                 zip.getInputStream(entry).use { input ->
@@ -470,14 +598,15 @@ object IpaDrmInspector {
                     readUpTo(input, MAX_HEADER_READ_BYTES)
                 }
             } catch (_: Exception) {
+                results.add(SliceInfo(cpuType = cpuType, hasEncryptionInfo = false, cryptId = 0, isUnparsed = true))
                 continue
             }
 
             val parsed = parseThinSlice(sliceHeader)
             if (parsed != null) {
                 results.add(parsed)
-            } else if (cpuType != 0) {
-                results.add(SliceInfo(cpuType = cpuType, hasEncryptionInfo = false, cryptId = 0))
+            } else {
+                results.add(SliceInfo(cpuType = cpuType, hasEncryptionInfo = false, cryptId = 0, isUnparsed = true))
             }
         }
         return results
@@ -515,28 +644,35 @@ object IpaDrmInspector {
         val cpuType = buf.getInt(4)
         val ncmds = buf.getInt(16)
         val sizeOfCmds = buf.getInt(20)
+        if (ncmds !in 0..MAX_LOAD_COMMANDS || sizeOfCmds < 0) {
+            return null
+        }
 
-        var cmdOffset = headerSize
+        var cmdOffset = headerSize.toLong()
+        val declaredCmdEnd = headerSize.toLong() + sizeOfCmds.toLong()
         val cmdEnd = if (sizeOfCmds > 0) {
-            minOf(data.size, headerSize + sizeOfCmds)
+            minOf(data.size.toLong(), declaredCmdEnd)
         } else {
-            data.size
+            data.size.toLong()
         }
 
         var hasEnc = false
         var cryptId = 0
-        val safeCmdCount = if (ncmds in 0..4096) ncmds else 0
-        for (i in 0 until safeCmdCount) {
-            if (cmdOffset + 8 > cmdEnd) break
-            val cmd = buf.getInt(cmdOffset)
-            val cmdSize = buf.getInt(cmdOffset + 4)
-            if (cmdSize < 8 || cmdOffset + cmdSize > cmdEnd) break
+        for (i in 0 until ncmds) {
+            if (cmdOffset + 8L > cmdEnd) {
+                return if (hasEnc && cryptId != 0) SliceInfo(cpuType, true, cryptId) else null
+            }
+            val cmd = buf.getInt(cmdOffset.toInt())
+            val cmdSize = buf.getInt((cmdOffset + 4L).toInt()).toLong() and 0xFFFFFFFFL
+            if (cmdSize < 8L || cmdOffset + cmdSize > cmdEnd) {
+                return if (hasEnc && cryptId != 0) SliceInfo(cpuType, true, cryptId) else null
+            }
 
-            if ((cmd == LC_ENCRYPTION_INFO && cmdSize >= 20) ||
-                (cmd == LC_ENCRYPTION_INFO_64 && cmdSize >= 24)
+            if ((cmd == LC_ENCRYPTION_INFO && cmdSize >= 20L) ||
+                (cmd == LC_ENCRYPTION_INFO_64 && cmdSize >= 24L)
             ) {
                 hasEnc = true
-                val currentCryptId = buf.getInt(cmdOffset + 16)
+                val currentCryptId = buf.getInt((cmdOffset + 16L).toInt())
                 if (currentCryptId != 0) {
                     cryptId = currentCryptId
                 }

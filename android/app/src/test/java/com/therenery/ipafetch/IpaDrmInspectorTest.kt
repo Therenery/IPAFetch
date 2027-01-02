@@ -328,4 +328,115 @@ class IpaDrmInspectorTest {
             file.delete()
         }
     }
+
+    @Test
+    fun fatWithCorruptedArm64SliceReturnsUnknown() {
+        val armv7 = buildThinMachO32(CPU_TYPE_ARM, 0)
+        val corruptedArm64 = ByteArray(64) { 0x41 } // non-Mach-O garbage bytes
+        val fat = buildFatBinary(
+            listOf(
+                CPU_TYPE_ARM to armv7,
+                CPU_TYPE_ARM64 to corruptedArm64
+            )
+        )
+        val ipa = writeTempIpa(
+            mapOf(
+                "Payload/BadFat.app/Info.plist" to xmlPlist("BadFat"),
+                "Payload/BadFat.app/BadFat" to fat
+            )
+        )
+        try {
+            val report = IpaDrmInspector.inspect(ipa)
+            assertEquals(IpaDrmStatus.UNKNOWN, report.status)
+        } finally {
+            ipa.delete()
+        }
+    }
+
+    @Test
+    fun fatWithOutOfBoundsOffsetReturnsUnknown() {
+        val header = ByteBuffer.allocate(8 + 20).order(ByteOrder.BIG_ENDIAN)
+        header.putInt(FAT_MAGIC)
+        header.putInt(1)
+        header.putInt(CPU_TYPE_ARM64)
+        header.putInt(0) // cpusubtype
+        header.putInt(0x7FFF0000) // offset far beyond file size and cap
+        header.putInt(64)
+        header.putInt(0) // align
+        val ipa = writeTempIpa(
+            mapOf(
+                "Payload/OobFat.app/Info.plist" to xmlPlist("OobFat"),
+                "Payload/OobFat.app/OobFat" to header.array()
+            )
+        )
+        try {
+            val report = IpaDrmInspector.inspect(ipa)
+            assertEquals(IpaDrmStatus.UNKNOWN, report.status)
+        } finally {
+            ipa.delete()
+        }
+    }
+
+    @Test
+    fun excessiveNcmdsReturnsUnknown() {
+        val out = ByteBuffer.allocate(32).order(ByteOrder.LITTLE_ENDIAN)
+        out.putInt(MH_MAGIC_64)
+        out.putInt(CPU_TYPE_ARM64)
+        out.putInt(0) // cpusubtype
+        out.putInt(2) // MH_EXECUTE
+        out.putInt(5000) // exceeds MAX_LOAD_COMMANDS (4096)
+        out.putInt(0) // sizeofcmds
+        out.putInt(0) // flags
+        out.putInt(0) // reserved
+        val ipa = writeTempIpa(
+            mapOf(
+                "Payload/ManyCmds.app/Info.plist" to xmlPlist("ManyCmds"),
+                "Payload/ManyCmds.app/ManyCmds" to out.array()
+            )
+        )
+        try {
+            val report = IpaDrmInspector.inspect(ipa)
+            assertEquals(IpaDrmStatus.UNKNOWN, report.status)
+        } finally {
+            ipa.delete()
+        }
+    }
+
+    @Test
+    fun xmlPlistIgnoresNestedDictDuplicateKeys() {
+        val nestedPlist = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+            <plist version="1.0"><dict>
+              <key>NestedSection</key>
+              <dict>
+                <key>CFBundleExecutable</key><string>FakeBin</string>
+                <key>CFBundleIdentifier</key><string>com.evil.nested</string>
+                <key>CFBundleShortVersionString</key><string>0.0.1</string>
+                <key>CFBundleDisplayName</key><string>NestedName</string>
+              </dict>
+              <key>CFBundleExecutable</key><string>RealBin</string>
+              <key>CFBundleIdentifier</key><string>com.real.root</string>
+              <key>CFBundleShortVersionString</key><string>1.2.3</string>
+              <key>CFBundleDisplayName</key><string>RealName</string>
+            </dict></plist>
+        """.trimIndent().toByteArray(Charsets.UTF_8)
+        val ipa = writeTempIpa(
+            mapOf(
+                "Payload/NestedApp.app/Info.plist" to nestedPlist,
+                "Payload/NestedApp.app/RealBin" to buildThinMachO64(CPU_TYPE_ARM64, 0),
+                "Payload/NestedApp.app/FakeBin" to buildThinMachO64(CPU_TYPE_ARM64, 1)
+            )
+        )
+        try {
+            val report = IpaDrmInspector.inspect(ipa)
+            assertEquals(IpaDrmStatus.DECRYPTED, report.status)
+            assertEquals("Payload/NestedApp.app/RealBin", report.executableEntry)
+            assertEquals("com.real.root", report.bundleId)
+            assertEquals("1.2.3", report.version)
+            assertEquals("RealName", report.appName)
+        } finally {
+            ipa.delete()
+        }
+    }
 }
