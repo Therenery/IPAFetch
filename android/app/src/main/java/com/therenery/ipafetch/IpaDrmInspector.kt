@@ -17,6 +17,7 @@ import java.nio.ByteOrder
 import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
+import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 
 enum class IpaDrmStatus {
@@ -299,6 +300,7 @@ object IpaDrmInspector {
             isValidating = false
             isExpandEntityReferences = false
             try {
+                setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
                 setFeature("http://apache.org/xml/features/disallow-doctype-decl", false)
                 setFeature("http://xml.org/sax/features/external-general-entities", false)
                 setFeature("http://xml.org/sax/features/external-parameter-entities", false)

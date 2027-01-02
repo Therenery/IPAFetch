@@ -372,7 +372,7 @@ struct WebViewContainer: UIViewRepresentable {
             }
 
             if scheme == "data" || scheme == "javascript" {
-                decisionHandler(isMainFrame ? .cancel : .allow)
+                decisionHandler(.cancel)
                 return
             }
 
