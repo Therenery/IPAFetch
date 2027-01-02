@@ -1,9 +1,14 @@
+import http from 'node:http';
+import https from 'node:https';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { LookupFunction } from 'node:net';
 import type { ServerConfig } from './config.js';
 import {
   HttpError,
   MemoryCache,
   RateLimiter,
+  type ValidatedProxyAddress,
+  type ValidatedProxyTarget,
   getClientIp,
   hasBinaryMagicBytes,
   isAllowedContentType,
@@ -53,38 +58,129 @@ function sendCachedOrFresh(
   res.end(entry.body);
 }
 
-async function readStreamWithLimit(
-  response: Response,
+export function createPinnedLookup(
+  addresses: ValidatedProxyAddress[]
+): LookupFunction {
+  const safeList = addresses.length > 0 ? addresses : [];
+  return (_hostname, options, callback) => {
+    if (safeList.length === 0) {
+      (callback as (err: Error | null, address: string, family: number) => void)(
+        new Error('No validated addresses available'),
+        '',
+        4
+      );
+      return;
+    }
+    const opts = typeof options === 'object' && options !== null ? options : undefined;
+    if (opts?.all) {
+      (
+        callback as (
+          err: Error | null,
+          addresses: Array<{ address: string; family: number }>
+        ) => void
+      )(null, safeList);
+      return;
+    }
+    const first = safeList[0];
+    (callback as (err: Error | null, address: string, family: number) => void)(
+      null,
+      first.address,
+      first.family
+    );
+  };
+}
+
+export function requestPinnedTarget(
+  target: ValidatedProxyTarget,
+  headers: Record<string, string>,
+  timeoutMs: number
+): Promise<IncomingMessage> {
+  const isHttps = target.url.protocol === 'https:';
+  const transport = isHttps ? https : http;
+  const port = target.url.port
+    ? Number.parseInt(target.url.port, 10)
+    : isHttps
+      ? 443
+      : 80;
+  const sniHostname = target.url.hostname.replace(/^\[|\]$/g, '');
+  const pinnedAddresses: ValidatedProxyAddress[] =
+    target.addresses && target.addresses.length > 0
+      ? target.addresses
+      : [{ address: target.address, family: target.family }];
+
+  return new Promise<IncomingMessage>((resolve, reject) => {
+    const req = transport.request(
+      {
+        protocol: target.url.protocol,
+        hostname: sniHostname,
+        port,
+        path: `${target.url.pathname}${target.url.search}`,
+        method: 'GET',
+        headers: {
+          ...headers,
+          Host: target.url.host,
+        },
+        agent: false,
+        lookup: createPinnedLookup(pinnedAddresses),
+        ...(isHttps ? { servername: sniHostname } : {}),
+        signal: AbortSignal.timeout(timeoutMs),
+      },
+      (response) => resolve(response)
+    );
+
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+async function readIncomingWithLimit(
+  response: IncomingMessage,
   maxBytes: number
 ): Promise<Uint8Array> {
-  if (!response.body) {
-    return new Uint8Array(0);
-  }
-  const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
   let totalBytes = 0;
 
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) {
-        break;
-      }
-      if (!value) {
-        continue;
-      }
-      totalBytes += value.byteLength;
-      if (totalBytes > maxBytes) {
-        await reader.cancel().catch(() => {});
-        throw new HttpError(413, '上游响应体积超过允许上限');
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
+  return new Promise<Uint8Array>((resolve, reject) => {
+    let settled = false;
 
-  return Buffer.concat(chunks, totalBytes);
+    const fail = (err: Error) => {
+      if (settled) return;
+      settled = true;
+      response.destroy();
+      reject(err);
+    };
+
+    response.on('data', (chunk) => {
+      if (settled) return;
+      const buf = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
+      totalBytes += buf.byteLength;
+      if (totalBytes > maxBytes) {
+        fail(new HttpError(413, '上游响应体积超过允许上限'));
+        return;
+      }
+      chunks.push(buf);
+    });
+
+    response.on('end', () => {
+      if (settled) return;
+      settled = true;
+      resolve(Buffer.concat(chunks, totalBytes));
+    });
+
+    response.on('error', (err) => fail(err));
+    response.on('aborted', () => fail(new HttpError(502, '上游响应连接中断')));
+  });
+}
+
+function getSingleHeader(res: IncomingMessage, name: string): string {
+  const val = res.headers[name];
+  if (typeof val === 'string') {
+    return val;
+  }
+  if (Array.isArray(val) && val.length > 0) {
+    return val[0];
+  }
+  return '';
 }
 
 export async function handleProxyRequest(
@@ -106,7 +202,7 @@ export async function handleProxyRequest(
     return;
   }
 
-  const clientIp = getClientIp(req, config.trustProxy);
+  const clientIp = getClientIp(req, config.trustProxy, config.trustedProxies);
   if (!limiter.allow(clientIp)) {
     sendJsonError(res, 429, '请求过于频繁，请稍后再试', originCheck.origin);
     return;
@@ -119,37 +215,40 @@ export async function handleProxyRequest(
   }
 
   try {
-    let currentUrl = await validateProxyTarget(rawTarget.trim());
-    const initialKey = currentUrl.toString();
+    let currentTarget = await validateProxyTarget(rawTarget.trim());
+    const initialKey = currentTarget.url.toString();
     const cached = cache.get(initialKey);
     if (cached) {
       sendCachedOrFresh(res, cached, originCheck.origin, 'HIT');
       return;
     }
 
-    let response: Response | null = null;
-    for (let redirectCount = 0; redirectCount <= MAX_REDIRECTS; redirectCount += 1) {
-      const upstream = await fetch(currentUrl.toString(), {
-        method: 'GET',
-        redirect: 'manual',
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-        headers: {
-          'User-Agent': `IPAFetch-Gateway/${config.version}`,
-          Accept: 'application/json, text/plain, application/vnd.github+json, text/json',
-        },
-      });
+    let response: IncomingMessage | null = null;
+    const requestHeaders: Record<string, string> = {
+      'User-Agent': `IPAFetch-Gateway/${config.version}`,
+      Accept: 'application/json, text/plain, application/vnd.github+json, text/json',
+    };
 
-      if (REDIRECT_STATUSES.has(upstream.status)) {
-        const location = upstream.headers.get('location');
-        await upstream.body?.cancel().catch(() => {});
+    for (let redirectCount = 0; redirectCount <= MAX_REDIRECTS; redirectCount += 1) {
+      const upstream = await requestPinnedTarget(
+        currentTarget,
+        requestHeaders,
+        UPSTREAM_TIMEOUT_MS
+      );
+      const statusCode = upstream.statusCode ?? 0;
+
+      if (REDIRECT_STATUSES.has(statusCode)) {
+        const location = getSingleHeader(upstream, 'location');
+        upstream.resume();
+        upstream.destroy();
         if (!location) {
           throw new HttpError(502, '上游重定向缺少目标地址');
         }
         if (redirectCount >= MAX_REDIRECTS) {
           throw new HttpError(502, '上游重定向次数过多');
         }
-        const resolved = new URL(location, currentUrl).toString();
-        currentUrl = await validateProxyTarget(resolved);
+        const resolved = new URL(location, currentTarget.url).toString();
+        currentTarget = await validateProxyTarget(resolved);
         continue;
       }
 
@@ -161,29 +260,33 @@ export async function handleProxyRequest(
       throw new HttpError(502, '上游请求未能完成');
     }
 
-    if (!response.ok) {
-      await response.body?.cancel().catch(() => {});
-      const status = response.status >= 400 && response.status < 600 ? response.status : 502;
+    const statusCode = response.statusCode ?? 0;
+    if (statusCode < 200 || statusCode >= 300) {
+      response.resume();
+      response.destroy();
+      const status = statusCode >= 400 && statusCode < 600 ? statusCode : 502;
       sendJsonError(res, status, '上游返回异常状态', originCheck.origin);
       return;
     }
 
-    const contentType = response.headers.get('content-type') || '';
+    const contentType = getSingleHeader(response, 'content-type');
     if (!isAllowedContentType(contentType)) {
-      await response.body?.cancel().catch(() => {});
+      response.resume();
+      response.destroy();
       throw new HttpError(415, '上游响应类型不受支持');
     }
 
-    const contentLengthRaw = response.headers.get('content-length');
+    const contentLengthRaw = getSingleHeader(response, 'content-length');
     if (contentLengthRaw) {
       const declaredLength = Number.parseInt(contentLengthRaw, 10);
       if (Number.isFinite(declaredLength) && declaredLength > config.proxyMaxBytes) {
-        await response.body?.cancel().catch(() => {});
+        response.resume();
+        response.destroy();
         throw new HttpError(413, '上游响应体积超过允许上限');
       }
     }
 
-    const body = await readStreamWithLimit(response, config.proxyMaxBytes);
+    const body = await readIncomingWithLimit(response, config.proxyMaxBytes);
     if (hasBinaryMagicBytes(body)) {
       throw new HttpError(415, '检测到二进制文件特征，已拒绝转发');
     }

@@ -21,6 +21,7 @@ ENV HOST=0.0.0.0
 ENV DIST_DIR=/app/dist
 ENV DATA_DIR=/app/data-cache
 
+COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/dist-server ./dist-server
 COPY scripts/sync_indexes.mjs ./scripts/sync_indexes.mjs

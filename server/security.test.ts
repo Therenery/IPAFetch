@@ -1,9 +1,19 @@
 import assert from 'node:assert/strict';
-import type { AddressInfo, Server } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { createServer as createHttpServer, type AddressInfo, type IncomingMessage, type Server } from 'node:http';
+import path from 'node:path';
 import test, { type TestContext } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import type { ServerConfig } from './config.js';
 import { createAppServer } from './index.js';
-import { hasBinaryMagicBytes, isAllowedContentType } from './security.js';
+import { requestPinnedTarget } from './proxy.js';
+import {
+  HttpError,
+  getClientIp,
+  hasBinaryMagicBytes,
+  isAllowedContentType,
+  validateProxyTarget,
+} from './security.js';
 
 const SAMPLE_REPO_URL =
   'https://raw.githubusercontent.com/khcrysalis/Feather/main/app-repo.json';
@@ -39,12 +49,15 @@ async function startTestServer(
 }
 
 test('GET /api/health 返回 200 与 ok 状态', async (t) => {
+  const pkgPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'package.json');
+  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { version: string };
   const { baseUrl } = await startTestServer(t);
   const res = await fetch(`${baseUrl}/api/health`);
   assert.equal(res.status, 200);
-  const body = (await res.json()) as { status: string; gateway: string };
+  const body = (await res.json()) as { status: string; gateway: string; version: string };
   assert.equal(body.status, 'ok');
   assert.equal(body.gateway, 'ipafetch');
+  assert.equal(body.version, pkg.version);
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
 });
 
@@ -224,4 +237,143 @@ test('GitHub 网关透传 ETag、X-RateLimit 并正确响应 If-None-Match 304',
   assert.equal(second.status, 304);
   assert.equal(second.headers.get('x-cache'), 'HIT');
   assert.equal(second.headers.get('etag'), etag);
+});
+
+function makeMockRequest(remoteAddress: string, headers: Record<string, string> = {}): IncomingMessage {
+  return {
+    headers,
+    socket: { remoteAddress },
+  } as unknown as IncomingMessage;
+}
+
+test('伪造 X-Forwarded-For 防护与可信代理链从右向左提取真实客户端 IP', async (t) => {
+  // 1. trustProxy=false 时直接忽略转发头
+  assert.equal(
+    getClientIp(makeMockRequest('203.0.113.10', { 'x-forwarded-for': '8.8.8.8' }), false, ['127.0.0.1', '::1']),
+    '203.0.113.10'
+  );
+  // 2. trustProxy=true 但直连来源不在可信代理列表时同样忽略转发头
+  assert.equal(
+    getClientIp(makeMockRequest('198.51.100.22', { 'x-forwarded-for': '8.8.8.8' }), true, ['127.0.0.1', '::1']),
+    '198.51.100.22'
+  );
+  // 3. 可信代理链下从右向左过滤可信代理，禁止取最左侧伪造 IP
+  assert.equal(
+    getClientIp(
+      makeMockRequest('::ffff:127.0.0.1', { 'x-forwarded-for': '1.1.1.1, 203.0.113.9, 10.0.0.5' }),
+      true,
+      ['127.0.0.1', '::1', '10.0.0.0/8']
+    ),
+    '203.0.113.9'
+  );
+
+  // 4. 默认配置（trustProxy=false）下轮换伪造 XFF 仍会触发 429 限流
+  const { baseUrl: directBase } = await startTestServer(t, { rateLimitMax: 2 });
+  const blockedTarget = `${directBase}/api/proxy?url=${encodeURIComponent('http://127.0.0.1/a.json')}`;
+  const directStatuses: number[] = [];
+  for (let i = 0; i < 3; i += 1) {
+    const res = await fetch(blockedTarget, {
+      headers: { Origin: VALID_ORIGIN, 'X-Forwarded-For': `198.51.100.${i + 1}` },
+    });
+    directStatuses.push(res.status);
+    await res.text();
+  }
+  assert.deepEqual(directStatuses, [403, 403, 429]);
+
+  // 5. 启用可信代理链后，客户端仅伪造最左侧 IP 仍命中同一限流桶
+  const { baseUrl: proxyBase } = await startTestServer(t, {
+    trustProxy: true,
+    trustedProxies: ['127.0.0.1', '::1', '10.0.0.0/8'],
+    rateLimitMax: 2,
+  });
+  const proxyTarget = `${proxyBase}/api/proxy?url=${encodeURIComponent('http://127.0.0.1/a.json')}`;
+  const proxyStatuses: number[] = [];
+  for (let i = 0; i < 3; i += 1) {
+    const res = await fetch(proxyTarget, {
+      headers: {
+        Origin: VALID_ORIGIN,
+        'X-Forwarded-For': `1.1.1.${i + 1}, 203.0.113.77, 10.0.0.2`,
+      },
+    });
+    proxyStatuses.push(res.status);
+    await res.text();
+  }
+  assert.deepEqual(proxyStatuses, [403, 403, 429]);
+});
+
+test('DNS Rebinding 防护拦截二次内网解析并将连接固定到已校验 IP', async (t) => {
+  // 1. 模拟首次返回公网 IP，第二次切换为内网 IP 时被拦截
+  let calls = 0;
+  const flippingLookup = async () => {
+    calls += 1;
+    return calls === 1
+      ? [{ address: '93.184.216.34', family: 4 }]
+      : [{ address: '127.0.0.1', family: 4 }];
+  };
+
+  const first = await validateProxyTarget('https://rebind.example.test/repo.json', flippingLookup);
+  assert.equal(first.address, '93.184.216.34');
+  assert.equal(first.family, 4);
+
+  await assert.rejects(
+    () => validateProxyTarget('https://rebind.example.test/repo.json', flippingLookup),
+    (err: unknown) => err instanceof HttpError && err.status === 403
+  );
+
+  // 2. 校验 requestPinnedTarget 固定连接目标 IP 且保留原始 Host 请求头
+  let receivedHost = '';
+  const mockUpstream = createHttpServer((req, res) => {
+    const rawHost = req.headers.host;
+    receivedHost = Array.isArray(rawHost) ? (rawHost[0] || '') : (rawHost || '');
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+  });
+  await new Promise<void>((resolve, reject) => {
+    mockUpstream.on('error', reject);
+    mockUpstream.listen(0, '127.0.0.1', () => resolve());
+  });
+  t.after(async () => {
+    await new Promise<void>((resolve, reject) => {
+      mockUpstream.close((err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+  });
+
+  const addr = mockUpstream.address() as AddressInfo;
+  const pinnedRes = await requestPinnedTarget(
+    {
+      url: new URL(`http://rebind.example.test:${addr.port}/repo.json`),
+      address: '127.0.0.1',
+      family: 4,
+    },
+    { Accept: 'application/json' },
+    5000
+  );
+  const chunks: Uint8Array[] = [];
+  for await (const chunk of pinnedRes) {
+    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+  }
+  const payload = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { ok: boolean };
+  assert.equal(payload.ok, true);
+  assert.equal(receivedHost, `rebind.example.test:${addr.port}`);
+});
+
+test('并发请求精确触发限流阈值并返回 429', async (t) => {
+  const { baseUrl } = await startTestServer(t, { rateLimitMax: 5, rateLimitWindowMs: 60000 });
+  const target = `${baseUrl}/api/proxy?url=${encodeURIComponent('http://127.0.0.1/a.json')}`;
+
+  const statuses = await Promise.all(
+    Array.from({ length: 12 }, async () => {
+      const res = await fetch(target, { headers: { Origin: VALID_ORIGIN } });
+      await res.text();
+      return res.status;
+    })
+  );
+
+  const allowedCount = statuses.filter((s) => s === 403).length;
+  const rateLimitedCount = statuses.filter((s) => s === 429).length;
+  assert.equal(allowedCount, 5);
+  assert.equal(rateLimitedCount, 7);
 });
