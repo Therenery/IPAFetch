@@ -168,6 +168,10 @@ struct WebViewContainer: UIViewRepresentable {
 
         func dispatchPendingDeepLink(into webView: WKWebView) {
             guard let link = pendingDeepLink else { return }
+            guard let currentURL = webView.url, isSameOriginURL(currentURL) else {
+                NSLog("[IPAFetch] Blocked deep link dispatch on non-same-origin page")
+                return
+            }
             guard
                 let data = try? JSONSerialization.data(withJSONObject: [link]),
                 let arrJson = String(data: data, encoding: .utf8)
@@ -182,9 +186,12 @@ struct WebViewContainer: UIViewRepresentable {
             })();
             """
             DispatchQueue.main.async { [weak self] in
-                self?.pendingDeepLink = nil
+                guard let self, let activeURL = webView.url, self.isSameOriginURL(activeURL) else {
+                    return
+                }
+                self.pendingDeepLink = nil
                 webView.evaluateJavaScript(script, completionHandler: nil)
-                self?.onDeepLinkDispatched?()
+                self.onDeepLinkDispatched?()
             }
         }
 
@@ -398,6 +405,12 @@ struct WebViewContainer: UIViewRepresentable {
 
             if navigationAction.shouldPerformDownload || isPackageFile(url: url) {
                 decisionHandler(.download)
+                return
+            }
+
+            if isMainFrame && !isSameOriginURL(url) && !isGithubStaticPackageURL(url) {
+                openExternalURL(url)
+                decisionHandler(.cancel)
                 return
             }
 
@@ -726,6 +739,14 @@ struct WebViewContainer: UIViewRepresentable {
         }
 
         private func isPackageFile(url: URL) -> Bool {
+            let ext = url.pathExtension.lowercased()
+            return ext == "ipa" || ext == "tipa"
+        }
+
+        private func isGithubStaticPackageURL(_ url: URL) -> Bool {
+            let host = url.host?.lowercased() ?? ""
+            let isGithubHost = host == "github.com" || host.hasSuffix(".github.com") || host.hasSuffix(".githubusercontent.com")
+            guard isGithubHost else { return false }
             let ext = url.pathExtension.lowercased()
             return ext == "ipa" || ext == "tipa"
         }

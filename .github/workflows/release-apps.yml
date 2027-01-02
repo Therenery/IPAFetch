@@ -12,7 +12,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   meta:
@@ -21,15 +21,28 @@ jobs:
       tag: ${{ steps.resolve.outputs.tag }}
       version: ${{ steps.resolve.outputs.version }}
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Resolve release tag and version
         id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          REF_NAME: ${{ github.ref }}
+          REF_TAG: ${{ github.ref_name }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.tag }}" ]; then
-            TAG="${{ github.event.inputs.tag }}"
-          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
-            TAG="${GITHUB_REF_NAME}"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          elif [[ "$REF_NAME" == refs/tags/v* ]]; then
+            TAG="$REF_TAG"
           else
-            TAG="v$(node -p "require('./package.json').version" 2>/dev/null || echo '0.5.0')"
+            PKG_VER="$(node -p "require('./package.json').version")"
+            TAG="v${PKG_VER}"
+          fi
+          if ! [[ "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]]; then
+            echo "ERROR: Invalid release tag format: $TAG" >&2
+            exit 1
           fi
           VERSION="${TAG#v}"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
@@ -56,9 +69,11 @@ jobs:
         run: npm run build
 
       - name: Package web zip
+        env:
+          RELEASE_TAG: ${{ needs.meta.outputs.tag }}
         run: |
           cd dist
-          zip -r "../IPAFetch-web-${{ needs.meta.outputs.tag }}.zip" .
+          zip -r "../IPAFetch-web-${RELEASE_TAG}.zip" .
 
       - name: Upload web artifact
         uses: actions/upload-artifact@v4
@@ -99,6 +114,7 @@ jobs:
       - name: Run Android JVM unit tests and build APK
         working-directory: android
         env:
+          RELEASE_TAG: ${{ needs.meta.outputs.tag }}
           APP_VERSION_NAME: ${{ needs.meta.outputs.version }}
           APP_VERSION_CODE: ${{ github.run_number }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -112,8 +128,8 @@ jobs:
             echo "APK output not found"
             exit 1
           fi
-          cp "$APK_PATH" "../IPAFetch-android-${{ needs.meta.outputs.tag }}.apk"
-          ls -lh "../IPAFetch-android-${{ needs.meta.outputs.tag }}.apk"
+          cp "$APK_PATH" "../IPAFetch-android-${RELEASE_TAG}.apk"
+          ls -lh "../IPAFetch-android-${RELEASE_TAG}.apk"
 
       - name: Cleanup keystore
         if: always()
@@ -141,6 +157,9 @@ jobs:
 
       - name: Build unsigned iOS app
         working-directory: ios
+        env:
+          APP_VERSION_NAME: ${{ needs.meta.outputs.version }}
+          APP_BUILD_NUMBER: ${{ github.run_number }}
         run: |
           xcodebuild \
             -project IPAFetch.xcodeproj \
@@ -148,8 +167,8 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
-            MARKETING_VERSION="${{ needs.meta.outputs.version }}" \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            MARKETING_VERSION="$APP_VERSION_NAME" \
+            CURRENT_PROJECT_VERSION="$APP_BUILD_NUMBER" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -212,6 +231,8 @@ jobs:
 
       - name: Package unsigned IPA
         working-directory: ios
+        env:
+          RELEASE_TAG: ${{ needs.meta.outputs.tag }}
         run: |
           APP_DIR="build/Build/Products/Release-iphoneos/IPAFetch.app"
           if [ ! -d "$APP_DIR" ]; then
@@ -221,8 +242,8 @@ jobs:
           mkdir -p build/ipa/Payload
           cp -R "$APP_DIR" build/ipa/Payload/
           cd build/ipa
-          zip -r "../../../IPAFetch-unsigned-${{ needs.meta.outputs.tag }}.ipa" Payload
-          ls -lh "../../../IPAFetch-unsigned-${{ needs.meta.outputs.tag }}.ipa"
+          zip -r "../../../IPAFetch-unsigned-${RELEASE_TAG}.ipa" Payload
+          ls -lh "../../../IPAFetch-unsigned-${RELEASE_TAG}.ipa"
 
       - name: Upload iOS artifact
         uses: actions/upload-artifact@v4
@@ -233,6 +254,8 @@ jobs:
   publish-release:
     needs: [meta, build-web, build-android, build-ios]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository with full git history
         uses: actions/checkout@v4
@@ -246,9 +269,10 @@ jobs:
           merge-multiple: true
 
       - name: Verify artifacts are non-empty
+        env:
+          TAG: ${{ needs.meta.outputs.tag }}
         run: |
           ls -lh artifacts
-          TAG="${{ needs.meta.outputs.tag }}"
           for f in "IPAFetch-web-${TAG}.zip" "IPAFetch-android-${TAG}.apk" "IPAFetch-unsigned-${TAG}.ipa"; do
             if [ ! -s "artifacts/$f" ]; then
               echo "Missing or empty artifact: $f"
@@ -258,10 +282,10 @@ jobs:
 
       - name: Generate real changelog and publish GitHub Release
         env:
+          TAG: ${{ needs.meta.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          TAG="${{ needs.meta.outputs.tag }}"
           PREV_TAG="$(git tag --sort=-v:refname | grep -v "^${TAG}$" | head -n 1 || true)"
           if [ -n "$PREV_TAG" ]; then
             RANGE="${PREV_TAG}..HEAD"

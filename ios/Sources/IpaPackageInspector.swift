@@ -432,7 +432,9 @@ enum IpaPackageInspector {
             }
             let available = entry.uncompressedSize - skipBytes
             let toRead = Int(min(UInt64(maxBytes), available))
-            return readBytes(from: handle, offset: dataOffset + skipBytes, count: toRead)
+            let (readOffset, overflow4) = dataOffset.addingReportingOverflow(skipBytes)
+            guard !overflow4 else { return nil }
+            return readBytes(from: handle, offset: readOffset, count: toRead)
         }
 
         if entry.compressionMethod == 8 {

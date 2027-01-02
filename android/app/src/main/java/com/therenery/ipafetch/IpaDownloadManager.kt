@@ -74,8 +74,11 @@ class IpaDownloadManager(
                 tempFile = partFile
 
                 emitDownloadEvent("progress", 0, "正在读取本地安装包", sourceUrl, safeName, "handoff", null)
+                ensureSufficientSpace(downloadDir, -1L)
                 val inputStream = context.contentResolver.openInputStream(uri)
                     ?: throw IllegalStateException("无法读取所选本地文件")
+                var copiedBytes = 0L
+                var nextSpaceCheckAt = SPACE_CHECK_INTERVAL_BYTES
                 BufferedInputStream(inputStream, BUFFER_SIZE).use { input ->
                     FileOutputStream(partFile).use { output ->
                         val buffer = ByteArray(BUFFER_SIZE)
@@ -85,6 +88,16 @@ class IpaDownloadManager(
                             }
                             val read = input.read(buffer)
                             if (read == -1) break
+                            copiedBytes += read
+                            if (copiedBytes > MAX_DOWNLOAD_BYTES) {
+                                throw IllegalStateException("安装包体积超过 4GB 上限")
+                            }
+                            if (copiedBytes >= nextSpaceCheckAt) {
+                                if (downloadDir.usableSpace < MIN_FREE_SPACE_BYTES) {
+                                    throw IllegalStateException("设备剩余存储空间不足")
+                                }
+                                nextSpaceCheckAt = copiedBytes + SPACE_CHECK_INTERVAL_BYTES
+                            }
                             output.write(buffer, 0, read)
                         }
                         output.flush()

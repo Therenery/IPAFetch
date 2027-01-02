@@ -7,6 +7,7 @@ import concurrent.futures
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -166,18 +167,20 @@ def resolve_token() -> str:
     env_token = os.environ.get("GITHUB_TOKEN", "").strip()
     if env_token:
         return env_token
-    for gh_bin in ("gh", r"C:\Users\zhang\scoop\shims\gh.exe"):
-        try:
-            out = subprocess.check_output(
-                [gh_bin, "auth", "token"],
-                stderr=subprocess.DEVNULL,
-                text=True,
-                timeout=5,
-            ).strip()
-            if out:
-                return out
-        except Exception:
-            continue
+    gh_bin = os.environ.get("GH_BIN", "").strip() or shutil.which("gh")
+    if not gh_bin:
+        return ""
+    try:
+        out = subprocess.check_output(
+            [gh_bin, "auth", "token"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=5,
+        ).strip()
+        if out:
+            return out
+    except Exception:
+        return ""
     return ""
 
 

@@ -442,6 +442,10 @@ class MainActivity : AppCompatActivity() {
     private fun dispatchPendingDeepLink() {
         val deepLink = pendingDeepLink ?: return
         if (!webPageReady || activityDestroyed.get() || !::webView.isInitialized) return
+        if (!WebOriginGuard.isSameOrigin(currentPageUrl, getServerUrl())) {
+            Log.w(TAG, "Blocked deep link dispatch on non-same-origin page: $currentPageUrl")
+            return
+        }
         val jsonLiteral = JSONObject.quote(deepLink)
         val script = """
             (function(){
@@ -452,6 +456,11 @@ class MainActivity : AppCompatActivity() {
         """.trimIndent()
         runOnUiThread {
             if (!isFinishing && !isDestroyed && ::webView.isInitialized) {
+                val activeUrl = webView.url ?: currentPageUrl
+                if (!WebOriginGuard.isSameOrigin(activeUrl, getServerUrl())) {
+                    Log.w(TAG, "Blocked deep link dispatch on non-same-origin page: $activeUrl")
+                    return@runOnUiThread
+                }
                 pendingDeepLink = null
                 webView.evaluateJavascript(script, null)
             }

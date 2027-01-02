@@ -180,6 +180,19 @@ async function fetchAppleJson(
   return JSON.parse(rawText) as Record<string, unknown>;
 }
 
+const ALLOWED_CACHE_PARAMS = ['country', 'entity', 'genre', 'id', 'limit', 'term'];
+
+export function buildITunesCacheKey(subPath: string, params: URLSearchParams): string {
+  const normalized = new URLSearchParams();
+  for (const key of ALLOWED_CACHE_PARAMS) {
+    const val = params.get(key);
+    if (val !== null && val.trim() !== '') {
+      normalized.set(key, val.trim());
+    }
+  }
+  return `${subPath}:${normalized.toString()}`;
+}
+
 export async function handleITunesRequest(
   req: IncomingMessage,
   res: ServerResponse,
@@ -213,7 +226,7 @@ export async function handleITunesRequest(
     return;
   }
 
-  const cacheKey = `${subPath}:${url.searchParams.toString()}`;
+  const cacheKey = buildITunesCacheKey(subPath, url.searchParams);
   const cached = cache.get(cacheKey);
   if (cached) {
     res.writeHead(cached.status, {

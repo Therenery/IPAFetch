@@ -653,17 +653,36 @@ export class RateLimiter {
 
 interface CacheEntry<T> {
   value: T;
+  bytes: number;
   expiresAt: number;
 }
 
 export class MemoryCache<T> {
   private readonly ttlMs: number;
   private readonly maxEntries: number;
+  private readonly maxTotalBytes: number;
+  private readonly getEntryBytes: (value: T) => number;
   private readonly store = new Map<string, CacheEntry<T>>();
+  private totalBytes = 0;
 
-  constructor(ttlMs: number, maxEntries = 200) {
+  constructor(
+    ttlMs: number,
+    maxEntries = 200,
+    maxTotalBytes = Number.POSITIVE_INFINITY,
+    getEntryBytes: (value: T) => number = () => 0
+  ) {
     this.ttlMs = ttlMs;
     this.maxEntries = maxEntries;
+    this.maxTotalBytes = maxTotalBytes;
+    this.getEntryBytes = getEntryBytes;
+  }
+
+  public get size(): number {
+    return this.store.size;
+  }
+
+  public get byteSize(): number {
+    return this.totalBytes;
   }
 
   public get(key: string): T | undefined {
@@ -672,9 +691,12 @@ export class MemoryCache<T> {
       return undefined;
     }
     if (Date.now() >= entry.expiresAt) {
-      this.store.delete(key);
+      this.deleteEntry(key, entry);
       return undefined;
     }
+    // 刷新 LRU 顺序
+    this.store.delete(key);
+    this.store.set(key, entry);
     return entry.value;
   }
 
@@ -682,28 +704,53 @@ export class MemoryCache<T> {
     if (this.ttlMs <= 0) {
       return;
     }
-    if (this.store.has(key)) {
-      this.store.delete(key);
-    } else if (this.store.size >= this.maxEntries) {
-      this.evictExpiredOrOldest();
+    const rawBytes = this.getEntryBytes(value);
+    const bytes = Number.isFinite(rawBytes) && rawBytes > 0 ? rawBytes : 0;
+    if (bytes > this.maxTotalBytes) {
+      return;
     }
+
+    const existing = this.store.get(key);
+    if (existing) {
+      this.deleteEntry(key, existing);
+    }
+
+    this.evictExpired();
+    while (
+      this.store.size > 0 &&
+      (this.store.size >= this.maxEntries || this.totalBytes + bytes > this.maxTotalBytes)
+    ) {
+      const oldestKey = this.store.keys().next().value;
+      if (oldestKey === undefined) {
+        break;
+      }
+      const oldest = this.store.get(oldestKey);
+      if (oldest) {
+        this.deleteEntry(oldestKey, oldest);
+      } else {
+        this.store.delete(oldestKey);
+      }
+    }
+
     this.store.set(key, {
       value,
+      bytes,
       expiresAt: Date.now() + this.ttlMs,
     });
+    this.totalBytes += bytes;
   }
 
-  private evictExpiredOrOldest(): void {
+  private deleteEntry(key: string, entry: CacheEntry<T>): void {
+    if (this.store.delete(key)) {
+      this.totalBytes = Math.max(0, this.totalBytes - entry.bytes);
+    }
+  }
+
+  private evictExpired(): void {
     const now = Date.now();
     for (const [key, entry] of this.store.entries()) {
       if (now >= entry.expiresAt) {
-        this.store.delete(key);
-      }
-    }
-    if (this.store.size >= this.maxEntries) {
-      const oldestKey = this.store.keys().next().value;
-      if (oldestKey !== undefined) {
-        this.store.delete(oldestKey);
+        this.deleteEntry(key, entry);
       }
     }
   }
