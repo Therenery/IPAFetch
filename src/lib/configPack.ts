@@ -1,5 +1,6 @@
 import type { AltStoreRepoEntry, ExternalAppTemplate, TelegramBotConfig } from '../types/app';
 import { DEFAULT_CORS_PROXIES } from './altstore';
+import { stripShareAttributionFooter } from './appVersion';
 import { validateExternalTemplate } from './externalTemplates';
 import { buildGatewayProxyUrl } from './gateway';
 import { hasNativeFetchBridge, nativeFetchText } from './nativeBridge';
@@ -37,7 +38,7 @@ function isValidHttpUrl(raw: string): boolean {
 }
 
 export function parseConfigPackJson(rawText: string): IPAFetchConfigPack {
-  const trimmed = rawText.trim();
+  const trimmed = stripShareAttributionFooter(rawText);
   if (!trimmed) {
     throw new Error('请填写配置包 JSON 内容或 URL');
   }

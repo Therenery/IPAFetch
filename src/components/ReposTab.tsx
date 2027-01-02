@@ -30,6 +30,7 @@ import type {
 } from '../types/app';
 import { batchImportSources } from '../lib/altstore';
 import type { BatchImportResult } from '../lib/altstore';
+import { appendShareAttributionFooter } from '../lib/appVersion';
 import { buildShareableConfigPack, loadConfigPackFromInput } from '../lib/configPack';
 import type { IPAFetchConfigPack } from '../lib/configPack';
 import { parseClipboardSourceCandidate } from '../lib/deepLink';
@@ -288,7 +289,7 @@ export function ReposTab({
   }, [hasMoreRepoApps, filteredRepoApps.length]);
 
   const handleCopyCompactKey = async () => {
-    const ok = await copyText(shareableCompactKey);
+    const ok = await copyText(appendShareAttributionFooter(shareableCompactKey));
     if (ok) {
       setCopiedCompactKey(true);
       onToast('已复制紧凑分享口令');
@@ -498,7 +499,7 @@ export function ReposTab({
   };
 
   const handleCopyPackJson = async () => {
-    const ok = await copyText(shareablePackJson);
+    const ok = await copyText(appendShareAttributionFooter(shareablePackJson));
     if (ok) {
       setCopiedPackJson(true);
       onToast('已复制配置包 JSON');

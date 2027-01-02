@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { DownloadCloud, Globe, KeyRound, Plus, Trash2, X } from 'lucide-react';
+import { DownloadCloud, ExternalLink, Globe, KeyRound, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import {
+  OFFICIAL_REPO_URL,
+  OFFICIAL_SITE_URL,
+  getCurrentAppVersion,
+} from '../lib/appVersion';
 import type { GitHubMirrorConfig } from '../lib/downloadMirror';
 import { normalizeMirrorPrefix } from '../lib/downloadMirror';
 import { validateExternalTemplate } from '../lib/externalTemplates';
 import type { ExternalJumpTemplate } from '../lib/externalTemplates';
+import { openExternalUrlNative } from '../lib/nativeBridge';
 import { clearGitHubPat, loadGitHubPat, saveGitHubPat } from '../lib/storage';
 import type { GitHubRateLimitInfo } from '../types/app';
 
@@ -19,6 +25,9 @@ interface NetworkSettingsModalProps {
   onAddExternalTemplate?: (tpl: ExternalJumpTemplate) => void;
   onRemoveExternalTemplate?: (id: string) => void;
   requireDisclaimerThen?: (action: () => void) => void;
+  latestRelease?: { version: string; url: string } | null;
+  checkingAppRelease?: boolean;
+  onCheckAppRelease?: () => void;
   onToast: (msg: string) => void;
   rateLimit?: GitHubRateLimitInfo | null;
 }
@@ -34,6 +43,9 @@ export function NetworkSettingsModal({
   onAddExternalTemplate,
   onRemoveExternalTemplate,
   requireDisclaimerThen,
+  latestRelease = null,
+  checkingAppRelease = false,
+  onCheckAppRelease,
   onToast,
   rateLimit = null,
 }: NetworkSettingsModalProps) {
@@ -446,6 +458,83 @@ export function NetworkSettingsModal({
               </button>
             </div>
           )}
+        </section>
+
+        <section
+          data-about-section="true"
+          className="mt-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/40"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-baseline gap-2">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">关于 IPAFetch</h3>
+              <span className="font-mono text-[11px] text-slate-400 dark:text-zinc-500">
+                v{getCurrentAppVersion()}
+              </span>
+            </div>
+            {onCheckAppRelease && (
+              <button
+                type="button"
+                onClick={onCheckAppRelease}
+                disabled={checkingAppRelease}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200/80 transition hover:bg-slate-100 active:scale-95 disabled:opacity-60 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-800"
+              >
+                <RefreshCw
+                  className={`h-3 w-3 ${checkingAppRelease ? 'animate-spin text-blue-500' : ''}`}
+                />
+                <span>{checkingAppRelease ? '检查中' : '检查更新'}</span>
+              </button>
+            )}
+          </div>
+
+          {latestRelease && (
+            <button
+              type="button"
+              onClick={() => openExternalUrlNative(latestRelease.url || OFFICIAL_SITE_URL, preferFirefox)}
+              className="mt-2.5 flex w-full items-center justify-between rounded-xl bg-blue-50 px-3 py-2 text-left text-xs font-medium text-blue-700 ring-1 ring-blue-200/70 transition hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-500/25 dark:hover:bg-blue-500/20"
+            >
+              <span>发现新版本 {latestRelease.version}，前往官网获取</span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+            </button>
+          )}
+
+          <div className="mt-2.5 divide-y divide-slate-200/70 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200/70 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-700/70">
+            <a
+              href={OFFICIAL_SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                e.preventDefault();
+                openExternalUrlNative(OFFICIAL_SITE_URL, preferFirefox);
+              }}
+              className="flex items-center justify-between px-3 py-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:text-zinc-200 dark:hover:bg-zinc-800/70"
+            >
+              <span>官方网站</span>
+              <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 dark:text-zinc-500">
+                ipafetch.zhangxz.cn
+                <ExternalLink className="h-3 w-3" />
+              </span>
+            </a>
+            <a
+              href={OFFICIAL_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                e.preventDefault();
+                openExternalUrlNative(OFFICIAL_REPO_URL, preferFirefox);
+              }}
+              className="flex items-center justify-between px-3 py-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:text-zinc-200 dark:hover:bg-zinc-800/70"
+            >
+              <span>GitHub 开源仓库</span>
+              <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 dark:text-zinc-500">
+                Therenery/IPAFetch
+                <ExternalLink className="h-3 w-3" />
+              </span>
+            </a>
+          </div>
+
+          <p className="mt-2.5 text-[11px] text-slate-400 dark:text-zinc-500">
+            免费开源，最新版请以官网为准，切勿付费购买。
+          </p>
         </section>
       </div>
     </div>
