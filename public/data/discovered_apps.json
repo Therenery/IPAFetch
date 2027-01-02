@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01T05:28:30.511603Z",
-  "totalCount": 398,
+  "generatedAt": "2027-01-02T04:57:01.815446Z",
+  "totalCount": 407,
   "apps": [
     {
       "id": "disc-sjj1024-pakeplus-ios",
@@ -3647,6 +3647,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-enzoreael-freeside",
+      "name": "freeside",
+      "repo": "enzoreael/freeside",
+      "repoUrl": "https://github.com/enzoreael/freeside",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "installer",
+        "ios",
+        "ipa",
+        "lara-f2",
+        "sideload",
+        "signer"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "On-device IPA signer and installer for iPhone, powered by lara-f2 / lara-nonce",
+      "stars": 219,
+      "iconUrl": "https://avatars.githubusercontent.com/u/172072090?v=4",
+      "version": "v1.0.2",
+      "releaseName": "Freeside 1.0.2",
+      "publishedAt": "2027-01-01T18:36:29Z",
+      "releaseUrl": "https://github.com/enzoreael/freeside/releases/tag/v1.0.2",
+      "releaseNotes": "Freeside 1.0.2 is out 🎉\n\n- One Freeside profile signs every app by default, with automatic profile refresh after a new certificate\n- Clear certificate warning if another sideloader uses a different certificate\n- Library icons stay after updates and restarts\n- Clearer profile and certificate error messages\n- Invalid or non-IPA downloads now show a clear file error instead of blaming the certificate",
+      "assets": [
+        {
+          "name": "Freeside.ipa",
+          "downloadUrl": "https://github.com/enzoreael/freeside/releases/download/v1.0.2/Freeside.ipa",
+          "size": 8600553,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-xitrix-rpcs3-ios-releases",
       "name": "RPCS3-iOS-Releases",
       "repo": "XITRIX/RPCS3-iOS-Releases",
@@ -5470,6 +5508,44 @@
           "name": "RLLM.ipa",
           "downloadUrl": "https://github.com/DanielZhangyc/RLLM/releases/download/v0.4.3/RLLM.ipa",
           "size": 2755967,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-81199000-yinduo",
+      "name": "YinDuo",
+      "repo": "81199000/YinDuo",
+      "repoUrl": "https://github.com/81199000/YinDuo",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "catalyst",
+        "ios",
+        "kugou",
+        "macos",
+        "music",
+        "music-player"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "音多：多平台音乐聚合播放器，iPhone 和 Mac 都能用，歌词落进一池会游的鱼（SwiftUI + Metal）",
+      "stars": 99,
+      "iconUrl": "https://avatars.githubusercontent.com/u/9621260?v=4",
+      "version": "v2.5",
+      "releaseName": "音多 2.5",
+      "publishedAt": "2027-01-01T08:20:40Z",
+      "releaseUrl": "https://github.com/81199000/YinDuo/releases/tag/v2.5",
+      "releaseNotes": "## 音多 2.5\n\niPhone / Mac 换新图标（声波鱼）；右下胶囊第三键换成「更多」，气泡贴在按钮正上方带弹出动画；副标题只留音质音效和平台全名\n\n安装包为**未签名 IPA**，需要用自己的证书签名，或用 [一键签](https://oneduo.app) 安装。",
+      "assets": [
+        {
+          "name": "YinDuo-2.5-unsigned.ipa",
+          "downloadUrl": "https://github.com/81199000/YinDuo/releases/download/v2.5/YinDuo-2.5-unsigned.ipa",
+          "size": 69647924,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -8636,6 +8712,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-barismd-solen",
+      "name": "solen",
+      "repo": "barismd/solen",
+      "repoUrl": "https://github.com/barismd/solen",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "blink",
+        "browser",
+        "chrome-extensions",
+        "chromium",
+        "ios",
+        "ipados"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "The real Chromium on iPhone and iPad: Blink and V8, and an interface made for iOS",
+      "stars": 37,
+      "iconUrl": "https://avatars.githubusercontent.com/u/76644603?v=4",
+      "version": "v0.6.1",
+      "releaseName": "Solen 0.6.1",
+      "publishedAt": "2027-01-01T14:20:39Z",
+      "releaseUrl": "https://github.com/barismd/solen/releases/tag/v0.6.1",
+      "releaseNotes": "Fixes the crash at the start of 0.6.\n\n- **Solen opens again on phones in English** and in every other language it has no texts for. 0.6 closed at once on all of them.\n- **Add to Home Screen:** icons made by Solen as an app of its own opened LiveContainer, which said that the app was not found. Remove such an icon (Settings > General > VPN & Device Management) and add it again.\n- **Fast Mode:** Solen as an app of its own asked SideStore and BariStore to send the certificate to LiveContainer inste...",
+      "assets": [
+        {
+          "name": "Solen.ipa",
+          "downloadUrl": "https://github.com/barismd/solen/releases/download/v0.6.1/Solen.ipa",
+          "size": 81692332,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-donato-fiore-trollstoregameseagull",
       "name": "TrollStoreGameSeagull",
       "repo": "donato-fiore/TrollStoreGameSeagull",
@@ -9198,6 +9312,44 @@
           "name": "KryptonPlayer-ios-unsigned.ipa",
           "downloadUrl": "https://github.com/RoxyBasicNeedBot/Krypton-Player/releases/download/v0.16.158/KryptonPlayer-ios-unsigned.ipa",
           "size": 99539407,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-comicsparks-marie",
+      "name": "marie",
+      "repo": "ComicSparks/marie",
+      "repoUrl": "https://github.com/ComicSparks/marie",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "acg",
+        "android",
+        "anime",
+        "comic",
+        "flutter",
+        "ios"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "绅士漫画客户端, 支持Ai上色。走APP协议",
+      "stars": 30,
+      "iconUrl": "https://avatars.githubusercontent.com/u/226234085?v=4",
+      "version": "v1.0.1",
+      "releaseName": "v1.0.1",
+      "publishedAt": "2027-01-01T22:01:57Z",
+      "releaseUrl": "https://github.com/ComicSparks/marie/releases/tag/v1.0.1",
+      "releaseNotes": "心浮气躁不宜起飞: 不会打开软件 / 不知道怎么发电 就仔细看当前页面的中文 / 有疑问先搜issues\n\n若在软件里点了“[网络加速](https://fast.ssnet1.com/register?code=5fbqTYhj)”买了年费加速器, 并且知道怎么加群, 请联系管理员领取赠送的发电\n\n禁止商用大模型参考仓库\nManga Light Colorizer，sharky172/manga-light-colorizer，CC BY-NC-SA 4.0\nNLLB-200 distilled 600M，Xenova/nllb-200-distilled-600M，CC-BY-NC-4.0\n\nThe author will not publish this software’s source code or build artifacts through any channel other than GitHub. This project is provided solely for programming communication and learning purposes....",
+      "assets": [
+        {
+          "name": "marie-v1.0.1-ios-nosign.ipa",
+          "downloadUrl": "https://github.com/ComicSparks/marie/releases/download/v1.0.1/marie-v1.0.1-ios-nosign.ipa",
+          "size": 29640873,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -11978,6 +12130,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-narrrl-proton-stream",
+      "name": "proton-stream",
+      "repo": "narrrl/proton-stream",
+      "repoUrl": "https://github.com/narrrl/proton-stream",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "android",
+        "android-tv",
+        "ios",
+        "linux",
+        "mpv",
+        "proton"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "a client to stream videos (shows, movies) from proton drive",
+      "stars": 11,
+      "iconUrl": "https://avatars.githubusercontent.com/u/52055745?v=4",
+      "version": "v2.16.1",
+      "releaseName": "v2.16.1",
+      "publishedAt": "2027-01-02T03:25:05Z",
+      "releaseUrl": "https://github.com/narrrl/proton-stream/releases/tag/v2.16.1",
+      "releaseNotes": "## What's Changed\n* docs: remove the finished Android plan and unused screenshots, add a security policy by @narrrl in https://github.com/narrrl/proton-stream/pull/141\n* fix(library): show a first season without a season number as Season 1 by @narrrl in https://github.com/narrrl/proton-stream/pull/142\n* fix(library): list extras apart from the seasons, and join a season behind an OVA by @narrrl in https://github.com/narrrl/proton-stream/pull/143\n* chore(release): 2.16.1 by @narrrl in https://git...",
+      "assets": [
+        {
+          "name": "proton-stream-2.16.1-ios.ipa",
+          "downloadUrl": "https://github.com/narrrl/proton-stream/releases/download/v2.16.1/proton-stream-2.16.1-ios.ipa",
+          "size": 29816714,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-project-shinkirou-shinkiemu",
       "name": "ShinkiEMU",
       "repo": "Project-Shinkirou/ShinkiEMU",
@@ -14181,6 +14371,41 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-tenoms-inlay",
+      "name": "Inlay",
+      "repo": "tenoms/Inlay",
+      "repoUrl": "https://github.com/tenoms/Inlay",
+      "category": "模拟器",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "ios",
+        "nfc",
+        "trollstore"
+      ],
+      "platforms": [
+        "TrollStore"
+      ],
+      "description": "TrollStore based NFC tool for iPhone. Read, write and emulate tags, with widgets and the Dynamic Island.",
+      "stars": 6,
+      "iconUrl": "https://avatars.githubusercontent.com/u/42526114?v=4",
+      "version": "v1.2.2",
+      "releaseName": "Inlay 1.2.2",
+      "publishedAt": "2026-12-29T07:01:33Z",
+      "releaseUrl": "https://github.com/tenoms/Inlay/releases/tag/v1.2.2",
+      "releaseNotes": "- **用卡记录**：修复刷完马上锁屏时记录丢失的问题。\n- **只认卡号的门禁**：读完后灵动岛立即收起，记为“读了卡号”。\n- **震动**：手机静音时，刷卡成功也会震动。\n\n---\n\n下载 `Inlay.tipa`，用 TrollStore 安装。要求和步骤见 [README](https://github.com/tenoms/Inlay#安装)。",
+      "assets": [
+        {
+          "name": "Inlay.tipa",
+          "downloadUrl": "https://github.com/tenoms/Inlay/releases/download/v1.2.2/Inlay.tipa",
+          "size": 1059352,
+          "contentType": "application/octet-stream",
+          "format": "tipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-kuchie-app-kuchie",
       "name": "Kuchie",
       "repo": "kuchie-app/Kuchie",
@@ -14364,6 +14589,44 @@
           "name": "Aloha-1.0.144.ipa",
           "downloadUrl": "https://github.com/iSkyJIE/AlohaMusic/releases/download/v1.0.144/Aloha-1.0.144.ipa",
           "size": 16826281,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-goon-123-aninext",
+      "name": "AniNext",
+      "repo": "goon-123/AniNext",
+      "repoUrl": "https://github.com/goon-123/AniNext",
+      "category": "影音阅读",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "anime",
+        "ios",
+        "ios-app",
+        "manga",
+        "manga-reader",
+        "sideload"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Discover, track, watch and read anime, manga and novels on iPhone and iPad",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/48936042?v=4",
+      "version": "v0.62.151",
+      "releaseName": "AniNext 0.62.151 (build 306) — Read the news in the app",
+      "publishedAt": "2027-01-02T00:21:53Z",
+      "releaseUrl": "https://github.com/goon-123/AniNext/releases/tag/v0.62.151",
+      "releaseNotes": "# AniNext 0.62.151: read the news in the app\n\nAniNext is an app for anime, manga and novels on iPhone and iPad, built with AI assistance.\n\n**En español:** las noticias de Crunchyroll y Anime Corner se leen dentro de la app, con tamaño de letra, página sepia u oscura y videos.\n\n## Download and install\n\nDownload **AniNext-0.62.151-build306-unsigned.ipa** from Assets below. It is unsigned: sign and sideload it the way you prefer. It needs iOS or iPadOS 17 or later; the optional Safari extension nee...",
+      "assets": [
+        {
+          "name": "AniNext-0.62.151-build306-unsigned.ipa",
+          "downloadUrl": "https://github.com/goon-123/AniNext/releases/download/v0.62.151/AniNext-0.62.151-build306-unsigned.ipa",
+          "size": 38539881,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
@@ -14966,6 +15229,44 @@
       "fetchStatus": "ok"
     },
     {
+      "id": "disc-dzt4y8b8mm-rgb-heybox-ios",
+      "name": "heybox-ios",
+      "repo": "dzt4y8b8mm-rgb/heybox-ios",
+      "repoUrl": "https://github.com/dzt4y8b8mm-rgb/heybox-ios",
+      "category": "游戏移植",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "activitykit",
+        "appintents",
+        "automation",
+        "bilibili",
+        "checkin",
+        "cloud189"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "盒签 · 十三个平台（小黑盒 / 哔哩哔哩 / 米游社 / 库街区 / 百度贴吧 / 微博 / 杉果 / 什么值得买 / 森空岛 / 网易云音乐 / 天翼云盘 / 夸克网盘 / vivo社区）每日签到的 iOS App（SwiftUI + ActivityKit，未签名 IPA）。移植自 huututu939/heybox-checkin",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/298953453?v=4",
+      "version": "v0.28.3",
+      "releaseName": "盒签 0.28.3",
+      "publishedAt": "2026-12-30T04:01:27Z",
+      "releaseUrl": "https://github.com/dzt4y8b8mm-rgb/heybox-ios/releases/tag/v0.28.3",
+      "releaseNotes": "## 盒签 0.28.3\n\nDeepSeek 代码审查修复批次（PR #2）合并发版：补齐安全、驱动正确性、并发状态与性能工程问题；同时关闭文件共享，不再通过系统「文件」App 暴露 App 容器。\n\n### 安全\n\n- **日志脱敏加固**：`url` 类键整段打码，任意字段里的 URL 查询值也清洗掉；B 站扫码成功响应里的 `SESSDATA` / `bili_jct` / `DedeUserID` 等凭据不再可能写进日志。\n- **日志搬家**：运行日志从 `Documents` 迁到 `Library/Application Support/盒签/logs/app.log`，升级后首次读写会清掉旧 `Documents` 日志。\n- **网络收紧**：移除 `NSAllowsArbitraryLoads`；网页登录只放行 HTTPS 白名单；库街区脚本回调校验主 frame 与来源域。\n- **凭据保护**：钥匙串改 `ThisDeviceOnly`；小黑盒改用独立无 Cookie 会话。\n\n### 文件共享关闭\n\n- `project.yml` 移除 `UIFileShar...",
+      "assets": [
+        {
+          "name": "HeyboxCheckin-0.28.3-unsigned.ipa",
+          "downloadUrl": "https://github.com/dzt4y8b8mm-rgb/heybox-ios/releases/download/v0.28.3/HeyboxCheckin-0.28.3-unsigned.ipa",
+          "size": 2876985,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
       "id": "disc-dudt-hongguofree",
       "name": "HongGuoFree",
       "repo": "dudt/HongGuoFree",
@@ -15222,6 +15523,40 @@
           "name": "polaris-v0.4.3-unsigned.ipa",
           "downloadUrl": "https://github.com/capbeard/polaris/releases/download/ipa-v0.4.3/polaris-v0.4.3-unsigned.ipa",
           "size": 2214660,
+          "contentType": "application/octet-stream",
+          "format": "ipa"
+        }
+      ],
+      "fetchStatus": "ok"
+    },
+    {
+      "id": "disc-milocalise-rust-34",
+      "name": "Rust-34",
+      "repo": "MiloCalise/Rust-34",
+      "repoUrl": "https://github.com/MiloCalise/Rust-34",
+      "category": "实用工具",
+      "compatibility": "untested",
+      "compatNotes": "由 GitHub 自动发现收录，尚未在 iDroid 上完成实测验证。",
+      "tags": [
+        "实用工具",
+        "开源"
+      ],
+      "platforms": [
+        "侧载"
+      ],
+      "description": "Fast, local-first Rule34 client for Windows, macOS, Linux, iOS (IPA) & Android (APK) — built with Rust, Tauri v2 & local WD14 AI auto-tagger",
+      "stars": 5,
+      "iconUrl": "https://avatars.githubusercontent.com/u/212371219?v=4",
+      "version": "v0.2.1",
+      "releaseName": "Rust 34 v0.2.1",
+      "publishedAt": "2026-12-22T01:45:44Z",
+      "releaseUrl": "https://github.com/MiloCalise/Rust-34/releases/tag/v0.2.1",
+      "releaseNotes": "Cross-platform desktop builds for Windows, Linux, and macOS.",
+      "assets": [
+        {
+          "name": "Rust-34_v0.2.1_ios_unsigned.ipa",
+          "downloadUrl": "https://github.com/MiloCalise/Rust-34/releases/download/v0.2.1/Rust-34_v0.2.1_ios_unsigned.ipa",
+          "size": 3885167,
           "contentType": "application/octet-stream",
           "format": "ipa"
         }
