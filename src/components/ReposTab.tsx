@@ -12,6 +12,7 @@ import {
   FolderInput,
   Globe,
   Loader2,
+  MoreHorizontal,
   Package,
   Plus,
   RefreshCw,
@@ -43,6 +44,7 @@ import {
 } from '../lib/sourceKey';
 import { AppIcon } from './AppIcon';
 import { DrmBadge } from './DrmBadge';
+import { HelpTipButton } from './HelpTipButton';
 
 interface ReposTabProps {
   presetRepos: AltStoreRepoEntry[];
@@ -159,6 +161,7 @@ export function ReposTab({
   const [refreshingUrl, setRefreshingUrl] = useState<string | null>(null);
 
   const [packPanel, setPackPanel] = useState<'import' | 'export' | null>(null);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [packInput, setPackInput] = useState('');
   const [importingPack, setImportingPack] = useState(false);
   const [packError, setPackError] = useState<string | null>(null);
@@ -183,12 +186,16 @@ export function ReposTab({
         setPackPanel(null);
         return true;
       }
+      if (moreMenuOpen) {
+        setMoreMenuOpen(false);
+        return true;
+      }
       return false;
     };
     return () => {
       backHandlerRef.current = null;
     };
-  }, [backHandlerRef, selectedRepoId, packPanel]);
+  }, [backHandlerRef, selectedRepoId, packPanel, moreMenuOpen]);
 
   useEffect(() => {
     if (openPackSignal > 0) {
@@ -659,68 +666,89 @@ export function ReposTab({
 
   return (
     <div className="flex flex-col">
-      <header className="px-4 pt-3 pb-2">
-        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900 dark:text-zinc-50">
-          软件源
-        </h1>
-        <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
-          兼容 AltStore、SideStore、TrollApps 与 PlayCover JSON 格式
-        </p>
+      <header className="relative px-4 pt-3 pb-2">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900 dark:text-zinc-50">
+            软件源
+          </h1>
+
+          <div className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setMoreMenuOpen((prev) => !prev)}
+              aria-label="更多操作"
+              aria-expanded={moreMenuOpen}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-50 hover:text-slate-900 active:scale-95 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+
+            {moreMenuOpen && (
+              <>
+                <div
+                  aria-hidden="true"
+                  className="fixed inset-0 z-30"
+                  onClick={() => setMoreMenuOpen(false)}
+                />
+                <div
+                  role="menu"
+                  className="absolute right-0 top-10 z-40 w-44 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 py-1.5 shadow-xl backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/95"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMoreMenuOpen(false);
+                      setPackPanel((prev) => (prev === 'import' ? null : 'import'));
+                      setPackError(null);
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  >
+                    <FolderInput className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-zinc-500" />
+                    <span>导入配置包</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMoreMenuOpen(false);
+                      setPackPanel((prev) => (prev === 'export' ? null : 'export'));
+                      setCopiedPackJson(false);
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  >
+                    <Share2 className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-zinc-500" />
+                    <span>导出分享包</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-import-local-ipa="true"
+                    onClick={() => {
+                      setMoreMenuOpen(false);
+                      if (!triggerPickLocalIpa()) {
+                        onToast(
+                          isAndroidCompanion()
+                            ? '当前伴侣壳暂不支持本地选包'
+                            : '请在安卓伴侣壳内使用本地 IPA 验壳与移交'
+                        );
+                      }
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  >
+                    <FileDown className="h-3.5 w-3.5 shrink-0 text-blue-500 dark:text-blue-400" />
+                    <span>导入本地 IPA</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
       </header>
 
       <div className="space-y-5 px-4 pt-1 pb-6">
+        {packPanel !== null && (
         <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setPackPanel((prev) => (prev === 'import' ? null : 'import'));
-                setPackError(null);
-              }}
-              aria-expanded={packPanel === 'import'}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-sm ring-1 transition active:scale-95 ${
-                packPanel === 'import'
-                  ? 'bg-blue-600 text-white ring-blue-600 dark:bg-blue-500 dark:ring-blue-500'
-                  : 'bg-white text-slate-700 ring-slate-200/80 hover:bg-slate-50 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 dark:hover:bg-zinc-800'
-              }`}
-            >
-              <FolderInput className="h-3.5 w-3.5" />
-              <span>导入配置包</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPackPanel((prev) => (prev === 'export' ? null : 'export'));
-                setCopiedPackJson(false);
-              }}
-              aria-expanded={packPanel === 'export'}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-sm ring-1 transition active:scale-95 ${
-                packPanel === 'export'
-                  ? 'bg-blue-600 text-white ring-blue-600 dark:bg-blue-500 dark:ring-blue-500'
-                  : 'bg-white text-slate-700 ring-slate-200/80 hover:bg-slate-50 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 dark:hover:bg-zinc-800'
-              }`}
-            >
-              <Share2 className="h-3.5 w-3.5" />
-              <span>导出分享包</span>
-            </button>
-            <button
-              type="button"
-              data-import-local-ipa="true"
-              onClick={() => {
-                if (!triggerPickLocalIpa()) {
-                  onToast(
-                    isAndroidCompanion()
-                      ? '当前伴侣壳暂不支持本地选包'
-                      : '请在安卓伴侣壳内使用本地 IPA 验壳与移交'
-                  );
-                }
-              }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-slate-50 active:scale-95 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 dark:hover:bg-zinc-800"
-            >
-              <FileDown className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
-              <span>导入本地 IPA</span>
-            </button>
-          </div>
 
           {packPanel === 'import' && (
             <div className="rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-blue-200/80 dark:bg-zinc-900 dark:ring-blue-500/30">
@@ -861,21 +889,24 @@ export function ReposTab({
             </div>
           )}
         </div>
+        )}
 
         <form
           onSubmit={handleAddSubmit}
           className="rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200/80 dark:bg-zinc-900 dark:ring-zinc-800"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
             <label
               htmlFor="custom-repo-url"
               className="block text-xs font-semibold text-slate-700 dark:text-zinc-200"
             >
               添加或批量导入软件源
             </label>
-            <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-500">
-              AltStore / SideStore / TrollApps / PlayCover
-            </span>
+            <HelpTipButton
+              label="查看软件源导入说明"
+              align="left"
+              content="支持粘贴软件源网址、多行链接、source[...] 口令、IPAFETCH: 分享码、Base64 列表或配置包 JSON，兼容 AltStore、SideStore、TrollApps、Feather 与 PlayCover 格式。"
+            />
           </div>
 
           <textarea
@@ -979,14 +1010,9 @@ export function ReposTab({
 
         <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
           <div className="col-span-full flex items-center justify-between gap-2 px-0.5">
-            <div className="flex items-center gap-2">
-              <h2 className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
-                预置精选源
-              </h2>
-              <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
-                零跨域 · 自动更新
-              </span>
-            </div>
+            <h2 className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
+              预置精选源
+            </h2>
           </div>
 
           {loading ? (
@@ -1082,9 +1108,6 @@ export function ReposTab({
               <h3 className="mt-2.5 text-sm font-semibold text-slate-900 dark:text-zinc-100">
                 尚未添加自定义软件源
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
-                在上方粘贴公开的 AltStore、SideStore、TrollApps 或 PlayCover JSON 源链接，即可即时解析并聚合应用列表。
-              </p>
             </div>
           ) : (
             customRepos.map((repo) => {

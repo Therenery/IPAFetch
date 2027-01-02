@@ -38,6 +38,7 @@ import type { AppStoreGenre } from '../lib/itunes';
 import { AppIcon } from './AppIcon';
 import { CompatBadge } from './CompatBadge';
 import { DrmBadge } from './DrmBadge';
+import { HelpTipButton } from './HelpTipButton';
 
 type SearchMode = 'local' | 'appStore';
 
@@ -300,11 +301,6 @@ export function SearchTab({
     }
     void executeStoreSearch(trimmedStoreQuery, storeCountry);
   };
-
-  const totalRepoAppsCount = useMemo(
-    () => allRepos.reduce((sum, repo) => sum + repo.apps.length, 0),
-    [allRepos]
-  );
 
   const { catalogMatches, discoveredMatches, repoMatches, trackedMatches } = useMemo(() => {
     if (!trimmedQuery) {
@@ -655,14 +651,16 @@ export function SearchTab({
   return (
     <div className="flex flex-col">
       <header className="px-4 pt-3 pb-2">
-        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900 dark:text-zinc-50">
-          搜索
-        </h1>
-        <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
-          {searchMode === 'local'
-            ? '同时检索精选索引、软件源聚合与我的追踪，亦可直连 GitHub'
-            : '直连苹果官方公开接口检索全球应用元数据'}
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900 dark:text-zinc-50">
+            搜索
+          </h1>
+          <HelpTipButton
+            label="查看搜索说明"
+            align="right"
+            content="「本地与开源源」查已收录目录、已订阅软件源与追踪列表，查不到可直接搜 GitHub；「商业目录」查 App Store 公开信息，方便追踪官方版本。"
+          />
+        </div>
 
         <div className="mt-3 grid grid-cols-2 gap-1 rounded-2xl bg-slate-200/70 p-1 dark:bg-zinc-900 dark:ring-1 dark:ring-zinc-800">
           <button
@@ -996,11 +994,6 @@ export function SearchTab({
                 </button>
               ))}
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-slate-400 dark:text-zinc-500">
-              当前覆盖 {apps.length} 款 GitHub 精选
-              {discoveredApps.length > 0 ? `、${discoveredApps.length} 款自动收录` : ''}
-              、{totalRepoAppsCount} 款软件源应用与 {tracked.length} 个追踪仓库，输入关键词即时筛选。
-            </p>
           </div>
         ) : (
           <>
@@ -1411,13 +1404,15 @@ export function SearchTab({
 
         <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
           <div className="flex items-center justify-between gap-2">
-            <div>
+            <div className="flex items-center gap-1.5">
               <h2 className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
                 外部扩展搜索模板
               </h2>
-              <p className="mt-0.5 text-[11px] text-slate-400 dark:text-zinc-500">
-                仅做纯前端跳转，不托管任何外部内容
-              </p>
+              <HelpTipButton
+                label="查看外部搜索模板说明"
+                align="left"
+                content="用 {query} 代替搜索词，点击后直接跳到对应网站搜索，模板只存在本机。"
+              />
             </div>
             <button
               type="button"
