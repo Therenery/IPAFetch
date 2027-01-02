@@ -30,9 +30,24 @@ export function createAppServer(overrides?: Partial<ServerConfig>): Server {
   const proxyLimiter = new RateLimiter(config.rateLimitMax, config.rateLimitWindowMs);
   const githubLimiter = new RateLimiter(config.rateLimitMax, config.rateLimitWindowMs);
   const itunesLimiter = new RateLimiter(config.rateLimitMax, config.rateLimitWindowMs);
-  const proxyCache = new MemoryCache<ProxyCacheEntry>(config.proxyCacheTtlMs, 200);
-  const githubCache = new MemoryCache<GitHubCacheEntry>(config.githubCacheTtlMs, 200);
-  const itunesCache = new MemoryCache<ITunesCacheEntry>(config.githubCacheTtlMs, 200);
+  const proxyCache = new MemoryCache<ProxyCacheEntry>(
+    config.proxyCacheTtlMs,
+    200,
+    64 * 1024 * 1024,
+    (entry) => entry.body.byteLength
+  );
+  const githubCache = new MemoryCache<GitHubCacheEntry>(
+    config.githubCacheTtlMs,
+    200,
+    32 * 1024 * 1024,
+    (entry) => entry.body.byteLength
+  );
+  const itunesCache = new MemoryCache<ITunesCacheEntry>(
+    config.githubCacheTtlMs,
+    200,
+    32 * 1024 * 1024,
+    (entry) => entry.body.byteLength
+  );
 
   const server = createServer(async (req, res) => {
     applySecurityHeaders(res);

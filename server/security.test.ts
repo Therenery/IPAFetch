@@ -4,11 +4,13 @@ import { createServer as createHttpServer, type AddressInfo, type IncomingMessag
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { ServerConfig } from './config.js';
+import { parseBoolean, type ServerConfig } from './config.js';
 import { createAppServer } from './index.js';
+import { buildITunesCacheKey } from './itunes.js';
 import { requestPinnedTarget } from './proxy.js';
 import {
   HttpError,
+  MemoryCache,
   getClientIp,
   hasBinaryMagicBytes,
   isAllowedContentType,
@@ -68,6 +70,8 @@ test('合法 Origin 代理拉取 JSON 并命中二次缓存', async (t) => {
   const first = await fetch(endpoint, { headers: { Origin: VALID_ORIGIN } });
   assert.equal(first.status, 200);
   assert.equal(first.headers.get('x-cache'), 'MISS');
+  assert.equal(first.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(first.headers.get('content-security-policy'), 'sandbox');
   assert.equal(first.headers.get('access-control-allow-origin'), VALID_ORIGIN);
   const firstText = await first.text();
   const parsed = JSON.parse(firstText) as Record<string, unknown>;
@@ -376,4 +380,49 @@ test('并发请求精确触发限流阈值并返回 429', async (t) => {
   const rateLimitedCount = statuses.filter((s) => s === 429).length;
   assert.equal(allowedCount, 5);
   assert.equal(rateLimitedCount, 7);
+});
+
+test('parseBoolean 仅识别明确布尔值并对其余输入回退默认', () => {
+  assert.equal(parseBoolean('true', false), true);
+  assert.equal(parseBoolean('1', false), true);
+  assert.equal(parseBoolean('YES', false), true);
+  assert.equal(parseBoolean(' on ', false), true);
+
+  assert.equal(parseBoolean('false', true), false);
+  assert.equal(parseBoolean('0', true), false);
+  assert.equal(parseBoolean('No', true), false);
+  assert.equal(parseBoolean(' OFF ', true), false);
+
+  assert.equal(parseBoolean('maybe', false), false);
+  assert.equal(parseBoolean('maybe', true), true);
+  assert.equal(parseBoolean('', true), true);
+  assert.equal(parseBoolean(undefined, false), false);
+});
+
+test('MemoryCache 严格遵守 maxTotalBytes 总字节上限并按 LRU 淘汰', () => {
+  const cache = new MemoryCache<{ body: Uint8Array }>(60_000, 10, 10, (v) => v.body.byteLength);
+  cache.set('a', { body: new Uint8Array(4) });
+  cache.set('b', { body: new Uint8Array(4) });
+  assert.equal(cache.size, 2);
+  assert.equal(cache.byteSize, 8);
+
+  // 访问 a 刷新 LRU，随后写入 c 应淘汰 b
+  assert.ok(cache.get('a'));
+  cache.set('c', { body: new Uint8Array(4) });
+  assert.equal(cache.get('b'), undefined);
+  assert.ok(cache.get('a'));
+  assert.ok(cache.get('c'));
+  assert.equal(cache.byteSize, 8);
+
+  // 单条超过总上限时不写入缓存
+  cache.set('huge', { body: new Uint8Array(12) });
+  assert.equal(cache.get('huge'), undefined);
+  assert.equal(cache.byteSize, 8);
+});
+
+test('buildITunesCacheKey 仅保留白名单参数并忽略多余查询参数', () => {
+  const paramsA = new URLSearchParams('term=Shadow&country=us&limit=10&rand=123&foo=bar');
+  const paramsB = new URLSearchParams('limit=10&country=us&term=Shadow&utm=evil');
+  assert.equal(buildITunesCacheKey('/search', paramsA), buildITunesCacheKey('/search', paramsB));
+  assert.equal(buildITunesCacheKey('/search', paramsA), '/search:country=us&limit=10&term=Shadow');
 });

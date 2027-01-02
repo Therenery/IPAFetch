@@ -48,11 +48,18 @@ function parseNumber(raw: string | undefined, fallback: number, min: number): nu
   return parsed;
 }
 
-function parseBoolean(raw: string | undefined, defaultValue: boolean): boolean {
+export function parseBoolean(raw: string | undefined, defaultValue: boolean): boolean {
   if (raw === undefined || raw.trim() === '') {
     return defaultValue;
   }
-  return raw.trim().toLowerCase() !== 'false';
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === '1' || normalized === 'true' || normalized === 'yes' || normalized === 'on') {
+    return true;
+  }
+  if (normalized === '0' || normalized === 'false' || normalized === 'no' || normalized === 'off') {
+    return false;
+  }
+  return defaultValue;
 }
 
 function parseOrigins(raw: string | undefined): string[] {

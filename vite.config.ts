@@ -1,11 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import pkg from './package.json';
+
+const APP_VERSION = String(pkg.version || '0.0.0').trim();
 
 export default defineConfig({
   base: './',
   define: {
-    __APP_VERSION__: JSON.stringify('0.6.2'),
+    __APP_VERSION__: JSON.stringify(APP_VERSION),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     __REPO_URL__: JSON.stringify('https://github.com/Therenery/IPAFetch'),
   },

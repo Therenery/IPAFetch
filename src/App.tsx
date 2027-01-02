@@ -3,6 +3,11 @@ import { ClipboardPaste, RefreshCw, X } from 'lucide-react';
 import type { AltStoreApp, AppStoreApp } from './types/app';
 import { getSheetBlockKey } from './lib/feed';
 import {
+  OFFICIAL_REPO_URL,
+  OFFICIAL_SITE_URL,
+  checkLatestAppRelease,
+} from './lib/appVersion';
+import {
   hasNativeSettingsBridge,
   openExternalUrlNative,
   openNativeSettings,
@@ -47,6 +52,9 @@ export function App() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updateDismissed, setUpdateDismissed] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [latestRelease, setLatestRelease] = useState<{ version: string; url: string } | null>(null);
+  const [releaseDismissed, setReleaseDismissed] = useState(false);
+  const [checkingAppRelease, setCheckingAppRelease] = useState(false);
 
   const [toastState, setToastState] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -90,6 +98,18 @@ export function App() {
       setUpdateAvailable(true);
       setUpdateDismissed(false);
     });
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void checkLatestAppRelease({ force: false }).then((result) => {
+      if (cancelled || !result?.hasUpdate) return;
+      setLatestRelease({ version: result.latestVersion, url: result.releaseUrl || OFFICIAL_SITE_URL });
+      setReleaseDismissed(false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const settings = useAppSettings({ showToast, dismissToast, closeSheet });
@@ -182,6 +202,30 @@ export function App() {
       setCheckingUpdate(false);
     }
   }, [checkingUpdate, showToast]);
+
+  const handleCheckAppRelease = useCallback(async () => {
+    if (checkingAppRelease) return;
+    setCheckingAppRelease(true);
+    try {
+      const result = await checkLatestAppRelease({ force: true });
+      if (!result) {
+        showToast('暂未获取到版本信息，请稍后再试');
+        return;
+      }
+      if (result.hasUpdate) {
+        setLatestRelease({ version: result.latestVersion, url: result.releaseUrl || OFFICIAL_SITE_URL });
+        setReleaseDismissed(false);
+        showToast(`发现新版本 ${result.latestVersion}，可前往官网更新`);
+      } else {
+        setLatestRelease(null);
+        showToast('当前已是最新版本');
+      }
+    } catch {
+      showToast('检查更新失败，请稍后重试');
+    } finally {
+      setCheckingAppRelease(false);
+    }
+  }, [checkingAppRelease, showToast]);
 
   const handleSelectRepoApp = useCallback((app: AltStoreApp, repoName: string) => {
     setSheetItem({ kind: 'repoApp', app, repoName });
@@ -424,8 +468,70 @@ export function App() {
               backHandlerRef={modals.trackerBackHandlerRef}
             />
           )}
+
+          <footer className="px-4 pt-2 pb-6 text-center text-[11px] text-slate-400/80 dark:text-zinc-500/80">
+            <span>IPAFetch</span>
+            <span className="mx-1.5">·</span>
+            <a
+              href={OFFICIAL_SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                e.preventDefault();
+                openExternalUrlNative(OFFICIAL_SITE_URL, settings.preferFirefox);
+              }}
+              className="transition hover:text-slate-600 dark:hover:text-zinc-300"
+            >
+              官网
+            </a>
+            <span className="mx-1.5">·</span>
+            <a
+              href={OFFICIAL_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                e.preventDefault();
+                openExternalUrlNative(OFFICIAL_REPO_URL, settings.preferFirefox);
+              }}
+              className="transition hover:text-slate-600 dark:hover:text-zinc-300"
+            >
+              GitHub
+            </a>
+          </footer>
         </div>
       </main>
+
+      {!(updateAvailable && !updateDismissed) && latestRelease && !releaseDismissed && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{ bottom: 'calc(4.5rem + var(--safe-bottom))' }}
+          className="fixed inset-x-0 z-40 px-3 md:inset-x-auto md:right-5 md:bottom-5 md:max-w-sm md:px-0"
+        >
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-2.5 rounded-2xl bg-slate-900/95 px-3.5 py-2.5 text-white shadow-lg ring-1 ring-white/10 backdrop-blur-md dark:bg-zinc-100/95 dark:text-zinc-900 dark:ring-zinc-900/10">
+            <span className="truncate text-xs font-medium">
+              发现新版本 {latestRelease.version}
+            </span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => openExternalUrlNative(latestRelease.url || OFFICIAL_SITE_URL, settings.preferFirefox)}
+                className="rounded-full bg-blue-500 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-blue-400 active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-500"
+              >
+                前往官网
+              </button>
+              <button
+                type="button"
+                onClick={() => setReleaseDismissed(true)}
+                aria-label="关闭版本提示"
+                className="flex h-6 w-6 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-95 dark:text-zinc-500 dark:hover:bg-zinc-900/10 dark:hover:text-zinc-900"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {updateAvailable && !updateDismissed && (
         <div
@@ -544,6 +650,9 @@ export function App() {
         onAddExternalTemplate={settings.handleAddExternalTemplate}
         onRemoveExternalTemplate={settings.handleRemoveExternalTemplate}
         requireDisclaimerThen={modals.requireDisclaimerThen}
+        latestRelease={latestRelease}
+        checkingAppRelease={checkingAppRelease}
+        onCheckAppRelease={() => void handleCheckAppRelease()}
         onToast={showToast}
       />
 

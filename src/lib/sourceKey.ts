@@ -1,4 +1,5 @@
 import type { TelegramBotConfig } from '../types/app';
+import { stripShareAttributionFooter } from './appVersion';
 import type { ConfigPackTemplateItem } from './configPack';
 import { validateTemplateInput } from './templates';
 
@@ -202,7 +203,7 @@ export function encodeIPAFetchKey(pack: {
 }
 
 export function decodeIPAFetchKey(raw: string): DecodedSourceKey {
-  const trimmed = raw.trim();
+  const trimmed = stripShareAttributionFooter(raw);
   if (!trimmed.toUpperCase().startsWith(IPAFETCH_PREFIX)) {
     throw new Error('口令缺少 IPAFETCH: 前缀');
   }
@@ -356,7 +357,8 @@ export interface ExtractedSourceEntities {
   matchedLabels: string[];
 }
 
-export function extractSourceEntitiesFromText(raw: string): ExtractedSourceEntities {
+export function extractSourceEntitiesFromText(inputRaw: string): ExtractedSourceEntities {
+  const raw = stripShareAttributionFooter(inputRaw);
   const repos: string[] = [];
   const seenRepos = new Set<string>();
   const templates: ConfigPackTemplateItem[] = [];
@@ -487,7 +489,7 @@ export function extractSourceEntitiesFromText(raw: string): ExtractedSourceEntit
 }
 
 export function decodeSourceInput(raw: string): DecodedSourceKey {
-  const trimmed = raw.trim();
+  const trimmed = stripShareAttributionFooter(raw);
   if (!trimmed) {
     throw new Error('请输入软件源链接、源口令或配置包 JSON');
   }

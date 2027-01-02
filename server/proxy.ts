@@ -1,6 +1,6 @@
 import http from 'node:http';
 import https from 'node:https';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { ClientRequest, IncomingMessage, ServerResponse } from 'node:http';
 import type { LookupFunction } from 'node:net';
 import type { ServerConfig } from './config.js';
 import {
@@ -24,6 +24,16 @@ export interface ProxyCacheEntry {
 const MAX_REDIRECTS = 3;
 const UPSTREAM_TIMEOUT_MS = 15000;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const upstreamRequests = new WeakMap<IncomingMessage, ClientRequest>();
+
+function abortUpstream(response: IncomingMessage): void {
+  const req = upstreamRequests.get(response);
+  if (req) {
+    upstreamRequests.delete(response);
+    req.destroy();
+  }
+  response.destroy();
+}
 
 function sendJsonError(
   res: ServerResponse,
@@ -34,6 +44,7 @@ function sendJsonError(
   const headers: Record<string, string> = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    'Content-Security-Policy': 'sandbox',
   };
   if (origin) {
     headers['Access-Control-Allow-Origin'] = origin;
@@ -51,6 +62,7 @@ function sendCachedOrFresh(
 ): void {
   res.writeHead(200, {
     'Content-Type': entry.contentType,
+    'Content-Security-Policy': 'sandbox',
     'X-Cache': cacheStatus,
     'Access-Control-Allow-Origin': origin,
     Vary: 'Origin',
@@ -125,7 +137,10 @@ export function requestPinnedTarget(
         ...(isHttps ? { servername: sniHostname } : {}),
         signal: AbortSignal.timeout(timeoutMs),
       },
-      (response) => resolve(response)
+      (response) => {
+        upstreamRequests.set(response, req);
+        resolve(response);
+      }
     );
 
     req.on('error', reject);
@@ -146,7 +161,7 @@ async function readIncomingWithLimit(
     const fail = (err: Error) => {
       if (settled) return;
       settled = true;
-      response.destroy();
+      abortUpstream(response);
       reject(err);
     };
 
@@ -239,8 +254,7 @@ export async function handleProxyRequest(
 
       if (REDIRECT_STATUSES.has(statusCode)) {
         const location = getSingleHeader(upstream, 'location');
-        upstream.resume();
-        upstream.destroy();
+        abortUpstream(upstream);
         if (!location) {
           throw new HttpError(502, '上游重定向缺少目标地址');
         }
@@ -262,8 +276,7 @@ export async function handleProxyRequest(
 
     const statusCode = response.statusCode ?? 0;
     if (statusCode < 200 || statusCode >= 300) {
-      response.resume();
-      response.destroy();
+      abortUpstream(response);
       const status = statusCode >= 400 && statusCode < 600 ? statusCode : 502;
       sendJsonError(res, status, '上游返回异常状态', originCheck.origin);
       return;
@@ -271,8 +284,7 @@ export async function handleProxyRequest(
 
     const contentType = getSingleHeader(response, 'content-type');
     if (!isAllowedContentType(contentType)) {
-      response.resume();
-      response.destroy();
+      abortUpstream(response);
       throw new HttpError(415, '上游响应类型不受支持');
     }
 
@@ -280,8 +292,7 @@ export async function handleProxyRequest(
     if (contentLengthRaw) {
       const declaredLength = Number.parseInt(contentLengthRaw, 10);
       if (Number.isFinite(declaredLength) && declaredLength > config.proxyMaxBytes) {
-        response.resume();
-        response.destroy();
+        abortUpstream(response);
         throw new HttpError(413, '上游响应体积超过允许上限');
       }
     }
