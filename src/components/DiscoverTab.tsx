@@ -12,7 +12,6 @@ import {
   MoreHorizontal,
   RefreshCw,
   RotateCcw,
-  ShieldCheck,
   Shuffle,
   Star,
   Tag,
@@ -1106,15 +1105,6 @@ export function DiscoverTab({
           )}
         </section>
       )}
-
-      <footer className="px-4 pt-2 pb-6">
-        <div className="flex items-start gap-2 rounded-2xl bg-slate-100/80 px-3.5 py-3 text-[11px] leading-relaxed text-slate-500 dark:bg-zinc-900/70 dark:text-zinc-400">
-          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-zinc-500" />
-          <p>
-            仅索引开源项目元数据、公开 AltStore 源与 GitHub Releases 直链，不托管任何商业砸壳 IPA。
-          </p>
-        </div>
-      </footer>
 
       {/* 已屏蔽项目管理弹窗 */}
       {blockedModalOpen && (

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +16,7 @@ export interface ServerConfig {
   rateLimitMax: number;
   rateLimitWindowMs: number;
   trustProxy: boolean;
+  trustedProxies: string[];
   syncIntervalHours: number;
   indexSourceBase: string;
   version: string;
@@ -22,6 +24,7 @@ export interface ServerConfig {
 
 const DEFAULT_INDEX_SOURCE_BASE =
   'https://raw.githubusercontent.com/Therenery/IPAFetch/main/public/data';
+const DEFAULT_TRUSTED_PROXIES = ['127.0.0.1', '::1'];
 
 function parseInteger(raw: string | undefined, fallback: number, min: number): number {
   if (raw === undefined || raw.trim() === '') {
@@ -62,6 +65,32 @@ function parseOrigins(raw: string | undefined): string[] {
     .filter((item) => item.length > 0);
 }
 
+function parseTrustedProxies(raw: string | undefined): string[] {
+  if (raw === undefined || raw.trim() === '') {
+    return [...DEFAULT_TRUSTED_PROXIES];
+  }
+  const parsed = raw
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter((item) => item.length > 0);
+  return parsed.length > 0 ? parsed : [...DEFAULT_TRUSTED_PROXIES];
+}
+
+function readPackageVersion(): string {
+  const currentDir = path.dirname(fileURLToPath(import.meta.url));
+  const pkgPath = path.resolve(currentDir, '..', 'package.json');
+  try {
+    const raw = readFileSync(pkgPath, 'utf8');
+    const pkg = JSON.parse(raw) as { version?: unknown };
+    if (typeof pkg.version === 'string' && pkg.version.trim().length > 0) {
+      return pkg.version.trim();
+    }
+  } catch {
+    // 忽略读取异常并回退占位版本
+  }
+  return '0.0.0';
+}
+
 function resolveDefaultDistDir(): string {
   const currentDir = path.dirname(fileURLToPath(import.meta.url));
   return path.resolve(currentDir, '..', 'dist');
@@ -85,12 +114,13 @@ export function loadConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
     githubCacheTtlMs: parseInteger(process.env.GITHUB_CACHE_TTL_MS, 600000, 0),
     rateLimitMax: parseInteger(process.env.RATE_LIMIT_MAX, 60, 1),
     rateLimitWindowMs: parseInteger(process.env.RATE_LIMIT_WINDOW_MS, 60000, 1000),
-    trustProxy: parseBoolean(process.env.TRUST_PROXY, true),
+    trustProxy: parseBoolean(process.env.TRUST_PROXY, false),
+    trustedProxies: parseTrustedProxies(process.env.TRUSTED_PROXIES),
     syncIntervalHours: parseNumber(process.env.SYNC_INTERVAL_HOURS, 6, 0),
     indexSourceBase: (process.env.INDEX_SOURCE_BASE || DEFAULT_INDEX_SOURCE_BASE)
       .trim()
       .replace(/\/+$/, ''),
-    version: '0.6.3',
+    version: readPackageVersion(),
   };
 
   return {
@@ -99,6 +129,9 @@ export function loadConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
     allowedOrigins: (overrides.allowedOrigins ?? base.allowedOrigins).map((item) =>
       item.trim().replace(/\/+$/, '').toLowerCase()
     ),
+    trustedProxies: (overrides.trustedProxies ?? base.trustedProxies)
+      .map((item) => item.trim().toLowerCase())
+      .filter((item) => item.length > 0),
     indexSourceBase: (overrides.indexSourceBase ?? base.indexSourceBase)
       .trim()
       .replace(/\/+$/, ''),

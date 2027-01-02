@@ -35,11 +35,42 @@ declare module 'node:http' {
   export interface IncomingMessage {
     method?: string;
     url?: string;
+    statusCode?: number;
     headers: IncomingHttpHeaders;
     socket: {
       remoteAddress?: string;
     };
+    on(event: 'data', listener: (chunk: NodeBuffer | string) => void): this;
+    on(event: 'end' | 'aborted', listener: () => void): this;
+    on(event: 'error', listener: (err: Error) => void): this;
+    resume(): this;
+    destroy(err?: Error): this;
+    [Symbol.asyncIterator](): AsyncIterableIterator<NodeBuffer | string>;
   }
+
+  export interface ClientRequest {
+    on(event: 'error', listener: (err: Error) => void): this;
+    end(): this;
+    destroy(err?: Error): this;
+  }
+
+  export interface RequestOptions {
+    protocol?: string;
+    hostname?: string;
+    port?: number | string;
+    path?: string;
+    method?: string;
+    headers?: OutgoingHttpHeaders;
+    agent?: boolean | unknown;
+    lookup?: import('node:net').LookupFunction;
+    servername?: string;
+    signal?: AbortSignal;
+  }
+
+  export function request(
+    options: RequestOptions,
+    callback?: (res: IncomingMessage) => void
+  ): ClientRequest;
 
   export interface ServerResponse {
     statusCode: number;
@@ -67,6 +98,26 @@ declare module 'node:http' {
   ) => void | Promise<void>;
 
   export function createServer(listener: RequestListener): Server;
+
+  const httpDefault: {
+    createServer: typeof createServer;
+    request: typeof request;
+  };
+  export default httpDefault;
+}
+
+declare module 'node:https' {
+  import type { ClientRequest, IncomingMessage, RequestOptions } from 'node:http';
+
+  export function request(
+    options: RequestOptions,
+    callback?: (res: IncomingMessage) => void
+  ): ClientRequest;
+
+  const httpsDefault: {
+    request: typeof request;
+  };
+  export default httpsDefault;
 }
 
 declare module 'node:dns/promises' {
@@ -83,6 +134,26 @@ declare module 'node:dns/promises' {
 }
 
 declare module 'node:net' {
+  export interface LookupOptions {
+    family?: number;
+    hints?: number;
+    all?: boolean;
+    verbatim?: boolean;
+  }
+
+  export interface LookupOneOptions {
+    address: string;
+    family: number;
+  }
+
+  export type LookupFunction = (
+    hostname: string,
+    options: LookupOptions,
+    callback:
+      | ((err: Error | null, address: string, family: number) => void)
+      | ((err: Error | null, addresses: LookupOneOptions[]) => void)
+  ) => void;
+
   export function isIP(input: string): 0 | 4 | 6;
   export function isIPv4(input: string): boolean;
   export function isIPv6(input: string): boolean;

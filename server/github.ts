@@ -230,7 +230,7 @@ export async function handleGitHubRequest(
     return;
   }
 
-  const clientIp = getClientIp(req, config.trustProxy);
+  const clientIp = getClientIp(req, config.trustProxy, config.trustedProxies);
   if (!limiter.allow(clientIp)) {
     sendJsonError(res, 429, '请求过于频繁，请稍后再试', originCheck.origin);
     return;

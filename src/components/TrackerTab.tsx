@@ -46,6 +46,7 @@ import {
 import type { AltStoreGistSyncState } from '../lib/storage';
 import { usePullToRefresh } from '../lib/usePullToRefresh';
 import { AppIcon } from './AppIcon';
+import { HelpTipButton } from './HelpTipButton';
 
 interface TrackerTabProps {
   tracked: TrackedRepo[];
@@ -746,12 +747,16 @@ export function TrackerTab({
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
               <Package className="h-6 w-6" />
             </div>
-            <h2 className="mt-3 text-base font-semibold text-slate-900 dark:text-zinc-100">
-              开始追踪开源 IPA 仓库
-            </h2>
-            <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
-              直连 GitHub Releases 检查更新，支持 ETag 304 零配额缓存与下载直链嗅探。
-            </p>
+            <div className="mt-3 flex items-center justify-center gap-1.5">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+                开始追踪开源 IPA 仓库
+              </h2>
+              <HelpTipButton
+                label="查看追踪说明"
+                align="right"
+                content="添加 GitHub 仓库后，下拉或点「检查更新」就能查最新 IPA 链接；右上角菜单可导入本地 IPA 或导出为 AltStore 源。"
+              />
+            </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
               <button

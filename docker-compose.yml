@@ -11,12 +11,15 @@ services:
       - DIST_DIR=/app/dist
       - DATA_DIR=/app/data-cache
       - SYNC_INTERVAL_HOURS=${SYNC_INTERVAL_HOURS:-6}
+      # 直连暴露时保持 TRUST_PROXY=false；启用 caddy 或外部反代时请在 .env 中设为 TRUST_PROXY=true
+      # 并按反代网段配置 TRUSTED_PROXIES（如 Docker bridge 设为 127.0.0.1,::1,172.16.0.0/12）
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
       - ipafetch_data:/app/data-cache
 
   # 可选：自带自动 HTTPS 证书的反代服务，启用命令：docker compose --profile caddy up -d
+  # 启用后请在 .env 中设置 TRUST_PROXY=true 和 TRUSTED_PROXIES=127.0.0.1,::1,172.16.0.0/12
   caddy:
     image: caddy:2-alpine
     container_name: ipafetch-caddy

@@ -42,6 +42,7 @@ SYNC_INTERVAL_HOURS=12
 - `DOMAIN`：填你的真实域名，不要带 `https://` 前缀。
 - `ALLOWED_ORIGINS`：允许调用网关的前端网址，多个来源用英文逗号隔开，必须包含你的 `https://` 域名。
 - `ALLOW_LOCALHOST`：线上环境建议保持 `false`，防止其他本机脚本滥用。
+- `TRUST_PROXY` 与 `TRUSTED_PROXIES`：`TRUST_PROXY` 默认为 `false`，直接暴露端口时忽略 `X-Forwarded-For` 以防伪造绕过限流。使用 Caddy profile 时请在 `.env` 中设置 `TRUST_PROXY=true` 与 `TRUSTED_PROXIES=127.0.0.1,::1,172.16.0.0/12`；使用宿主机 Nginx、1Panel 或宝塔反代时设置为 `TRUST_PROXY=true` 与 `TRUSTED_PROXIES=127.0.0.1,::1`（若反代与容器通过 Docker 网桥通信，同样追加 `172.16.0.0/12`）。
 - `GITHUB_TOKEN`：可选。填入只有公开仓库只读权限的 GitHub Token 后，`/api/github` 缓存接口限额会从每小时 60 次提升到 5000 次。
 - `SYNC_INTERVAL_HOURS`：后台自动从 GitHub 同步最新 `apps.json` 与 `repo_apps.json` 的小时数，填 `12` 表示每 12 小时自动更新一次，不用重新打包镜像。
 

@@ -10,6 +10,17 @@ object WebOriginGuard {
         return pageOrigin == allowedOrigin
     }
 
+    fun toOriginRule(rawUrl: String?): String? {
+        val origin = parseOrigin(rawUrl) ?: return null
+        val isDefaultPort = (origin.scheme == "https" && origin.port == 443) ||
+            (origin.scheme == "http" && origin.port == 80)
+        return if (isDefaultPort) {
+            "${origin.scheme}://${origin.host}"
+        } else {
+            "${origin.scheme}://${origin.host}:${origin.port}"
+        }
+    }
+
     private data class Origin(
         val scheme: String,
         val host: String,

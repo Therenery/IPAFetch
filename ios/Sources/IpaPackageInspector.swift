@@ -23,6 +23,8 @@ enum IpaPackageInspector {
     private static let maxInfoPlistBytes = 512 * 1024
     private static let maxHeaderReadBytes = 128 * 1024
     private static let maxFatArchCount = 16
+    private static let maxFatSliceOffset: UInt64 = 512 * 1024 * 1024
+    private static let maxLoadCommands: UInt32 = 4096
     private static let maxCentralDirectoryBytes = 16 * 1024 * 1024
     private static let maxCentralDirectoryEntries = 100_000
     private static let inflateChunkSize = 16 * 1024
@@ -90,6 +92,14 @@ enum IpaPackageInspector {
         let cpuType: UInt32
         let hasEncryptionInfo: Bool
         let cryptId: UInt32
+        let isUnparsed: Bool
+
+        init(cpuType: UInt32, hasEncryptionInfo: Bool, cryptId: UInt32, isUnparsed: Bool = false) {
+            self.cpuType = cpuType
+            self.hasEncryptionInfo = hasEncryptionInfo
+            self.cryptId = cryptId
+            self.isUnparsed = isUnparsed
+        }
     }
 
     static func inspect(fileURL: URL) -> IpaPackageReport {
@@ -685,25 +695,48 @@ enum IpaPackageInspector {
     }
 
     private static func evaluateSlices(entryName: String, slices: [SliceInfo]) -> IpaPackageReport {
-        let arm64Slices = slices.filter { $0.cpuType == cpuTypeARM64 }
-        if arm64Slices.isEmpty {
-            let has32Bit = slices.contains { $0.cpuType == cpuTypeARM }
-            let detail = has32Bit ? "仅包含 32 位 ARM 架构" : "不包含 ARM64 架构切片"
+        if let encrypted = slices.first(where: {
+            !$0.isUnparsed && $0.cpuType == cpuTypeARM64 && $0.hasEncryptionInfo && $0.cryptId != 0
+        }) {
             return IpaPackageReport(
-                status: .unsupported32Bit,
+                status: .encrypted,
                 executableEntry: entryName,
-                detail: detail,
+                detail: "ARM64 切片检测到 cryptid=\(encrypted.cryptId)",
                 bundleId: nil,
                 version: nil,
                 appName: nil
             )
         }
 
-        if let encrypted = arm64Slices.first(where: { $0.hasEncryptionInfo && $0.cryptId != 0 }) {
+        if slices.contains(where: { $0.isUnparsed && ($0.cpuType == cpuTypeARM64 || $0.cpuType == 0) }) {
             return IpaPackageReport(
-                status: .encrypted,
+                status: .unknown,
                 executableEntry: entryName,
-                detail: "ARM64 切片检测到 cryptid=\(encrypted.cryptId)",
+                detail: "ARM64 切片解析失败或偏移越界",
+                bundleId: nil,
+                version: nil,
+                appName: nil
+            )
+        }
+
+        let arm64Slices = slices.filter { !$0.isUnparsed && $0.cpuType == cpuTypeARM64 }
+        if arm64Slices.isEmpty {
+            if slices.contains(where: { $0.isUnparsed }) {
+                return IpaPackageReport(
+                    status: .unknown,
+                    executableEntry: entryName,
+                    detail: "部分架构切片解析失败",
+                    bundleId: nil,
+                    version: nil,
+                    appName: nil
+                )
+            }
+            let has32Bit = slices.contains { $0.cpuType == cpuTypeARM }
+            let detail = has32Bit ? "仅包含 32 位 ARM 架构" : "不包含 ARM64 架构切片"
+            return IpaPackageReport(
+                status: .unsupported32Bit,
+                executableEntry: entryName,
+                detail: detail,
                 bundleId: nil,
                 version: nil,
                 appName: nil
@@ -748,15 +781,19 @@ enum IpaPackageInspector {
             let offset: UInt64 = isFat64
                 ? readUInt64(fatHeader, at: base + 8, bigEndian: isBigEndian)
                 : UInt64(readUInt32(fatHeader, at: base + 8, bigEndian: isBigEndian))
-            if offset == 0 {
+            let offsetValid = offset > 0 &&
+                offset <= maxFatSliceOffset &&
+                offset < entry.uncompressedSize
+            guard offsetValid else {
+                results.append(SliceInfo(cpuType: cpuType, hasEncryptionInfo: false, cryptId: 0, isUnparsed: true))
                 continue
             }
 
             if let sliceHeader = readEntry(entry, from: handle, skipBytes: offset, maxBytes: maxHeaderReadBytes),
                let parsed = parseThinSlice(sliceHeader) {
                 results.append(parsed)
-            } else if cpuType != 0 {
-                results.append(SliceInfo(cpuType: cpuType, hasEncryptionInfo: false, cryptId: 0))
+            } else {
+                results.append(SliceInfo(cpuType: cpuType, hasEncryptionInfo: false, cryptId: 0, isUnparsed: true))
             }
         }
         return results
@@ -789,35 +826,49 @@ enum IpaPackageInspector {
         guard data.count >= headerSize else { return nil }
 
         let cpuType = readUInt32(data, at: 4, bigEndian: isBigEndian)
-        let ncmds = Int(readUInt32(data, at: 16, bigEndian: isBigEndian))
-        let sizeOfCmds = Int(readUInt32(data, at: 20, bigEndian: isBigEndian))
+        let ncmdsU32 = readUInt32(data, at: 16, bigEndian: isBigEndian)
+        let sizeOfCmdsU32 = readUInt32(data, at: 20, bigEndian: isBigEndian)
+        guard ncmdsU32 <= maxLoadCommands else {
+            return nil
+        }
 
-        var cmdOffset = headerSize
-        let cmdEnd = sizeOfCmds > 0 ? min(data.count, headerSize + sizeOfCmds) : data.count
-        let safeCmdCount = (0...4096).contains(ncmds) ? ncmds : 0
+        let (declaredEnd, endOverflow) = UInt64(headerSize).addingReportingOverflow(UInt64(sizeOfCmdsU32))
+        guard !endOverflow else {
+            return nil
+        }
+
+        var cmdOffset = UInt64(headerSize)
+        let dataCount = UInt64(data.count)
+        let cmdEnd = sizeOfCmdsU32 > 0 ? min(dataCount, declaredEnd) : dataCount
 
         var hasEnc = false
         var cryptId: UInt32 = 0
 
-        for _ in 0..<safeCmdCount {
-            if cmdOffset + 8 > cmdEnd {
-                break
+        for _ in 0..<Int(ncmdsU32) {
+            let (hdrEnd, ov1) = cmdOffset.addingReportingOverflow(8)
+            if ov1 || hdrEnd > cmdEnd {
+                return (hasEnc && cryptId != 0)
+                    ? SliceInfo(cpuType: cpuType, hasEncryptionInfo: true, cryptId: cryptId)
+                    : nil
             }
-            let cmd = readUInt32(data, at: cmdOffset, bigEndian: isBigEndian)
-            let cmdSize = Int(readUInt32(data, at: cmdOffset + 4, bigEndian: isBigEndian))
-            if cmdSize < 8 || cmdOffset + cmdSize > cmdEnd {
-                break
+            let cmd = readUInt32(data, at: Int(cmdOffset), bigEndian: isBigEndian)
+            let cmdSizeU64 = UInt64(readUInt32(data, at: Int(cmdOffset + 4), bigEndian: isBigEndian))
+            let (nextOffset, ov2) = cmdOffset.addingReportingOverflow(cmdSizeU64)
+            if cmdSizeU64 < 8 || ov2 || nextOffset > cmdEnd {
+                return (hasEnc && cryptId != 0)
+                    ? SliceInfo(cpuType: cpuType, hasEncryptionInfo: true, cryptId: cryptId)
+                    : nil
             }
 
-            if (cmd == lcEncryptionInfo && cmdSize >= 20) ||
-                (cmd == lcEncryptionInfo64 && cmdSize >= 24) {
+            if (cmd == lcEncryptionInfo && cmdSizeU64 >= 20) ||
+                (cmd == lcEncryptionInfo64 && cmdSizeU64 >= 24) {
                 hasEnc = true
-                let currentCryptId = readUInt32(data, at: cmdOffset + 16, bigEndian: isBigEndian)
+                let currentCryptId = readUInt32(data, at: Int(cmdOffset + 16), bigEndian: isBigEndian)
                 if currentCryptId != 0 {
                     cryptId = currentCryptId
                 }
             }
-            cmdOffset += cmdSize
+            cmdOffset = nextOffset
         }
 
         return SliceInfo(cpuType: cpuType, hasEncryptionInfo: hasEnc, cryptId: cryptId)

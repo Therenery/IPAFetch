@@ -1,6 +1,8 @@
 package com.therenery.ipafetch
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -71,5 +73,23 @@ class WebOriginGuardTest {
         assertFalse(WebOriginGuard.isSameOrigin("file:///sdcard/evil.html", "https://therenery.github.io/IPAFetch/"))
         assertFalse(WebOriginGuard.isSameOrigin("javascript:alert(1)", "https://therenery.github.io/IPAFetch/"))
         assertFalse(WebOriginGuard.isSameOrigin("https://therenery.github.io/IPAFetch/", null))
+    }
+
+    @Test
+    fun toOriginRuleFormatsDefaultAndCustomPorts() {
+        assertEquals(
+            "https://therenery.github.io",
+            WebOriginGuard.toOriginRule("https://therenery.github.io/IPAFetch/")
+        )
+        assertEquals(
+            "https://example.com",
+            WebOriginGuard.toOriginRule("https://example.com:443/app")
+        )
+        assertEquals(
+            "http://127.0.0.1:8080",
+            WebOriginGuard.toOriginRule("http://127.0.0.1:8080/IPAFetch")
+        )
+        assertNull(WebOriginGuard.toOriginRule("file:///sdcard/evil.html"))
+        assertNull(WebOriginGuard.toOriginRule(""))
     }
 }

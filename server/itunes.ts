@@ -161,12 +161,15 @@ function normalizeLookupItem(item: Record<string, unknown>, country: AppStoreCou
   };
 }
 
-async function fetchAppleJson(upstreamUrl: string): Promise<Record<string, unknown>> {
+async function fetchAppleJson(
+  upstreamUrl: string,
+  version: string
+): Promise<Record<string, unknown>> {
   const response = await fetch(upstreamUrl, {
     method: 'GET',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     headers: {
-      'User-Agent': 'IPAFetch-Gateway/0.4.5',
+      'User-Agent': `IPAFetch-Gateway/${version}`,
       Accept: 'application/json,text/javascript,*/*',
     },
   });
@@ -197,7 +200,7 @@ export async function handleITunesRequest(
   }
   const origin = originResult.origin;
 
-  const clientIp = getClientIp(req, config.trustProxy);
+  const clientIp = getClientIp(req, config.trustProxy, config.trustedProxies);
   if (!limiter.allow(clientIp)) {
     sendJson(res, 429, { error: '请求过于频繁，请稍后再试' }, origin);
     return;
@@ -235,7 +238,7 @@ export async function handleITunesRequest(
       }
       const genreSegment = genre === 'all' ? '' : `/genre=${genre}`;
       const upstream = `${ITUNES_BASE}/${country}/rss/topfreeapplications/limit=${limit}${genreSegment}/json`;
-      const data = await fetchAppleJson(upstream);
+      const data = await fetchAppleJson(upstream, config.version);
       const feed = (data.feed ?? {}) as Record<string, unknown>;
       const rawEntries = Array.isArray(feed.entry) ? feed.entry : [];
       const apps: AppStoreAppRecord[] = [];
@@ -254,7 +257,7 @@ export async function handleITunesRequest(
       }
       const limit = clampLimit(url.searchParams.get('limit'), 25, 50);
       const upstream = `${ITUNES_BASE}/search?term=${encodeURIComponent(term)}&country=${country}&entity=software&limit=${limit}`;
-      const data = await fetchAppleJson(upstream);
+      const data = await fetchAppleJson(upstream, config.version);
       const results = Array.isArray(data.results) ? data.results : [];
       const apps: AppStoreAppRecord[] = [];
       for (const raw of results) {
@@ -271,7 +274,7 @@ export async function handleITunesRequest(
         return;
       }
       const upstream = `${ITUNES_BASE}/lookup?id=${encodeURIComponent(id)}&country=${country}`;
-      const data = await fetchAppleJson(upstream);
+      const data = await fetchAppleJson(upstream, config.version);
       const results = Array.isArray(data.results) ? data.results : [];
       const first = results[0] && typeof results[0] === 'object'
         ? normalizeLookupItem(results[0] as Record<string, unknown>, country)

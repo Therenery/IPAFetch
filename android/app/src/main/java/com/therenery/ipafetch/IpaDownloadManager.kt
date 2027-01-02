@@ -42,6 +42,9 @@ class IpaDownloadManager(
         private const val MAX_REDIRECTS = 5
         private const val BUFFER_SIZE = 16 * 1024
         private const val MAX_FETCH_TEXT_BYTES = 10 * 1024 * 1024
+        private const val MAX_DOWNLOAD_BYTES = 4L * 1024L * 1024L * 1024L
+        private const val MIN_FREE_SPACE_BYTES = 64L * 1024L * 1024L
+        private const val SPACE_CHECK_INTERVAL_BYTES = 4L * 1024L * 1024L
     }
 
     private val downloadExecutor = Executors.newSingleThreadExecutor()
@@ -138,7 +141,12 @@ class IpaDownloadManager(
                 }
 
                 val totalBytes = connection.contentLengthLong
+                if (totalBytes > MAX_DOWNLOAD_BYTES) {
+                    throw IllegalStateException("安装包体积超过 4GB 上限")
+                }
+                ensureSufficientSpace(downloadDir, totalBytes)
                 var downloadedBytes = 0L
+                var nextSpaceCheckAt = SPACE_CHECK_INTERVAL_BYTES
                 var lastReportTime = 0L
                 var lastReportPercent = -1
 
@@ -151,8 +159,17 @@ class IpaDownloadManager(
                             }
                             val read = input.read(buffer)
                             if (read == -1) break
-                            output.write(buffer, 0, read)
                             downloadedBytes += read
+                            if (downloadedBytes > MAX_DOWNLOAD_BYTES) {
+                                throw IllegalStateException("安装包体积超过 4GB 上限")
+                            }
+                            if (downloadedBytes >= nextSpaceCheckAt) {
+                                if (downloadDir.usableSpace < MIN_FREE_SPACE_BYTES) {
+                                    throw IllegalStateException("设备剩余存储空间不足")
+                                }
+                                nextSpaceCheckAt = downloadedBytes + SPACE_CHECK_INTERVAL_BYTES
+                            }
+                            output.write(buffer, 0, read)
 
                             val now = System.currentTimeMillis()
                             val percent = if (totalBytes > 0L) {
@@ -223,13 +240,20 @@ class IpaDownloadManager(
                 }
 
                 val totalBytes = connection.contentLengthLong
+                if (totalBytes > MAX_DOWNLOAD_BYTES) {
+                    throw IllegalStateException("安装包体积超过 4GB 上限")
+                }
                 val relativeDisplayPath = "Downloads/IPAFetch/$safeName"
                 var savedDisplayPath = relativeDisplayPath
                 var downloadedBytes = 0L
+                var nextSpaceCheckAt = SPACE_CHECK_INTERVAL_BYTES
                 var lastReportTime = 0L
                 var lastReportPercent = -1
+                var spaceCheckDir: File = context.cacheDir
 
                 val outputStream = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    spaceCheckDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.cacheDir
+                    ensureSufficientSpace(spaceCheckDir, totalBytes)
                     val values = ContentValues().apply {
                         put(MediaStore.Downloads.DISPLAY_NAME, safeName)
                         put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
@@ -256,6 +280,8 @@ class IpaDownloadManager(
                         savedDisplayPath = fallback.absolutePath + "/$safeName"
                         fallback
                     }
+                    spaceCheckDir = targetDir
+                    ensureSufficientSpace(spaceCheckDir, totalBytes)
                     FileOutputStream(File(targetDir, safeName))
                 }
 
@@ -268,8 +294,17 @@ class IpaDownloadManager(
                             }
                             val read = input.read(buffer)
                             if (read == -1) break
-                            output.write(buffer, 0, read)
                             downloadedBytes += read
+                            if (downloadedBytes > MAX_DOWNLOAD_BYTES) {
+                                throw IllegalStateException("安装包体积超过 4GB 上限")
+                            }
+                            if (downloadedBytes >= nextSpaceCheckAt) {
+                                if (spaceCheckDir.usableSpace < MIN_FREE_SPACE_BYTES) {
+                                    throw IllegalStateException("设备剩余存储空间不足")
+                                }
+                                nextSpaceCheckAt = downloadedBytes + SPACE_CHECK_INTERVAL_BYTES
+                            }
+                            output.write(buffer, 0, read)
 
                             val now = System.currentTimeMillis()
                             val percent = if (totalBytes > 0L) {
@@ -393,6 +428,19 @@ class IpaDownloadManager(
         if (cleaned.isEmpty()) return "app.ipa"
         val limited = if (cleaned.length > 120) cleaned.takeLast(120) else cleaned
         return if (limited.contains('.')) limited else "$limited.ipa"
+    }
+
+    private fun ensureSufficientSpace(directory: File, expectedBytes: Long) {
+        val usable = directory.usableSpace
+        if (usable <= 0L) return
+        val required = if (expectedBytes > 0L) {
+            minOf(expectedBytes, MAX_DOWNLOAD_BYTES) + MIN_FREE_SPACE_BYTES
+        } else {
+            MIN_FREE_SPACE_BYTES
+        }
+        if (usable < required) {
+            throw IllegalStateException("设备剩余存储空间不足")
+        }
     }
 
     private fun ensureDownloadDir(): File {

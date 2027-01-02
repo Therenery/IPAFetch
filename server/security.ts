@@ -218,7 +218,27 @@ function safeDecodePathname(pathname: string): string {
   }
 }
 
-export async function validateProxyTarget(rawUrl: string): Promise<URL> {
+export interface ValidatedProxyAddress {
+  address: string;
+  family: 4 | 6;
+}
+
+export interface ValidatedProxyTarget {
+  url: URL;
+  address: string;
+  family: 4 | 6;
+  addresses?: ValidatedProxyAddress[];
+}
+
+export type DnsLookupFn = (
+  hostname: string,
+  options: { all: true }
+) => Promise<Array<{ address: string; family: number }>>;
+
+export async function validateProxyTarget(
+  rawUrl: string,
+  lookupFn: DnsLookupFn = lookup
+): Promise<ValidatedProxyTarget> {
   let parsed: URL;
   try {
     parsed = new URL(rawUrl);
@@ -246,16 +266,21 @@ export async function validateProxyTarget(rawUrl: string): Promise<URL> {
     throw new HttpError(403, '禁止访问本地或保留地址');
   }
 
-  if (isIP(host) !== 0) {
+  const hostIpVersion = isIP(host);
+  if (hostIpVersion !== 0) {
     if (isPrivateOrReservedIp(host)) {
       throw new HttpError(403, '禁止访问内网或保留地址');
     }
-    return parsed;
+    return {
+      url: parsed,
+      address: host,
+      family: hostIpVersion === 6 ? 6 : 4,
+    };
   }
 
   let records: Array<{ address: string; family: number }>;
   try {
-    records = await lookup(host, { all: true });
+    records = await lookupFn(host, { all: true });
   } catch {
     throw new HttpError(403, '目标域名解析失败');
   }
@@ -270,7 +295,17 @@ export async function validateProxyTarget(rawUrl: string): Promise<URL> {
     }
   }
 
-  return parsed;
+  const validatedAddresses: ValidatedProxyAddress[] = records.map((record) => ({
+    address: record.address,
+    family: record.family === 6 ? 6 : 4,
+  }));
+  const chosen = validatedAddresses[0];
+  return {
+    url: parsed,
+    address: chosen.address,
+    family: chosen.family,
+    addresses: validatedAddresses,
+  };
 }
 
 export function isAllowedContentType(contentType: string): boolean {
@@ -408,21 +443,154 @@ export function validateOrigin(
   return { allowed: false, origin: null };
 }
 
-export function getClientIp(req: IncomingMessage, trustProxy: boolean): string {
-  if (trustProxy) {
-    const forwarded = getHeaderString(req, 'x-forwarded-for');
-    if (forwarded) {
-      const first = forwarded.split(',')[0].trim();
-      if (first) {
-        return first;
-      }
+export function normalizeIp(raw: string): string {
+  let cleaned = raw.trim().toLowerCase();
+  if (!cleaned) {
+    return '';
+  }
+  if (cleaned.startsWith('[') && cleaned.endsWith(']')) {
+    cleaned = cleaned.slice(1, -1);
+  }
+  const zoneIndex = cleaned.indexOf('%');
+  if (zoneIndex !== -1) {
+    cleaned = cleaned.slice(0, zoneIndex);
+  }
+
+  const version = isIP(cleaned);
+  if (version === 4) {
+    return cleaned;
+  }
+  if (version === 6) {
+    const groups = expandIpv6(cleaned);
+    if (
+      groups &&
+      groups[0] === 0 &&
+      groups[1] === 0 &&
+      groups[2] === 0 &&
+      groups[3] === 0 &&
+      groups[4] === 0 &&
+      groups[5] === 0xffff
+    ) {
+      const a = (groups[6] >> 8) & 0xff;
+      const b = groups[6] & 0xff;
+      const c = (groups[7] >> 8) & 0xff;
+      const d = groups[7] & 0xff;
+      return `${a}.${b}.${c}.${d}`;
     }
-    const realIp = getHeaderString(req, 'x-real-ip');
-    if (realIp) {
-      return realIp;
+    return cleaned;
+  }
+  return '';
+}
+
+function ipv4ToUint32(ip: string): number | null {
+  const octets = parseIpv4(ip);
+  if (!octets) {
+    return null;
+  }
+  return (((octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3]) >>> 0);
+}
+
+function ipv6ToBigInt(ip: string): bigint | null {
+  const groups = expandIpv6(ip);
+  if (!groups) {
+    return null;
+  }
+  let value = 0n;
+  for (const g of groups) {
+    value = (value << 16n) | BigInt(g);
+  }
+  return value;
+}
+
+export function isIpInCidr(ip: string, cidr: string): boolean {
+  const normalizedIp = normalizeIp(ip);
+  if (!normalizedIp) {
+    return false;
+  }
+  const slashIndex = cidr.indexOf('/');
+  if (slashIndex === -1) {
+    return normalizedIp === normalizeIp(cidr);
+  }
+
+  const networkRaw = cidr.slice(0, slashIndex).trim();
+  const prefixRaw = cidr.slice(slashIndex + 1).trim();
+  if (!/^\d+$/.test(prefixRaw)) {
+    return false;
+  }
+  const prefix = Number.parseInt(prefixRaw, 10);
+  const networkIp = normalizeIp(networkRaw);
+  const ipVersion = isIP(normalizedIp);
+  const netVersion = isIP(networkIp);
+  if (ipVersion === 0 || ipVersion !== netVersion) {
+    return false;
+  }
+
+  if (ipVersion === 4) {
+    if (prefix < 0 || prefix > 32) {
+      return false;
+    }
+    const ipVal = ipv4ToUint32(normalizedIp);
+    const netVal = ipv4ToUint32(networkIp);
+    if (ipVal === null || netVal === null) {
+      return false;
+    }
+    const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+    return (ipVal & mask) === (netVal & mask);
+  }
+
+  if (prefix < 0 || prefix > 128) {
+    return false;
+  }
+  const ipVal = ipv6ToBigInt(normalizedIp);
+  const netVal = ipv6ToBigInt(networkIp);
+  if (ipVal === null || netVal === null) {
+    return false;
+  }
+  const shift = BigInt(128 - prefix);
+  return prefix === 0 ? true : (ipVal >> shift) === (netVal >> shift);
+}
+
+export function isTrustedProxyIp(ip: string, trustedProxies: string[]): boolean {
+  const normalized = normalizeIp(ip);
+  if (!normalized) {
+    return false;
+  }
+  return trustedProxies.some((rule) => isIpInCidr(normalized, rule));
+}
+
+export function getClientIp(
+  req: IncomingMessage,
+  trustProxy: boolean,
+  trustedProxies: string[] = ['127.0.0.1', '::1']
+): string {
+  const remoteIp = normalizeIp(req.socket.remoteAddress || '') || 'unknown';
+  if (!trustProxy || !isTrustedProxyIp(remoteIp, trustedProxies)) {
+    return remoteIp;
+  }
+
+  const forwarded = getHeaderString(req, 'x-forwarded-for');
+  if (forwarded) {
+    const chain = forwarded
+      .split(',')
+      .map((part) => normalizeIp(part))
+      .filter((part) => part.length > 0);
+    if (chain.length > 0) {
+      // 从右向左剥离可信代理，取最右侧第一个不可信 IP，避免被客户端伪造左侧头绕过限流
+      for (let i = chain.length - 1; i >= 0; i -= 1) {
+        if (!isTrustedProxyIp(chain[i], trustedProxies)) {
+          return chain[i];
+        }
+      }
+      return chain[0];
     }
   }
-  return req.socket.remoteAddress || 'unknown';
+
+  const realIp = normalizeIp(getHeaderString(req, 'x-real-ip'));
+  if (realIp) {
+    return realIp;
+  }
+
+  return remoteIp;
 }
 
 interface RateBucket {
